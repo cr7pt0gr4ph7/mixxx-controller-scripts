@@ -577,15 +577,6 @@
       <!-- Player 1-4 Looping Controls -->
       <control>
         <group>[Channel1]</group>
-        <key>loop_in</key>
-        <status>0x90</status>
-        <midino>0x20</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
-        <group>[Channel1]</group>
         <key>loop_halve</key>
         <status>0x94</status>
         <midino>0x34</midino>
@@ -603,10 +594,37 @@
         </options>
       </control>
       <control>
+        <group>[Channel1]</group>
+        <key>loop_in</key>
+        <status>0x94</status>
+        <midino>0x36</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_out</key>
+        <status>0x94</status>
+        <midino>0x37</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
         <group>[Channel3]</group>
         <key>beatloop_activate</key>
         <status>0x94</status>
         <midino>0x40</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>reloop_toggle</key>
+        <status>0x94</status>
+        <midino>0x41</midino>
         <options>
           <normal/>
         </options>
