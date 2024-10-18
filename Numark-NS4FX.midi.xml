@@ -133,6 +133,36 @@
           <soft-takeover/>
         </options>
       </control>
+      <!-- Player 1-4 Rate Fader -->
+      <control>
+        <group>[Channel1]</group>
+        <key>rate</key>
+        <status>0xB0</status>
+        <midino>0x09</midino>
+        <options>
+          <invert/>
+          <soft-takeover/>
+        </options>
+      </control>
+      <!-- Player 1-4 Pitch Bend Buttons -->
+      <control>
+        <group>[Channel1]</group>
+        <key>rate_temp_up</key>
+        <status>0x90</status>
+        <midino>0x0B</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>rate_temp_down</key>
+        <status>0x90</status>
+        <midino>0x0C</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
       <!-- Headphone Gain & Cue/Main Mix -->
       <control>
         <group>[Master]</group>
@@ -427,7 +457,6 @@
       <control>
         <group>[Channel1]</group>
         <key>loop_in</key>
-        <description>MIDI Learned from 3 messages.</description>
         <status>0x90</status>
         <midino>0x20</midino>
         <options>
