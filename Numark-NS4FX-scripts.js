@@ -1,5 +1,27 @@
 var NumarkNS4FX = {};
 
+components.Component.prototype.send = function (value) {
+    // This Override is supposed to make integration automatic assignment of elements easier.
+    // Right now it just allows specifying the input and output bytes (even though the input bytes dont do anything right now.)
+    if (this.midi === undefined || this.midi[0] === undefined || this.midi[1] === undefined) {
+        return;
+    }
+    if (this.midi[2] === undefined) { // check if output channel/type not explicitly defined
+        this.midi[2] = this.midi[0];
+    }
+    if (this.midi[3] === undefined) { // check if output control not explicitly defined
+        this.midi[3] = this.midi[1];
+    }
+    midi.sendShortMsg(this.midi[2], this.midi[3], value);
+    if (this.sendShifted) {
+        if (this.shiftChannel) {
+            midi.sendShortMsg(this.midi[2] + this.shiftOffset, this.midi[3], value);
+        } else if (this.shiftControl) {
+            midi.sendShortMsg(this.midi[2], this.midi[3] + this.shiftOffset, value);
+        }
+    }
+};
+
 NumarkNS4FX.init = function () {
     NumarkNS4FX.Decks = [];
     for (var i = 1; i <= 4; i++) {
@@ -15,6 +37,27 @@ NumarkNS4FX.Deck = function (number) {
     components.Deck.call(this, number);
     this.group = "[Channel" + number + "]";
     this.playButton = new components.PlayButton({
-        midi: [0x90 + channel, 0x11, 0xB0 + channel, 0x09],
+        midi: [0x90 + channel, 0x00, 0x90 + channel, 0x00],
     });
+
+    this.reconnectComponents(function (c) {
+        if (c.group === undefined) {
+            // 'this' inside a function passed to reconnectComponents refers to the ComponentContainer
+            // so 'this' refers to the custom Deck object being constructed
+            c.group = this.currentDeck;
+        }
+    });
+
+    this.shutdown = function () {
+        this.playButton.send(0);
+    };
+};
+
+NumarkNS4FX.Deck.prototype = new components.Deck();
+
+NumarkNS4FX.shutdown = function () {
+    for (var i = 1; i <= 4; i++) {
+        // Array indices are 1-based here, see init method for explanation.
+        NumarkNS4FX.Decks[i].shutdown();
+    }
 };

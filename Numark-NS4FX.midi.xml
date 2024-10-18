@@ -8,6 +8,7 @@
   <controller id="NS4FX MIDI 1">
     <scriptfiles>
       <file filename="common-controller-scripts.js"/>
+      <file filename="lodash.mixxx.js"/>
       <file filename="midi-components-0.0.js"/>
       <file functionprefix="NumarkNS4FX" filename="Numark-NS4FX-scripts.js"/>
     </scriptfiles>
@@ -15,38 +16,38 @@
       <!-- Player 1-4 Play -->
       <control>
         <group>[Channel1]</group>
-        <key>play</key>
+        <key>NumarkNS4FX.Decks[1].playButton.input</key>-
         <status>0x90</status>
         <midino>0x00</midino>
         <options>
-          <normal/>
+          <script-binding />
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>play</key>
+        <key>NumarkNS4FX.Decks[2].playButton.input</key>-
         <status>0x91</status>
         <midino>0x00</midino>
         <options>
-          <normal/>
+          <script-binding />
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>play</key>
+        <key>NumarkNS4FX.Decks[3].playButton.input</key>-
         <status>0x92</status>
         <midino>0x00</midino>
         <options>
-          <normal/>
+          <script-binding />
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>play</key>
+        <key>NumarkNS4FX.Decks[4].playButton.input</key>-
         <status>0x93</status>
         <midino>0x00</midino>
         <options>
-          <normal/>
+          <script-binding />
         </options>
       </control>
       <!-- Nav Encoder -->
