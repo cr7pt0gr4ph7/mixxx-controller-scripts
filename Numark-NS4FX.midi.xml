@@ -612,7 +612,7 @@
         </options>
       </control>
       <control>
-        <group>[Channel3]</group>
+        <group>[Channel1]</group>
         <key>beatloop_activate</key>
         <status>0x94</status>
         <midino>0x40</midino>
