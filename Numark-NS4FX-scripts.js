@@ -69,6 +69,11 @@ NumarkNS4FX.Deck = function (number) {
         midi: [0x90 + channel, 0x02],
     });
 
+    this.pflButton = new components.Button({
+        midi: [0x90+channel, 0x1B],
+        key: "pfl",
+    });
+
     this.reconnectComponents(function (c) {
         if (c.group === undefined) {
             // 'this' inside a function passed to reconnectComponents refers to the ComponentContainer
@@ -81,6 +86,7 @@ NumarkNS4FX.Deck = function (number) {
         this.playButton.send(0);
         this.cueButton.send(0);
         this.syncButton.send(0);
+        this.pflButton.send(0);
     };
 };
 
