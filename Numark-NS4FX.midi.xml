@@ -453,6 +453,43 @@
           <soft-takeover/>
         </options>
       </control>
+      <!-- Crossfader Side Assignment -->
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].orientationSwitch.input</key>
+        <status>0xB0</status>
+        <midino>0x1E</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[2].orientationSwitch.input</key>
+        <status>0xB1</status>
+        <midino>0x1E</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[3].orientationSwitch.input</key>
+        <status>0xB2</status>
+        <midino>0x1E</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[4].orientationSwitch.input</key>
+        <status>0xB3</status>
+        <midino>0x1E</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
       <!-- Player 1 Looping Controls -->
       <control>
         <group>[Channel1]</group>

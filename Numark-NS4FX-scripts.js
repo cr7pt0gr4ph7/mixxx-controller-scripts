@@ -40,6 +40,22 @@ NumarkNS4FX.Deck = function (number) {
     components.Deck.call(this, number);
     this.group = "[Channel" + number + "]";
 
+    // Mixxx maps the crossfader assignment switch ("orientation" COs)
+    // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
+    // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
+    this.orientationSwitch = new components.Component({
+        key: "orientation",
+        input: function (_channel, _control, value, _status, _group) {
+            if (value == 1) {
+                this.inSetValue(0);
+            } else if (value == 2) {
+                this.inSetValue(2);
+            } else if (value == 0) {
+                this.inSetValue(1);
+            }
+        },
+    });
+
     this.playButton = new components.PlayButton({
         midi: [0x90 + channel, 0x00],
     });
