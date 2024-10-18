@@ -170,7 +170,7 @@
         <status>0xBF</status>
         <midino>0x0C</midino>
         <options>
-          <soft-takeover/>
+          <normal/>
         </options>
       </control>
       <control>
@@ -179,7 +179,7 @@
         <status>0xBF</status>
         <midino>0x0D</midino>
         <options>
-          <soft-takeover/>
+          <normal/>
         </options>
       </control>
       <!-- Player 1-4 Pregain -->
