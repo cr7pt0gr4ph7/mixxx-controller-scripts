@@ -1,5 +1,8 @@
 var NumarkNS4FX = {};
 
+// Enables the ability to do a reverse roll while shift-pressing the cue button
+NumarkNS4FX.cueReverseRoll = true;
+
 components.Component.prototype.send = function (value) {
     // This Override is supposed to make integration automatic assignment of elements easier.
     // Right now it just allows specifying the input and output bytes (even though the input bytes dont do anything right now.)
@@ -36,8 +39,18 @@ NumarkNS4FX.Deck = function (number) {
     var channel = number - 1;
     components.Deck.call(this, number);
     this.group = "[Channel" + number + "]";
+
     this.playButton = new components.PlayButton({
-        midi: [0x90 + channel, 0x00, 0x90 + channel, 0x00],
+        midi: [0x90 + channel, 0x00],
+    });
+
+    this.cueButton = new components.CueButton({
+        midi: [0x90 + channel, 0x01],
+        reverseRollOnShift: NumarkNS4FX.cueReverseRoll,
+    });
+
+    this.syncButton = new components.SyncButton({
+        midi: [0x90 + channel, 0x02],
     });
 
     this.reconnectComponents(function (c) {
@@ -50,6 +63,8 @@ NumarkNS4FX.Deck = function (number) {
 
     this.shutdown = function () {
         this.playButton.send(0);
+        this.cueButton.send(0);
+        this.syncButton.send(0);
     };
 };
 
