@@ -70,8 +70,14 @@ NumarkNS4FX.Deck = function (number) {
     });
 
     this.pflButton = new components.Button({
-        midi: [0x90+channel, 0x1B],
+        midi: [0x90 + channel, 0x1B],
         key: "pfl",
+    });
+
+    this.loopButton = new components.Button({
+        midi: [0x94 + channel, 0x40],
+        inKey: "beatloop_activate",
+        outKey: "loop_enabled",
     });
 
     this.reconnectComponents(function (c) {
@@ -87,6 +93,7 @@ NumarkNS4FX.Deck = function (number) {
         this.cueButton.send(0);
         this.syncButton.send(0);
         this.pflButton.send(0);
+        this.loopButton.send(0);
     };
 };
 
