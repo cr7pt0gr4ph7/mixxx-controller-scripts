@@ -135,14 +135,25 @@
           <soft-takeover/>
         </options>
       </control>
-      <!-- Mixer knobs -->
+      <!-- Headphone Gain & Dry/Wet Mix -->
       <control>
         <group>[Master]</group>
         <key>headGain</key>
         <status>0xBF</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Master]</group>
+        <key>headMix</key>
+        <status>0xBF</status>
+        <midino>0x0D</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
         </options>
       </control>
     </controls>
