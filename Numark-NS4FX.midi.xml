@@ -650,74 +650,74 @@
       <!-- Player 1-4 Looping Controls -->
       <control>
         <group>[Channel1]</group>
-        <key>loop_halve</key>
+        <key>NumarkNS4FX.Decks[1].loopHalveButton.input</key>
         <status>0x94</status>
         <midino>0x34</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_halve</key>
+        <key>NumarkNS4FX.Decks[2].loopHalveButton.input</key>
         <status>0x95</status>
         <midino>0x34</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_halve</key>
+        <key>NumarkNS4FX.Decks[3].loopHalveButton.input</key>
         <status>0x96</status>
         <midino>0x34</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_halve</key>
+        <key>NumarkNS4FX.Decks[4].loopHalveButton.input</key>
         <status>0x97</status>
         <midino>0x34</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>loop_double</key>
+        <key>NumarkNS4FX.Decks[1].loopDoubleButton.input</key>
         <status>0x94</status>
         <midino>0x35</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_double</key>
+        <key>NumarkNS4FX.Decks[2].loopDoubleButton.input</key>
         <status>0x95</status>
         <midino>0x35</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_double</key>
+        <key>NumarkNS4FX.Decks[3].loopDoubleButton.input</key>
         <status>0x96</status>
         <midino>0x35</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_double</key>
+        <key>NumarkNS4FX.Decks[4].loopDoubleButton.input</key>
         <status>0x97</status>
         <midino>0x35</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>

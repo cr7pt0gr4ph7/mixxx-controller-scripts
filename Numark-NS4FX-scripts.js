@@ -45,14 +45,15 @@ NumarkNS4FX.Deck = function (number) {
     // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
     this.orientationSwitch = new components.Component({
         key: "orientation",
-        input: function (_channel, _control, value, _status, _group) {
+        inValueScale: function (value) {
             if (value == 1) {
-                this.inSetValue(0);
+                return 0;
             } else if (value == 2) {
-                this.inSetValue(2);
+                return 2;
             } else if (value == 0) {
-                this.inSetValue(1);
+                return 1;
             }
+            return 1;
         },
     });
 
@@ -80,6 +81,28 @@ NumarkNS4FX.Deck = function (number) {
         outKey: "loop_enabled",
     });
 
+    // The "Loop x 1/2" button doubles as the "Loop In" button using
+    // Shift, so we also use it to indicate the loop anchor mode.
+    this.loopHalveButton = new components.Button({
+        midi: [0x94 + channel, 0x34, 0x94 + channel, 0x34],
+        inKey: "loop_halve",
+        outKey: "loop_anchor",
+        outValueScale: function (value) {
+            return value == 0 ? 127 : 0;
+        },
+    });
+
+    // The "Loop x 2" button doubles as the "Loop Out" button using
+    // Shift, so we also use it to indicate the loop anchor mode.
+    this.loopDoubleButton = new components.Button({
+        midi: [0x94 + channel, 0x35],
+        inKey: "loop_double",
+        outKey: "loop_anchor",
+        outValueScale: function (value) {
+            return value == 1 ? 127 : 0;
+        },
+    });
+
     this.reconnectComponents(function (c) {
         if (c.group === undefined) {
             // 'this' inside a function passed to reconnectComponents refers to the ComponentContainer
@@ -94,6 +117,8 @@ NumarkNS4FX.Deck = function (number) {
         this.syncButton.send(0);
         this.pflButton.send(0);
         this.loopButton.send(0);
+        this.loopHalveButton.send(0);
+        this.loopDoubleButton.send(0);
     };
 };
 
