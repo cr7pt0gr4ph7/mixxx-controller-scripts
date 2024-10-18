@@ -123,116 +123,6 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Nav Encoder -->
-      <!-- Crossfader Side Assignment -->
-      <!-- Player 1 Knobs -->
-      <control>
-        <group>[Channel1]</group>
-        <key>pregain</key>
-        <status>0xB0</status>
-        <midino>0x16</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter3</key>
-        <description>Adjust High EQ</description>
-        <status>0xB0</status>
-        <midino>0x17</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter2</key>
-        <description>Adjust Mid EQ</description>
-        <status>0xB0</status>
-        <midino>0x18</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter1</key>
-        <description>Adjust Low EQ</description>
-        <status>0xB0</status>
-        <midino>0x19</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[QuickEffectRack1_[Channel1]]</group>
-        <key>super1</key>
-        <status>0xB0</status>
-        <midino>0x1A</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <!-- Player 2 Knobs -->
-      <control>
-        <group>[Channel1]</group>
-        <key>pregain</key>
-        <status>0xB0</status>
-        <midino>0x16</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter3</key>
-        <description>Adjust High EQ</description>
-        <status>0xB2</status>
-        <midino>0x17</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter2</key>
-        <description>Adjust Mid EQ</description>
-        <status>0xB2</status>
-        <midino>0x18</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
-        <key>parameter1</key>
-        <description>Adjust Low EQ</description>
-        <status>0xB2</status>
-        <midino>0x19</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <control>
-        <group>[QuickEffectRack1_[Channel1]]</group>
-        <key>super1</key>
-        <status>0xB2</status>
-        <midino>0x1A</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
-      <!-- Player 2 Knobs -->
-      <control>
-        <group>[Channel2]</group>
-        <key>pregain</key>
-        <status>0xB1</status>
-        <midino>0x16</midino>
-        <options>
-          <soft-takeover/>
-        </options>
-      </control>
       <!-- Crossfader -->
       <control>
         <group>[Master]</group>
@@ -243,7 +133,7 @@
           <soft-takeover/>
         </options>
       </control>
-      <!-- Headphone Gain & Dry/Wet Mix -->
+      <!-- Headphone Gain & Cue/Main Mix -->
       <control>
         <group>[Master]</group>
         <key>headGain</key>
@@ -260,6 +150,125 @@
         <midino>0x0D</midino>
         <options>
           <soft-takeover/>
+        </options>
+      </control>
+      <!-- Player 1-4 Pregain -->
+      <control>
+        <group>[Channel1]</group>
+        <key>pregain</key>
+        <status>0xB0</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>pregain</key>
+        <status>0xB1</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>pregain</key>
+        <status>0xB2</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>pregain</key>
+        <status>0xB3</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <!-- Player 1-4 High/Mid/Low EQ -->
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter3</key>
+        <description>Adjust High EQ</description>
+        <status>0xB0</status>
+        <midino>0x17</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter2</key>
+        <description>Adjust Mid EQ</description>
+        <status>0xB0</status>
+        <midino>0x18</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter1</key>
+        <description>Adjust Low EQ</description>
+        <status>0xB0</status>
+        <midino>0x19</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[QuickEffectRack1_[Channel1]]</group>
+        <key>super1</key>
+        <status>0xB0</status>
+        <midino>0x1A</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>pfl</key>
+        <description>MIDI Learned from 2 messages.</description>
+        <status>0x90</status>
+        <midino>0x1B</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>volume</key>
+        <status>0xB0</status>
+        <midino>0x1C</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+
+
+      <!-- Looping Controls -->
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_halve</key>
+        <description>MIDI Learned from 2 messages.</description>
+        <status>0x94</status>
+        <midino>0x34</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>loop_double</key>
+        <description>MIDI Learned from 2 messages.</description>
+        <status>0x94</status>
+        <midino>0x35</midino>
+        <options>
+          <normal/>
         </options>
       </control>
     </controls>
