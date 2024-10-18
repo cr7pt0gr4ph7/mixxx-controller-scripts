@@ -5,59 +5,58 @@
     <author>cr7pt0gr4ph7</author>
     <description>4 channel MIDI Mapping for Numark NS4FX</description>
   </info>
-  <controller id="NS4FX MIDI 1">
+  <controller id="NS4FX">
     <scriptfiles>
-      <file filename="common-controller-scripts.js"/>
-      <file filename="lodash.mixxx.js"/>
-      <file filename="midi-components-0.0.js"/>
-      <file functionprefix="NumarkNS4FX" filename="Numark-NS4FX-scripts.js"/>
+      <file filename="common-controller-scripts.js" functionprefix=""/>
+      <file filename="lodash.mixxx.js" functionprefix=""/>
+      <file filename="midi-components-0.0.js" functionprefix=""/>
+      <file filename="Numark-NS4FX-scripts.js" functionprefix="NumarkNS4FX"/>
     </scriptfiles>
     <controls>
       <!-- Player 1-4 Play -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].playButton.input</key>-
+        <key>NumarkNS4FX.Decks[1].playButton.input</key>
         <status>0x90</status>
         <midino>0x00</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].playButton.input</key>-
+        <key>NumarkNS4FX.Decks[2].playButton.input</key>
         <status>0x91</status>
         <midino>0x00</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].playButton.input</key>-
+        <key>NumarkNS4FX.Decks[3].playButton.input</key>
         <status>0x92</status>
         <midino>0x00</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].playButton.input</key>-
+        <key>NumarkNS4FX.Decks[4].playButton.input</key>
         <status>0x93</status>
         <midino>0x00</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
-      <!-- Player 1-4 Cue -->
       <control>
         <group>[Channel1]</group>
         <key>NumarkN4.Decks[1].cueButton.input</key>
         <status>0x90</status>
         <midino>0x01</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -66,7 +65,7 @@
         <status>0x91</status>
         <midino>0x01</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -75,7 +74,7 @@
         <status>0x92</status>
         <midino>0x01</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -84,7 +83,7 @@
         <status>0x93</status>
         <midino>0x01</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Sync -->
@@ -94,7 +93,7 @@
         <status>0x90</status>
         <midino>0x02</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -103,7 +102,7 @@
         <status>0x91</status>
         <midino>0x02</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -112,7 +111,7 @@
         <status>0x92</status>
         <midino>0x02</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -121,7 +120,7 @@
         <status>0x93</status>
         <midino>0x02</midino>
         <options>
-          <script-binding />
+          <script-binding/>
         </options>
       </control>
       <!-- Nav Encoder -->
@@ -137,6 +136,15 @@
         </options>
       </control>
       <!-- Mixer knobs -->
+      <control>
+        <group>[Master]</group>
+        <key>headGain</key>
+        <status>0xBF</status>
+        <midino>0x0C</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
     </controls>
     <outputs/>
   </controller>
