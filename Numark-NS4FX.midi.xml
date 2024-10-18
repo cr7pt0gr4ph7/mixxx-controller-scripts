@@ -144,6 +144,36 @@
           <soft-takeover/>
         </options>
       </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>rate</key>
+        <status>0xB1</status>
+        <midino>0x09</midino>
+        <options>
+          <invert/>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>rate</key>
+        <status>0xB2</status>
+        <midino>0x09</midino>
+        <options>
+          <invert/>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>rate</key>
+        <status>0xB3</status>
+        <midino>0x09</midino>
+        <options>
+          <invert/>
+          <soft-takeover/>
+        </options>
+      </control>
       <!-- Player 1-4 Pitch Bend Buttons -->
       <control>
         <group>[Channel1]</group>
@@ -155,9 +185,63 @@
         </options>
       </control>
       <control>
+        <group>[Channel2]</group>
+        <key>rate_temp_up</key>
+        <status>0x91</status>
+        <midino>0x0B</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>rate_temp_up</key>
+        <status>0x92</status>
+        <midino>0x0B</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>rate_temp_up</key>
+        <status>0x93</status>
+        <midino>0x0B</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
         <group>[Channel1]</group>
         <key>rate_temp_down</key>
         <status>0x90</status>
+        <midino>0x0C</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>rate_temp_down</key>
+        <status>0x91</status>
+        <midino>0x0C</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>rate_temp_down</key>
+        <status>0x92</status>
+        <midino>0x0C</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>rate_temp_down</key>
+        <status>0x93</status>
         <midino>0x0C</midino>
         <options>
           <normal/>
@@ -490,7 +574,7 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Player 1 Looping Controls -->
+      <!-- Player 1-4 Looping Controls -->
       <control>
         <group>[Channel1]</group>
         <key>loop_in</key>
@@ -514,6 +598,15 @@
         <key>loop_double</key>
         <status>0x94</status>
         <midino>0x35</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>beatloop_activate</key>
+        <status>0x94</status>
+        <midino>0x40</midino>
         <options>
           <normal/>
         </options>
