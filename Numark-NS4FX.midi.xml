@@ -793,33 +793,6 @@
         </options>
       </control>
       <control>
-        <group>[Channel2]</group>
-        <key>beatloop_activate</key>
-        <status>0x85</status>
-        <midino>0x40</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
-        <group>[Channel3]</group>
-        <key>beatloop_activate</key>
-        <status>0x86</status>
-        <midino>0x40</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
-        <group>[Channel4]</group>
-        <key>beatloop_activate</key>
-        <status>0x87</status>
-        <midino>0x40</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
         <group>[Channel1]</group>
         <key>beatloop_activate</key>
         <status>0x94</status>
@@ -859,6 +832,33 @@
         <group>[Channel1]</group>
         <key>reloop_toggle</key>
         <status>0x94</status>
+        <midino>0x41</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>reloop_toggle</key>
+        <status>0x95</status>
+        <midino>0x41</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>reloop_toggle</key>
+        <status>0x96</status>
+        <midino>0x41</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>reloop_toggle</key>
+        <status>0x97</status>
         <midino>0x41</midino>
         <options>
           <normal/>
