@@ -125,7 +125,115 @@
       </control>
       <!-- Nav Encoder -->
       <!-- Crossfader Side Assignment -->
-      <!-- Faders -->
+      <!-- Player 1 Knobs -->
+      <control>
+        <group>[Channel1]</group>
+        <key>pregain</key>
+        <status>0xB0</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter3</key>
+        <description>Adjust High EQ</description>
+        <status>0xB2</status>
+        <midino>0x17</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter2</key>
+        <description>Adjust Mid EQ</description>
+        <status>0xB2</status>
+        <midino>0x18</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter1</key>
+        <description>Adjust Low EQ</description>
+        <status>0xB2</status>
+        <midino>0x19</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[QuickEffectRack1_[Channel1]]</group>
+        <key>super1</key>
+        <status>0xB2</status>
+        <midino>0x1A</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <!-- Player 2 Knobs -->
+      <control>
+        <group>[Channel1]</group>
+        <key>pregain</key>
+        <status>0xB0</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter3</key>
+        <description>Adjust High EQ</description>
+        <status>0xB2</status>
+        <midino>0x17</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter2</key>
+        <description>Adjust Mid EQ</description>
+        <status>0xB2</status>
+        <midino>0x18</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[EqualizerRack1_[Channel1]_Effect1]</group>
+        <key>parameter1</key>
+        <description>Adjust Low EQ</description>
+        <status>0xB2</status>
+        <midino>0x19</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <control>
+        <group>[QuickEffectRack1_[Channel1]]</group>
+        <key>super1</key>
+        <status>0xB2</status>
+        <midino>0x1A</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <!-- Player 2 Knobs -->
+      <control>
+        <group>[Channel2]</group>
+        <key>pregain</key>
+        <status>0xB1</status>
+        <midino>0x16</midino>
+        <options>
+          <soft-takeover/>
+        </options>
+      </control>
+      <!-- Crossfader -->
       <control>
         <group>[Master]</group>
         <key>crossfader</key>
@@ -152,8 +260,6 @@
         <midino>0x0D</midino>
         <options>
           <soft-takeover/>
-        </options>
-      </control>
         </options>
       </control>
     </controls>
