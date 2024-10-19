@@ -143,6 +143,7 @@ NumarkNS4FX.init = function () {
 
 NumarkNS4FX.HotcueBank = function (options) {
     var bank = this;
+    var deck = options.deck;
     this.active = false;
     this.number = options.number;
 
@@ -151,18 +152,19 @@ NumarkNS4FX.HotcueBank = function (options) {
         on: 0x7F,
         off: 0x01,
         type: components.Button.prototype.types.toggle,
-        outGetValue: function () {
-            return this.inGetValue();
-        },
-        outSetValue: function (value) {
-            return this.inSetValue(value);
-        },
         inGetValue: function () {
-            return bank.active;
+            return deck.hotcueBanks.activeNumber == bank.number;
         },
         inSetValue: function (value) {
+            deck.hotcueBanks.activeNumber = bank.number;
+            deck.hotcueBanks.trigger();
+        },
+        trigger: function () {
+            var value = this.inGetValue();
+            if (bank.active == value) {
+                return;
+            }
             bank.active = value;
-            console.warn("inSetValue", value);
             this.send(this.outValueScale(value));
         },
     });
@@ -321,10 +323,17 @@ NumarkNS4FX.Deck = function (number) {
     ];
 
     // Array indexing is based on 1 because it makes more sense in the XML
-    this.hotcueBanks = new components.ComponentContainer();
+    this.hotcueBanks = new components.ComponentContainer({
+        trigger: function () {
+            this.forEachComponent(function (component) {
+                component.trigger();
+            });
+        },
+    });
     for (var i = 0; i < hotcueSwitchOffsets.length; i++) {
         this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
-            number: i+1,
+            deck: deck,
+            number: i + 1,
             switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
             hotcues: [],
         })
