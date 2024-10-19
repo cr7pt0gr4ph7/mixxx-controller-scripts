@@ -180,25 +180,39 @@ NumarkNS4FX.Deck = function (number) {
 
     this.playButton = new components.PlayButton({
         midi: [0x90 + channel, 0x00],
+        off: 0x01,
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 4,
     });
 
     this.cueButton = new components.CueButton({
         midi: [0x90 + channel, 0x01],
+        off: 0x01,
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 4,
         reverseRollOnShift: NumarkNS4FX.cueReverseRoll,
     });
 
     this.syncButton = new components.SyncButton({
         midi: [0x90 + channel, 0x02],
+        off: 0x01,
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 1
     });
 
     this.pflButton = new components.Button({
         midi: [0x90 + channel, 0x1B],
         key: "pfl",
+        off: 0x01,
     });
 
     this.rateFader = new components.Pot({
         key: "rate",
         invert: true,
+        type: components.Button.prototype.types.toggle,
     });
 
     this.loopButton = new components.Button({
