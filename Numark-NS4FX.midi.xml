@@ -388,10 +388,10 @@
           <soft-takeover/>
         </options>
       </control>
-      <!-- Player 1-4 Rate Fader -->
+      <!-- Player 1-4 Rate Fader (MSB) -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].pitch.input</key>
+        <key>NumarkNS4FX.Decks[1].pitch.inputMSB</key>
         <status>0xB0</status>
         <midino>0x09</midino>
         <options>
@@ -400,7 +400,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].pitch.input</key>
+        <key>NumarkNS4FX.Decks[2].pitch.inputMSB</key>
         <status>0xB1</status>
         <midino>0x09</midino>
         <options>
@@ -409,7 +409,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].pitch.input</key>
+        <key>NumarkNS4FX.Decks[3].pitch.inputMSB</key>
         <status>0xB2</status>
         <midino>0x09</midino>
         <options>
@@ -418,7 +418,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].pitch.input</key>
+        <key>NumarkNS4FX.Decks[4].pitch.inputMSB</key>
         <status>0xB3</status>
         <midino>0x09</midino>
         <options>
@@ -966,6 +966,43 @@
         <key>NumarkNS4FX.Decks[4].orientationSwitch.input</key>
         <status>0xB3</status>
         <midino>0x1E</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <!-- Player 1-4 Rate Fader (LSB) -->
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].pitch.inputLSB</key>
+        <status>0xB0</status>
+        <midino>0x29</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[2].pitch.inputLSB</key>
+        <status>0xB1</status>
+        <midino>0x29</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[3].pitch.inputLSB</key>
+        <status>0xB2</status>
+        <midino>0x29</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[4].pitch.inputLSB</key>
+        <status>0xB3</status>
+        <midino>0x29</midino>
         <options>
           <script-binding/>
         </options>
