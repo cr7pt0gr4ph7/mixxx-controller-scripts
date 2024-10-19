@@ -318,42 +318,38 @@
       <!-- Player 1-4 Rate Fader -->
       <control>
         <group>[Channel1]</group>
-        <key>rate</key>
+        <key>NumarkNS4FX.Decks[1].rateFader.input</key>
         <status>0xB0</status>
         <midino>0x09</midino>
         <options>
-          <invert/>
-          <soft-takeover/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>rate</key>
+        <key>NumarkNS4FX.Decks[2].rateFader.input</key>
         <status>0xB1</status>
         <midino>0x09</midino>
         <options>
-          <invert/>
-          <soft-takeover/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>rate</key>
+        <key>NumarkNS4FX.Decks[3].rateFader.input</key>
         <status>0xB2</status>
         <midino>0x09</midino>
         <options>
-          <invert/>
-          <soft-takeover/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>rate</key>
+        <key>NumarkNS4FX.Decks[4].rateFader.input</key>
         <status>0xB3</status>
         <midino>0x09</midino>
         <options>
-          <invert/>
-          <soft-takeover/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Pitch Bend Buttons -->

@@ -75,6 +75,11 @@ NumarkNS4FX.Deck = function (number) {
         key: "pfl",
     });
 
+    this.rateFader = new components.Pot({
+        key: "rate",
+        invert: true,
+    });
+
     this.loopButton = new components.Button({
         midi: [0x94 + channel, 0x40],
         inKey: "beatloop_activate",
