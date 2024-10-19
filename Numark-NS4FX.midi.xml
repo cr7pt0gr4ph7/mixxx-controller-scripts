@@ -1318,146 +1318,146 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[1].loopInButton.input</key>
         <status>0x84</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[2].loopInButton.input</key>
         <status>0x85</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[3].loopInButton.input</key>
         <status>0x86</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[4].loopInButton.input</key>
         <status>0x87</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[1].loopInButton.input</key>
         <status>0x94</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[2].loopInButton.input</key>
         <status>0x95</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[3].loopInButton.input</key>
         <status>0x96</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_in</key>
+        <key>NumarkNS4FX.Decks[4].loopInButton.input</key>
         <status>0x97</status>
         <midino>0x36</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[1].loopOutButton.input</key>
         <status>0x84</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[2].loopOutButton.input</key>
         <status>0x85</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[3].loopOutButton.input</key>
         <status>0x86</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[4].loopOutButton.input</key>
         <status>0x87</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[1].loopOutButton.input</key>
         <status>0x94</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[2].loopOutButton.input</key>
         <status>0x95</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[3].loopOutButton.input</key>
         <status>0x96</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>loop_out</key>
+        <key>NumarkNS4FX.Decks[4].loopOutButton.input</key>
         <status>0x97</status>
         <midino>0x37</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>

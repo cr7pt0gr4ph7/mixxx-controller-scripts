@@ -30,6 +30,38 @@ components.Component.prototype.send = function (value) {
     }
 };
 
+NumarkNS4FX.ShortOrLongPressButton = function (options) {
+    components.Button.call(this, options);
+};
+
+NumarkNS4FX.ShortOrLongPressButton.prototype = new components.Button({
+    shortPress: function (_channel, _control, _value, _status, _group) {
+    },
+    longPress: function (_channel, _control, _value, _status, _group) {
+    },
+    input: function (channel, control, value, status, group) {
+        if (this.isPress(channel, control, value, status)) {
+            // Don't do anything yet, wait for either the long press
+            // timer to expire or for the button to be released.
+            this.isLongPressed = false;
+            this.longPressTimer = engine.beginTimer(this.longPressTimeout, () => {
+                this.isLongPressed = true;
+                this.longPressTimer = 0;
+                this.longPress(channel, control, value, status, group);
+            }, true);
+        } else {
+            if (!this.isLongPressed) {
+                this.shortPress(channel, control, value, status, group);
+            }
+            if (this.longPressTimer !== 0) {
+                engine.stopTimer(this.longPressTimer);
+                this.longPressTimer = 0;
+            }
+            this.isLongPressed = false;
+        }
+    },
+});
+
 NumarkNS4FX.timeMs = function (_deck, position, duration) {
     return Math.round(duration * position * 1000);
 };
@@ -314,31 +346,53 @@ NumarkNS4FX.Deck = function (number) {
         shiftOffset: 1,
     });
 
+    this.loopHalveButton = new components.Button({
+        inKey: "loop_halve",
+    });
+
+    this.loopDoubleButton = new components.Button({
+        inKey: "loop_double",
+    });
+
     // The "Loop x 1/2" button doubles as the "Loop In" button using
     // Shift, so we also use it to indicate the loop anchor mode.
-    this.loopHalveButton = new components.Button({
-        midi: [0x94 + channel, 0x34, 0x94 + channel, 0x34],
-        inKey: "loop_halve",
+    this.loopInButton = new NumarkNS4FX.ShortOrLongPressButton({
+        midi: [0x94 + channel, 0x36],
+        inKey: "loop_in",
         outKey: "loop_anchor",
         sendShifted: true,
         shiftControl: true,
-        shiftOffset: 2,
+        shiftOffset: -2,
         outValueScale: function (value) {
             return value == 0 ? 127 : 0;
+        },
+        shortPress: function (_channel, _control, _value, _status, _group) {
+            this.inSetValue(1);
+            this.inSetValue(0);
+        },
+        longPress: function (_channel, _control, _value, _status, _group) {
+            this.outSetValue(0);
         },
     });
 
     // The "Loop x 2" button doubles as the "Loop Out" button using
     // Shift, so we also use it to indicate the loop anchor mode.
-    this.loopDoubleButton = new components.Button({
-        midi: [0x94 + channel, 0x35],
-        inKey: "loop_double",
+    this.loopOutButton = new NumarkNS4FX.ShortOrLongPressButton({
+        midi: [0x94 + channel, 0x37],
+        inKey: "loop_out",
         outKey: "loop_anchor",
         sendShifted: true,
         shiftControl: true,
-        shiftOffset: 2,
+        shiftOffset: -2,
         outValueScale: function (value) {
             return value == 1 ? 127 : 0;
+        },
+        shortPress: function (_channel, _control, _value, _status, _group) {
+            this.inSetValue(1);
+            this.inSetValue(0);
+        },
+        longPress: function (_channel, _control, _value, _status, _group) {
+            this.outSetValue(1);
         },
     });
 
@@ -418,6 +472,7 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
         if (group == '[Channel1]' && NumarkNS4FX.Decks[1].active) {
             midi.sendShortMsg(0xB0, 0x1F, level);
         }
+
         else if (group == '[Channel3]' && NumarkNS4FX.Decks[3].active) {
             midi.sendShortMsg(0xB0, 0x1F, level);
         }
