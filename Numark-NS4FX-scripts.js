@@ -117,7 +117,7 @@ NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
 };
 
 NumarkNS4FX.init = function () {
-    NumarkNS4FX.Decks = [];
+    NumarkNS4FX.Decks = new components.ComponentContainer();;
     for (var i = 1; i <= 4; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
@@ -162,7 +162,6 @@ NumarkNS4FX.Deck = function (number) {
 
     this.setActive = function (active) {
         this.active = active;
-        console.warn("setActive", this.group, active);
 
         if (!active) {
             // trigger soft takeover on the pitch control
@@ -494,6 +493,35 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
             level = 81;
         }
         midi.sendShortMsg(0xB1, 0x1F, level);
+    }
+};
+
+// Track the state of the shift keys
+NumarkNS4FX.shift = false;
+NumarkNS4FX.shiftLeft = false;
+NumarkNS4FX.shiftRight = false;
+NumarkNS4FX.shiftLeftToggle = function (_channel, _control, value, _status, _group) {
+    NumarkNS4FX.shiftLeft = value == 0x7F;
+    NumarkNS4FX.updateShiftState();
+};
+NumarkNS4FX.shiftRightToggle = function (_channel, _control, value, _status, _group) {
+    NumarkNS4FX.shiftRight = value == 0x7F;
+    NumarkNS4FX.updateShiftState();
+};
+NumarkNS4FX.updateShiftState = function () {
+    var lastShift = NumarkNS4FX.shift;
+    NumarkNS4FX.shift = NumarkNS4FX.shiftLeft || NumarkNS4FX.shiftRight;
+    if (lastShift == NumarkNS4FX.shift) {
+        return;
+    }
+
+    if (NumarkNS4FX.shift) {
+        NumarkNS4FX.Decks.shift();
+        NumarkNS4FX.browse.shift();
+    }
+    else {
+        NumarkNS4FX.Decks.unshift();
+        NumarkNS4FX.browse.unshift();
     }
 };
 

@@ -989,6 +989,47 @@
           <script-binding/>
         </options>
       </control>
+      <!-- Player 1/3 & 2/4 Shift Buttons -->
+      <control>
+        <group>[Shift]</group>
+        <key>NumarkNS4FX.shiftLeftToggle</key>
+        <description>The shift key for deck 1 and 3.</description>
+        <status>0x80</status>
+        <midino>0x20</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Shift]</group>
+        <key>NumarkNS4FX.shiftRightToggle</key>
+        <description>The shift key for deck 2 and 4.</description>
+        <status>0x81</status>
+        <midino>0x20</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Shift]</group>
+        <key>NumarkNS4FX.shiftLeftToggle</key>
+        <description>The shift key for deck 1 and 3.</description>
+        <status>0x90</status>
+        <midino>0x20</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Shift]</group>
+        <key>NumarkNS4FX.shiftRightToggle</key>
+        <description>The shift key for deck 2 and 4.</description>
+        <status>0x91</status>
+        <midino>0x20</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
       <!-- Player 1-4 Rate Fader (LSB) -->
       <control>
         <group>[Channel1]</group>
