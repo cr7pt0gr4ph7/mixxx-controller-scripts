@@ -254,6 +254,57 @@ NumarkNS4FX.Deck = function (number) {
         type: components.Button.prototype.types.toggle,
     });
 
+    var pitch_or_keylock = function (channel, control, value, status, group) {
+        if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
+            // Toggle keylock, both keys are pressed
+            script.toggleControl(this.group, "keylock");
+        }
+        else {
+            components.Button.prototype.input.call(this, channel, control, value, status, group);
+        }
+    };
+
+    this.pitchBendUpButton = new components.Button({
+        inKey: 'rate_temp_up',
+        input: pitch_or_keylock,
+    });
+
+    this.pitchBendDownButton = new components.Button({
+        inKey: 'rate_temp_down',
+        input: pitch_or_keylock,
+    });
+
+    this.pitchBendUpButton.other = this.pitchBendDownButton;
+    this.pitchBendDownButton.other = this.pitchBendUpButton;
+
+    const key_up_or_down = function (channel, control, value, status, group) {
+        this.is_pressed = this.isPress(channel, control, value, status);
+        if (this.is_pressed) {
+            if (this.other.is_pressed) {
+                // reset if both buttons are pressed
+                engine.setValue(deck.currentDeck, "pitch_adjust", 0.0);
+            }
+            else {
+                this.inSetValue(1.0);
+            }
+        }
+    };
+
+    this.keyUpButton = new components.Button({
+        inKey: 'pitch_up',
+        direction: 1,
+        input: key_up_or_down,
+    });
+
+    this.keyDownButton = new components.Button({
+        inKey: 'pitch_down',
+        direction: -1,
+        input: key_up_or_down,
+    });
+
+    this.keyUpButton.other = this.keyDownButton;
+    this.keyDownButton.other = this.keyUpButton;
+
     this.loopButton = new components.Button({
         midi: [0x94 + channel, 0x40],
         inKey: "beatloop_activate",

@@ -447,146 +447,146 @@
       <!-- Player 1-4 Pitch Bend Buttons -->
       <control>
         <group>[Channel1]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x80</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x81</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x82</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x83</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x90</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x91</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x92</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>rate_temp_up</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendUpButton.input</key>
         <status>0x93</status>
         <midino>0x0B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x80</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x81</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x82</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x83</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x90</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x91</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x92</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>rate_temp_down</key>
+        <key>NumarkNS4FX.Decks[1].pitchBendDownButton.input</key>
         <status>0x93</status>
         <midino>0x0C</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <!-- Headphone Gain & Cue/Main Mix -->
@@ -1022,6 +1022,151 @@
         <key>NumarkNS4FX.Decks[4].pitch.inputLSB</key>
         <status>0xB3</status>
         <midino>0x29</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <!-- Player 1-4 Key Adjust Buttons (Pitch Bend Buttons + Shift) -->
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x80</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x81</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x82</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x83</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x90</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x91</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x92</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[1].keyUpButton.input</key>
+        <status>0x93</status>
+        <midino>0x2B</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x80</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x81</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x82</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x83</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x90</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x91</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x92</status>
+        <midino>0x2C</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[1].keyDownButton.input</key>
+        <status>0x93</status>
+        <midino>0x2C</midino>
         <options>
           <script-binding/>
         </options>
