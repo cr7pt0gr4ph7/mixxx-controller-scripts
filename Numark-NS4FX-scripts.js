@@ -3,6 +3,11 @@ var NumarkNS4FX = {};
 // Enables the ability to do a reverse roll while shift-pressing the cue button
 NumarkNS4FX.cueReverseRoll = true;
 
+//
+// CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
+//
+NumarkNS4FX.ControllerStatusSysex = [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7];
+
 components.Component.prototype.send = function (value) {
     // This Override is supposed to make integration automatic assignment of elements easier.
     // Right now it just allows specifying the input and output bytes (even though the input bytes dont do anything right now.)
@@ -31,6 +36,9 @@ NumarkNS4FX.init = function () {
         // Array indexing is based on 1 because it makes more sense in the XML
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
     }
+
+    // Query controller for component status
+    midi.sendSysexMsg(NumarkNS4FX.ControllerStatusSysex, NumarkNS4FX.ControllerStatusSysex.length);
 };
 
 NumarkNS4FX.Deck = function (number) {
