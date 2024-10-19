@@ -141,12 +141,45 @@ NumarkNS4FX.init = function () {
     engine.makeUnbufferedConnection("[Main]", "vu_meter_right", NumarkNS4FX.vuCallback);
 };
 
+NumarkNS4FX.HotcueBank = function (options) {
+    var bank = this;
+    this.active = false;
+    this.number = options.number;
+
+    this.switchButton = new components.Button({
+        midi: options.switchButtonMidi,
+        on: 0x7F,
+        off: 0x01,
+        type: components.Button.prototype.types.toggle,
+        outGetValue: function () {
+            return this.inGetValue();
+        },
+        outSetValue: function (value) {
+            return this.inSetValue(value);
+        },
+        inGetValue: function () {
+            return bank.active;
+        },
+        inSetValue: function (value) {
+            bank.active = value;
+            console.warn("inSetValue", value);
+            this.send(this.outValueScale(value));
+        },
+    });
+
+    components.ComponentContainer.call(this, {});
+};
+
+NumarkNS4FX.HotcueBank.prototype = new components.ComponentContainer();
+
 NumarkNS4FX.Deck = function (number) {
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
     var deck = this;
     var channel = number - 1;
     components.Deck.call(this, number);
+    this.number = number;
+    this.channel = channel;
     this.group = "[Channel" + number + "]";
     this.active = (number == 1 || number == 2);
 
@@ -278,6 +311,24 @@ NumarkNS4FX.Deck = function (number) {
             NumarkNS4FX.pflToggle(value, group, control);
         },
     });
+
+    // For some strange reason, there is no particular order
+    // to the MIDI indices of the first row of pad buttons
+    // as well as their shifted versions.
+    var hotcueSwitchOffsets = [
+        0x00, 0x0D, 0x07, 0x0B,
+        0x02, 0x06, 0x0E, 0x0F
+    ];
+
+    // Array indexing is based on 1 because it makes more sense in the XML
+    this.hotcueBanks = new components.ComponentContainer();
+    for (var i = 0; i < hotcueSwitchOffsets.length; i++) {
+        this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+            number: i+1,
+            switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
+            hotcues: [],
+        })
+    }
 
     this.pitch = new components.Pot({
         key: "rate",
