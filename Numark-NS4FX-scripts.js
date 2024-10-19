@@ -30,6 +30,60 @@ components.Component.prototype.send = function (value) {
     }
 };
 
+NumarkNS4FX.timeMs = function (_deck, position, duration) {
+    return Math.round(duration * position * 1000);
+};
+
+NumarkNS4FX.encodeNumToArray = function (number) {
+    var number_array = [
+        (number >> 28) & 0x0F,
+        (number >> 24) & 0x0F,
+        (number >> 20) & 0x0F,
+        (number >> 16) & 0x0F,
+        (number >> 12) & 0x0F,
+        (number >> 8) & 0x0F,
+        (number >> 4) & 0x0F,
+        number & 0x0F,
+    ];
+
+    if (number < 0) number_array[0] = 0x07;
+    else number_array[0] = 0x08;
+
+    return number_array;
+};
+
+NumarkNS4FX.sendScreenDurationMidi = function (deck, duration) {
+    if (duration < 1) {
+        duration = 1;
+    }
+    durationArray = NumarkNS4FX.encodeNumToArray(duration - 1);
+
+    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x03];
+    var bytePostfix = [0xF7];
+    var byteArray = bytePrefix.concat(durationArray, bytePostfix);
+    midi.sendSysexMsg(byteArray, byteArray.length);
+};
+
+NumarkNS4FX.sendScreenTimeMidi = function (deck, time) {
+    var timeArray = NumarkNS4FX.encodeNumToArray(time);
+
+    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x04];
+    var bytePostfix = [0xF7];
+    var byteArray = bytePrefix.concat(timeArray, bytePostfix);
+    midi.sendSysexMsg(byteArray, byteArray.length);
+};
+
+NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
+    bpmArray = NumarkNS4FX.encodeNumToArray(bpm);
+    bpmArray.shift();
+    bpmArray.shift();
+
+    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x01];
+    var bytePostfix = [0xF7];
+    var byteArray = bytePrefix.concat(bpmArray, bytePostfix);
+    midi.sendSysexMsg(byteArray, byteArray.length);
+};
+
 NumarkNS4FX.init = function () {
     NumarkNS4FX.Decks = [];
     for (var i = 1; i <= 4; i++) {
@@ -44,9 +98,68 @@ NumarkNS4FX.init = function () {
 NumarkNS4FX.Deck = function (number) {
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
+    var deck = this;
     var channel = number - 1;
     components.Deck.call(this, number);
     this.group = "[Channel" + number + "]";
+
+    this.bpm = new components.Component({
+        outKey: "bpm",
+        output: function (value, group, control) {
+            // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
+            // NNN for 200 <= BPM <= 250 (display value caps out at 250)
+            NumarkNS4FX.sendScreenBpmMidi(number, Math.round(value * 100));
+        },
+    });
+
+    this.duration = new components.Component({
+        outKey: "duration",
+        output: function (duration, group, control) {
+            // Update duration
+            var durationMs = NumarkNS4FX.timeMs(number, 1.0, duration);
+            NumarkNS4FX.sendScreenDurationMidi(number, durationMs);
+
+            // When the duration changes, we need to update the play position
+            deck.position.trigger();
+        },
+    });
+
+    this.position = new components.Component({
+        outKey: "playposition",
+        output: function (playposition, group, control) {
+            // The controller appears to expect a value in the range of 0-51
+            // representing the position of the track. Here we send a message to the
+            // controller to update the position display with our current position.
+            var pos = Math.round(playposition * 52);
+            if (pos < 0) {
+                pos = 0;
+            }
+            midi.sendShortMsg(0xB0 + channel, 0x3F, pos);
+
+            // Get the current duration
+            duration = deck.duration.outGetValue();
+
+            // Update the time display
+            var timeMs = NumarkNS4FX.timeMs(number, playposition, duration);
+            NumarkNS4FX.sendScreenTimeMidi(number, timeMs);
+
+            // Update the spinner (range 64-115, 52 values)
+            //
+            // the visual spinner in the Mixxx interface takes 1.8 seconds to loop
+            // (60 seconds/min divided by 33 1/3 revolutions per min)
+            var period = 60 / (33 + 1 / 3);
+            var midiResolution = 52; // the controller expects a value range of 64-115
+            var timeElapsed = duration * playposition;
+            var spinner = Math.round(timeElapsed % period * (midiResolution / period));
+            if (spinner < 0) {
+                spinner += 115;
+            } else {
+                spinner += 64;
+            }
+
+            midi.sendShortMsg(0xB0 + channel, 0x06, spinner);
+        },
+    });
 
     // Mixxx maps the crossfader assignment switch ("orientation" COs)
     // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
