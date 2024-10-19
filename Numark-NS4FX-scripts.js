@@ -93,6 +93,18 @@ NumarkNS4FX.init = function () {
 
     // Query controller for component status
     midi.sendSysexMsg(NumarkNS4FX.ControllerStatusSysex, NumarkNS4FX.ControllerStatusSysex.length);
+
+    // Zero vu meters
+    midi.sendShortMsg(0xBF, 0x44, 0);
+    midi.sendShortMsg(0xBF, 0x45, 0);
+
+    // Setup vumeter tracking
+    engine.makeUnbufferedConnection("[Channel1]", "vu_meter", NumarkNS4FX.vuCallback);
+    engine.makeUnbufferedConnection("[Channel2]", "vu_meter", NumarkNS4FX.vuCallback);
+    engine.makeUnbufferedConnection("[Channel3]", "vu_meter", NumarkNS4FX.vuCallback);
+    engine.makeUnbufferedConnection("[Channel4]", "vu_meter", NumarkNS4FX.vuCallback);
+    engine.makeUnbufferedConnection("[Main]", "vu_meter_left", NumarkNS4FX.vuCallback);
+    engine.makeUnbufferedConnection("[Main]", "vu_meter_right", NumarkNS4FX.vuCallback);
 };
 
 NumarkNS4FX.Deck = function (number) {
@@ -102,6 +114,27 @@ NumarkNS4FX.Deck = function (number) {
     var channel = number - 1;
     components.Deck.call(this, number);
     this.group = "[Channel" + number + "]";
+    this.active = (number == 1 || number == 2);
+
+    this.activeSwitch = new components.Button({
+        input: function (channel, control, value, status, group) {
+            if (value === 0) {
+                deck.setActive(false);
+            } else if (value === 127) {
+                deck.setActive(true);
+            }
+        },
+    });
+
+    this.setActive = function (active) {
+        this.active = active;
+        console.warn("setActive", this.group, active);
+
+        if (!active) {
+            // trigger soft takeover on the pitch control
+            this.pitch.disconnect();
+        }
+    };
 
     this.bpm = new components.Component({
         outKey: "bpm",
@@ -207,9 +240,13 @@ NumarkNS4FX.Deck = function (number) {
         midi: [0x90 + channel, 0x1B],
         key: "pfl",
         off: 0x01,
+        output: function (value, group, control) {
+            components.Button.prototype.output.call(this, value, group, control);
+            NumarkNS4FX.pflToggle(value, group, control);
+        },
     });
 
-    this.rateFader = new components.Pot({
+    this.pitch = new components.Pot({
         key: "rate",
         invert: true,
         type: components.Button.prototype.types.toggle,
@@ -263,6 +300,53 @@ NumarkNS4FX.Deck = function (number) {
 };
 
 NumarkNS4FX.Deck.prototype = new components.Deck();
+
+// Zero vu meters when toggling PFL
+NumarkNS4FX.pflToggle = function (_value, _group, _control) {
+    midi.sendShortMsg(0xB0, 0x1F, 0);
+    midi.sendShortMsg(0xB1, 0x1F, 0);
+};
+
+NumarkNS4FX.vuCallback = function (value, group, control) {
+    // The top LED lights up at 81
+    var level = value * 80;
+
+    // If any channel PFL is active, show channel levels
+    // TODO: Check whether a different mapping would make more sense
+    if (engine.getValue('[Channel1]', 'pfl')
+        || engine.getValue('[Channel2]', 'pfl')
+        || engine.getValue('[Channel3]', 'pfl')
+        || engine.getValue('[Channel4]', 'pfl')) {
+        if (engine.getValue(group, "peak_indicator")) {
+            level = 81;
+        }
+
+        if (group == '[Channel1]' && NumarkNS4FX.Decks[1].active) {
+            midi.sendShortMsg(0xB0, 0x1F, level);
+        }
+        else if (group == '[Channel3]' && NumarkNS4FX.Decks[3].active) {
+            midi.sendShortMsg(0xB0, 0x1F, level);
+        }
+        else if (group == '[Channel2]' && NumarkNS4FX.Decks[2].active) {
+            midi.sendShortMsg(0xB1, 0x1F, level);
+        }
+        else if (group == '[Channel4]' && NumarkNS4FX.Decks[4].active) {
+            midi.sendShortMsg(0xB1, 0x1F, level);
+        }
+    }
+    else if (group == '[Main]' && control == 'vu_meter_left') {
+        if (engine.getValue(group, "peak_indicator_left")) {
+            level = 81;
+        }
+        midi.sendShortMsg(0xB0, 0x1F, level);
+    }
+    else if (group == '[Main]' && control == 'vu_meter_right') {
+        if (engine.getValue(group, "peak_indicator_right")) {
+            level = 81;
+        }
+        midi.sendShortMsg(0xB1, 0x1F, level);
+    }
+};
 
 NumarkNS4FX.shutdown = function () {
     for (var i = 1; i <= 4; i++) {
