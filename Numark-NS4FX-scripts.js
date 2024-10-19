@@ -258,6 +258,9 @@ NumarkNS4FX.Deck = function (number) {
         midi: [0x94 + channel, 0x40],
         inKey: "beatloop_activate",
         outKey: "loop_enabled",
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 1,
     });
 
     // The "Loop x 1/2" button doubles as the "Loop In" button using
@@ -266,6 +269,9 @@ NumarkNS4FX.Deck = function (number) {
         midi: [0x94 + channel, 0x34, 0x94 + channel, 0x34],
         inKey: "loop_halve",
         outKey: "loop_anchor",
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 2,
         outValueScale: function (value) {
             return value == 0 ? 127 : 0;
         },
@@ -277,6 +283,9 @@ NumarkNS4FX.Deck = function (number) {
         midi: [0x94 + channel, 0x35],
         inKey: "loop_double",
         outKey: "loop_anchor",
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 2,
         outValueScale: function (value) {
             return value == 1 ? 127 : 0;
         },
