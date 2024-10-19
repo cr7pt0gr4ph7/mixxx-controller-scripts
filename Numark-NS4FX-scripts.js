@@ -91,6 +91,8 @@ NumarkNS4FX.init = function () {
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
     }
 
+    NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
+
     // Query controller for component status
     midi.sendSysexMsg(NumarkNS4FX.ControllerStatusSysex, NumarkNS4FX.ControllerStatusSysex.length);
 
@@ -300,6 +302,38 @@ NumarkNS4FX.Deck = function (number) {
 };
 
 NumarkNS4FX.Deck.prototype = new components.Deck();
+
+NumarkNS4FX.BrowseKnob = function () {
+    this.knob = new components.Encoder({
+        group: '[Library]',
+        input: function (_channel, _control, value, _status, _group) {
+            if (value === 1) {
+                engine.setParameter(this.group, this.inKey + 'Down', 1);
+            } else if (value === 127) {
+                engine.setParameter(this.group, this.inKey + 'Up', 1);
+            }
+        },
+        unshift: function () {
+            this.inKey = 'Move';
+        },
+        shift: function () {
+            this.inKey = 'Scroll';
+        },
+    });
+
+    this.button = new components.Button({
+        group: '[Library]',
+        inKey: 'GoToItem',
+        unshift: function () {
+            this.inKey = 'GoToItem';
+        },
+        shift: function () {
+            this.inKey = 'MoveFocusForward';
+        },
+    });
+};
+
+NumarkNS4FX.BrowseKnob.prototype = new components.ComponentContainer();
 
 // Zero vu meters when toggling PFL
 NumarkNS4FX.pflToggle = function (_value, _group, _control) {

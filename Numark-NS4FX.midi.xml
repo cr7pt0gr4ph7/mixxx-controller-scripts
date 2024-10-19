@@ -13,6 +13,25 @@
       <file filename="Numark-NS4FX-scripts.js" functionprefix="NumarkNS4FX"/>
     </scriptfiles>
     <controls>
+      <!-- Navigation Encoder -->
+      <control>
+        <group>[Library]</group>
+        <key>NumarkNS4FX.browse.knob.input</key>
+        <status>0xBF</status>
+        <midino>0x00</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>NumarkNS4FX.browse.button.input</key>
+        <status>0x9F</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
       <!-- Player 1-4 Play -->
       <control>
         <group>[Channel1]</group>
