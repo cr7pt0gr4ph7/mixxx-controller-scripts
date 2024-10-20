@@ -1,5 +1,13 @@
 var NumarkNS4FX = {};
 
+// Enable/disable updating the jog wheel (useful
+// for preventing MIDI "noise" when debugging)
+NumarkNS4FX.enableWheelDisplay = false;
+
+// Enable/disable updating the vumeters (useful
+// for preventing MIDI "noise" when debugging)
+NumarkNS4FX.enableVuMeter = false
+
 // Enables the ability to do a reverse roll while shift-pressing the cue button
 NumarkNS4FX.cueReverseRoll = true;
 
@@ -121,6 +129,7 @@ NumarkNS4FX.init = function () {
     for (var i = 1; i <= 4; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
+        NumarkNS4FX.Decks[i].startup();
     }
 
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
@@ -133,19 +142,35 @@ NumarkNS4FX.init = function () {
     midi.sendShortMsg(0xBF, 0x45, 0);
 
     // Setup vumeter tracking
-    engine.makeUnbufferedConnection("[Channel1]", "vu_meter", NumarkNS4FX.vuCallback);
-    engine.makeUnbufferedConnection("[Channel2]", "vu_meter", NumarkNS4FX.vuCallback);
-    engine.makeUnbufferedConnection("[Channel3]", "vu_meter", NumarkNS4FX.vuCallback);
-    engine.makeUnbufferedConnection("[Channel4]", "vu_meter", NumarkNS4FX.vuCallback);
-    engine.makeUnbufferedConnection("[Main]", "vu_meter_left", NumarkNS4FX.vuCallback);
-    engine.makeUnbufferedConnection("[Main]", "vu_meter_right", NumarkNS4FX.vuCallback);
+    if (NumarkNS4FX.enableVuMeter) {
+        engine.makeUnbufferedConnection("[Channel1]", "vu_meter", NumarkNS4FX.vuCallback);
+        engine.makeUnbufferedConnection("[Channel2]", "vu_meter", NumarkNS4FX.vuCallback);
+        engine.makeUnbufferedConnection("[Channel3]", "vu_meter", NumarkNS4FX.vuCallback);
+        engine.makeUnbufferedConnection("[Channel4]", "vu_meter", NumarkNS4FX.vuCallback);
+        engine.makeUnbufferedConnection("[Main]", "vu_meter_left", NumarkNS4FX.vuCallback);
+        engine.makeUnbufferedConnection("[Main]", "vu_meter_right", NumarkNS4FX.vuCallback);
+    }
 };
+
+NumarkNS4FX.HotcueButton = function (options) {
+    components.HotcueButton.call(this, options);
+};
+
+NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.HotcueButton.prototype), {
+    enabled: false,
+    output: function (value) {
+        if (this.enabled) {
+            components.HotcueButton.prototype.output.call(this, value);
+        }
+    },
+});
 
 NumarkNS4FX.HotcueBank = function (options) {
     var bank = this;
     var deck = options.deck;
     this.active = false;
     this.number = options.number;
+    this.hotcues = new components.ComponentContainer();
 
     this.switchButton = new components.Button({
         midi: options.switchButtonMidi,
@@ -156,18 +181,29 @@ NumarkNS4FX.HotcueBank = function (options) {
             return deck.hotcueBanks.activeNumber == bank.number;
         },
         inSetValue: function (value) {
-            deck.hotcueBanks.activeNumber = bank.number;
-            deck.hotcueBanks.trigger();
+            deck.hotcueBanks.setActive(bank.number);
         },
         trigger: function () {
             var value = this.inGetValue();
-            if (bank.active == value) {
-                return;
-            }
-            bank.active = value;
             this.send(this.outValueScale(value));
         },
     });
+
+    this.setActive = function (value) {
+        if (bank.active == value) {
+            return;
+        }
+        bank.active = value;
+        bank.hotcues.forEachComponent(function (component) {
+            component.enabled = value;
+        });
+    };
+
+    this.trigger = function () {
+        this.forEachComponent(function (component) {
+            component.trigger();
+        }, true);
+    };
 
     components.ComponentContainer.call(this, {});
 };
@@ -207,6 +243,10 @@ NumarkNS4FX.Deck = function (number) {
     this.bpm = new components.Component({
         outKey: "bpm",
         output: function (value, group, control) {
+            if (!NumarkNS4FX.enableWheelDisplay) {
+                return;
+            }
+
             // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
             // NNN for 200 <= BPM <= 250 (display value caps out at 250)
             NumarkNS4FX.sendScreenBpmMidi(number, Math.round(value * 100));
@@ -216,6 +256,10 @@ NumarkNS4FX.Deck = function (number) {
     this.duration = new components.Component({
         outKey: "duration",
         output: function (duration, group, control) {
+            if (!NumarkNS4FX.enableWheelDisplay) {
+                return;
+            }
+
             // Update duration
             var durationMs = NumarkNS4FX.timeMs(number, 1.0, duration);
             NumarkNS4FX.sendScreenDurationMidi(number, durationMs);
@@ -228,6 +272,10 @@ NumarkNS4FX.Deck = function (number) {
     this.position = new components.Component({
         outKey: "playposition",
         output: function (playposition, group, control) {
+            if (!NumarkNS4FX.enableWheelDisplay) {
+                return;
+            }
+
             // The controller appears to expect a value in the range of 0-51
             // representing the position of the track. Here we send a message to the
             // controller to update the position display with our current position.
@@ -314,6 +362,9 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
+    // Number of hotcues per bank
+    var hotcueBankSize = 4;
+
     // For some strange reason, there is no particular order
     // to the MIDI indices of the first row of pad buttons
     // as well as their shifted versions.
@@ -324,19 +375,60 @@ NumarkNS4FX.Deck = function (number) {
 
     // Array indexing is based on 1 because it makes more sense in the XML
     this.hotcueBanks = new components.ComponentContainer({
+        activeNumber: 1,
+        setActive: function (bankNumber) {
+            this.activeNumber = bankNumber;
+            this.forEachComponentContainer(function (container) {
+                if (container instanceof NumarkNS4FX.HotcueBank) {
+                    container.setActive(container.number == bankNumber);
+                    container.trigger();
+                }
+            });
+        },
+        currentActive: function () {
+            return this[this.activeNumber];
+        },
         trigger: function () {
-            this.forEachComponent(function (component) {
-                component.trigger();
+            this.forEachComponentContainer(function (container) {
+                if (container instanceof NumarkNS4FX.HotcueBank) {
+                    container.trigger();
+                }
             });
         },
     });
+
+    console.error(new NumarkNS4FX.HotcueBank({ deck: deck }) instanceof NumarkNS4FX.HotcueBank);
+
     for (var i = 0; i < hotcueSwitchOffsets.length; i++) {
         this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+            group: this.group,
             deck: deck,
             number: i + 1,
             switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
-            hotcues: [],
         })
+    }
+
+    // Number of hotcues accessible via the controller
+    var hotcueCount = Math.min(32, 4 * hotcueBankSize);
+
+    // Array indexing is based on 1 because it makes more sense in the XML
+    var hotcues = new components.ComponentContainer();
+    for (var i = 0; i < hotcueCount; i++) {
+        var number = i + 1;
+        var bankNumber = 1 + Math.floor(i / hotcueBankSize);
+        var indexInBank = i % hotcueBankSize;
+        var numberInBank = 1 + indexInBank;
+
+        // Multiple virtual hotcue buttons share a single real
+        // button - that's why we have to use banks.
+        this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
+            midi: [0x94 + channel, 0x14 + indexInBank],
+            off: 1,
+            on: 127,
+            group: this.group,
+            number: number,
+            numberInBank: numberInBank,
+        });
     }
 
     this.pitch = new components.Pot({
@@ -462,6 +554,10 @@ NumarkNS4FX.Deck = function (number) {
             c.group = this.currentDeck;
         }
     });
+
+    this.startup = function () {
+        this.hotcueBanks.trigger();
+    };
 
     this.shutdown = function () {
         this.playButton.send(0);

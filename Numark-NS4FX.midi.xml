@@ -1192,38 +1192,46 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Hotcues -->
-      <control>
-        <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[2].input</key>
-        <status>0x94</status>
-        <midino>0x15</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
-        <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[3].input</key>
-        <status>0x94</status>
-        <midino>0x16</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
-      <control>
-        <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[4].input</key>
-        <status>0x94</status>
-        <midino>0x17</midino>
-        <options>
-          <normal/>
-        </options>
-      </control>
       <!-- Player 1-4 Hotcues -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[1].input</key>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
+        <status>0x84</status>
+        <midino>0x14</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
+        <status>0x84</status>
+        <midino>0x15</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
+        <status>0x84</status>
+        <midino>0x16</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
+        <status>0x84</status>
+        <midino>0x17</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
         <status>0x94</status>
         <midino>0x14</midino>
         <options>
@@ -1232,29 +1240,29 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[2].input</key>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
         <status>0x94</status>
         <midino>0x15</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[3].input</key>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
         <status>0x94</status>
         <midino>0x16</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.current.hotcue[4].input</key>
+        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
         <status>0x94</status>
         <midino>0x17</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Pregain -->
