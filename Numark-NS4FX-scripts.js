@@ -153,7 +153,16 @@ NumarkNS4FX.init = function () {
 };
 
 NumarkNS4FX.HotcueButton = function (options) {
-    components.HotcueButton.call(this, options);
+    var optionsWithOverrides = Object.assign({
+        outKey: this.outKey || "hotcue_" + options.number + "_type",
+        valueMap: this.valueMap || {
+            off: this.off,
+            loop: this.on,
+            normal: this.on,
+            other: this.on,
+        },
+    }, options);
+    components.HotcueButton.call(this, optionsWithOverrides);
 };
 
 NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.HotcueButton.prototype), {
@@ -161,6 +170,23 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
     output: function (value) {
         if (this.enabled) {
             components.HotcueButton.prototype.output.call(this, value);
+        }
+    },
+    outValueScale: function(value) {
+        console.info("Hotcue value", value, this.outKey);
+        if (value == 0) {
+            console.info("Hotcue type OFF")
+            return this.valueMap.off || this.off;
+        } else if (value == 1) {
+            console.info("Hotcue type NORMAL")
+            return this.valueMap.normal || this.on;
+        } else if (value == 4) {
+            console.info("Hotcue type LOOP")
+            return this.valueMap.loop || this.on;
+        } else {
+            console.info("Hotcue type OTHER")
+            // Unknown hotcue type...
+            return this.valueMap.other || this.on;
         }
     },
 });
@@ -421,10 +447,20 @@ NumarkNS4FX.Deck = function (number) {
 
         // Multiple virtual hotcue buttons share a single real
         // button - that's why we have to use banks.
+        // TODO: Show hotcueType using backlight strength:
+        // 1 = OFF
+        // 6/7 = NORMAL
+        // 127 = LOOP
         this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
             midi: [0x94 + channel, 0x14 + indexInBank],
-            off: 1,
-            on: 127,
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: 8,
+            valueMap: {
+                off: 0,
+                normal: 3,
+                loop: 127
+            },
             group: this.group,
             number: number,
             numberInBank: numberInBank,
@@ -556,6 +592,7 @@ NumarkNS4FX.Deck = function (number) {
     });
 
     this.startup = function () {
+        this.hotcueBanks.setActive(1);
         this.hotcueBanks.trigger();
     };
 
