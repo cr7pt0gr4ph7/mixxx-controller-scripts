@@ -900,7 +900,7 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Player 1-4 Hotcue Bank 1 Selector -->
+      <!-- Player 1-4 Hotcue Bank 5 Selector -->
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].hotcueBanks[5].switchButton.input</key>
@@ -973,7 +973,7 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Player 1-4 Hotcue Bank 1 Selector -->
+      <!-- Player 1-4 Hotcue Bank 6 Selector -->
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].hotcueBanks[6].switchButton.input</key>
@@ -1046,7 +1046,7 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Player 1-4 Hotcue Bank 1 Selector -->
+      <!-- Player 1-4 Hotcue Bank 7 Selector -->
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].hotcueBanks[7].switchButton.input</key>
@@ -1119,7 +1119,7 @@
           <script-binding/>
         </options>
       </control>
-      <!-- Player 1-4 Hotcue Bank 1 Selector -->
+      <!-- Player 1-4 Hotcue Bank 8 Selector -->
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].hotcueBanks[8].switchButton.input</key>
