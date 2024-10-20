@@ -172,7 +172,7 @@ NumarkNS4FX.HotcueBank = function (options) {
     components.ComponentContainer.call(this, {});
 };
 
-NumarkNS4FX.HotcueBank.prototype = new components.ComponentContainer();
+NumarkNS4FX.HotcueBank.prototype = Object.create(components.ComponentContainer.prototype);
 
 NumarkNS4FX.Deck = function (number) {
     // Number is the deck number as a 1-based index
@@ -474,7 +474,7 @@ NumarkNS4FX.Deck = function (number) {
     };
 };
 
-NumarkNS4FX.Deck.prototype = new components.Deck();
+NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
 
 NumarkNS4FX.BrowseKnob = function () {
     this.knob = new components.Encoder({
