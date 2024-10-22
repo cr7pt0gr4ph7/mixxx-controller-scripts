@@ -9,11 +9,11 @@ NumarkNS4FX.enableWheelOnStartup = false;
 
 // Enable/disable updating the jog wheel (useful
 // for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableWheelDisplay = false;
+NumarkNS4FX.enableWheelDisplay = true;
 
 // Enable/disable updating the vumeters (useful
 // for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableVuMeter = false
+NumarkNS4FX.enableVuMeter = true;
 
 // Enables the ability to do a reverse roll while shift-pressing the cue button
 NumarkNS4FX.cueReverseRoll = true;
