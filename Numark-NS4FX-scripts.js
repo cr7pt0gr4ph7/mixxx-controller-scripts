@@ -82,7 +82,7 @@ NumarkNS4FX.timeMs = function (_deck, position, duration) {
 };
 
 NumarkNS4FX.encodeNumToArray = function (number) {
-    var number_array = [
+    let number_array = [
         (number >> 28) & 0x0F,
         (number >> 24) & 0x0F,
         (number >> 20) & 0x0F,
@@ -105,18 +105,18 @@ NumarkNS4FX.sendScreenDurationMidi = function (deck, duration) {
     }
     durationArray = NumarkNS4FX.encodeNumToArray(duration - 1);
 
-    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x03];
-    var bytePostfix = [0xF7];
-    var byteArray = bytePrefix.concat(durationArray, bytePostfix);
+    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x03];
+    let bytePostfix = [0xF7];
+    let byteArray = bytePrefix.concat(durationArray, bytePostfix);
     midi.sendSysexMsg(byteArray, byteArray.length);
 };
 
 NumarkNS4FX.sendScreenTimeMidi = function (deck, time) {
-    var timeArray = NumarkNS4FX.encodeNumToArray(time);
+    let timeArray = NumarkNS4FX.encodeNumToArray(time);
 
-    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x04];
-    var bytePostfix = [0xF7];
-    var byteArray = bytePrefix.concat(timeArray, bytePostfix);
+    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x04];
+    let bytePostfix = [0xF7];
+    let byteArray = bytePrefix.concat(timeArray, bytePostfix);
     midi.sendSysexMsg(byteArray, byteArray.length);
 };
 
@@ -125,9 +125,9 @@ NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
     bpmArray.shift();
     bpmArray.shift();
 
-    var bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x01];
-    var bytePostfix = [0xF7];
-    var byteArray = bytePrefix.concat(bpmArray, bytePostfix);
+    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x01];
+    let bytePostfix = [0xF7];
+    let byteArray = bytePrefix.concat(bpmArray, bytePostfix);
     midi.sendSysexMsg(byteArray, byteArray.length);
 };
 
@@ -160,7 +160,7 @@ NumarkNS4FX.init = function () {
 };
 
 NumarkNS4FX.HotcueButton = function (options) {
-    var optionsWithOverrides = Object.assign({
+    let optionsWithOverrides = Object.assign({
         outKey: this.outKey || "hotcue_" + options.number + "_type",
         valueMap: this.valueMap || {
             off: this.off,
@@ -194,8 +194,8 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
 });
 
 NumarkNS4FX.HotcueBank = function (options) {
-    var bank = this;
-    var deck = options.deck;
+    let bank = this;
+    let deck = options.deck;
     this.active = false;
     this.number = options.number;
     this.hotcues = new components.ComponentContainer();
@@ -212,7 +212,7 @@ NumarkNS4FX.HotcueBank = function (options) {
             deck.hotcueBanks.setActive(bank.number);
         },
         trigger: function () {
-            var value = this.inGetValue();
+            let value = this.inGetValue();
             this.send(this.outValueScale(value));
         },
     });
@@ -285,8 +285,8 @@ NumarkNS4FX.JogWheel.prototype = {
         engine.scratchDisable(this.deck, false);
     },
     scratchEnable: function () {
-        var alpha = 1.0 / 8;
-        var beta = alpha / 32;
+        let alpha = 1.0 / 8;
+        let beta = alpha / 32;
 
         engine.scratchEnable(this.deck, 1240, 33 + 1 / 3, alpha, beta);
         this.stopScratchTimer();
@@ -330,9 +330,9 @@ NumarkNS4FX.JogWheel.prototype = {
     last_scratch_tick: 0,
 
     wheelTurn: function (channel, _control, value, _status, group) {
-        var deck = channel + 1;
-        var direction;
-        var newValue;
+        let deck = channel + 1;
+        let direction;
+        let newValue;
         if (value < 64) {
             direction = true;
         } else {
@@ -342,7 +342,7 @@ NumarkNS4FX.JogWheel.prototype = {
         // If the platter is spun fast enough, value will wrap past the 64 midpoint
         // but the platter will be spinning in the opposite direction we expect it
         // to be
-        var delta = Math.abs(this.last_scratch_tick - value);
+        let delta = Math.abs(this.last_scratch_tick - value);
         if (this.scratch_direction !== null && this.scratch_direction != direction && delta < 64) {
             direction = !direction;
         }
@@ -355,7 +355,7 @@ NumarkNS4FX.JogWheel.prototype = {
 
         // Detect searching the track
         if (this.searching) {
-            var position = engine.getValue(group, 'playposition');
+            let position = engine.getValue(group, 'playposition');
             if (position <= 0) position = 0;
             if (position >= 1) position = 1;
             engine.setValue(group, 'playposition', position + newValue * 0.0001);
@@ -405,7 +405,7 @@ NumarkNS4FX.JogWheel.prototype = {
     wheelToggle: function (channel, _control, value, _status, _group) {
         if (value != 0x7F) return;
         this.wheelEnabled = !this.wheelEnabled;
-        var on_off = 0x01;
+        let on_off = 0x01;
         if (this.wheelEnabled) on_off = 0x7F;
         midi.sendShortMsg(0x90 + channel, 0x07, on_off);
     },
@@ -414,8 +414,8 @@ NumarkNS4FX.JogWheel.prototype = {
 NumarkNS4FX.Deck = function (number) {
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
-    var deck = this;
-    var channel = number - 1;
+    let deck = this;
+    let channel = number - 1;
     components.Deck.call(this, number);
     this.number = number;
     this.channel = channel;
@@ -467,7 +467,7 @@ NumarkNS4FX.Deck = function (number) {
             }
 
             // Update duration
-            var durationMs = NumarkNS4FX.timeMs(number, 1.0, duration);
+            let durationMs = NumarkNS4FX.timeMs(number, 1.0, duration);
             NumarkNS4FX.sendScreenDurationMidi(number, durationMs);
 
             // When the duration changes, we need to update the play position
@@ -485,7 +485,7 @@ NumarkNS4FX.Deck = function (number) {
             // The controller appears to expect a value in the range of 0-51
             // representing the position of the track. Here we send a message to the
             // controller to update the position display with our current position.
-            var pos = Math.round(playposition * 52);
+            let pos = Math.round(playposition * 52);
             if (pos < 0) {
                 pos = 0;
             }
@@ -495,17 +495,17 @@ NumarkNS4FX.Deck = function (number) {
             duration = deck.duration.outGetValue();
 
             // Update the time display
-            var timeMs = NumarkNS4FX.timeMs(number, playposition, duration);
+            let timeMs = NumarkNS4FX.timeMs(number, playposition, duration);
             NumarkNS4FX.sendScreenTimeMidi(number, timeMs);
 
             // Update the spinner (range 64-115, 52 values)
             //
             // the visual spinner in the Mixxx interface takes 1.8 seconds to loop
             // (60 seconds/min divided by 33 1/3 revolutions per min)
-            var period = 60 / (33 + 1 / 3);
-            var midiResolution = 52; // the controller expects a value range of 64-115
-            var timeElapsed = duration * playposition;
-            var spinner = Math.round(timeElapsed % period * (midiResolution / period));
+            let period = 60 / (33 + 1 / 3);
+            let midiResolution = 52; // the controller expects a value range of 64-115
+            let timeElapsed = duration * playposition;
+            let spinner = Math.round(timeElapsed % period * (midiResolution / period));
             if (spinner < 0) {
                 spinner += 115;
             } else {
@@ -569,12 +569,12 @@ NumarkNS4FX.Deck = function (number) {
     });
 
     // Number of hotcues per bank
-    var hotcueBankSize = 4;
+    let hotcueBankSize = 4;
 
     // For some strange reason, there is no particular order
     // to the MIDI indices of the first row of pad buttons
     // as well as their shifted versions.
-    var hotcueSwitchOffsets = [
+    let hotcueSwitchOffsets = [
         0x00, 0x0D, 0x07, 0x0B,
         0x02, 0x06, 0x0E, 0x0F
     ];
@@ -613,15 +613,15 @@ NumarkNS4FX.Deck = function (number) {
     }
 
     // Number of hotcues accessible via the controller
-    var hotcueCount = Math.min(32, 4 * hotcueBankSize);
+    let hotcueCount = Math.min(32, 4 * hotcueBankSize);
 
     // Array indexing is based on 1 because it makes more sense in the XML
-    var hotcues = new components.ComponentContainer();
+    let hotcues = new components.ComponentContainer();
     for (var i = 0; i < hotcueCount; i++) {
-        var number = i + 1;
-        var bankNumber = 1 + Math.floor(i / hotcueBankSize);
-        var indexInBank = i % hotcueBankSize;
-        var numberInBank = 1 + indexInBank;
+        let hotcueNumber = i + 1;
+        let bankNumber = 1 + Math.floor(i / hotcueBankSize);
+        let indexInBank = i % hotcueBankSize;
+        let numberInBank = 1 + indexInBank;
 
         // Multiple virtual hotcue buttons share a single real
         // button - that's why we have to use banks.
@@ -640,7 +640,7 @@ NumarkNS4FX.Deck = function (number) {
                 loop: 127
             },
             group: this.group,
-            number: number,
+            number: hotcueNumber,
             numberInBank: numberInBank,
         });
     }
@@ -651,7 +651,7 @@ NumarkNS4FX.Deck = function (number) {
         type: components.Button.prototype.types.toggle,
     });
 
-    var pitch_or_keylock = function (channel, control, value, status, group) {
+    let pitch_or_keylock = function (channel, control, value, status, group) {
         if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
             // Toggle keylock, both keys are pressed
             script.toggleControl(this.group, "keylock");
@@ -827,7 +827,7 @@ NumarkNS4FX.pflToggle = function (_value, _group, _control) {
 
 NumarkNS4FX.vuCallback = function (value, group, control) {
     // The top LED lights up at 81
-    var level = value * 80;
+    let level = value * 80;
 
     // If any channel PFL is active, show channel levels
     // TODO: Check whether a different mapping would make more sense
@@ -880,7 +880,7 @@ NumarkNS4FX.shiftRightToggle = function (_channel, _control, value, _status, _gr
     NumarkNS4FX.updateShiftState();
 };
 NumarkNS4FX.updateShiftState = function () {
-    var lastShift = NumarkNS4FX.shift;
+    let lastShift = NumarkNS4FX.shift;
     NumarkNS4FX.shift = NumarkNS4FX.shiftLeft || NumarkNS4FX.shiftRight;
     if (lastShift == NumarkNS4FX.shift) {
         return;
