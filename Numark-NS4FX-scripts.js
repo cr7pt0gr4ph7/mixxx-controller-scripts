@@ -1,5 +1,12 @@
 var NumarkNS4FX = {};
 
+//
+// CONFIG OPTIONS
+//
+
+// Should the jog wheel be enabled on startup?
+NumarkNS4FX.enableWheelOnStartup = false;
+
 // Enable/disable updating the jog wheel (useful
 // for preventing MIDI "noise" when debugging)
 NumarkNS4FX.enableWheelDisplay = false;
@@ -172,7 +179,7 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
             components.HotcueButton.prototype.output.call(this, value);
         }
     },
-    outValueScale: function(value) {
+    outValueScale: function (value) {
         console.info("Hotcue value", value, this.outKey);
         if (value == 0) {
             console.info("Hotcue type OFF")
@@ -236,6 +243,179 @@ NumarkNS4FX.HotcueBank = function (options) {
 
 NumarkNS4FX.HotcueBank.prototype = Object.create(components.ComponentContainer.prototype);
 
+NumarkNS4FX.JogWheel = function (options) {
+    this.deck = options.deck;
+    this.deck_channel = this.deck - 1;
+    Object.assign(this, options);
+};
+
+NumarkNS4FX.JogWheel.prototype = {
+    // These functions track if the user has let go of the jog wheel but it is still spinning
+    scratch_timer: null, // initialized before use (null is an acceptable value)
+    scratch_tick: null,  // initialized before use
+
+    resetScratchTimer: function (tick) {
+        if (!this.scratch_timer) return;
+        this.scratch_tick = tick;
+    },
+    startScratchTimer: function () {
+        if (this.scratch_timer) return;
+        this.scratch_tick = 0;
+        this.scratch_timer = engine.beginTimer(20, () => this.scratchTimerCallback());
+    },
+    stopScratchTimer: function () {
+        if (this.scratch_timer) {
+            engine.stopTimer(this.scratch_timer);
+        }
+        this.scratch_timer = null;
+    },
+    scratchTimerCallback: function () {
+        // Here we see if the platter is still physically moving even though the
+        // platter is not being touched. For forward motion, we stop scratching
+        // before the platter has physically stopped  and delay a little longer
+        // when moving back. This is to mimic actual vinyl better.
+        if ((this.scratch_direction // forward
+            && Math.abs(this.scratch_tick) > 2)
+            || (!this.scratch_direction // backward|
+                && Math.abs(this.scratch_tick) > 1)) {
+            // reset tick detection
+            this.scratch_tick = 0;
+            return;
+        }
+
+        this.scratchDisable();
+    }, scratchDisable: function () {
+        this.searching = false;
+        this.stopScratchTimer();
+        engine.scratchDisable(this.deck, false);
+    },
+    scratchEnable: function () {
+        var alpha = 1.0 / 8;
+        var beta = alpha / 32;
+
+        engine.scratchEnable(this.deck, 1240, 33 + 1 / 3, alpha, beta);
+        this.stopScratchTimer();
+    },
+
+    // The button that enables/disables scratching
+    touching: false,
+    searching: false,
+
+    wheelTouch: function (channel, control, value, status, group) {
+        // Ignore touch events if not in vinyl mode
+        if (!NumarkNS4FX.shift
+            && !this.searching
+            && !this.wheelEnabled
+            && value != 0) {
+            return;
+        }
+
+        this.touching = 0x7F == value;
+
+        // Don't start scratching if shift is pressed
+        if (value === 0x7F
+            && !NumarkNS4FX.shift
+            && !this.searching) {
+            this.scratchEnable();
+        }
+        else if (value === 0x7F
+            && (NumarkNS4FX.shift || this.searching)) {
+            this.scratchDisable();
+            this.searching = true;
+            this.stopScratchTimer();
+        }
+        else { // If button up
+            this.startScratchTimer();
+        }
+    },
+
+    // The wheel that actually controls the scratching
+    scratch_direction: null, // true == forward
+    scratch_accumulator: 0,
+    last_scratch_tick: 0,
+
+    wheelTurn: function (channel, _control, value, _status, group) {
+        var deck = channel + 1;
+        var direction;
+        var newValue;
+        if (value < 64) {
+            direction = true;
+        } else {
+            direction = false;
+        }
+
+        // If the platter is spun fast enough, value will wrap past the 64 midpoint
+        // but the platter will be spinning in the opposite direction we expect it
+        // to be
+        var delta = Math.abs(this.last_scratch_tick - value);
+        if (this.scratch_direction !== null && this.scratch_direction != direction && delta < 64) {
+            direction = !direction;
+        }
+
+        if (direction) {
+            newValue = value;
+        } else {
+            newValue = value - 128;
+        }
+
+        // Detect searching the track
+        if (this.searching) {
+            var position = engine.getValue(group, 'playposition');
+            if (position <= 0) position = 0;
+            if (position >= 1) position = 1;
+            engine.setValue(group, 'playposition', position + newValue * 0.0001);
+            this.resetScratchTimer(newValue);
+            return;
+        }
+
+        // Stop scratching if the wheel direction changes
+        // and the platter is not being touched
+        if (this.scratch_direction === null) {
+            this.scratch_direction = direction;
+        }
+        else if (this.scratch_direction != direction) {
+            if (!this.touching) {
+                this.scratchDisable();
+            }
+            this.scratch_accumulator = 0;
+        }
+
+        this.last_scratch_tick = value;
+        this.scratch_direction = direction;
+        this.scratch_accumulator += Math.abs(newValue);
+
+        // handle scratching
+        if (engine.isScratching(deck)) {
+            engine.scratchTick(deck, newValue); // Scratch!
+            this.resetScratchTimer(newValue);
+        }
+        // handle beat jumping
+        else if (NumarkNS4FX.shift) {
+            if (this.scratch_accumulator > 61) {
+                this.scratch_accumulator -= 61;
+                if (direction) { // forward
+                    engine.setParameter(group, 'beatjump_1_forward', 1);
+                } else {
+                    engine.setParameter(group, 'beatjump_1_backward', 1);
+                }
+            }
+        }
+        // handle pitch bending
+        else {
+            engine.setValue(group, 'jog', newValue * 0.1); // Pitch bend
+        }
+    },
+
+    wheelEnabled: NumarkNS4FX.enableWheelOnStartup, // initialized in the MixtrackPlatinum.init() function
+    wheelToggle: function (channel, _control, value, _status, _group) {
+        if (value != 0x7F) return;
+        this.wheelEnabled = !this.wheelEnabled;
+        var on_off = 0x01;
+        if (this.wheelEnabled) on_off = 0x7F;
+        midi.sendShortMsg(0x90 + channel, 0x07, on_off);
+    },
+};
+
 NumarkNS4FX.Deck = function (number) {
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
@@ -265,6 +445,11 @@ NumarkNS4FX.Deck = function (number) {
             this.pitch.disconnect();
         }
     };
+
+    this.wheel = new NumarkNS4FX.JogWheel({
+        deck: number,
+        group: this.group,
+    });
 
     this.bpm = new components.Component({
         outKey: "bpm",

@@ -324,6 +324,97 @@
           <normal/>
         </options>
       </control>
+      <!-- Player 1-4 Jog Wheel Toggle -->
+      <!--
+        NOTE / Controller Quirks: For whatever reason, the MIDI behavior of the
+        scratch button differs from all the other "normal" buttons: The controller
+        only sends a single NOTE_ON 127 notification when the scratch button
+        is pressed down, and no NOTE_OFF notification on release.
+      -->
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].wheel.wheelToggle</key>
+        <description>Wheel button to toggle vinyl mode</description>
+        <status>0x90</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[2].wheel.wheelToggle</key>
+        <description>Wheel button to toggle vinyl mode</description>
+        <status>0x91</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[3].wheel.wheelToggle</key>
+        <description>Wheel button to toggle vinyl mode</description>
+        <status>0x92</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[4].wheel.wheelToggle</key>
+        <description>Wheel button to toggle vinyl mode</description>
+        <status>0x93</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <!-- Player 1-4 Jog Wheel Touch -->
+      <!--
+        NOTE / Controller Quirks: For whatever reason, the MIDI behavior of the
+        wheel touch "button" also differs from "normal" buttons: The controller
+        sends a NOTE_ON 127 notification when pressed, and a NOTE_ON 0 notification
+        when released (instead of a proper NOTE_OFF notification).
+      -->
+      <!-- Player 1-4 Jog Wheel Encoder -->
+      <control>
+        <group>[Channel1]</group>
+        <key>NumarkNS4FX.Decks[1].wheel.wheelTouch</key>
+        <status>0x90</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel2]</group>
+        <key>NumarkNS4FX.Decks[2].wheel.wheelTurn</key>
+        <status>0x91</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel3]</group>
+        <key>NumarkNS4FX.Decks[3].wheel.wheelTurn</key>
+        <status>0x92</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Channel4]</group>
+        <key>NumarkNS4FX.Decks[5].wheel.wheelTurn</key>
+        <status>0x93</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
       <!-- Player 1-4 Layer Active -->
       <control>
         <group>[Channel1]</group>
