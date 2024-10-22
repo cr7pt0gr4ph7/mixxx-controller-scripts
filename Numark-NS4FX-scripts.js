@@ -180,18 +180,13 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
         }
     },
     outValueScale: function (value) {
-        console.info("Hotcue value", value, this.outKey);
         if (value == 0) {
-            console.info("Hotcue type OFF")
             return this.valueMap.off || this.off;
         } else if (value == 1) {
-            console.info("Hotcue type NORMAL")
             return this.valueMap.normal || this.on;
         } else if (value == 4) {
-            console.info("Hotcue type LOOP")
             return this.valueMap.loop || this.on;
         } else {
-            console.info("Hotcue type OTHER")
             // Unknown hotcue type...
             return this.valueMap.other || this.on;
         }
@@ -607,8 +602,6 @@ NumarkNS4FX.Deck = function (number) {
             });
         },
     });
-
-    console.error(new NumarkNS4FX.HotcueBank({ deck: deck }) instanceof NumarkNS4FX.HotcueBank);
 
     for (var i = 0; i < hotcueSwitchOffsets.length; i++) {
         this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
