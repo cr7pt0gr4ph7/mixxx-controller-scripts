@@ -18,6 +18,12 @@ NumarkNS4FX.enableVuMeter = true;
 // Enables the ability to do a reverse roll while shift-pressing the cue button
 NumarkNS4FX.cueReverseRoll = true;
 
+// Enable workaround for unwanted "Fader Cuts" feature
+NumarkNS4FX.disableFaderCuts = true;
+
+// Number of hotcues per bank - either 4 or 8
+NumarkNS4FX.hotcueBankSize = 4;
+
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
 //
@@ -133,11 +139,13 @@ NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
 
 NumarkNS4FX.init = function () {
     NumarkNS4FX.Decks = new components.ComponentContainer();;
-    for (var i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 4; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
         NumarkNS4FX.Decks[i].startup();
     }
+
+    NumarkNS4FX.topLevel = new NumarkNS4FX.TopLevelControls();
 
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
@@ -418,6 +426,8 @@ NumarkNS4FX.JogWheel.prototype = {
 };
 
 NumarkNS4FX.Deck = function (number) {
+    components.Deck.call(this, number);
+
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
     let deck = this;
@@ -574,9 +584,6 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
-    // Number of hotcues per bank
-    let hotcueBankSize = 4;
-
     // For some strange reason, there is no particular order
     // to the MIDI indices of the first row of pad buttons
     // as well as their shifted versions.
@@ -609,7 +616,7 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
-    for (var i = 0; i < hotcueSwitchOffsets.length; i++) {
+    for (let i = 0; i < hotcueSwitchOffsets.length; i++) {
         this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
             group: this.group,
             deck: deck,
@@ -619,11 +626,11 @@ NumarkNS4FX.Deck = function (number) {
     }
 
     // Number of hotcues accessible via the controller
+    let hotcueBankSize = NumarkNS4FX.hotcueBankSize;
     let hotcueCount = Math.min(32, 4 * hotcueBankSize);
 
     // Array indexing is based on 1 because it makes more sense in the XML
-    let hotcues = new components.ComponentContainer();
-    for (var i = 0; i < hotcueCount; i++) {
+    for (let i = 0; i < hotcueCount; i++) {
         let hotcueNumber = i + 1;
         let bankNumber = 1 + Math.floor(i / hotcueBankSize);
         let indexInBank = i % hotcueBankSize;
@@ -794,6 +801,64 @@ NumarkNS4FX.Deck = function (number) {
 
 NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
 
+NumarkNS4FX.TopLevelControls = function() {
+    components.ComponentContainer.call(this);
+
+    this.crossfader = new components.Pot({
+        group: "[Master]",
+        inKey: "crossfader",
+        shouldIgnoreInput: function() {
+            // The Numark NS4 FX controller has a firmware "feature" (yes, it's actually
+            // an advertised feature, but in our case is more of an annoying bug)
+            // where it simulates pre-programmed crossfader movements when
+            // the "Fader Cuts" button was the last one activated for a given deck,
+            // and one of the pad buttons in the middle row is pressed.
+            //
+            // If you do not want that, but still want to use the fader cuts button
+            // for another purpose -- well, it seems you can't disable it in hardware
+            // or via a config option, so the only other way is to ignore the
+            // simulated crossfader movements here.
+            //
+            // Beware that this also prevents using the actual crossfader while
+            // (("Fader Cuts" selected) && (One of Pad[1..4] pressed)) is true, though.
+            if (!NumarkNS4FX.disableFaderCuts) {
+                return false;
+            }
+            for (let i = 1; i <= 4; i++) {
+                let deck = NumarkNS4FX.Decks[i];
+                let bank = deck.hotcueBanks[3];
+                if (bank.active) {
+                    for (let i = 1; i <= Math.min(4, NumarkNS4FX.hotcueBankSize); i++) {
+                        let pad = bank.hotcues[i];
+                        if (pad.inGetValue()) {
+                            console.debug("Temporarily ignoring crossfader movement as part of \"Fader Cuts\" workaround.")
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        },
+        input: function(channel, control, value, status, group)  {
+            if (!this.shouldIgnoreInput()) {
+                components.Pot.prototype.input.call(this, channel, control, value, status, group);
+            }
+        },
+        inputLSB: function (channel, control, value, status, group)  {
+            if (!this.shouldIgnoreInput()) {
+                components.Pot.prototype.inputLSB.call(this, channel, control, value, status, group);
+            }
+        },
+        inputMSB: function (channel, control, value, status, group)  {
+            if (!this.shouldIgnoreInput()) {
+                components.Pot.prototype.inputMSB.call(this, channel, control, value, status, group);
+            }
+        },
+    });
+};
+
+NumarkNS4FX.TopLevelControls.prototype = Object.create(components.ComponentContainer);
+
 NumarkNS4FX.BrowseKnob = function () {
     this.knob = new components.Encoder({
         group: '[Library]',
@@ -904,7 +969,7 @@ NumarkNS4FX.updateShiftState = function () {
 };
 
 NumarkNS4FX.shutdown = function () {
-    for (var i = 1; i <= 4; i++) {
+    for (let i = 1; i <= 4; i++) {
         // Array indices are 1-based here, see init method for explanation.
         NumarkNS4FX.Decks[i].shutdown();
     }

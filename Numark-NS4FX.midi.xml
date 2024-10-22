@@ -527,11 +527,11 @@
       <!-- Crossfader -->
       <control>
         <group>[Master]</group>
-        <key>crossfader</key>
+        <key>NumarkNS4FX.topLevel.crossfader.input</key>
         <status>0xBF</status>
         <midino>0x08</midino>
         <options>
-          <soft-takeover/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Rate Fader (MSB) -->
