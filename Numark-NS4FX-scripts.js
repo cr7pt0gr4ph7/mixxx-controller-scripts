@@ -5,7 +5,7 @@ var NumarkNS4FX = {};
 //
 
 // Should the jog wheel be enabled on startup?
-NumarkNS4FX.enableWheelOnStartup = false;
+NumarkNS4FX.enableWheelOnStartup = true;
 
 // Enable/disable updating the jog wheel (useful
 // for preventing MIDI "noise" when debugging)
@@ -245,6 +245,12 @@ NumarkNS4FX.JogWheel = function (options) {
 };
 
 NumarkNS4FX.JogWheel.prototype = {
+    startup: function () {
+        // initialize wheel mode
+        // this.wheelEnabled = NumarkNS4FX.enableWheelOnStartup;
+        // midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
+    },
+
     // These functions track if the user has let go of the jog wheel but it is still spinning
     scratch_timer: null, // initialized before use (null is an acceptable value)
     scratch_tick: null,  // initialized before use
@@ -772,6 +778,7 @@ NumarkNS4FX.Deck = function (number) {
     this.startup = function () {
         this.hotcueBanks.setActive(1);
         this.hotcueBanks.trigger();
+        this.wheel.startup();
     };
 
     this.shutdown = function () {
