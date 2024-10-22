@@ -1068,12 +1068,27 @@ NumarkNS4FX.TopLevelControls = function () {
             // or via a config option, so the only other way is to ignore the
             // simulated crossfader movements here.
             //
-            // Beware that this also prevents using the actual crossfader while
-            // (("Fader Cuts" selected) && (One of Pad[1..4] pressed)) is true, though.
+            // We employ a number of strategies to distinguish the fader cuts
+            // from user-initiated cross fader movement:
+            //
+            //     1) Only the fader cuts for deck 1 write to channel 16 like
+            //        the actual crossfader, the other decks write to their
+            //        associated deck channel instead -- this may actually be
+            //        an implementation bug in the firmware. This gives use
+            //        an easy detection method for decks 2, 3 & 4.
+            //
+            //     2) Our detection logic only kicks in when the "Fader Cuts"
+            //        button is selected and one of the affected pads is being
+            //        pressed.
+            //
+            //     3) Finally, we can use the fact that we always get the exact
+            //        same sequence of values for a given fader cut to ignore
+            //        just the values in that sequence, and pass everything else
+            //        through.
             if (!NumarkNS4FX.disableFaderCuts) {
                 return false;
             }
-            for (let i = 1; i <= 4; i++) {
+            for (let i = 1; i <= 1 /* 4 */; i++) {
                 let deck = NumarkNS4FX.Decks[i];
                 let bank = deck.hotcueBanks[3];
                 if (bank.active) {
