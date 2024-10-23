@@ -299,6 +299,55 @@ components.Component.prototype.send = function (value) {
     }
 };
 
+NumarkNS4FX.VirtualButton = function (options) {
+    components.Button.call(this, options);
+};
+
+NumarkNS4FX.VirtualButton.InMixin = {
+    inSetValue: function (value) {
+        console.log("inSetValue", value);
+        this.setPressed(!!value);
+    },
+    inSetParameter: function (value) {
+        this.setPressed(!!value);
+    },
+    inGetValue: function () {
+        return this.isPressed() ? 1 : 0
+    },
+    inGetParameter: function () {
+        return this.isPressed() ? 0 : 1;
+    },
+};
+
+NumarkNS4FX.VirtualButton.OutMixin = {
+    outSetValue: function (value) {
+        this.setPressed(!!value);
+    },
+    outSetParameter: function (value) {
+        this.setPressed(!!value);
+    },
+    outGetValue: function () {
+        return this.isPressed() ? 0 : 1;
+    },
+    outGetParameter: function () {
+        return this.isPressed() ? 0 : 1;
+    },
+};
+
+NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.Button.prototype), {
+    pressed: false,
+    isPressed: function () {
+        return this.pressed;
+    },
+    setPressed: function (pressed) {
+        this.pressed = !!pressed;
+        this.output(this.outGetValue());
+    },
+});
+
+Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.InMixin);
+Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.OutMixin);
+
 NumarkNS4FX.ShortOrLongPressButton = function (options) {
     components.Button.call(this, options);
 };
@@ -834,6 +883,16 @@ NumarkNS4FX.Deck = function (number) {
             components.Button.prototype.output.call(this, value, group, control);
             NumarkNS4FX.pflToggle(value, group, control);
         },
+    });
+
+    // We use the "Stutter" button (first pad in bottom row) as a kind
+    // of secondary shift button to expand the usefulness of the other pads.
+    this.secondaryShiftButton = new NumarkNS4FX.VirtualButton({
+        midi: [0x94 + channel, 0x18],
+        sendShifted: true,
+        shiftControl: true,
+        shiftOffset: 8,
+        type: components.Button.types.powerWindow,
     });
 
     // For some strange reason, there is no particular order
