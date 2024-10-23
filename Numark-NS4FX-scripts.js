@@ -879,7 +879,7 @@ NumarkNS4FX.Deck = function (number) {
 
     // Number of hotcues accessible via the controller
     let hotcueBankSize = NumarkNS4FX.hotcueBankSize;
-    let hotcueCount = Math.min(32, 4 * hotcueBankSize);
+    let hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
 
     // Array indexing is based on 1 because it makes more sense in the XML
     for (let i = 0; i < hotcueCount; i++) {
