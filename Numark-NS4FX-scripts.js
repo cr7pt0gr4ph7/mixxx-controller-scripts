@@ -890,10 +890,6 @@ NumarkNS4FX.Deck = function (number) {
 
         // Multiple virtual hotcue buttons share a single real
         // button - that's why we have to use banks.
-        // TODO: Show hotcueType using backlight strength:
-        // 1 = OFF
-        // 6/7 = NORMAL
-        // 127 = LOOP
         this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
             midi: [0x94 + channel, 0x14 + indexInBank],
             sendShifted: true,
@@ -913,7 +909,6 @@ NumarkNS4FX.Deck = function (number) {
     this.pitch = new components.Pot({
         key: "rate",
         invert: true,
-        type: components.Button.prototype.types.toggle,
     });
 
     let pitch_or_keylock = function (channel, control, value, status, group) {
