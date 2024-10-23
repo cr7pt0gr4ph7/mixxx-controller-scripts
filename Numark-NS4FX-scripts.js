@@ -274,6 +274,9 @@ NumarkNS4FX.FaderCutCurves = [
 
 NumarkNS4FX.faderCutsIndex = 0;
 
+// This should be a static property, so make it one
+components.Button.types = components.Button.prototype.types;
+
 components.Component.prototype.send = function (value) {
     // This Override is supposed to make integration automatic assignment of elements easier.
     // Right now it just allows specifying the input and output bytes (even though the input bytes dont do anything right now.)
@@ -461,7 +464,7 @@ NumarkNS4FX.HotcueBank = function (options) {
         midi: options.switchButtonMidi,
         on: 0x7F,
         off: 0x01,
-        type: components.Button.prototype.types.toggle,
+        type: components.Button.types.toggle,
         inGetValue: function () {
             return deck.hotcueBanks.activeNumber == bank.number;
         },
