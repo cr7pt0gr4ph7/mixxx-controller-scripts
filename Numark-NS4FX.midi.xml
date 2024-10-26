@@ -735,6 +735,17 @@
           <normal/>
         </options>
       </control>
+      <!-- Headphone Split Button -->
+      <control>
+        <group>[Master]</group>
+        <key>headSplit</key>
+        <description>MIDI Learned from 4 messages.</description>
+        <status>0x98</status>
+        <midino>0x09</midino>
+        <options>
+          <normal/>
+        </options>
+      </control>
       <!-- Player 1-4 Hotcue Bank 1 Selector -->
       <control>
         <group>[Channel1]</group>
