@@ -151,6 +151,7 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x1E1E30: 2,
     0xDCFF6B: 3,
     0x80FFBD: 4,
+
     0x9A99FF: 5,
     0x8E66FF: 6,
     0x404040: 7,
@@ -164,6 +165,18 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x3F3100: 5,
     0xB35F00: 6,
     0x4B1502: 7
+});
+
+const HOTCUE_COLOR_MAPPER = new ColorMapper({
+    0xC50A08: 72, // Red
+    0x32BE44: 122, // Green
+    0x42D4F4: 77 || 78 || 90, // Cyan
+    0xF8D200: 126 || 13, // Yellow
+    0x0044FF: 67 || 79, // Blue
+    0xAF00CC: 49 || 69 || 53 || 67, // Violet
+    0xFCA6D7: 57 || 56, // Pink
+    0xF2F2FF: 3, // White
+    0xFF8000: 9 || 60 // Orange
 });
 
 AkaiAPCMini = {};
@@ -236,40 +249,35 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
         // Channel is the deck number as a 0-based index
         const deck = this;
         const channel = number - 1;
+        const group = "[Channel" + number + "]";
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
             this.hotcueButtons[i] = new components.HotcueButton({
-                number: i,
-                colorMapper: RGB_COLOR_MAPPER
+                group,
+                number: i + 1,
+                colorMapper: HOTCUE_COLOR_MAPPER
             });
         }
     }
 
     getButtons(layout, count) {
         if (layout == "hotcues") {
-            return this.hotcueButtons.slice(0, count - 1);
+            return this.hotcueButtons.slice(0, count);
         }
         throw new Error(`Unsupported layout name "${layout}"`);
         return new Array(count);
     }
 };
 
-const numDecks = engine.getValue("[App]", "num_decks");
-AkaiAPCMini.Decks = new Array(numDecks);
+AkaiAPCMini.Decks = new components.ComponentContainer();
 
-for (let i = 0; i < AkaiAPCMini.Decks.length; i++) {
-    // Array indexing is based on 1 because it makes more sense in the XML
-    AkaiAPCMini.Decks[i] = new AkaiAPCMini.Deck(i + 1);
-}
-
-//
 // Generic mappings
 //
 
 AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => {
     return new regions.Interval(0, NUM_GRID_COLS - 1).map(col => {
-        return (NUM_GRID_ROWS - row) * NUM_GRID_COLS + col;
+        return (NUM_GRID_ROWS - 1 - row) * NUM_GRID_COLS + col;
     });
 });
 
@@ -320,23 +328,48 @@ AkaiAPCMini.RootRegion = new regions.Rect([0, 7], [0, 7]);
 //
 
 AkaiAPCMini.setLayout = function (layout) {
+    console.debug(`Switching to controller layout "${layout}"`);
+
     const positions = AkaiAPCMini.RootRegion
         .buildLayout()
         .sections(2, 2, _ => _.rows())
-        .columns()
+        .rows()
         .map((row, column) => ({ row, column }));
 
-    const buttons = AkaiAPCMini.Decks.flatMap(deck => deck.getButtons(layout, 16));
+    const buttons = [];
+    AkaiAPCMini.Decks.forEachComponentContainer(deck => buttons.push(...deck.getButtons(layout, 16)));
     const maxButtons = Math.min(positions.length, buttons.length);
+
+    AkaiAPCMini.Decks.forEachComponentContainer(deck => {
+        deck.hotcueButtons.forEach(btn => { btn.midi = undefined; });
+    });
 
     for (let i = 0; i < maxButtons; i++) {
         const position = positions[i];
         const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
         buttons[i].midi = [0x96, hwIndex];
+        buttons[i].trigger();
     }
 }
 
 AkaiAPCMini.init = function () {
+    const numDecks = engine.getValue("[App]", "num_decks");
+
+    for (let i = 0; i < numDecks; i++) {
+        // Array indexing is based on 1 because it makes more sense in the XML
+        AkaiAPCMini.Decks[i] = new AkaiAPCMini.Deck(i + 1);
+        AkaiAPCMini.Decks[i].reconnectComponents();
+    }
+
+    AkaiAPCMini.setLayout("hotcues");
+
+    // for (let i = 0; i < 64; i++) {
+    //     midi.sendShortMsg(0x96, i, i);
+    // }
+    // for(let i = 0; i < 64; i++) {
+    //     midi.sendShortMsg(0x96, i, i + 64);
+    // }
+
     // Send introductory message as per the manual
     midi.sendSysexMsg([
         0xF0, // MIDI SysEx Message start
@@ -373,4 +406,5 @@ AkaiAPCMini.incomingData = function (data, _length) {
 }
 
 AkaiAPCMini.shutdown = function () {
+    AkaiAPCMini.Decks.shutdown();
 };
