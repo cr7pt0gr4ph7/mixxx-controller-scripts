@@ -4,6 +4,16 @@ regions = {};
 // Generic utilities
 //
 
+if (!Array.prototype.flatMap) {
+    Array.prototype.flatMap = function (fn) {
+        var result = [];
+        this.forEach((value, index, array) => {
+            result.push(...fn(value, index, array));
+        });
+        return result;
+    };
+}
+
 regions.Interval = class Interval {
     /**
      * @param {number} start
@@ -112,18 +122,26 @@ regions.Interval = class Interval {
 
     /**
      * @param {regions.Interval} selection
+     * @param {boolean} relative
      * @returns {regions.Interval}
      */
-    subInterval(selection) {
+    subInterval(selection, relative) {
         if (this.isEmpty() || selection.isEmpty()) {
             return regions.Interval.Empty;
         }
 
         // TODO: Not fully correct (has problems with non-intersecting intervals)
-        return new regions.Interval(
-            Math.min(this.upperBound, Math.max(this.lowerBound, selection.lowerBound + this.lowerBound)),
-            Math.min(this.upperBound, Math.max(this.lowerBound, selection.upperBound + this.lowerBound)),
-        );
+        if (relative) {
+            return new regions.Interval(
+                Math.min(this.upperBound, Math.max(this.lowerBound, selection.lowerBound + this.lowerBound)),
+                Math.min(this.upperBound, Math.max(this.lowerBound, selection.upperBound + this.lowerBound)),
+            );
+        } else {
+            return new regions.Interval(
+                Math.min(this.upperBound, Math.max(this.lowerBound, selection.lowerBound)),
+                Math.min(this.upperBound, Math.max(this.lowerBound, selection.upperBound)),
+            );
+        }
     }
 
 
@@ -272,12 +290,13 @@ regions.Rect = class Rect extends regions.Region {
     /**
      *
      * @param {regions.Region} selection
+     * @param {boolean} relative
      * @returns {regions.Region}
      */
-    subRegion(selection) {
+    subRegion(selection, relative) {
         return new regions.Region(
-            this.rows.subInterval(selection.rows),
-            this.columns.subInterval(selection.columns)
+            this.rows.subInterval(selection.rows, relative),
+            this.columns.subInterval(selection.columns, relative)
         );
     }
 
@@ -393,6 +412,7 @@ regions.Layout = class Layout {
     /**
      * @param {regions.Rect} baseRegion
      * @returns {regions.Rect[]}
+     * @abstract
      */
     transform(_baseRegion) {
         throw new Error("Not implemented");
@@ -403,6 +423,7 @@ regions.Layout.Default = class Default extends regions.Layout {
     /**
      * @param {regions.Rect} baseRegion
      * @returns {regions.Rect[]}
+     * @override
      */
     transform(baseRegion) {
         return [baseRegion];
@@ -421,11 +442,54 @@ regions.Layout.Composite = class Composite extends regions.Layout {
     /**
      * @param {regions.Rect} baseRegion
      * @returns {regions.Rect[]}
+     * @override
      */
     transform(baseRegion) {
-        return this.layouts.reduce((acc, layout) => acc.flatMap(region => layout.transform(region)), [baseRegion]);
+        return this.layouts.reduce((acc, layout) => {
+            return [].flatMap(region => {
+                throw region;
+                const result = layout.transform(region);
+                return result;
+            });
+        }, [baseRegion]);
     }
 };
+
+regions.Layout.Rows = class Rows extends regions.Layout {
+    /**
+     * @param {regions.Rect} baseRegion
+     * @returns {regions.Rect[]}
+     * @override
+     */
+    transform(baseRegion) {
+        return baseRegion.rows.map(row => {
+            return baseRegion.subRegion(
+                new regions.Interval(row, row),
+                baseRegion.columns,
+                false
+            );
+        });
+    }
+};
+
+
+regions.Layout.Columns = class Columns extends regions.Layout {
+    /**
+     * @param {regions.Rect} baseRegion
+     * @returns {regions.Rect[]}
+     * @override
+     */
+    transform(baseRegion) {
+        return baseRegion.columns.map(column => {
+            return baseRegion.subRegion(
+                baseRegion.rows,
+                new regions.Interval(column, column),
+                false
+            );
+        });
+    }
+};
+
 
 regions.Layout.Sections = class Sections extends regions.Layout {
     /**
@@ -514,6 +578,10 @@ regions.IterationOrder = class IterationOrder {
     }
 
     columns() {
+        return new IterationOrder(new regions.Layout.Composite([
+            this.layout,
+            new regions.Layout.Columns()
+        ]));
     }
 
     static columns() {
@@ -521,6 +589,10 @@ regions.IterationOrder = class IterationOrder {
     }
 
     rows() {
+        return new IterationOrder(new regions.Layout.Composite([
+            this.layout,
+            new regions.Layout.Rows()
+        ]));
     }
 
     static rows() {
@@ -535,15 +607,43 @@ regions.IterationOrder = class IterationOrder {
      * @returns {regions.IterationOrder}
      */
     sections(rows, columns, order) {
-        return new regions.Layout.Composite([
+        return new regions.IterationOrder(new regions.Layout.Composite([
             this.layout,
             new regions.Layout.Sections(rows, columns, IterationOrder.from(order))
-        ]);
+        ]));
     }
 
     static sections(rows, columns, order) {
         return IterationOrder.default().sections(rows, columns, order);
     }
+
+    /**
+    * Callback for iterating over a region.
+    *
+    * @callback regionForEachCallback
+    * @param {number} row
+    * @param {number} column
+    */
+
+    /**
+     * Callback for iterating over a region.
+     *
+     * @callback regionMapCallback
+     * @template T
+     * @param {number} row
+     * @param {number} column
+     * @returns {T}
+     */
+
+    /**
+     * Callback for iterating over a region.
+     *
+     * @callback regionFlatMapCallback
+     * @template T
+     * @param {number} row
+     * @param {number} column
+     * @returns {T[]}
+     */
 
     /**
      * @param {regions.Rect} baseRegion
@@ -558,11 +658,21 @@ regions.IterationOrder = class IterationOrder {
 
     /**
      * @param {regions.Rect} baseRegion
-     * @param {regionForEachCallback} fn
+     * @param {regionMapCallback} fn
      */
     map(baseRegion, fn) {
         return this.layout.transform(baseRegion).flatMap(region => {
             return region.map(fn);
+        });
+    }
+
+    /**
+     * @param {regions.Rect} baseRegion
+     * @param {regionFlatMapCallback} fn
+     */
+    flatMap(baseRegion, fn) {
+        return this.layout.transform(baseRegion).flatMap(region => {
+            return region.flatMap(fn);
         });
     }
 };
@@ -577,10 +687,16 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
         this.order = order ? regions.IterationOrder.from(order) : regions.IterationOrder.default();
     }
 
+    /**
+     * @returns {regions.IterationOrderWithBaseRegion}
+     */
     columns() {
         return new regions.IterationOrderWithBaseRegion(this.baseRegion, this.order.columns());
     }
 
+    /**
+     * @returns {regions.IterationOrderWithBaseRegion}
+     */
     rows() {
         return new regions.IterationOrderWithBaseRegion(this.baseRegion, this.order.rows());
     }
@@ -590,11 +706,39 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
      * @param {number} rows
      * @param {number} columns
      * @param {regions.IterationOrder | regions.Layout | iterationOrderFactory} order
-     * @returns {regions.IterationOrder}
+     * @returns {regions.IterationOrderWithBaseRegion}
      */
     sections(rows, columns, order) {
         return new regions.IterationOrderWithBaseRegion(this.baseRegion, this.order.sections(rows, columns, order));
     }
+
+    /**
+     * Callback for iterating over a region.
+     *
+     * @callback regionForEachCallback
+     * @param {number} row
+     * @param {number} column
+     */
+
+    /**
+     * Callback for iterating over a region.
+     *
+     * @callback regionMapCallback
+     * @template T
+     * @param {number} row
+     * @param {number} column
+     * @returns {T}
+     */
+
+    /**
+     * Callback for iterating over a region.
+     *
+     * @callback regionFlatMapCallback
+     * @template T
+     * @param {number} row
+     * @param {number} column
+     * @returns {T[]}
+     */
 
     /**
      * @param {regionForEachCallback} fn
@@ -606,7 +750,7 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
 
     /**
      * @template T
-     * @param {regionMapCallback<T>} fn
+     * @param {regionMapCallback} fn
      * @returns {T[]}
      */
     map(fn) {
