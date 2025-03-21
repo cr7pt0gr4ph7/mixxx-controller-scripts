@@ -284,10 +284,11 @@ for (let i = 0; i < NUM_FADERS; i++) {
 
 AkaiAPCMini.RootRegion = new regions.Rect([0, 7], [0, 7]);
 
-AkaiAPCMini.RootRegion.buildLayout()
-    .sections(2, 2, _ => _.columns().rows())
-    .columns().rows()
-    .map()
+const result = AkaiAPCMini.RootRegion
+    .buildLayout()
+    .sections(2, 2, _ => _.rows())
+    .columns()
+    .map((row, column) => ({ row, column }));
 
 //
 // Initialization and Shutdown

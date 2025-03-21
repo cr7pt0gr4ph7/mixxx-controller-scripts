@@ -24,14 +24,24 @@ regions.Interval = class Interval {
         this.end = end;
     }
 
+    /**
+     * @param {regions.IntervalLike} interval
+     * @returns
+     */
     static from(interval) {
-        if (interval && interval.start && interval.end) {
+        if (interval && typeof interval.start == "number" && typeof interval.end == "number") {
             return new regions.Interval(interval.start, interval.end);
         }
-        if (interval && interval[0] && interval[1]) {
+        if (interval && interval.length && interval.length == 2) {
             return new regions.Interval(interval[0], interval[1]);
         }
-        return regions.Interval.Empty;
+        if (typeof interval == null) {
+            return null;
+        }
+        if (typeof interval == undefined) {
+            return undefined;
+        }
+        throw new Error("Argument is not assignable to IntervalLike")
     }
 
     /**
@@ -49,7 +59,7 @@ regions.Interval = class Interval {
      * @returns {boolean} Whether this interval is empty.
      */
     isEmpty() {
-        return !this.start || !this.end;
+        return typeof this.start !== "number" || typeof this.end !== "number";
     }
 
     /**
@@ -157,7 +167,7 @@ regions.Interval = class Interval {
      * Callback for iterating over an interval.
      *
      * @callback intervalMapCallback
-     * @template T
+     * @template [T=unknown]
      * @param {number} index
      * @returns {T}
      */
@@ -166,7 +176,7 @@ regions.Interval = class Interval {
      * Callback for iterating over an interval.
      *
      * @callback intervalFlatMapCallback
-     * @template T
+     * @template [T=unknown]
      * @param {number} index
      * @returns {T[]}
      */
@@ -176,16 +186,17 @@ regions.Interval = class Interval {
      * Iterates over all integers in this interval.
      *
      * @param {intervalForEachCallback} fn
-     * @type {T}
      */
     forEach(fn) {
-        if (this.isReversed()) {
-            for (let i = this.start; i >= this.end; i--) {
-                fn(i);
-            }
-        } else {
-            for (let i = this.start; i <= this.end; i++) {
-                fn(i);
+        if (!this.isEmpty()) {
+            if (this.isReversed()) {
+                for (let i = this.start; i >= this.end; i--) {
+                    fn(i);
+                }
+            } else {
+                for (let i = this.start; i <= this.end; i++) {
+                    fn(i);
+                }
             }
         }
     }
@@ -193,19 +204,21 @@ regions.Interval = class Interval {
     /**
      * Iterates over all integers in this interval.
      *
-     * @template T
+     * @template [T=unknown]
      * @param {intervalMapCallback<T>} fn
-     * @type {T[]}
+     * @returns {T[]}
      */
     map(fn) {
         let result = [];
-        if (this.isReversed()) {
-            for (let i = this.start; i >= this.end; i--) {
-                result.push(fn(i));
-            }
-        } else {
-            for (let i = this.start; i <= this.end; i++) {
-                result.push(fn(i));
+        if (!this.isEmpty()) {
+            if (this.isReversed()) {
+                for (let i = this.start; i >= this.end; i--) {
+                    result.push(fn(i));
+                }
+            } else {
+                for (let i = this.start; i <= this.end; i++) {
+                    result.push(fn(i));
+                }
             }
         }
         return result;
@@ -214,19 +227,21 @@ regions.Interval = class Interval {
     /**
      * Iterates over all integers in this interval.
      *
-     * @template T
+     * @template [T=unknown]
      * @param {intervalFlatMapCallback<T>} fn
-     * @type {T[]}
+     * @returns {T[]}
      */
     flatMap(fn) {
         let result = [];
-        if (this.isReversed()) {
-            for (let i = this.start; i >= this.end; i--) {
-                result.push(...fn(i));
-            }
-        } else {
-            for (let i = this.start; i <= this.end; i++) {
-                result.push(...fn(i));
+        if (!this.isEmpty()) {
+            if (this.isReversed()) {
+                for (let i = this.start; i >= this.end; i--) {
+                    result.push(...fn(i));
+                }
+            } else {
+                for (let i = this.start; i <= this.end; i++) {
+                    result.push(...fn(i));
+                }
             }
         }
         return result;
@@ -294,39 +309,11 @@ regions.Rect = class Rect extends regions.Region {
      * @returns {regions.Region}
      */
     subRegion(selection, relative) {
-        return new regions.Region(
+        return new regions.Rect(
             this.rows.subInterval(selection.rows, relative),
             this.columns.subInterval(selection.columns, relative)
         );
     }
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionForEachCallback
-     * @param {number} row
-     * @param {number} column
-     */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T}
-     */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionFlatMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T[]}
-     */
 
     /**
      * @param {regionForEachCallback} fn Invoked for each individual cell.
@@ -349,7 +336,7 @@ regions.Rect = class Rect extends regions.Region {
     }
 
     /**
-     * @template T
+     * @template [T=unknown]
      * @param {regionMapCallback<T>} fn Invoked for each individual cell.
      * @param {boolean|undefined|null} columnFirst Whether to traverse column-first instead of row-first.
      * @returns {T[]}
@@ -371,7 +358,7 @@ regions.Rect = class Rect extends regions.Region {
     }
 
     /**
-     * @template T
+     * @template [T=unknown]
      * @param {regionFlatMapCallback<T>} fn Invoked for each individual cell.
      * @param {boolean|undefined|null} columnFirst Whether to traverse column-first instead of row-first.
      * @returns {T[]}
@@ -446,10 +433,8 @@ regions.Layout.Composite = class Composite extends regions.Layout {
      */
     transform(baseRegion) {
         return this.layouts.reduce((acc, layout) => {
-            return [].flatMap(region => {
-                throw region;
-                const result = layout.transform(region);
-                return result;
+            return acc.flatMap(region => {
+                return layout.transform(region);
             });
         }, [baseRegion]);
     }
@@ -464,8 +449,7 @@ regions.Layout.Rows = class Rows extends regions.Layout {
     transform(baseRegion) {
         return baseRegion.rows.map(row => {
             return baseRegion.subRegion(
-                new regions.Interval(row, row),
-                baseRegion.columns,
+                new regions.Rect(new regions.Interval(row, row), baseRegion.columns),
                 false
             );
         });
@@ -482,8 +466,7 @@ regions.Layout.Columns = class Columns extends regions.Layout {
     transform(baseRegion) {
         return baseRegion.columns.map(column => {
             return baseRegion.subRegion(
-                baseRegion.rows,
-                new regions.Interval(column, column),
+                new regions.Rect(baseRegion.rows, new regions.Interval(column, column)),
                 false
             );
         });
@@ -515,8 +498,8 @@ regions.Layout.Sections = class Sections extends regions.Layout {
             [0, this.numColumnSections - 1]
         );
 
-        this.order.forEachCell(rect, function (row, column) {
-            subRegions.push(baseRegion.subRegion(
+        this.order.forEachCell(rect, (row, column) => {
+            const relativeSubRect = new regions.Rect(
                 regions.Interval.from([
                     Math.floor(baseRegion.rows.length / this.numRowSections * row),
                     Math.floor(baseRegion.rows.length / this.numRowSections * (row + 1)) - 1
@@ -525,18 +508,13 @@ regions.Layout.Sections = class Sections extends regions.Layout {
                     Math.floor(baseRegion.columns.length / this.numColumnSections * column),
                     Math.floor(baseRegion.columns.length / this.numColumnSections * (column + 1)) - 1
                 ])
-            ))
+            );
+            const subRect = baseRegion.subRegion(relativeSubRect, true);
+            subRegions.push(subRect);
         });
 
         return subRegions;
     }
-}
-
-const layouts = {
-    rowFirst: "row|column",
-    columnFirst: "column|row",
-    fourSections: "row|column|sections|row|column",
-    fourSections2: "sections(row|column)|row|column"
 }
 
 /**
@@ -551,17 +529,8 @@ regions.IterationOrder = class IterationOrder {
     }
 
     /**
-     * @callback iterationOrderFactory
-     * @param {regions.IterationOrder} order
-     * @returns {regions.IterationOrder}
-     */
-
-    /**
-     * @typedef {regions.IterationOrder | regions.Layout | iterationOrderFactory} regions.IterationOrderLike
-     */
-
-    /**
      * @param {regions.IterationOrderLike} order
+     * @returns {regions.IterationOrder}
      */
     static from(order) {
         if (order instanceof Function) {
@@ -570,33 +539,51 @@ regions.IterationOrder = class IterationOrder {
         if (order instanceof regions.Layout) {
             return new regions.IterationOrder(order);
         }
-        return order;
+        if (order instanceof regions.IterationOrder) {
+            return order;
+        }
+        throw new Error("Argument is not assignable to IterationOrderLike");
     }
 
+    /**
+     * @returns {regions.IterationOrder}
+     */
     static default() {
-        return new IterationOrder(new regions.Layout.Default());
+        return new regions.IterationOrder(new regions.Layout.Default());
     }
 
+    /**
+     * @returns {regions.IterationOrder}
+     */
     columns() {
-        return new IterationOrder(new regions.Layout.Composite([
+        return new regions.IterationOrder(new regions.Layout.Composite([
             this.layout,
             new regions.Layout.Columns()
         ]));
     }
 
+    /**
+     * @returns {regions.IterationOrder}
+     */
     static columns() {
-        return IterationOrder.default().columns();
+        return regions.IterationOrder.default().columns();
     }
 
+    /**
+     * @returns {regions.IterationOrder}
+     */
     rows() {
-        return new IterationOrder(new regions.Layout.Composite([
+        return new regions.IterationOrder(new regions.Layout.Composite([
             this.layout,
             new regions.Layout.Rows()
         ]));
     }
 
+    /**
+     * @returns {regions.IterationOrder}
+     */
     static rows() {
-        return IterationOrder.default().rows();
+        return regions.IterationOrder.default().rows();
     }
 
     /**
@@ -609,45 +596,18 @@ regions.IterationOrder = class IterationOrder {
     sections(rows, columns, order) {
         return new regions.IterationOrder(new regions.Layout.Composite([
             this.layout,
-            new regions.Layout.Sections(rows, columns, IterationOrder.from(order))
+            new regions.Layout.Sections(rows, columns, regions.IterationOrder.from(order))
         ]));
     }
 
     static sections(rows, columns, order) {
-        return IterationOrder.default().sections(rows, columns, order);
+        return regions.IterationOrder.default().sections(rows, columns, order);
     }
-
-    /**
-    * Callback for iterating over a region.
-    *
-    * @callback regionForEachCallback
-    * @param {number} row
-    * @param {number} column
-    */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T}
-     */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionFlatMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T[]}
-     */
 
     /**
      * @param {regions.Rect} baseRegion
      * @param {regionForEachCallback} fn
+     * @returns {regions.IterationOrder}
      */
     forEachCell(baseRegion, fn) {
         this.layout.transform(baseRegion).forEach(region => {
@@ -657,8 +617,10 @@ regions.IterationOrder = class IterationOrder {
     }
 
     /**
+     * @template [T=unknown]
      * @param {regions.Rect} baseRegion
-     * @param {regionMapCallback} fn
+     * @param {regionMapCallback<T>} fn
+     * @returns {T[]}
      */
     map(baseRegion, fn) {
         return this.layout.transform(baseRegion).flatMap(region => {
@@ -667,8 +629,10 @@ regions.IterationOrder = class IterationOrder {
     }
 
     /**
+     * @template [T=unknown]
      * @param {regions.Rect} baseRegion
-     * @param {regionFlatMapCallback} fn
+     * @param {regionFlatMapCallback<T>} fn
+     * @returns {T[]}
      */
     flatMap(baseRegion, fn) {
         return this.layout.transform(baseRegion).flatMap(region => {
@@ -702,7 +666,6 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
     }
 
     /**
-     *
      * @param {number} rows
      * @param {number} columns
      * @param {regions.IterationOrder | regions.Layout | iterationOrderFactory} order
@@ -713,35 +676,8 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
     }
 
     /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionForEachCallback
-     * @param {number} row
-     * @param {number} column
-     */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T}
-     */
-
-    /**
-     * Callback for iterating over a region.
-     *
-     * @callback regionFlatMapCallback
-     * @template T
-     * @param {number} row
-     * @param {number} column
-     * @returns {T[]}
-     */
-
-    /**
      * @param {regionForEachCallback} fn
+     * @returns {regions.IterationOrderWithBaseRegion}
      */
     forEachCell(fn) {
         this.order.forEachCell(this.baseRegion, fn);
@@ -749,8 +685,8 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
     }
 
     /**
-     * @template T
-     * @param {regionMapCallback} fn
+     * @template [T=unknown]
+     * @param {regionMapCallback<T>} fn
      * @returns {T[]}
      */
     map(fn) {
@@ -758,11 +694,55 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
     }
 
     /**
-     * @template T
-     * @param {regionFlatMapCallback} fn
+     * @template [T=unknown]
+     * @param {regionFlatMapCallback<T>} fn
      * @returns {T[]}
      */
     flatMap(fn) {
         return this.order.flatMap(this.baseRegion, fn);
     }
 }
+
+/**
+ * @callback iterationOrderFactory
+ * @param {regions.IterationOrder} order
+ * @returns {regions.IterationOrder}
+ */
+
+/**
+ * @typedef {regions.IterationOrder | regions.Layout | iterationOrderFactory} regions.IterationOrderLike
+ */
+
+/**
+ * @typedef {regions.Interval | [number, number]} regions.IntervalLike
+ */
+
+
+/**
+ * Callback for iterating over a region.
+ *
+ * @callback regionForEachCallback
+ * @param {number} row
+ * @param {number} column
+ * @returns {void}
+ */
+
+/**
+ * Callback for iterating over a region.
+ *
+ * @template [T=unknown]
+ * @callback regionMapCallback
+ * @param {number} row
+ * @param {number} column
+ * @returns {T}
+ */
+
+/**
+ * Callback for iterating over a region.
+ *
+ * @template [T=unknown]
+ * @callback regionFlatMapCallback
+ * @param {number} row
+ * @param {number} column
+ * @returns {T[]}
+ */
