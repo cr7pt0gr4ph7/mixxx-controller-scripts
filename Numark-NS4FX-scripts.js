@@ -434,8 +434,9 @@ NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
     midi.sendSysexMsg(byteArray, byteArray.length);
 };
 
+NumarkNS4FX.Decks = new components.ComponentContainer();
+
 NumarkNS4FX.init = function () {
-    NumarkNS4FX.Decks = new components.ComponentContainer();;
     for (let i = 1; i <= 4; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML
         NumarkNS4FX.Decks[i] = new NumarkNS4FX.Deck(i);
