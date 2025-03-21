@@ -1,6 +1,40 @@
 const NUM_FADERS = 9;
+const NUM_GRID_ROWS = 8;
+const NUM_GRID_COLS = 8;
+
+const RGB_LED_BEHAVIOR = {
+    Solid: {
+        "10%": 0x90,
+        "25%": 0x91,
+        "50%": 0x92,
+        "65%": 0x93,
+        "75%": 0x94,
+        "90%": 0x95,
+        "100%": 0x96,
+    },
+    Pulse: {
+        "1/16": 0x97,
+        "1/8": 0x98,
+        "1/4": 0x99,
+        "1/2": 0x9A,
+    },
+    Blink: {
+        "1/24": 0x9B,
+        "1/16": 0x9C,
+        "1/8": 0x9D,
+        "1/4": 0x9E,
+        "1/2": 0x9F
+    },
+};
 
 AkaiAPCMini = {};
+
+//
+// Generic components
+//
+
+// This should be a static property, so make it one
+components.Button.types = components.Button.prototype.types;
 
 AkaiAPCMini.VirtualButton = function (options) {
     components.Button.call(this, options);
@@ -51,10 +85,24 @@ AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
 
+//
+// Generic mappings
+//
+
+AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => {
+    new regions.Interval(0, NUM_GRID_COLS - 1).map(col => {
+        return (NUM_GRID_ROWS - row) * NUM_GRID_COLS + col;
+    });
+});
 
 AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
     return {
-        input() {
+        input(_channel, control, value, _status, _group) {
+            if (value > 0) {
+                midi.sendShortMsg(0x96, control, 1 + Math.floor(Math.random() * 126));
+            } else {
+                midi.sendShortMsg(0x96, control, 0);
+            }
         }
     }
 };
@@ -73,9 +121,7 @@ AkaiAPCMini.columnButton = function (columnIndex) {
     }
 };
 
-AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
-
-});
+AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({});
 
 AkaiAPCMini.fader = new Array(NUM_FADERS);
 
@@ -84,6 +130,16 @@ for (let i = 0; i < NUM_FADERS; i++) {
         key: "xyz",
     });
 }
+
+//
+// Mapping of generic controls to specific functions
+//
+
+AkaiAPCMini.RootRegion = new regions.Rect([0, 7], [0, 7]);
+
+//
+// Initialization and Shutdown
+//
 
 AkaiAPCMini.init = function () {
     // Send introductory message as per the manual

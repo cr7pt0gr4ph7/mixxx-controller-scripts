@@ -8,7 +8,7 @@
     <controller id="APC">
         <scriptfiles>
             <file filename="common-controller-scripts.js" functionprefix=""/>
-            <file filename="lodash.mixxx.js" functionprefix=""/>
+            <file filename="common-grid-regions-0.0.js" functionprefix=""/>
             <file filename="midi-components-0.0.js" functionprefix=""/>
             <file filename="Akai-APC-mini-scripts.js" functionprefix="AkaiAPCMini"/>
         </scriptfiles>

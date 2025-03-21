@@ -248,6 +248,7 @@ regions.Rect = class Rect extends regions.Region {
      * @param {regions.Interval|number[]} columns
      */
     constructor(rows, columns) {
+        super();
         this.rows = regions.Interval.from(rows);
         this.columns = regions.Interval.from(columns);
     }
@@ -393,7 +394,7 @@ regions.Layout = class Layout {
      * @param {regions.Rect} baseRegion
      * @returns {regions.Rect[]}
      */
-    transform(baseRegion) {
+    transform(_baseRegion) {
         throw new Error("Not implemented");
     }
 };
@@ -413,6 +414,7 @@ regions.Layout.Composite = class Composite extends regions.Layout {
      * @param {regions.Layout[]} layouts
      */
     constructor(layouts) {
+        super();
         this.layouts = layouts;
     }
 
@@ -432,6 +434,7 @@ regions.Layout.Sections = class Sections extends regions.Layout {
      * @param {regions.IterationOrder} order
      */
     constructor(numRowSections, numColumnSections, order) {
+        super();
         this.numRowSections = Math.max(numRowSections, 1);
         this.numColumnSections = Math.max(numColumnSections, 1);
         this.order = order;
@@ -536,7 +539,7 @@ regions.IterationOrder = class IterationOrder {
             this.layout,
             new regions.Layout.Sections(rows, columns, IterationOrder.from(order))
         ]);
-    } baseRegion
+    }
 
     static sections(rows, columns, order) {
         return IterationOrder.default().sections(rows, columns, order);
@@ -580,7 +583,7 @@ regions.IterationOrderWithBaseRegion = class IterationOrderWithBaseRegion {
 
     rows() {
         return new regions.IterationOrderWithBaseRegion(this.baseRegion, this.order.rows());
-    } forEachCell
+    }
 
     /**
      *
