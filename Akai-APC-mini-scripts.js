@@ -1,3 +1,8 @@
+/// <reference path="lib/color-mapper-api.d.ts"/>
+/// <reference path="lib/common-controller-scripts.js"/>
+/// <reference path="lib/console-api.d.ts"/>
+/// <reference path="lib/midi-components-0.0.js"/>
+/// <reference path="lib/midi-controller-api.d.ts"/>
 const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
 const NUM_GRID_COLS = 8;
@@ -217,6 +222,14 @@ AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.But
 
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
+
+//
+// Decks
+//
+
+AkaiAPCMini.Deck = class Deck extends components.Deck {
+
+};
 
 //
 // Generic mappings
