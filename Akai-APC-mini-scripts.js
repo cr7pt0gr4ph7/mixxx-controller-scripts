@@ -1,6 +1,7 @@
 /// <reference path="lib/color-mapper-api.d.ts"/>
 /// <reference path="lib/common-controller-scripts.js"/>
 /// <reference path="lib/console-api.d.ts"/>
+/// <reference path="lib/engine-api.d.ts"/>
 /// <reference path="lib/midi-components-0.0.js"/>
 /// <reference path="lib/midi-controller-api.d.ts"/>
 const NUM_FADERS = 9;
