@@ -272,6 +272,7 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
 
 AkaiAPCMini.Decks = new components.ComponentContainer();
 
+//
 // Generic mappings
 //
 
@@ -281,13 +282,31 @@ AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => 
     });
 });
 
+AkaiAPCMini.resetInputBindings = function () {
+    /**
+     * @type {components.Component[][]}
+     */
+    AkaiAPCMini.grid = [];
+
+    for (let row = 0; row < NUM_GRID_ROWS; row++) {
+        AkaiAPCMini.grid[row] = new Array(NUM_GRID_COLS);
+    }
+}
+
+AkaiAPCMini.resetInputBindings();
+
 AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
     return {
-        input(_channel, control, value, _status, _group) {
+        input(channel, control, value, status, group) {
+            const component = AkaiAPCMini.grid[rowIndex][columnIndex];
+            if (component) {
+                component.input(channel, control, value, status, group);
+                return;
+            }
             if (value > 0) {
-                midi.sendShortMsg(0x96, control, 1 + Math.floor(Math.random() * 126));
+                midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], control, 1 + Math.floor(Math.random() * 126));
             } else {
-                midi.sendShortMsg(0x96, control, 0);
+                midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], control, 0);
             }
         }
     }
@@ -307,7 +326,16 @@ AkaiAPCMini.columnButton = function (columnIndex) {
     }
 };
 
-AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({});
+AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
+    setPressed(pressed) {
+        AkaiAPCMini.VirtualButton.prototype.setPressed.call(this, pressed);
+        if (pressed) {
+            AkaiAPCMini.Decks.shift();
+        } else {
+            AkaiAPCMini.Decks.unshift();
+        }
+    }
+});
 
 AkaiAPCMini.fader = new Array(NUM_FADERS);
 
@@ -344,10 +372,13 @@ AkaiAPCMini.setLayout = function (layout) {
         deck.hotcueButtons.forEach(btn => { btn.midi = undefined; });
     });
 
+    AkaiAPCMini.resetInputBindings();
+
     for (let i = 0; i < maxButtons; i++) {
         const position = positions[i];
         const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
-        buttons[i].midi = [0x96, hwIndex];
+        AkaiAPCMini.grid[position.row][position.column] = buttons[i];
+        buttons[i].midi = [RGB_LED_BEHAVIOR.Solid["100%"], hwIndex];
         buttons[i].trigger();
     }
 }
