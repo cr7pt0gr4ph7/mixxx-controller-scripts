@@ -325,7 +325,7 @@ AkaiAPCMini.incomingData = function (data, _length) {
         data[16] == 0xF7 // MIDI SysEx Message terminator
     ) {
         for (let i = 0; i < 9; i++) {
-            // faderValue[i] = data[7 + i];
+            AkaiAPCMini.fader[i].input(0x00, 0x30 + i, data[7 + i], 0xB0, "[Faders]");
         }
     }
 }
