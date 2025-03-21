@@ -6,7 +6,7 @@ regions = {};
 
 if (!Array.prototype.flatMap) {
     Array.prototype.flatMap = function (fn) {
-        var result = [];
+        const result = [];
         this.forEach((value, index, array) => {
             result.push(...fn(value, index, array));
         });

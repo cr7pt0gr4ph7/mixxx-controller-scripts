@@ -229,15 +229,46 @@ Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.Out
 //
 
 AkaiAPCMini.Deck = class Deck extends components.Deck {
+    constructor(number) {
+        super(number);
 
+        // Number is the deck number as a 1-based index
+        // Channel is the deck number as a 0-based index
+        const deck = this;
+        const channel = number - 1;
+
+        this.hotcueButtons = [];
+        for (let i = 0; i < 32; i++) {
+            this.hotcueButtons[i] = new components.HotcueButton({
+                number: i,
+                colorMapper: RGB_COLOR_MAPPER
+            });
+        }
+    }
+
+    getButtons(layout, count) {
+        if (layout == "hotcues") {
+            return this.hotcueButtons.slice(0, count - 1);
+        }
+        throw new Error(`Unsupported layout name "${layout}"`);
+        return new Array(count);
+    }
 };
+
+const numDecks = engine.getValue("[App]", "num_decks");
+AkaiAPCMini.Decks = new Array(numDecks);
+
+for (let i = 0; i < AkaiAPCMini.Decks.length; i++) {
+    // Array indexing is based on 1 because it makes more sense in the XML
+    AkaiAPCMini.Decks[i] = new AkaiAPCMini.Deck(i + 1);
+}
 
 //
 // Generic mappings
 //
 
 AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => {
-    new regions.Interval(0, NUM_GRID_COLS - 1).map(col => {
+    return new regions.Interval(0, NUM_GRID_COLS - 1).map(col => {
         return (NUM_GRID_ROWS - row) * NUM_GRID_COLS + col;
     });
 });
@@ -284,15 +315,26 @@ for (let i = 0; i < NUM_FADERS; i++) {
 
 AkaiAPCMini.RootRegion = new regions.Rect([0, 7], [0, 7]);
 
-const result = AkaiAPCMini.RootRegion
-    .buildLayout()
-    .sections(2, 2, _ => _.rows())
-    .columns()
-    .map((row, column) => ({ row, column }));
-
 //
 // Initialization and Shutdown
 //
+
+AkaiAPCMini.setLayout = function (layout) {
+    const positions = AkaiAPCMini.RootRegion
+        .buildLayout()
+        .sections(2, 2, _ => _.rows())
+        .columns()
+        .map((row, column) => ({ row, column }));
+
+    const buttons = AkaiAPCMini.Decks.flatMap(deck => deck.getButtons(layout, 16));
+    const maxButtons = Math.min(positions.length, buttons.length);
+
+    for (let i = 0; i < maxButtons; i++) {
+        const position = positions[i];
+        const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
+        buttons[i].midi = [0x96, hwIndex];
+    }
+}
 
 AkaiAPCMini.init = function () {
     // Send introductory message as per the manual

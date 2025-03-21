@@ -1,0 +1,5 @@
+{
+    "xml.format.spaceBeforeEmptyCloseTag": false,
+    "xml.format.maxLineWidth": 0,
+    "xml.format.preservedNewlines": 1
+}

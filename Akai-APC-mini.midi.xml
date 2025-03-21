@@ -1563,5 +1563,13 @@
             </control>
         </controls>
         <outputs/>
+        <settings>
+            <group label="Cosmetic">
+                <option variable="color_mode" type="enum" label="Color Mode">
+                    <value label="7-bit colors (via MIDI Notes)" default="">7-bit</value>
+                    <value label="24-bit colors (via SysEx messages)">24-bit</value>
+                </option>
+            </group>
+        </settings>
     </controller>
 </MixxxControllerPreset>
