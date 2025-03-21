@@ -241,6 +241,20 @@ Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.Out
 // Decks
 //
 
+AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
+    constructor(options) {
+        super(options);
+    }
+
+    get shiftOffset() {
+        return RGB_LED_BEHAVIOR.Solid["100%"];
+    }
+
+    get sendShifted() {
+        return true;
+    }
+};
+
 AkaiAPCMini.Deck = class Deck extends components.Deck {
     constructor(number) {
         super(number);
@@ -253,7 +267,7 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
-            this.hotcueButtons[i] = new components.HotcueButton({
+            this.hotcueButtons[i] = new AkaiAPCMini.HotcueButton({
                 group,
                 number: i + 1,
                 colorMapper: HOTCUE_COLOR_MAPPER
@@ -303,6 +317,8 @@ AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
                 component.input(channel, control, value, status, group);
                 return;
             }
+
+            // TODO: This is just here for demo purposes and can probably be removed
             if (value > 0) {
                 midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], control, 1 + Math.floor(Math.random() * 126));
             } else {
@@ -328,7 +344,7 @@ AkaiAPCMini.columnButton = function (columnIndex) {
 
 AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
     setPressed(pressed) {
-        AkaiAPCMini.VirtualButton.prototype.setPressed.call(this, pressed);
+        super.setPressed(pressed);
         if (pressed) {
             AkaiAPCMini.Decks.shift();
         } else {
@@ -378,7 +394,7 @@ AkaiAPCMini.setLayout = function (layout) {
         const position = positions[i];
         const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
         AkaiAPCMini.grid[position.row][position.column] = buttons[i];
-        buttons[i].midi = [RGB_LED_BEHAVIOR.Solid["100%"], hwIndex];
+        buttons[i].midi = [0x00, hwIndex];
         buttons[i].trigger();
     }
 }
