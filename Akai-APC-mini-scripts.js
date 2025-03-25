@@ -33,6 +33,12 @@ const RGB_LED_BEHAVIOR = {
     },
 };
 
+const SINGLE_LED_BEHAVIOR = {
+    Off: 0x00,
+    On: 0x01,
+    Blink: 0x02,
+};
+
 // The APC mini supports both a 7-bit color palette via standard messages
 // as well as the full 24-bit RGB space via SysEx messages.
 const RGB_COLOR_MAPPER = new ColorMapper({
@@ -237,23 +243,36 @@ AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
 
-//
-// Decks
-//
+AkaiAPCMini.BeatLoopButton = class BeatloopButton extends components.BeatLoopButton {
+    constructor(options) {
+        super(options);
+    }
+};
 
 AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
     constructor(options) {
         super(options);
     }
 
-    get shiftOffset() {
-        return RGB_LED_BEHAVIOR.Solid["100%"];
+    send(value) {
+        if (this.midi === undefined || this.midi[0] === undefined || this.midi[1] === undefined) {
+            return;
+        }
+        midi.sendShortMsg(this.getChannel(), this.midi[1], value);
     }
 
-    get sendShifted() {
-        return true;
+    getChannel() {
+        const status = engine.getValue(this.group, this.outKey);
+        if (status == 2) {
+            return RGB_LED_BEHAVIOR.Pulse["1/4"];
+        }
+        return RGB_LED_BEHAVIOR.Solid["100%"];
     }
 };
+
+//
+// Decks
+//
 
 AkaiAPCMini.Deck = class Deck extends components.Deck {
     constructor(number) {
@@ -273,14 +292,26 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
                 colorMapper: HOTCUE_COLOR_MAPPER
             });
         }
+
+        this.playButton = new components.PlayButton({
+            group
+        });
+
+        this.loopButton = new components.LoopToggleButton({
+            group
+        });
+
+        this.beatloopButtons = [];
     }
 
     getButtons(layout, count) {
         if (layout == "hotcues") {
             return this.hotcueButtons.slice(0, count);
         }
+        if (layout == "beatloops") {
+
+        }
         throw new Error(`Unsupported layout name "${layout}"`);
-        return new Array(count);
     }
 };
 
@@ -305,6 +336,16 @@ AkaiAPCMini.resetInputBindings = function () {
     for (let row = 0; row < NUM_GRID_ROWS; row++) {
         AkaiAPCMini.grid[row] = new Array(NUM_GRID_COLS);
     }
+
+    /**
+     * @type {components.Component[]}
+     */
+    AkaiAPCMini.rows = new Array(NUM_GRID_ROWS);
+
+    /**
+     * @type {components.Component[]}
+     */
+    AkaiAPCMini.columns = new Array(NUM_GRID_COLS);
 }
 
 AkaiAPCMini.resetInputBindings();
@@ -330,36 +371,108 @@ AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
 
 AkaiAPCMini.rowButton = function (rowIndex) {
     return {
-        input() {
+        input(channel, control, value, status, group) {
+            const component = AkaiAPCMini.rows[rowIndex];
+            if (component) {
+                component.input(channel, control, value, status, group);
+                return;
+            }
+
+            // TODO: This is just here for demo purposes and can probably be removed
+            if (value > 0) {
+                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.On);
+            } else {
+                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Off);
+            }
         }
     }
 };
 
 AkaiAPCMini.columnButton = function (columnIndex) {
     return {
-        input() {
+        input(channel, control, value, status, group) {
+            const component = AkaiAPCMini.columns[columnIndex];
+            if (component) {
+                component.input(channel, control, value, status, group);
+                return;
+            }
+
+            // TODO: This is just here for demo purposes and can probably be removed
+            if (value > 0) {
+                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Blink);
+            } else {
+                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Off);
+            }
         }
     }
 };
 
 AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
     setPressed(pressed) {
-        super.setPressed(pressed);
+        AkaiAPCMini.VirtualButton.prototype.setPressed.call(this, pressed);
         if (pressed) {
+            // TODO: This is just here for demo purposes and can probably be removed
+            midi.sendShortMsg(0x90, 0x7A, SINGLE_LED_BEHAVIOR.On);
             AkaiAPCMini.Decks.shift();
         } else {
+            midi.sendShortMsg(0x90, 0x7A, SINGLE_LED_BEHAVIOR.Off);
             AkaiAPCMini.Decks.unshift();
         }
     }
 });
 
-AkaiAPCMini.fader = new Array(NUM_FADERS);
+AkaiAPCMini.fader = new components.ComponentContainer();
 
 for (let i = 0; i < NUM_FADERS; i++) {
     AkaiAPCMini.fader[i] = new components.Pot({
         key: "xyz",
     });
 }
+
+AkaiAPCMini.fader[0].group = "[EffectRack1_EffectUnit1_Effect1]";
+AkaiAPCMini.fader[0].key = "meta";
+AkaiAPCMini.fader[0].inKey = "meta";
+AkaiAPCMini.fader[0].outKey = "meta";
+
+AkaiAPCMini.fader[1].group = "[EffectRack1_EffectUnit1_Effect2]";
+AkaiAPCMini.fader[1].key = "meta";
+AkaiAPCMini.fader[1].inKey = "meta";
+AkaiAPCMini.fader[1].outKey = "meta";
+
+AkaiAPCMini.fader[2].group = "[EffectRack1_EffectUnit1_Effect3]";
+AkaiAPCMini.fader[2].key = "meta";
+AkaiAPCMini.fader[2].inKey = "meta";
+AkaiAPCMini.fader[2].outKey = "meta";
+
+AkaiAPCMini.fader[3].group = "[EffectRack1_EffectUnit1]";
+AkaiAPCMini.fader[3].key = "mix";
+AkaiAPCMini.fader[3].inKey = "mix";
+AkaiAPCMini.fader[3].outKey = "mix";
+
+AkaiAPCMini.fader[4].group = "[EffectRack1_EffectUnit2_Effect1]";
+AkaiAPCMini.fader[4].key = "meta";
+AkaiAPCMini.fader[4].inKey = "meta";
+AkaiAPCMini.fader[4].outKey = "meta";
+
+AkaiAPCMini.fader[5].group = "[EffectRack1_EffectUnit2_Effect2]";
+AkaiAPCMini.fader[5].key = "meta";
+AkaiAPCMini.fader[5].inKey = "meta";
+AkaiAPCMini.fader[5].outKey = "meta";
+
+AkaiAPCMini.fader[6].group = "[EffectRack1_EffectUnit2_Effect3]";
+AkaiAPCMini.fader[6].key = "meta";
+AkaiAPCMini.fader[6].inKey = "meta";
+AkaiAPCMini.fader[6].outKey = "meta";
+
+AkaiAPCMini.fader[7].group = "[EffectRack1_EffectUnit2]";
+AkaiAPCMini.fader[7].key = "mix";
+AkaiAPCMini.fader[7].inKey = "mix";
+AkaiAPCMini.fader[7].outKey = "mix";
+
+AkaiAPCMini.fader[8].group = "[Master]";
+AkaiAPCMini.fader[8].key = "crossfader";
+AkaiAPCMini.fader[8].inKey = "crossfader";
+AkaiAPCMini.fader[8].outKey = "crossfader";
 
 //
 // Mapping of generic controls to specific functions

@@ -1061,7 +1061,7 @@
                 <group>[Fader]</group>
                 <key>AkaiAPCMini.fader[6].input</key>
                 <status>0xB0</status>
-                <midino>0x37</midino>
+                <midino>0x36</midino>
                 <options>
                     <script-binding/>
                 </options>
