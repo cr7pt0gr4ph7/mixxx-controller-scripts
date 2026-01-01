@@ -5,24 +5,24 @@ var NumarkNS4FX = {};
 //
 
 // Should the jog wheel be enabled on startup?
-NumarkNS4FX.enableWheelOnStartup = false;
+NumarkNS4FX.enableWheelOnStartup = !!engine.getSetting("enableWheelOnStartup");
 
 // Enable/disable updating the jog wheel (useful
 // for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableWheelDisplay = true;
+NumarkNS4FX.enableWheelDisplay = !!engine.getSetting("enableWheelDisplay");
 
 // Enable/disable updating the vumeters (useful
 // for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableVuMeter = true;
+NumarkNS4FX.enableVuMeter = !!engine.getSetting("enableVuMeter");
 
 // Enables the ability to do a reverse roll while shift-pressing the cue button
-NumarkNS4FX.cueReverseRoll = true;
+NumarkNS4FX.cueReverseRoll = !!engine.getSetting("cueReverseRoll");
 
 // Enable workaround for unwanted "Fader Cuts" feature
-NumarkNS4FX.disableFaderCuts = true;
+NumarkNS4FX.disableFaderCuts = !!engine.getSetting("disableFaderCuts");
 
 // Number of hotcues per bank - either 4 or 8
-NumarkNS4FX.hotcueBankSize = 4;
+NumarkNS4FX.hotcueBankSize = engine.getSetting("hotcueBankSize") == "8" ? 8 : 4;
 
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)

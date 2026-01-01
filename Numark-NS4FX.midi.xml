@@ -5,6 +5,52 @@
     <author>cr7pt0gr4ph7</author>
     <description>4 channel MIDI Mapping for Numark NS4FX</description>
   </info>
+  <settings>
+    <group label="Jog Wheel">
+      <option
+        variable="enableWheelOnStartup"
+        type="boolean"
+        default="false"
+        label="Enable scratch mode on startup">
+      </option>
+    </group>
+    <group label="Hotcues &amp; Playback">
+      <option
+        variable="cueReverseRoll"
+        type="boolean"
+        default="true"
+        label="Enable reverse roll when shift-pressing the cue button">
+      </option>
+      <option
+        variable="hotcueBankSize"
+        type="enum"
+        default="4"
+        label="Number of hotcues per bank">
+        <value label="4">4</value>
+        <value label="8">8</value>
+      </option>
+    </group>
+    <group label="Debugging Options &amp; Workarounds">
+      <option
+        variable="enableWheelDisplay"
+        type="boolean"
+        default="true"
+        label="Enable jog wheel display (disable to prevent MIDI &quot;noise&quot; when debugging)">
+      </option>
+      <option
+        variable="enableVuMeter"
+        type="boolean"
+        default="true"
+        label="Enable VU meter updates (disable to prevent MIDI &quot;noise&quot; when debugging)">
+      </option>
+      <option
+        variable="disableFaderCuts"
+        type="boolean"
+        default="true"
+        label="Enable workaround for unwanted &quot;Fader Cuts&quot; feature">
+      </option>
+    </group>
+  </settings>
   <controller id="NS4FX">
     <scriptfiles>
       <file filename="common-controller-scripts.js" functionprefix=""/>
