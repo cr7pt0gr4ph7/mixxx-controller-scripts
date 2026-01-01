@@ -5,7 +5,7 @@ var NumarkNS4FX = {};
 //
 
 // Should the jog wheel be enabled on startup?
-NumarkNS4FX.enableWheelOnStartup = true;
+NumarkNS4FX.enableWheelOnStartup = false;
 
 // Enable/disable updating the jog wheel (useful
 // for preventing MIDI "noise" when debugging)
