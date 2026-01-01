@@ -436,6 +436,22 @@ NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
 
 NumarkNS4FX.Decks = new components.ComponentContainer();
 
+NumarkNS4FX.getActiveDeck = function (side) {
+    if (side === "left") {
+        if (NumarkNS4FX.Decks[1].active) {
+            return NumarkNS4FX.Decks[1];
+        } else {
+            return NumarkNS4FX.Decks[3];
+        }
+    } else if (side === "right") {
+        if (NumarkNS4FX.Decks[2].active) {
+            return NumarkNS4FX.Decks[2];
+        } else {
+            return NumarkNS4FX.Decks[4];
+        }
+    }
+};
+
 NumarkNS4FX.init = function () {
     for (let i = 1; i <= 4; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML
@@ -444,6 +460,8 @@ NumarkNS4FX.init = function () {
     }
 
     NumarkNS4FX.topLevel = new NumarkNS4FX.TopLevelControls();
+
+    NumarkNS4FX.beats = new NumarkNS4FX.BeatsKnob();
 
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
@@ -1194,6 +1212,39 @@ NumarkNS4FX.TopLevelControls = function () {
 };
 
 NumarkNS4FX.TopLevelControls.prototype = Object.create(components.ComponentContainer);
+
+NumarkNS4FX.BeatsKnob = function () {
+    this.knob = new components.Encoder({
+        input: function (_channel, _control, value, _status, _group) {
+            let side;
+            if (NumarkNS4FX.shiftLeft) {
+                side = "left";
+            } else if (NumarkNS4FX.shiftRight) {
+                side = "right";
+            } else {
+                // No side selected, ignore
+                return;
+            }
+
+            const activeDeck = NumarkNS4FX.getActiveDeck(side);
+            if (!activeDeck) {
+                return;
+            }
+
+            let group = activeDeck.group;
+
+            if (value == 1) { // forward
+                engine.setParameter(group, 'beatjump_1_forward', 1);
+            } else if (value == 127) { // backward
+                engine.setParameter(group, 'beatjump_1_backward', 1);
+            }
+        },
+        unshift: function () {
+        },
+        shift: function () {
+        }
+    });
+};
 
 NumarkNS4FX.BrowseKnob = function () {
     this.knob = new components.Encoder({

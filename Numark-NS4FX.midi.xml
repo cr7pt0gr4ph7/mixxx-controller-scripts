@@ -78,6 +78,17 @@
           <script-binding/>
         </options>
       </control>
+      <!-- FX section -->
+      <control>
+        <group>[App]</group>
+        <key>NumarkNS4FX.beats.knob.input</key>
+        <!-- The same message is sent with 0xB8 and 0xB9 (channel 9 and 10, respectively)-->
+        <status>0xB8</status>
+        <midino>0x05</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
       <!-- Player 1-4 Play -->
       <control>
         <group>[Channel1]</group>
