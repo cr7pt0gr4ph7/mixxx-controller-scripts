@@ -796,7 +796,7 @@
       <control>
         <group>[Master]</group>
         <key>headSplit</key>
-        <description>MIDI Learned from 4 messages.</description>
+        <description>"Tap" button repurposed as headphone split button.</description>
         <status>0x98</status>
         <midino>0x09</midino>
         <options>
