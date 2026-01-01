@@ -29,6 +29,14 @@
         <value label="4">4</value>
         <value label="8">8</value>
       </option>
+      <option
+        variable="browseKnobActionOnPress"
+        type="enum"
+        default="load"
+        label="Action when pressing the browse knob">
+        <value label="Load (selected track) into Deck">load</value>
+        <value label="Preview (selected track)">preview</value>
+      </option>
     </group>
     <group label="Debugging Options &amp; Workarounds">
       <option
@@ -73,6 +81,15 @@
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
         <status>0x9F</status>
+        <midino>0x07</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>NumarkNS4FX.browse.button.input</key>
+        <status>0x8F</status>
         <midino>0x07</midino>
         <options>
           <script-binding/>

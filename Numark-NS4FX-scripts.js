@@ -24,6 +24,8 @@ NumarkNS4FX.disableFaderCuts = !!engine.getSetting("disableFaderCuts");
 // Number of hotcues per bank - either 4 or 8
 NumarkNS4FX.hotcueBankSize = engine.getSetting("hotcueBankSize") == "8" ? 8 : 4;
 
+// Action to perform when browse knob is pressed: "load" or "preview"
+NumarkNS4FX.browseKnobActionOnPress = engine.getSetting("browseKnobActionOnPress");
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
 //
@@ -1274,13 +1276,33 @@ NumarkNS4FX.BrowseKnob = function () {
     });
 
     this.button = new components.Button({
-        group: '[Library]',
-        inKey: 'GoToItem',
+        isShifted: false,
+        inSetValue: function (value) {
+            const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
+
+            let group, inKey;
+            if (this.isShifted) {
+                console.info("Move focus forward")
+                group = '[Library]';
+                inKey = 'MoveFocusForward';
+            } else if (NumarkNS4FX.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
+                console.info("Preview selected track");
+                group = '[PreviewDeck1]';
+                inKey = 'LoadSelectedTrackAndPlay';
+            } else {
+                console.info("Go to selected item");
+                group = '[Library]';
+                inKey = 'GoToItem';
+            }
+
+            console.info(`Setting ${group} ${inKey} to ${value}`);
+            engine.setParameter(group, inKey, value);
+        },
         unshift: function () {
-            this.inKey = 'GoToItem';
+            this.isShifted = true;
         },
         shift: function () {
-            this.inKey = 'MoveFocusForward';
+            this.isShifted = false;
         },
     });
 };
