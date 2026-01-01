@@ -795,12 +795,12 @@
       <!-- Headphone Split Button -->
       <control>
         <group>[Master]</group>
-        <key>headSplit</key>
+        <key>NumarkNS4FX.topLevel.headSplit.input</key>
         <description>"Tap" button repurposed as headphone split button.</description>
-        <status>0x98</status>
+        <status>0x88</status>
         <midino>0x09</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Hotcue Bank 1 Selector -->

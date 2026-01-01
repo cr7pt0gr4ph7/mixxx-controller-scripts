@@ -279,7 +279,7 @@ components.Button.types = components.Button.prototype.types;
 
 components.Component.prototype.send = function (value) {
     // This Override is supposed to make integration automatic assignment of elements easier.
-    // Right now it just allows specifying the input and output bytes (even though the input bytes dont do anything right now.)
+    // Right now it just allows specifying the input and output bytes (even though the input bytes don't do anything right now.)
     if (this.midi === undefined || this.midi[0] === undefined || this.midi[1] === undefined) {
         return;
     }
@@ -1128,6 +1128,15 @@ NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
 
 NumarkNS4FX.TopLevelControls = function () {
     components.ComponentContainer.call(this);
+
+    this.headSplit = new components.Button({
+        group: "[Master]",
+        key: "headSplit",
+        type: components.Button.types.toggle,
+        midi: [0x88, 0x09],
+        on: 0x7f,
+        off: 0x00,
+    })
 
     this.crossfader = new components.Pot({
         group: "[Master]",
