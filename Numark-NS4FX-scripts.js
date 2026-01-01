@@ -556,9 +556,9 @@ NumarkNS4FX.JogWheel = function (options) {
 
 NumarkNS4FX.JogWheel.prototype = {
     startup: function () {
-        // initialize wheel mode
-        // this.wheelEnabled = NumarkNS4FX.enableWheelOnStartup;
-        // midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
+        // Initialize wheel mode
+        this.wheelEnabled = NumarkNS4FX.enableWheelOnStartup;
+        midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
     },
 
     // These functions track if the user has let go of the jog wheel but it is still spinning
