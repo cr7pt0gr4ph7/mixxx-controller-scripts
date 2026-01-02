@@ -1,31 +1,36 @@
+//////////////////////////////////////////////////////////////////////
+// Controller Object
+//////////////////////////////////////////////////////////////////////
+
 var NumarkNS4FX = {};
 
-//
-// CONFIG OPTIONS
-//
+//////////////////////////////////////////////////////////////////////
+// Config Options
+//////////////////////////////////////////////////////////////////////
 
-// Should the jog wheel be enabled on startup?
-NumarkNS4FX.enableWheelOnStartup = !!engine.getSetting("enableWheelOnStartup");
+NumarkNS4FX.config = {
+    /** Should the jog wheel be enabled on startup? */
+    enableWheelOnStartup: !!engine.getSetting("enableWheelOnStartup"),
 
-// Enable/disable updating the jog wheel (useful
-// for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableWheelDisplay = !!engine.getSetting("enableWheelDisplay");
+    /** Enable/disable updating the jog wheel (useful for preventing MIDI "noise" when debugging) */
+    enableWheelDisplay: !!engine.getSetting("enableWheelDisplay"),
 
-// Enable/disable updating the vumeters (useful
-// for preventing MIDI "noise" when debugging)
-NumarkNS4FX.enableVuMeter = !!engine.getSetting("enableVuMeter");
+    /** Enable/disable updating the vumeters (useful for preventing MIDI "noise" when debugging) */
+    enableVuMeter: !!engine.getSetting("enableVuMeter"),
 
-// Enables the ability to do a reverse roll while shift-pressing the cue button
-NumarkNS4FX.cueReverseRoll = !!engine.getSetting("cueReverseRoll");
+    /** Enables the ability to do a reverse roll while shift-pressing the cue button */
+    cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
-// Enable workaround for unwanted "Fader Cuts" feature
-NumarkNS4FX.disableFaderCuts = !!engine.getSetting("disableFaderCuts");
+    /** Enable workaround for unwanted "Fader Cuts" feature */
+    disableFaderCuts: !!engine.getSetting("disableFaderCuts"),
 
-// Number of hotcues per bank - either 4 or 8
-NumarkNS4FX.hotcueBankSize = engine.getSetting("hotcueBankSize") == "8" ? 8 : 4;
+    /** Number of hotcues per bank - either 4 or 8 */
+    hotcueBankSize: engine.getSetting("hotcueBankSize") == "8" ? 8 : 4,
 
-// Action to perform when browse knob is pressed: "load" or "preview"
-NumarkNS4FX.browseKnobActionOnPress = engine.getSetting("browseKnobActionOnPress");
+    /** Action to perform when browse knob is pressed: "load" or "preview" */
+    browseKnobActionOnPress: engine.getSetting("browseKnobActionOnPress")
+};
+
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
 //
@@ -475,7 +480,7 @@ NumarkNS4FX.init = function () {
     midi.sendShortMsg(0xBF, 0x45, 0);
 
     // Setup vumeter tracking
-    if (NumarkNS4FX.enableVuMeter) {
+    if (NumarkNS4FX.config.enableVuMeter) {
         engine.makeUnbufferedConnection("[Channel1]", "vu_meter", NumarkNS4FX.vuCallback);
         engine.makeUnbufferedConnection("[Channel2]", "vu_meter", NumarkNS4FX.vuCallback);
         engine.makeUnbufferedConnection("[Channel3]", "vu_meter", NumarkNS4FX.vuCallback);
@@ -577,7 +582,7 @@ NumarkNS4FX.JogWheel = function (options) {
 NumarkNS4FX.JogWheel.prototype = {
     startup: function () {
         // Initialize wheel mode
-        this.wheelEnabled = NumarkNS4FX.enableWheelOnStartup;
+        this.wheelEnabled = NumarkNS4FX.config.enableWheelOnStartup;
         midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
     },
 
@@ -787,7 +792,7 @@ NumarkNS4FX.Deck = function (number) {
     this.bpm = new components.Component({
         outKey: "bpm",
         output: function (value, group, control) {
-            if (!NumarkNS4FX.enableWheelDisplay) {
+            if (!NumarkNS4FX.config.enableWheelDisplay) {
                 return;
             }
 
@@ -800,7 +805,7 @@ NumarkNS4FX.Deck = function (number) {
     this.duration = new components.Component({
         outKey: "duration",
         output: function (duration, group, control) {
-            if (!NumarkNS4FX.enableWheelDisplay) {
+            if (!NumarkNS4FX.config.enableWheelDisplay) {
                 return;
             }
 
@@ -816,7 +821,7 @@ NumarkNS4FX.Deck = function (number) {
     this.position = new components.Component({
         outKey: "playposition",
         output: function (playposition, group, control) {
-            if (!NumarkNS4FX.enableWheelDisplay) {
+            if (!NumarkNS4FX.config.enableWheelDisplay) {
                 return;
             }
 
@@ -885,7 +890,7 @@ NumarkNS4FX.Deck = function (number) {
         sendShifted: true,
         shiftControl: true,
         shiftOffset: 4,
-        reverseRollOnShift: NumarkNS4FX.cueReverseRoll,
+        reverseRollOnShift: NumarkNS4FX.config.cueReverseRoll,
     });
 
     this.syncButton = new components.SyncButton({
@@ -962,8 +967,8 @@ NumarkNS4FX.Deck = function (number) {
     }
 
     // Number of hotcues accessible via the controller
-    let hotcueBankSize = NumarkNS4FX.hotcueBankSize;
-    let hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
+    const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
+    const hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
 
     // Array indexing is based on 1 because it makes more sense in the XML
     for (let i = 0; i < hotcueCount; i++) {
@@ -1176,14 +1181,14 @@ NumarkNS4FX.TopLevelControls = function () {
             //        same sequence of values for a given fader cut to ignore
             //        just the values in that sequence, and pass everything else
             //        through.
-            if (!NumarkNS4FX.disableFaderCuts) {
+            if (!NumarkNS4FX.config.disableFaderCuts) {
                 return false;
             }
             for (let i = 1; i <= 1 /* 4 */; i++) {
                 let deck = NumarkNS4FX.Decks[i];
                 let bank = deck.hotcueBanks[3];
                 if (bank.active) {
-                    for (let i = 1; i <= Math.min(4, NumarkNS4FX.hotcueBankSize); i++) {
+                    for (let i = 1; i <= Math.min(4, NumarkNS4FX.config.hotcueBankSize); i++) {
                         let pad = bank.hotcues[i];
                         if (pad.inGetValue()) {
                             let curve = NumarkNS4FX.FaderCutCurves[i - 1];
@@ -1289,7 +1294,7 @@ NumarkNS4FX.BrowseKnob = function () {
                 console.info("Move focus forward")
                 group = '[Library]';
                 inKey = 'MoveFocusForward';
-            } else if (NumarkNS4FX.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
+            } else if (NumarkNS4FX.config.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
                 console.info("Preview selected track");
                 group = '[PreviewDeck1]';
                 inKey = 'LoadSelectedTrackAndPlay';
