@@ -904,6 +904,10 @@ NumarkNS4FX.Deck = function (number) {
             components.Button.prototype.output.call(this, value, group, control);
             NumarkNS4FX.pflToggle(value, group, control);
         },
+        shift: function() {
+        },
+        unshift: function() {
+        },
     });
 
     // We use the "Stutter" button (first pad in bottom row) as a kind

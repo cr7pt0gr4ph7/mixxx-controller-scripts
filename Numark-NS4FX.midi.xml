@@ -2633,7 +2633,7 @@
         <status>0x90</status>
         <midino>0x1B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -2642,7 +2642,7 @@
         <status>0x91</status>
         <midino>0x1B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -2651,7 +2651,7 @@
         <status>0x92</status>
         <midino>0x1B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
@@ -2660,7 +2660,7 @@
         <status>0x93</status>
         <midino>0x1B</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Volume -->
