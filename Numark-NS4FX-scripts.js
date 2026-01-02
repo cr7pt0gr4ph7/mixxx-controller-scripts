@@ -39,10 +39,31 @@ NumarkNS4FX.config = {
     browseKnobActionOnPress: engine.getSetting("browseKnobActionOnPress")
 };
 
+//////////////////////////////////////////////////////////////////////
+// Sysex Messages
+//////////////////////////////////////////////////////////////////////
+
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
 //
-NumarkNS4FX.ControllerStatusSysex = [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7];
+
+/**
+ * SysEx messages used for interacting with the Numark NS4FX controller.
+ */
+NumarkNS4FX.sysexMessages = {
+    /** Exit demo mode on initialization. */
+    exitDemoMode: [0xF0, 0x00, 0x01, 0x3F, 0x7F, 0x3A, 0x60, 0x00, 0x04, 0x04, 0x01, 0x00, 0x00, 0xF7],
+
+    /** Shutdown message. */
+    shutdown: [0xF0, 0x00, 0x20, 0x7F, 0x02, 0xF7],
+
+    /** Request controller to send current status of controls. */
+    controllerStatus: [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7]
+}
+
+//////////////////////////////////////////////////////////////////////
+// Constants
+//////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.FaderCutCurves = [
     [
@@ -285,7 +306,7 @@ NumarkNS4FX.FaderCutCurves = [
         0x7F, 0x7C, 0x78, 0x72, 0x6C, 0x67, 0x61, 0x5C, 0x57, 0x52,
         0x4E, 0x4A, 0x46, 0x43, 0x41, 0x3E, 0x3C, 0x3B, 0x3A, 0x39
     ]
-]
+];
 
 NumarkNS4FX.faderCutsIndex = 0;
 
