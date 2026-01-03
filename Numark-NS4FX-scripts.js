@@ -524,16 +524,45 @@ NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.InMixin);
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.OutMixin);
 
-NumarkNS4FX.ShortOrLongPressButton = function (options) {
-    components.Button.call(this, options);
-};
+NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends components.Button {
+    isLongPressed = false;
+    longPressTimer = 0;
+    longPressTimeout = 500; // milliseconds
 
-NumarkNS4FX.ShortOrLongPressButton.prototype = new components.Button({
-    shortPress: function (_channel, _control, _value, _status, _group) {
-    },
-    longPress: function (_channel, _control, _value, _status, _group) {
-    },
-    input: function (channel, control, value, status, group) {
+    /** @param {Partial<ShortOrLongPressButton>} options */
+    constructor(options) {
+        super(options);
+    }
+
+    /**
+     * @param {number} _channel
+     * @param {number} _control
+     * @param {number} _value
+     * @param {number} _status
+     * @param {string} _group
+     */
+    shortPress(_channel, _control, _value, _status, _group) {
+    }
+
+    /**
+     * @param {number} _channel
+     * @param {number} _control
+     * @param {number} _value
+     * @param {number} _status
+     * @param {string} _group
+     */
+    longPress(_channel, _control, _value, _status, _group) {
+    }
+
+    /**
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     * @override
+     */
+    input(channel, control, value, status, group) {
         if (this.isPress(channel, control, value, status)) {
             // Don't do anything yet, wait for either the long press
             // timer to expire or for the button to be released.
@@ -553,8 +582,8 @@ NumarkNS4FX.ShortOrLongPressButton.prototype = new components.Button({
             }
             this.isLongPressed = false;
         }
-    },
-});
+    }
+};
 
 NumarkNS4FX.screen = {
     /**
@@ -657,37 +686,45 @@ NumarkNS4FX.init = function () {
 // Hotcue Buttons
 //////////////////////////////////////////////////////////////////////
 
-/** @constructor */
-NumarkNS4FX.HotcueButton = function (options) {
-    let optionsWithOverrides = Object.assign({
-        outKey: this.outKey || "hotcue_" + options.number + "_type",
-        valueMap: this.valueMap || {
-            off: this.off,
-            loop: this.on,
-            normal: this.on,
-            other: this.on,
-        },
-    }, options);
-    components.HotcueButton.call(this, optionsWithOverrides);
-};
+NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
+    /** @param {Partial<HotcueButton>} options */
+    constructor(options) {
+        let optionsWithOverrides = Object.assign({
+            outKey: "hotcue_" + options.number + "_type",
+            valueMap: {
+                off: options.off,
+                loop: options.on,
+                normal: options.on,
+                other: options.on,
+            },
+        }, options);
 
-NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.HotcueButton.prototype), {
-    enabled: false,
+        super(optionsWithOverrides);
+
+        // Type hints for TypeScript compiler - @member annotation isn't supported.
+        if (false) {
+            this.valueMap = {off:0, normal:0, loop:0, other:0};
+        }
+    }
+
+    enabled = false;
+
     /**
      * @param {number} value
      * @this {NumarkNS4FX.HotcueButton}
      */
-    output: function (value) {
+    output(value) {
         if (this.enabled) {
             components.HotcueButton.prototype.output.call(this, value);
         }
-    },
+    }
+
     /**
      * @param {number} value
      * @returns {number}
      * @this {NumarkNS4FX.HotcueButton}
      */
-    outValueScale: function (value) {
+    outValueScale(value) {
         if (value == 0) {
             return this.valueMap.off || this.off;
         } else if (value == 1) {
@@ -698,67 +735,69 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
             // Unknown hotcue type...
             return this.valueMap.other || this.on;
         }
-    },
+    }
+
     /**
      * @param {number} value
      * @this {NumarkNS4FX.HotcueButton}
      */
-    inSetValue: function (value) {
+    inSetValue(value) {
         NumarkNS4FX.faderCutsIndex = 0;
         components.HotcueButton.prototype.inSetValue.call(this, value);
     }
-});
-
-/** @constructor */
-NumarkNS4FX.HotcueBank = function (options) {
-    let bank = this;
-    let deck = options.deck;
-    this.active = false;
-    this.number = options.number;
-    this.hotcues = new components.ComponentContainer();
-
-    this.switchButton = new components.Button({
-        midi: options.switchButtonMidi,
-        on: 0x7F,
-        off: 0x01,
-        type: components.Button.types.toggle,
-        inGetValue: function () {
-            return deck.hotcueBanks.activeNumber == bank.number;
-        },
-        inSetValue: function (value) {
-            deck.hotcueBanks.setActive(bank.number);
-        },
-        trigger: function () {
-            let value = this.inGetValue();
-            this.send(this.outValueScale(value));
-        },
-    });
-
-    /**
-     * Enable/disable this hotcue bank.
-     *
-     * @param {boolean} value Whether to enable or disable the hotcue bank
-     */
-    this.setActive = function (value) {
-        if (bank.active == value) {
-            return;
-        }
-        bank.active = value;
-        bank.hotcues.forEachComponent(function (component) {
-            component.enabled = value;
-        });
-    };
-
-    this.trigger = function () {
-        this.forEachComponent(function (component) {
-            component.trigger();
-        }, true);
-    };
-
-    components.ComponentContainer.call(this, {});
 };
 
-NumarkNS4FX.HotcueBank.prototype = Object.create(components.ComponentContainer.prototype);
+NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer {
+    /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super({});
+
+        let bank = this;
+        let deck = options.deck;
+        this.group = options.group;
+        this.active = false;
+        this.number = options.number;
+        this.hotcues = /** @type {components.ComponentContainer<NumarkNS4FX.HotcueButton>} */ (new components.ComponentContainer());
+
+        this.switchButton = new components.Button({
+            midi: options.switchButtonMidi,
+            on: 0x7F,
+            off: 0x01,
+            type: components.Button.types.toggle,
+            inGetValue: function () {
+                return deck.hotcueBanks.activeNumber == bank.number ? 1 : 0;
+            },
+            inSetValue: function (value) {
+                deck.hotcueBanks.setActive(bank.number);
+            },
+            trigger: function () {
+                let value = this.inGetValue();
+                this.send(this.outValueScale(value));
+            },
+        });
+
+        /**
+         * Enable/disable this hotcue bank.
+         *
+         * @param {boolean} value Whether to enable or disable the hotcue bank
+         */
+        this.setActive = function (value) {
+            if (bank.active == value) {
+                return;
+            }
+            bank.active = value;
+            bank.hotcues.forEachComponent(function (component) {
+                component.enabled = value;
+            });
+        };
+
+        this.trigger = function () {
+            this.forEachComponent(function (component) {
+                component.trigger();
+            }, true);
+        };
+    }
+};
 
 NumarkNS4FX.JogWheel = function (options) {
     this.deck = options.deck;
