@@ -1,0 +1,14 @@
+{
+    "compilerOptions": {
+        "target": "es2016",
+        "lib": ["ES2016"],
+        "checkJs": true,
+        "allowJs": true
+    },
+    "include": [
+        "Numark-NS4FX-scripts.js",
+    ],
+    "exclude": [
+        "**/node_modules/*"
+    ]
+}
