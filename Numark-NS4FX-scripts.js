@@ -516,7 +516,7 @@ NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.But
     },
     setPressed: function (/** @type {boolean} */ pressed) {
         this.pressed = !!pressed;
-// @ts-ignore
+        // @ts-ignore
         this.output(this.outGetValue());
     },
 });
