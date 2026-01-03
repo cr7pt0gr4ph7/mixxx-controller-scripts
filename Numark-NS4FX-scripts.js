@@ -981,6 +981,7 @@ NumarkNS4FX.JogWheel.prototype = {
     },
 };
 
+/** @constructor */
 NumarkNS4FX.Deck = function (number) {
     components.Deck.call(this, number);
 
@@ -1004,6 +1005,10 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
+/**
+     * @param {boolean} active
+     * @this {NumarkNS4FX.Deck}
+     */
     this.setActive = function (active) {
         this.active = active;
 
