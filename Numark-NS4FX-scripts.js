@@ -504,7 +504,7 @@ NumarkNS4FX.sendScreenDurationMidi = function (deck, duration) {
     if (duration < 1) {
         duration = 1;
     }
-    durationArray = NumarkNS4FX.encodeNumToArray(duration - 1);
+    let durationArray = NumarkNS4FX.encodeNumToArray(duration - 1);
 
     let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x03];
     let bytePostfix = [0xF7];
@@ -522,7 +522,7 @@ NumarkNS4FX.sendScreenTimeMidi = function (deck, time) {
 };
 
 NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
-    bpmArray = NumarkNS4FX.encodeNumToArray(bpm);
+    let bpmArray = NumarkNS4FX.encodeNumToArray(bpm);
     bpmArray.shift();
     bpmArray.shift();
 
@@ -926,7 +926,7 @@ NumarkNS4FX.Deck = function (number) {
             midi.sendShortMsg(0xB0 + channel, 0x3F, pos);
 
             // Get the current duration
-            duration = deck.duration.outGetValue();
+            let duration = deck.duration.outGetValue();
 
             // Update the time display
             let timeMs = NumarkNS4FX.timeMs(number, playposition, duration);
