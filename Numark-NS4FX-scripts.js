@@ -58,7 +58,76 @@ NumarkNS4FX.sysexMessages = {
     shutdown: [0xF0, 0x00, 0x20, 0x7F, 0x02, 0xF7],
 
     /** Request controller to send current status of controls. */
-    controllerStatus: [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7]
+    controllerStatus: [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7],
+
+    /**
+     * Set the BPM displayed on the deck screen.
+     *
+     * BPM is displayed as NNN.N for 0 <= BPM < 200, and as
+     * NNN for 200 <= BPM <= 250 (display value caps out at 250)
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} bpm BPM value as float
+     * @returns
+     */
+    displayBpm: function (deck, bpm) {
+        return [
+            0xF0, 0x00, 0x20, 0x7F, deck, 0x01,
+            ...this.encodeNumToArray(Math.round(bpm * 100)),
+            0xF7
+        ]
+    },
+
+    /**
+     * Set the total song duration displayed on the deck screen.
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} duration Duration in milliseconds
+     */
+    displayDuration: function (deck, duration) {
+        if (duration < 1) {
+            duration = 1;
+        }
+        return [
+            0xF0, 0x00, 0x20, 0x7F, deck, 0x03,
+            ...this.encodeNumToArray(duration - 1),
+            0xF7
+        ];
+    },
+
+    /**
+     * Set the time displayed on the deck screen (time elapsed or time remaining).
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} time Time in milliseconds
+     */
+    displayTime: function (deck, time) {
+        return [
+            0xF0, 0x00, 0x20, 0x7F, deck, 0x04,
+            ...this.encodeNumToArray(time),
+            0xF7
+        ]
+    },
+
+    /**
+     * Encode a 28-bit signed integer into an array of 8 nibbles (4-bit values).
+     *
+     * @param {number} number Number to encode (28-bit signed integer)
+     * @returns {number[]} Encoded number as an array of 8 nibbles (4-bit values)
+     */
+    encodeNumToArray: function (number) {
+        return [
+            number < 0 ? 0x07 : 0x08,
+            (number >> 24) & 0x0F,
+            (number >> 20) & 0x0F,
+            (number >> 16) & 0x0F,
+            (number >> 12) & 0x0F,
+            (number >> 8) & 0x0F,
+            (number >> 4) & 0x0F,
+            number & 0x0F,
+        ];
+    },
+
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -478,58 +547,51 @@ NumarkNS4FX.ShortOrLongPressButton.prototype = new components.Button({
     },
 });
 
-NumarkNS4FX.timeMs = function (_deck, position, duration) {
-    return Math.round(duration * position * 1000);
-};
+NumarkNS4FX.screen = {
+    /**
+     * @param {number} position - A value between 0.0 and 1.0 representing the position in the track
+     * @param {number} duration - The total duration of the track in seconds
+     * @returns {number} The time in milliseconds
+     */
+    timeMs: function (position, duration) {
+        return Math.round(duration * position * 1000);
+    },
 
-NumarkNS4FX.encodeNumToArray = function (number) {
-    let number_array = [
-        (number >> 28) & 0x0F,
-        (number >> 24) & 0x0F,
-        (number >> 20) & 0x0F,
-        (number >> 16) & 0x0F,
-        (number >> 12) & 0x0F,
-        (number >> 8) & 0x0F,
-        (number >> 4) & 0x0F,
-        number & 0x0F,
-    ];
+    /**
+     * Set the total song duration displayed on the deck screen.
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} durationMs Duration in milliseconds
+     */
+    sendScreenDurationMidi: function (deck, durationMs) {
+        let byteArray = NumarkNS4FX.sysexMessages.displayDuration(deck, durationMs);
+        midi.sendSysexMsg(byteArray, byteArray.length);
+    },
 
-    if (number < 0) number_array[0] = 0x07;
-    else number_array[0] = 0x08;
+    /**
+     * Set the current song position displayed on the deck screen (time elapsed or time remaining).
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} timeMs Time in milliseconds
+     */
+    sendScreenTimeMidi: function (deck, timeMs) {
+        let byteArray = NumarkNS4FX.sysexMessages.displayTime(deck, timeMs);
+        midi.sendSysexMsg(byteArray, byteArray.length);
+    },
 
-    return number_array;
-};
-
-NumarkNS4FX.sendScreenDurationMidi = function (deck, duration) {
-    if (duration < 1) {
-        duration = 1;
-    }
-    let durationArray = NumarkNS4FX.encodeNumToArray(duration - 1);
-
-    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x03];
-    let bytePostfix = [0xF7];
-    let byteArray = bytePrefix.concat(durationArray, bytePostfix);
-    midi.sendSysexMsg(byteArray, byteArray.length);
-};
-
-NumarkNS4FX.sendScreenTimeMidi = function (deck, time) {
-    let timeArray = NumarkNS4FX.encodeNumToArray(time);
-
-    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x04];
-    let bytePostfix = [0xF7];
-    let byteArray = bytePrefix.concat(timeArray, bytePostfix);
-    midi.sendSysexMsg(byteArray, byteArray.length);
-};
-
-NumarkNS4FX.sendScreenBpmMidi = function (deck, bpm) {
-    let bpmArray = NumarkNS4FX.encodeNumToArray(bpm);
-    bpmArray.shift();
-    bpmArray.shift();
-
-    let bytePrefix = [0xF0, 0x00, 0x20, 0x7F, deck, 0x01];
-    let bytePostfix = [0xF7];
-    let byteArray = bytePrefix.concat(bpmArray, bytePostfix);
-    midi.sendSysexMsg(byteArray, byteArray.length);
+    /**
+     * Set the BPM displayed on the deck screen.
+     *
+     * BPM is displayed as NNN.N for 0 <= BPM < 200, and as
+     * NNN for 200 <= BPM <= 250 (display value caps out at 250)
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} bpm BPM value as float
+     */
+    sendScreenBpmMidi: function (deck, bpm) {
+        let byteArray = NumarkNS4FX.sysexMessages.displayBpm(deck, bpm);
+        midi.sendSysexMsg(byteArray, byteArray.length);
+    },
 };
 
 NumarkNS4FX.Decks = new components.ComponentContainer();
@@ -564,7 +626,8 @@ NumarkNS4FX.init = function () {
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
     // Query controller for component status
-    midi.sendSysexMsg(NumarkNS4FX.ControllerStatusSysex, NumarkNS4FX.ControllerStatusSysex.length);
+    const statusSysex = NumarkNS4FX.sysexMessages.controllerStatus;
+    midi.sendSysexMsg(statusSysex, statusSysex.length);
 
     // Zero vu meters
     midi.sendShortMsg(0xBF, 0x44, 0);
@@ -889,7 +952,7 @@ NumarkNS4FX.Deck = function (number) {
 
             // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
             // NNN for 200 <= BPM <= 250 (display value caps out at 250)
-            NumarkNS4FX.sendScreenBpmMidi(number, Math.round(value * 100));
+            NumarkNS4FX.screen.sendScreenBpmMidi(number, Math.round(value * 100));
         },
     });
 
@@ -901,8 +964,8 @@ NumarkNS4FX.Deck = function (number) {
             }
 
             // Update duration
-            let durationMs = NumarkNS4FX.timeMs(number, 1.0, duration);
-            NumarkNS4FX.sendScreenDurationMidi(number, durationMs);
+            let durationMs = NumarkNS4FX.screen.timeMs(1.0, duration);
+            NumarkNS4FX.screen.sendScreenDurationMidi(number, durationMs);
 
             // When the duration changes, we need to update the play position
             deck.position.trigger();
@@ -929,8 +992,8 @@ NumarkNS4FX.Deck = function (number) {
             let duration = deck.duration.outGetValue();
 
             // Update the time display
-            let timeMs = NumarkNS4FX.timeMs(number, playposition, duration);
-            NumarkNS4FX.sendScreenTimeMidi(number, timeMs);
+            let timeMs = NumarkNS4FX.screen.timeMs(playposition, duration);
+            NumarkNS4FX.screen.sendScreenTimeMidi(number, timeMs);
 
             // Update the spinner (range 64-115, 52 values)
             //
