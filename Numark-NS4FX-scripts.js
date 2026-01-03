@@ -441,11 +441,15 @@ NumarkNS4FX.faderCutsWorkaround = {
     ]
 };
 
+//////////////////////////////////////////////////////////////////////
+// Base Component Overrides
+//////////////////////////////////////////////////////////////////////
+
 // This should be a static property, so make it one
 components.Button.types = components.Button.prototype.types;
 
-components.Component.prototype.send = function (value) {
-    // This Override is supposed to make integration automatic assignment of elements easier.
+components.Component.prototype.send = function (/** @type {number} */ value) {
+    // This Override is supposed to make integration of automatic assignment of elements easier.
     // Right now it just allows specifying the input and output bytes (even though the input bytes don't do anything right now.)
     if (this.midi === undefined || this.midi[0] === undefined || this.midi[1] === undefined) {
         return;
