@@ -813,10 +813,12 @@ NumarkNS4FX.JogWheel.prototype = {
     },
 
     // These functions track if the user has let go of the jog wheel but it is still spinning
+    /** @type {number | null} */
     scratch_timer: null, // initialized before use (null is an acceptable value)
+    /** @type {number | null} */
     scratch_tick: null,  // initialized before use
 
-    resetScratchTimer: function (tick) {
+    resetScratchTimer: function (/** @type {number} */ tick) {
         if (!this.scratch_timer) return;
         this.scratch_tick = tick;
     },
@@ -892,6 +894,7 @@ NumarkNS4FX.JogWheel.prototype = {
     },
 
     // The wheel that actually controls the scratching
+    /** @type {boolean | null} */
     scratch_direction: null, // true == forward
     scratch_accumulator: 0,
     last_scratch_tick: 0,
