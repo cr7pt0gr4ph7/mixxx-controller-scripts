@@ -470,16 +470,20 @@ components.Component.prototype.send = function (/** @type {number} */ value) {
     }
 };
 
+//////////////////////////////////////////////////////////////////////
+// Base Components
+//////////////////////////////////////////////////////////////////////
+
 NumarkNS4FX.VirtualButton = function (options) {
     components.Button.call(this, options);
 };
 
 NumarkNS4FX.VirtualButton.InMixin = {
-    inSetValue: function (value) {
+    inSetValue: function (/** @type {number} */ value) {
         console.log("inSetValue", value);
         this.setPressed(!!value);
     },
-    inSetParameter: function (value) {
+    inSetParameter: function (/** @type {number} */ value) {
         this.setPressed(!!value);
     },
     inGetValue: function () {
@@ -491,10 +495,10 @@ NumarkNS4FX.VirtualButton.InMixin = {
 };
 
 NumarkNS4FX.VirtualButton.OutMixin = {
-    outSetValue: function (value) {
+    outSetValue: function (/** @type {number} */ value) {
         this.setPressed(!!value);
     },
-    outSetParameter: function (value) {
+    outSetParameter: function (/** @type {number} */ value) {
         this.setPressed(!!value);
     },
     outGetValue: function () {
@@ -510,8 +514,9 @@ NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.But
     isPressed: function () {
         return this.pressed;
     },
-    setPressed: function (pressed) {
+    setPressed: function (/** @type {boolean} */ pressed) {
         this.pressed = !!pressed;
+// @ts-ignore
         this.output(this.outGetValue());
     },
 });
