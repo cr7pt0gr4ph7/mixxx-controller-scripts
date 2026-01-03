@@ -644,6 +644,11 @@ NumarkNS4FX.init = function () {
     }
 };
 
+//////////////////////////////////////////////////////////////////////
+// Hotcue Buttons
+//////////////////////////////////////////////////////////////////////
+
+/** @constructor */
 NumarkNS4FX.HotcueButton = function (options) {
     let optionsWithOverrides = Object.assign({
         outKey: this.outKey || "hotcue_" + options.number + "_type",
@@ -659,11 +664,20 @@ NumarkNS4FX.HotcueButton = function (options) {
 
 NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.HotcueButton.prototype), {
     enabled: false,
+    /**
+     * @param {number} value
+     * @this {NumarkNS4FX.HotcueButton}
+     */
     output: function (value) {
         if (this.enabled) {
             components.HotcueButton.prototype.output.call(this, value);
         }
     },
+    /**
+     * @param {number} value
+     * @returns {number}
+     * @this {NumarkNS4FX.HotcueButton}
+     */
     outValueScale: function (value) {
         if (value == 0) {
             return this.valueMap.off || this.off;
@@ -676,12 +690,17 @@ NumarkNS4FX.HotcueButton.prototype = Object.assign(Object.create(components.Hotc
             return this.valueMap.other || this.on;
         }
     },
+    /**
+     * @param {number} value
+     * @this {NumarkNS4FX.HotcueButton}
+     */
     inSetValue: function (value) {
         NumarkNS4FX.faderCutsIndex = 0;
         components.HotcueButton.prototype.inSetValue.call(this, value);
     }
 });
 
+/** @constructor */
 NumarkNS4FX.HotcueBank = function (options) {
     let bank = this;
     let deck = options.deck;
@@ -706,6 +725,11 @@ NumarkNS4FX.HotcueBank = function (options) {
         },
     });
 
+    /**
+     * Enable/disable this hotcue bank.
+     *
+     * @param {boolean} value Whether to enable or disable the hotcue bank
+     */
     this.setActive = function (value) {
         if (bank.active == value) {
             return;
