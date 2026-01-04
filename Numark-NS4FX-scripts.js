@@ -685,6 +685,13 @@ NumarkNS4FX.init = function () {
     }
 };
 
+NumarkNS4FX.shutdown = function () {
+    for (let i = 1; i <= 4; i++) {
+        // Array indices are 1-based here, see init method for explanation.
+        NumarkNS4FX.Decks[i].shutdown();
+    }
+};
+
 //////////////////////////////////////////////////////////////////////
 // Hotcue Buttons
 //////////////////////////////////////////////////////////////////////
@@ -1632,12 +1639,5 @@ NumarkNS4FX.updateShiftState = function () {
     else {
         NumarkNS4FX.Decks.unshift();
         NumarkNS4FX.browse.unshift();
-    }
-};
-
-NumarkNS4FX.shutdown = function () {
-    for (let i = 1; i <= 4; i++) {
-        // Array indices are 1-based here, see init method for explanation.
-        NumarkNS4FX.Decks[i].shutdown();
     }
 };
