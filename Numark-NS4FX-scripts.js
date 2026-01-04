@@ -998,9 +998,9 @@ NumarkNS4FX.Deck = function (number) {
 
     // Number is the deck number as a 1-based index
     // Channel is the deck number as a 0-based index
-    let deck = this;
-    let channel = number - 1;
-    components.Deck.call(this, number);
+    const deck = this;
+    const channel = number - 1;
+
     this.number = number;
     this.channel = channel;
     this.group = "[Channel" + number + "]";
