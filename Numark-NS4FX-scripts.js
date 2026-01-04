@@ -585,6 +585,10 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
     }
 };
 
+//////////////////////////////////////////////////////////////////////
+// Controller Screens
+//////////////////////////////////////////////////////////////////////
+
 NumarkNS4FX.screen = {
     /**
      * @param {number} position - A value between 0.0 and 1.0 representing the position in the track
@@ -798,6 +802,10 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer 
     }
 };
 
+//////////////////////////////////////////////////////////////////////
+// Jog Wheel
+//////////////////////////////////////////////////////////////////////
+
 NumarkNS4FX.JogWheel = function (options) {
     this.deck = options.deck;
     this.deck_channel = this.deck - 1;
@@ -980,6 +988,10 @@ NumarkNS4FX.JogWheel.prototype = {
     },
 };
 
+//////////////////////////////////////////////////////////////////////
+// Deck Component
+//////////////////////////////////////////////////////////////////////
+
 /** @constructor */
 NumarkNS4FX.Deck = function (number) {
     components.Deck.call(this, number);
@@ -992,6 +1004,11 @@ NumarkNS4FX.Deck = function (number) {
     this.number = number;
     this.channel = channel;
     this.group = "[Channel" + number + "]";
+
+    //////////////////////////////////////////////////////////////////
+    // Deck Switching (Left: Deck 1 <=> 3, Deck 2 <=> 4)
+    //////////////////////////////////////////////////////////////////
+
     this.active = (number == 1 || number == 2);
 
     this.activeSwitch = new components.Button({
@@ -1017,10 +1034,18 @@ NumarkNS4FX.Deck = function (number) {
         }
     };
 
+    //////////////////////////////////////////////////////////////////
+    // Jog Wheel
+    //////////////////////////////////////////////////////////////////
+
     this.wheel = new NumarkNS4FX.JogWheel({
         deck: number,
         group: this.group,
     });
+
+    //////////////////////////////////////////////////////////////////
+    // Controller Screen
+    //////////////////////////////////////////////////////////////////
 
     this.bpm = new components.Component({
         outKey: "bpm",
@@ -1092,6 +1117,10 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
+    //////////////////////////////////////////////////////////////////
+    // Crossfader Assignment Switch
+    /////////////////////////////////////////////////////////////////
+
     // Mixxx maps the crossfader assignment switch ("orientation" COs)
     // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
     // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
@@ -1108,6 +1137,10 @@ NumarkNS4FX.Deck = function (number) {
             return 1;
         },
     });
+
+    //////////////////////////////////////////////////////////////////
+    // Play Controls
+    //////////////////////////////////////////////////////////////////
 
     this.playButton = new components.PlayButton({
         midi: [0x90 + channel, 0x00],
@@ -1134,6 +1167,10 @@ NumarkNS4FX.Deck = function (number) {
         shiftOffset: 1
     });
 
+    //////////////////////////////////////////////////////////////////
+    // Pre-Fader Listen (PFL) Button
+    //////////////////////////////////////////////////////////////////
+
     this.pflButton = new components.Button({
         midi: [0x90 + channel, 0x1B],
         key: "pfl",
@@ -1157,6 +1194,10 @@ NumarkNS4FX.Deck = function (number) {
         shiftOffset: 8,
         type: components.Button.types.powerWindow,
     });
+
+    //////////////////////////////////////////////////////////////////
+    // Hotcue Banks
+    //////////////////////////////////////////////////////////////////
 
     // For some strange reason, there is no particular order
     // to the MIDI indices of the first row of pad buttons
@@ -1228,10 +1269,18 @@ NumarkNS4FX.Deck = function (number) {
         });
     }
 
+    //////////////////////////////////////////////////////////////////
+    // Pitch Fader
+    //////////////////////////////////////////////////////////////////
+
     this.pitch = new components.Pot({
         key: "rate",
         invert: true,
     });
+
+    //////////////////////////////////////////////////////////////////
+    // Pitch Bend Buttons
+    //////////////////////////////////////////////////////////////////
 
     let pitch_or_keylock = function (channel, control, value, status, group) {
         if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
@@ -1255,6 +1304,10 @@ NumarkNS4FX.Deck = function (number) {
 
     this.pitchBendUpButton.other = this.pitchBendDownButton;
     this.pitchBendDownButton.other = this.pitchBendUpButton;
+
+    //////////////////////////////////////////////////////////////////
+    // Key Up/Down Buttons
+    //////////////////////////////////////////////////////////////////
 
     const key_up_or_down = function (channel, control, value, status, group) {
         this.is_pressed = this.isPress(channel, control, value, status);
@@ -1283,6 +1336,10 @@ NumarkNS4FX.Deck = function (number) {
 
     this.keyUpButton.other = this.keyDownButton;
     this.keyDownButton.other = this.keyUpButton;
+
+    ////////////////////////////////////////////////////////////////
+    // Loop Controls
+    //////////////////////////////////////////////////////////////////
 
     this.loopButton = new components.Button({
         midi: [0x94 + channel, 0x40],
@@ -1369,6 +1426,10 @@ NumarkNS4FX.Deck = function (number) {
 };
 
 NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
+
+//////////////////////////////////////////////////////////////////////
+// Main Mixer Controls
+//////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.TopLevelControls = function () {
     components.ComponentContainer.call(this);
@@ -1540,6 +1601,10 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
         midi.sendShortMsg(0xB1, 0x1F, level);
     }
 };
+
+//////////////////////////////////////////////////////////////////////
+// Shift Buttons
+//////////////////////////////////////////////////////////////////////
 
 // Track the state of the shift keys
 NumarkNS4FX.shift = false;
