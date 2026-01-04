@@ -634,7 +634,7 @@ NumarkNS4FX.screen = {
 
 NumarkNS4FX.Decks = new components.ComponentContainer();
 
-NumarkNS4FX.getActiveDeck = function (side) {
+NumarkNS4FX.getActiveDeck = function (/** @type {"left" | "right"} */ side) {
     if (side === "left") {
         if (NumarkNS4FX.Decks[1].active) {
             return NumarkNS4FX.Decks[1];
@@ -660,7 +660,6 @@ NumarkNS4FX.init = function () {
     NumarkNS4FX.topLevel = new NumarkNS4FX.TopLevelControls();
 
     NumarkNS4FX.beats = new NumarkNS4FX.BeatsKnob();
-
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
     // Query controller for component status
