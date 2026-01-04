@@ -1420,16 +1420,6 @@ NumarkNS4FX.Deck = function (number) {
         this.hotcueBanks.trigger();
         this.wheel.startup();
     };
-
-    this.shutdown = function () {
-        this.playButton.send(0);
-        this.cueButton.send(0);
-        this.syncButton.send(0);
-        this.pflButton.send(0);
-        this.loopButton.send(0);
-        this.loopHalveButton.send(0);
-        this.loopDoubleButton.send(0);
-    };
 };
 
 NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
