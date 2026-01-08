@@ -96,7 +96,7 @@ NumarkNS4FX.sysexMessages = {
     },
 
     /**
-     * Set the time displayed on the deck screen (time elapsed or time remaining).
+     * Set the current song position displayed on the deck screen (time elapsed or time remaining).
      *
      * @param {number} deck Deck number (1-4)
      * @param {number} time Time in milliseconds
