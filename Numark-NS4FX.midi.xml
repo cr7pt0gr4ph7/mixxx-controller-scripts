@@ -6,15 +6,35 @@
     <description>4 channel MIDI Mapping for Numark NS4FX</description>
   </info>
   <settings>
-    <group label="Jog Wheel">
+    <group label="Customization">
       <option
         variable="enableWheelOnStartup"
         type="boolean"
         default="false"
-        label="Enable scratch mode on startup">
+        label="Jog Wheel: Enable scratch mode on startup">
+        <description>
+          Check this option to start with scratching enabled on the jog wheels
+          by default. Uncheck to start with scratching disabled. You can use
+          the "Scratch" button of each deck to toggle scratching at runtime.
+        </description>
+      </option>
+      <option variable="shiftLoadEjects" type="boolean" default="true" label="Load: Shift + Load ejects track">
+        <description>
+          If on: Pressing Shift + Load will eject the track from the deck.
+          If off: Pressing Shift + Load will load and play the selected track.
+        </description>
+      </option>
+      <option
+        variable="inactiveLightsAlwaysBacklit"
+        type="boolean"
+        default="true"
+        label="Keep LEDs dimmed instead of off when inactive">
+        <description>
+          This will consistently ensure buttons are backlit, which can be helpful in low-light environments.
+        </description>
       </option>
     </group>
-    <group label="Hotcues &amp; Playback">
+    <group label="Hotcues &amp;&amp; Playback">
       <option
         variable="cueReverseRoll"
         type="boolean"
@@ -328,74 +348,74 @@
       <!-- Player 1-4 Load Selected Track -->
       <control>
         <group>[Channel1]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[1].load.input</key>
         <status>0x8F</status>
         <midino>0x02</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[1].load.input</key>
         <status>0x9F</status>
         <midino>0x02</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[2].load.input</key>
         <status>0x8F</status>
         <midino>0x03</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[2].load.input</key>
         <status>0x9F</status>
         <midino>0x03</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[3].load.input</key>
         <status>0x8F</status>
         <midino>0x04</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[3].load.input</key>
         <status>0x9F</status>
         <midino>0x04</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[4].load.input</key>
         <status>0x8F</status>
         <midino>0x05</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>LoadSelectedTrack</key>
+        <key>NumarkNS4FX.Decks[4].load.input</key>
         <status>0x9F</status>
         <midino>0x05</midino>
         <options>
-          <normal/>
+          <script-binding/>
         </options>
       </control>
       <!-- Player 1-4 Jog Wheel Toggle -->
@@ -2629,7 +2649,7 @@
       <!-- Player 1-4 Pre-Fader Listening -->
       <control>
         <group>[Channel1]</group>
-        <key>pfl</key>
+        <key>NumarkNS4FX.Decks[1].pflButton.input</key>
         <status>0x90</status>
         <midino>0x1B</midino>
         <options>
@@ -2638,7 +2658,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>pfl</key>
+        <key>NumarkNS4FX.Decks[2].pflButton.input</key>
         <status>0x91</status>
         <midino>0x1B</midino>
         <options>
@@ -2647,7 +2667,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>pfl</key>
+        <key>NumarkNS4FX.Decks[3].pflButton.input</key>
         <status>0x92</status>
         <midino>0x1B</midino>
         <options>
@@ -2656,7 +2676,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>pfl</key>
+        <key>NumarkNS4FX.Decks[4].pflButton.input</key>
         <status>0x93</status>
         <midino>0x1B</midino>
         <options>
