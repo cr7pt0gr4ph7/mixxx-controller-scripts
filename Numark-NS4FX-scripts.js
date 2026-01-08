@@ -525,10 +525,6 @@ Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.InM
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.OutMixin);
 
 NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends components.Button {
-    isLongPressed = false;
-    longPressTimer = 0;
-    longPressTimeout = 500; // milliseconds
-
     /** @param {Partial<ShortOrLongPressButton>} options */
     constructor(options) {
         super(options);
@@ -584,6 +580,11 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
         }
     }
 };
+
+
+NumarkNS4FX.ShortOrLongPressButton.prototype.isLongPressed = false;
+NumarkNS4FX.ShortOrLongPressButton.prototype.longPressTimer = 0;
+NumarkNS4FX.ShortOrLongPressButton.prototype.longPressTimeout = 500; // milliseconds
 
 //////////////////////////////////////////////////////////////////////
 // Controller Screens
@@ -717,8 +718,6 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
         }
     }
 
-    enabled = false;
-
     /**
      * @param {number} value
      * @this {NumarkNS4FX.HotcueButton}
@@ -756,6 +755,8 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
         components.HotcueButton.prototype.inSetValue.call(this, value);
     }
 };
+
+NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
 NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer {
     /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
@@ -813,73 +814,98 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer 
 // Jog Wheel
 //////////////////////////////////////////////////////////////////////
 
-NumarkNS4FX.JogWheel = function (options) {
+NumarkNS4FX.JogWheel = class JogWheel {
+    constructor(options) {
     this.deck = options.deck;
     this.deck_channel = this.deck - 1;
     Object.assign(this, options);
-};
+    }
 
-NumarkNS4FX.JogWheel.prototype = {
-    startup: function () {
+    /////////////////////////////////////////////////////////////////
+    // Scratch On/Off Button
+    /////////////////////////////////////////////////////////////////
+
+    startup() {
         // Initialize wheel mode
         this.wheelEnabled = NumarkNS4FX.config.enableWheelOnStartup;
         midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
-    },
+    }
 
-    // These functions track if the user has let go of the jog wheel but it is still spinning
-    /** @type {number | null} */
-    scratch_timer: null, // initialized before use (null is an acceptable value)
-    /** @type {number | null} */
-    scratch_tick: null,  // initialized before use
+    wheelToggle(channel, _control, value, _status, _group) {
+        if (value != 0x7F) return;
+        this.wheelEnabled = !this.wheelEnabled;
+        let on_off = 0x01;
+        if (this.wheelEnabled) on_off = 0x7F;
+        midi.sendShortMsg(0x90 + channel, 0x07, on_off);
+    }
 
-    resetScratchTimer: function (/** @type {number} */ tick) {
+    //////////////////////////////////////////////////////////////////
+    // After-Touch Delay
+    //////////////////////////////////////////////////////////////////
+
+    // These functions track if the user has let go of the jog wheel
+    // but it is still spinning, and stop scratching only when it
+    // has slowed to a stop (or nearly so).
+
+    /** @param {number} tick */
+    resetScratchTimer(tick) {
         if (!this.scratch_timer) return;
         this.scratch_tick = tick;
-    },
-    startScratchTimer: function () {
+    }
+    startScratchTimer() {
         if (this.scratch_timer) return;
         this.scratch_tick = 0;
         this.scratch_timer = engine.beginTimer(20, () => this.scratchTimerCallback());
-    },
-    stopScratchTimer: function () {
+    }
+    stopScratchTimer() {
         if (this.scratch_timer) {
             engine.stopTimer(this.scratch_timer);
         }
         this.scratch_timer = null;
-    },
-    scratchTimerCallback: function () {
+    }
+    scratchTimerCallback() {
         // Here we see if the platter is still physically moving even though the
         // platter is not being touched. For forward motion, we stop scratching
         // before the platter has physically stopped  and delay a little longer
         // when moving back. This is to mimic actual vinyl better.
         if ((this.scratch_direction // forward
             && Math.abs(this.scratch_tick) > 2)
-            || (!this.scratch_direction // backward|
+            || (!this.scratch_direction // backward
                 && Math.abs(this.scratch_tick) > 1)) {
-            // reset tick detection
+            // Reset tick detection, and check again in 20ms
             this.scratch_tick = 0;
             return;
         }
 
         this.scratchDisable();
-    }, scratchDisable: function () {
+    }
+scratchDisable() {
         this.searching = false;
         this.stopScratchTimer();
         engine.scratchDisable(this.deck, false);
-    },
-    scratchEnable: function () {
+    }
+    scratchEnable() {
         let alpha = 1.0 / 8;
         let beta = alpha / 32;
 
         engine.scratchEnable(this.deck, 1240, 33 + 1 / 3, alpha, beta);
         this.stopScratchTimer();
-    },
+    }
 
-    // The button that enables/disables scratching
-    touching: false,
-    searching: false,
+    /////////////////////////////////////////////////////////////////
+    // Touch Detection
+    /////////////////////////////////////////////////////////////////
 
-    wheelTouch: function (channel, control, value, status, group) {
+    /**
+     * Called when the jog wheel is touched or released.
+     *
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     */
+    wheelTouch(channel, control, value, status, group) {
         // Ignore touch events if not in vinyl mode
         if (!NumarkNS4FX.shift
             && !this.searching
@@ -905,15 +931,22 @@ NumarkNS4FX.JogWheel.prototype = {
         else { // If button up
             this.startScratchTimer();
         }
-    },
+    }
 
-    // The wheel that actually controls the scratching
-    /** @type {boolean | null} */
-    scratch_direction: null, // true == forward
-    scratch_accumulator: 0,
-    last_scratch_tick: 0,
+    //////////////////////////////////////////////////////////////////
+    // Wheel Movement Detection
+    //////////////////////////////////////////////////////////////////
 
-    wheelTurn: function (channel, _control, value, _status, group) {
+    /**
+     * Called when the jog wheel is being moved.
+     *
+     * @param {number} channel
+     * @param {number} _control
+     * @param {number} value
+     * @param {number} _status
+     * @param {string} group
+     */
+    wheelTurn(channel, _control, value, _status, group) {
         let deck = channel + 1;
         let direction;
         let newValue;
@@ -983,17 +1016,23 @@ NumarkNS4FX.JogWheel.prototype = {
         else {
             engine.setValue(group, 'jog', newValue * 0.1); // Pitch bend
         }
-    },
-
-    wheelEnabled: NumarkNS4FX.enableWheelOnStartup, // initialized in the MixtrackPlatinum.init() function
-    wheelToggle: function (channel, _control, value, _status, _group) {
-        if (value != 0x7F) return;
-        this.wheelEnabled = !this.wheelEnabled;
-        let on_off = 0x01;
-        if (this.wheelEnabled) on_off = 0x7F;
-        midi.sendShortMsg(0x90 + channel, 0x07, on_off);
-    },
+    }
 };
+
+NumarkNS4FX.JogWheel.prototype.wheelEnabled = false;
+
+/** @type {number | null} */
+NumarkNS4FX.JogWheel.prototype.scratch_timer = null; // initialized before use (null is an acceptable value)
+/** @type {number | null} */
+NumarkNS4FX.JogWheel.prototype.scratch_tick = null;  // initialized before use
+
+NumarkNS4FX.JogWheel.prototype.touching = false;
+NumarkNS4FX.JogWheel.prototype.searching = false;
+
+/** @type {boolean | null} */
+NumarkNS4FX.JogWheel.prototype.scratch_direction = null; // true == forward
+NumarkNS4FX.JogWheel.prototype.scratch_accumulator = 0;
+NumarkNS4FX.JogWheel.prototype.last_scratch_tick = 0;
 
 //////////////////////////////////////////////////////////////////////
 // Deck Component
@@ -1289,6 +1328,7 @@ NumarkNS4FX.Deck = function (number) {
     // Pitch Bend Buttons
     //////////////////////////////////////////////////////////////////
 
+    /** @this {components.Button} */
     let pitch_or_keylock = function (channel, control, value, status, group) {
         if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
             // Toggle keylock, both keys are pressed
