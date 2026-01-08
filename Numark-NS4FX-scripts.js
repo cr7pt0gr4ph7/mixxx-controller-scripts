@@ -922,7 +922,7 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer 
 //////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.JogWheel = class JogWheel {
-    /** @param {Partial<NumarkNS4FX.JogWheel>} options */
+    /** @param {{group: string, deck: number}} options */
     constructor(options) {
         this.deck = options.deck;
         this.deck_channel = this.deck - 1;
@@ -939,6 +939,15 @@ NumarkNS4FX.JogWheel = class JogWheel {
         midi.sendShortMsg(0x90 + this.deck_channel, 0x07, this.wheelEnabled ? 0x7F : 0x01);
     }
 
+    /**
+     * Called when the jog wheel scratch on/off button is pressed.
+     *
+     * @param {number} channel
+     * @param {number} _control
+     * @param {number} value
+     * @param {number} _status
+     * @param {string} _group
+     */
     wheelToggle(channel, _control, value, _status, _group) {
         if (value != 0x7F) return;
         this.wheelEnabled = !this.wheelEnabled;
@@ -1184,7 +1193,7 @@ NumarkNS4FX.Deck = function (number) {
 
         if (!active) {
             // trigger soft takeover on the pitch control
-            this.pitch.disconnect();
+            this.pitch.softTakeoverOnNextChange();
         }
     };
 
@@ -1451,6 +1460,9 @@ NumarkNS4FX.Deck = function (number) {
         }
         disconnect() {
             components.Component.prototype.disconnect.call(this);
+            components.Pot.prototype.disconnect.call(this);
+        }
+        softTakeoverOnNextChange() {
             components.Pot.prototype.disconnect.call(this);
         }
         trigger() {
