@@ -73,7 +73,7 @@ NumarkNS4FX.sysexMessages = {
     displayBpm: function (deck, bpm) {
         return [
             0xF0, 0x00, 0x20, 0x7F, deck, 0x01,
-            ...this.encodeNumToArray(Math.round(bpm * 100)),
+            ...this.encodeNumToArray(Math.round(bpm * 100)).slice(2),
             0xF7
         ]
     },
