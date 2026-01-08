@@ -1600,87 +1600,96 @@ NumarkNS4FX.TopLevelControls = function () {
 
 NumarkNS4FX.TopLevelControls.prototype = Object.create(components.ComponentContainer);
 
-NumarkNS4FX.BeatsKnob = function () {
-    this.knob = new components.Encoder({
-        input: function (_channel, _control, value, _status, _group) {
-            let side;
-            if (NumarkNS4FX.shiftLeft) {
-                side = "left";
-            } else if (NumarkNS4FX.shiftRight) {
-                side = "right";
-            } else {
-                // No side selected, ignore
-                return;
-            }
+/** @constructor */
+NumarkNS4FX.BeatsKnob = class BeatsKnob extends components.ComponentContainer {
+    constructor() {
+        super();
 
-            const activeDeck = NumarkNS4FX.getActiveDeck(side);
-            if (!activeDeck) {
-                return;
-            }
+        this.knob = new components.Encoder({
+            input: function (_channel, _control, value, _status, _group) {
+                let side;
+                if (NumarkNS4FX.shiftLeft) {
+                    side = "left";
+                } else if (NumarkNS4FX.shiftRight) {
+                    side = "right";
+                } else {
+                    // No side selected, ignore
+                    return;
+                }
 
-            let group = activeDeck.group;
+                const activeDeck = NumarkNS4FX.getActiveDeck(side);
+                if (!activeDeck) {
+                    return;
+                }
 
-            if (value == 1) { // forward
-                engine.setParameter(group, 'beatjump_1_forward', 1);
-            } else if (value == 127) { // backward
-                engine.setParameter(group, 'beatjump_1_backward', 1);
+                let group = activeDeck.group;
+
+                if (value == 1) { // forward
+                    engine.setParameter(group, 'beatjump_1_forward', 1);
+                } else if (value == 127) { // backward
+                    engine.setParameter(group, 'beatjump_1_backward', 1);
+                }
+            },
+            unshift: function () {
+            },
+            shift: function () {
             }
-        },
-        unshift: function () {
-        },
-        shift: function () {
-        }
-    });
+        });
+    }
 };
 
-NumarkNS4FX.BrowseKnob = function () {
-    this.knob = new components.Encoder({
-        group: '[Library]',
-        input: function (_channel, _control, value, _status, _group) {
-            if (value === 1) {
-                engine.setParameter(this.group, this.inKey + 'Down', 1);
-            } else if (value === 127) {
-                engine.setParameter(this.group, this.inKey + 'Up', 1);
-            }
-        },
-        unshift: function () {
-            this.inKey = 'Move';
-        },
-        shift: function () {
-            this.inKey = 'Scroll';
-        },
-    });
+NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer {
+    constructor() {
+        super();
 
-    this.button = new components.Button({
-        isShifted: false,
-        inSetValue: function (value) {
-            const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
+        this.knob = new components.Encoder({
+            group: '[Library]',
+            input: function (_channel, _control, value, _status, _group) {
+                if (value === 1) {
+                    engine.setParameter(this.group, this.inKey + 'Down', 1);
+                } else if (value === 127) {
+                    engine.setParameter(this.group, this.inKey + 'Up', 1);
+                }
+            },
+            unshift: function () {
+                this.inKey = 'Move';
+            },
+            shift: function () {
+                this.inKey = 'Scroll';
+            },
+        });
 
-            let group, inKey;
-            if (this.isShifted) {
-                console.info("Move focus forward")
-                group = '[Library]';
-                inKey = 'MoveFocusForward';
-            } else if (NumarkNS4FX.config.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
-                console.info("Preview selected track");
-                group = '[PreviewDeck1]';
-                inKey = 'LoadSelectedTrackAndPlay';
-            } else {
-                console.info("Go to selected item");
-                group = '[Library]';
-                inKey = 'GoToItem';
-            }
+        this.button = new components.Button({
+            isShifted: false,
+            inSetValue: function (value) {
+                const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
 
-            console.info(`Setting ${group} ${inKey} to ${value}`);
-            engine.setParameter(group, inKey, value);
-        },
-        unshift: function () {
-            this.isShifted = true;
-        },
-        shift: function () {
-            this.isShifted = false;
-        },
-    });
+                let group, inKey;
+                if (this.isShifted) {
+                    console.info("Move focus forward");
+                    group = '[Library]';
+                    inKey = 'MoveFocusForward';
+                } else if (NumarkNS4FX.config.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
+                    console.info("Preview selected track");
+                    group = '[PreviewDeck1]';
+                    inKey = 'LoadSelectedTrackAndPlay';
+                } else {
+                    console.info("Go to selected item");
+                    group = '[Library]';
+                    inKey = 'GoToItem';
+                }
+
+                console.info(`Setting ${group} ${inKey} to ${value}`);
+                engine.setParameter(group, inKey, value);
+            },
+            unshift: function () {
+                this.isShifted = true;
+            },
+            shift: function () {
+                this.isShifted = false;
+            },
+        });
+    }
 };
 
 NumarkNS4FX.BrowseKnob.prototype = new components.ComponentContainer();
