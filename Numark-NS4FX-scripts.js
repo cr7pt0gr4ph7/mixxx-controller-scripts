@@ -73,7 +73,22 @@ NumarkNS4FX.sysexMessages = {
     displayBpm: function (deck, bpm) {
         return [
             0xF0, 0x00, 0x20, 0x7F, deck, 0x01,
-            ...this.encodeNumToArray(Math.round(bpm * 100)).slice(2),
+            ...this.encodeUInt24ToArray(Math.round(bpm * 100)),
+            0xF7
+        ]
+    },
+
+    /**
+     * Set the speed percentage displayed on the deck screen.
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} speed Speed as float (1.0 = 100%)
+     * @returns
+     */
+    displaySpeed: function (deck, speed) {
+        return [
+            0xF0, 0x00, 0x20, 0x7F, deck, 0x02,
+            ...this.encodeInt19ToArray(Math.round(speed * 10000)),
             0xF7
         ]
     },
@@ -90,7 +105,7 @@ NumarkNS4FX.sysexMessages = {
         }
         return [
             0xF0, 0x00, 0x20, 0x7F, deck, 0x03,
-            ...this.encodeNumToArray(duration - 1),
+            ...this.encodeInt19ToArray(duration - 1),
             0xF7
         ];
     },
@@ -104,22 +119,56 @@ NumarkNS4FX.sysexMessages = {
     displayTime: function (deck, time) {
         return [
             0xF0, 0x00, 0x20, 0x7F, deck, 0x04,
-            ...this.encodeNumToArray(time),
+            ...this.encodeInt29ToArray(time),
             0xF7
         ]
     },
 
     /**
-     * Encode a 28-bit signed integer into an array of 8 nibbles (4-bit values).
+     * Encode a 29-bit signed integer into an array of 8 nibbles (4-bit values).
      *
      * @param {number} number Number to encode (28-bit signed integer)
      * @returns {number[]} Encoded number as an array of 8 nibbles (4-bit values)
      */
-    encodeNumToArray: function (number) {
+    encodeInt29ToArray: function (number) {
         return [
             number < 0 ? 0x07 : 0x08,
             (number >> 24) & 0x0F,
             (number >> 20) & 0x0F,
+            (number >> 16) & 0x0F,
+            (number >> 12) & 0x0F,
+            (number >> 8) & 0x0F,
+            (number >> 4) & 0x0F,
+            number & 0x0F,
+        ];
+    },
+
+    /**
+     * Encode a 24-bit unsigned integer into an array of 6 nibbles (4-bit values).
+     *
+     * @param {number} number Number to encode (28-bit signed integer)
+     * @returns {number[]} Encoded number as an array of 8 nibbles (4-bit values)
+     */
+    encodeUInt24ToArray: function (number) {
+        return [
+            (number >> 20) & 0x0F,
+            (number >> 16) & 0x0F,
+            (number >> 12) & 0x0F,
+            (number >> 8) & 0x0F,
+            (number >> 4) & 0x0F,
+            number & 0x0F,
+        ];
+    },
+
+    /**
+     * Encode a 19-bit signed integer into an array of 6 nibbles (4-bit values).
+     *
+     * @param {number} number Number to encode (28-bit signed integer)
+     * @returns {number[]} Encoded number as an array of 8 nibbles (4-bit values)
+     */
+    encodeInt19ToArray: function (number) {
+        return [
+            number < 0 ? 0x07 : 0x08,
             (number >> 16) & 0x0F,
             (number >> 12) & 0x0F,
             (number >> 8) & 0x0F,
@@ -607,8 +656,7 @@ NumarkNS4FX.screen = {
      * @param {number} durationMs Duration in milliseconds
      */
     sendScreenDurationMidi: function (deck, durationMs) {
-        let byteArray = NumarkNS4FX.sysexMessages.displayDuration(deck, durationMs);
-        midi.sendSysexMsg(byteArray, byteArray.length);
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displayDuration(deck, durationMs));
     },
 
     /**
@@ -618,8 +666,7 @@ NumarkNS4FX.screen = {
      * @param {number} timeMs Time in milliseconds
      */
     sendScreenTimeMidi: function (deck, timeMs) {
-        let byteArray = NumarkNS4FX.sysexMessages.displayTime(deck, timeMs);
-        midi.sendSysexMsg(byteArray, byteArray.length);
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displayTime(deck, timeMs));
     },
 
     /**
@@ -632,8 +679,18 @@ NumarkNS4FX.screen = {
      * @param {number} bpm BPM value as float
      */
     sendScreenBpmMidi: function (deck, bpm) {
-        let byteArray = NumarkNS4FX.sysexMessages.displayBpm(deck, bpm);
-        midi.sendSysexMsg(byteArray, byteArray.length);
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displayBpm(deck, bpm));
+    },
+
+    /**
+     * Set the speed percentage displayed on the deck screen.
+     *
+     * @param {number} deck Deck number (1-4)
+     * @param {number} speed Speed percentage as float
+     * @returns
+     */
+    sendScreenSpeedMidi: function (deck, speed) {
+       midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displaySpeed(deck, speed));
     },
 };
 
@@ -1102,7 +1159,7 @@ NumarkNS4FX.Deck = function (number) {
 
             // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
             // NNN for 200 <= BPM <= 250 (display value caps out at 250)
-            NumarkNS4FX.screen.sendScreenBpmMidi(number, Math.round(value * 100));
+            NumarkNS4FX.screen.sendScreenBpmMidi(number, value);
         },
     });
 
@@ -1319,7 +1376,36 @@ NumarkNS4FX.Deck = function (number) {
     // Pitch Fader
     //////////////////////////////////////////////////////////////////
 
-    this.pitch = new components.Pot({
+    class PitchPot extends components.Pot {
+        connect() {
+            components.Component.prototype.connect.call(this);
+            components.Pot.prototype.connect.call(this);
+        }
+        disconnect() {
+            components.Component.prototype.disconnect.call(this);
+            components.Pot.prototype.disconnect.call(this);
+        }
+        trigger() {
+            components.Component.prototype.trigger.call(this);
+        }
+        /**
+         * @param {number} value
+         * @param {string} _group
+         * @param {string} _control
+         */
+        output(value, _group, _control) {
+            // Update deck screen
+            let rateRange = engine.getValue(this.group, "rateRange");
+            NumarkNS4FX.screen.sendScreenSpeedMidi(number, value * rateRange);
+            midi.sendShortMsg(0x90 + channel, 9, value > 0 ? 127 : 0); // Up indicator
+            midi.sendShortMsg(0x90 + channel, 10, value < 0 ? 127 : 0); // Down indicator
+        }
+    };
+
+    PitchPot.prototype.outConnect = true;
+    PitchPot.prototype.inConnect = true;
+
+    this.pitch = new PitchPot({
         key: "rate",
         invert: true,
     });
