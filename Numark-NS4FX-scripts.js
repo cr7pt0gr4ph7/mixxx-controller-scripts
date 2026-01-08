@@ -1442,6 +1442,14 @@ NumarkNS4FX.Deck = function (number) {
     // Key Up/Down Buttons
     //////////////////////////////////////////////////////////////////
 
+    /**
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     * @this {components.Button & {is_pressed: boolean, other: components.Button & {is_pressed: boolean}}}
+     */
     const key_up_or_down = function (channel, control, value, status, group) {
         this.is_pressed = this.isPress(channel, control, value, status);
         if (this.is_pressed) {
