@@ -622,6 +622,75 @@ NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.InMixin);
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.OutMixin);
 
+NumarkNS4FX.ShiftableComponent = class ShiftableComponent extends components.Component {
+    /** @param {Partial<NumarkNS4FX.ShiftableComponent>} options */
+    constructor(options) {
+        super(options);
+        this.connect();
+    }
+
+    /**
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     */
+    input(channel, control, value, status, group) {
+        console.log(`input() called -> isShifted: ${this.isShifted}`);
+        if (this.isShifted) {
+            this.shifted?.input(channel, control, value, status, group);
+        } else {
+            this.default?.input(channel, control, value, status, group);
+        }
+    }
+
+    shift() {
+        console.log("shift() called" + this.shifted);
+        this.isShifted = true;
+        if (this.isConnected) {
+            this.default?.disconnect();
+            this.shifted?.connect();
+            this.shifted?.trigger();
+        }
+    }
+
+    unshift() {
+        console.log("unshift() called");
+        this.isShifted = false;
+        if (this.isConnected) {
+            this.shifted?.disconnect();
+            this.default?.connect();
+            this.default?.trigger();
+        }
+    }
+
+    connect() {
+        console.log("connect() called");
+        this.isConnected = true;
+        (this.isShifted ? this.shifted : this.default)?.connect();
+    }
+
+    disconnect() {
+        console.log("disconnect() called");
+        this.isConnected = false;
+        (this.isShifted ? this.shifted : this.default)?.disconnect();
+    }
+
+    trigger() {
+        console.log("trigger() called");
+        (this.isShifted ? this.shifted : this.default)?.trigger();
+    }
+};
+
+NumarkNS4FX.ShiftableComponent.prototype.outConnect = false;
+NumarkNS4FX.ShiftableComponent.prototype.isConnected = false;
+NumarkNS4FX.ShiftableComponent.prototype.isShifted = false;
+/** @type {components.Component | undefined} */
+NumarkNS4FX.ShiftableComponent.prototype.default = undefined;
+/** @type {components.Component | undefined} */
+NumarkNS4FX.ShiftableComponent.prototype.shifted = undefined;
+
 NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends components.Button {
     /** @param {Partial<ShortOrLongPressButton>} options */
     constructor(options) {
@@ -1155,488 +1224,474 @@ NumarkNS4FX.JogWheel.prototype.last_scratch_tick = 0;
 // Deck Component
 //////////////////////////////////////////////////////////////////////
 
-/** @constructor */
-NumarkNS4FX.Deck = function (number) {
-    components.Deck.call(this, number);
+NumarkNS4FX.Deck = class Deck extends components.Deck {
+    /** @param {number} number */
+    constructor(number) {
+        super(number);
 
-    // Number is the deck number as a 1-based index
-    // Channel is the deck number as a 0-based index
-    const deck = this;
-    const channel = number - 1;
+        // Number is the deck number as a 1-based index
+        // Channel is the deck number as a 0-based index
+        const deck = this;
+        const channel = number - 1;
 
-    this.number = number;
-    this.channel = channel;
-    this.group = "[Channel" + number + "]";
+        this.number = number;
+        this.channel = channel;
+        this.group = "[Channel" + number + "]";
 
-    //////////////////////////////////////////////////////////////////
-    // Deck Switching (Left: Deck 1 <=> 3, Deck 2 <=> 4)
-    //////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////
+        // Deck Switching (Left: Deck 1 <=> 3, Deck 2 <=> 4)
+        //////////////////////////////////////////////////////////////////
+        this.active = (number == 1 || number == 2);
 
-    this.active = (number == 1 || number == 2);
-
-    this.activeSwitch = new components.Button({
-        input: function (channel, control, value, status, group) {
-            if (value === 0) {
-                deck.setActive(false);
-            } else if (value === 127) {
-                deck.setActive(true);
-            }
-        },
-    });
-
-    /**
-     * @param {boolean} active
-     * @this {NumarkNS4FX.Deck}
-     */
-    this.setActive = function (active) {
-        this.active = active;
-
-        if (!active) {
-            // trigger soft takeover on the pitch control
-            this.pitch.softTakeoverOnNextChange();
-        }
-    };
-
-    //////////////////////////////////////////////////////////////////
-    // Jog Wheel
-    //////////////////////////////////////////////////////////////////
-
-    this.wheel = new NumarkNS4FX.JogWheel({
-        deck: number,
-        group: this.group,
-    });
-
-    //////////////////////////////////////////////////////////////////
-    // Controller Screen
-    //////////////////////////////////////////////////////////////////
-
-    this.bpm = new components.Component({
-        outKey: "bpm",
-        output: function (value, group, control) {
-            if (!NumarkNS4FX.config.enableWheelDisplay) {
-                return;
-            }
-
-            // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
-            // NNN for 200 <= BPM <= 250 (display value caps out at 250)
-            NumarkNS4FX.screen.sendScreenBpmMidi(number, value);
-        },
-    });
-
-    this.duration = new components.Component({
-        outKey: "duration",
-        output: function (duration, group, control) {
-            if (!NumarkNS4FX.config.enableWheelDisplay) {
-                return;
-            }
-
-            // Update duration
-            let durationMs = NumarkNS4FX.screen.timeMs(1.0, duration);
-            NumarkNS4FX.screen.sendScreenDurationMidi(number, durationMs);
-
-            // When the duration changes, we need to update the play position
-            deck.position.trigger();
-        },
-    });
-
-    this.position = new components.Component({
-        outKey: "playposition",
-        output: function (playposition, group, control) {
-            if (!NumarkNS4FX.config.enableWheelDisplay) {
-                return;
-            }
-
-            // The controller appears to expect a value in the range of 0-51
-            // representing the position of the track. Here we send a message to the
-            // controller to update the position display with our current position.
-            let pos = Math.round(playposition * 52);
-            if (pos < 0) {
-                pos = 0;
-            }
-            midi.sendShortMsg(0xB0 + channel, 0x3F, pos);
-
-            // Get the current duration
-            let duration = deck.duration.outGetValue();
-
-            // Update the time display
-            let timeMs = NumarkNS4FX.screen.timeMs(playposition, duration);
-            NumarkNS4FX.screen.sendScreenTimeMidi(number, timeMs);
-
-            // Update the spinner (range 64-115, 52 values)
-            //
-            // the visual spinner in the Mixxx interface takes 1.8 seconds to loop
-            // (60 seconds/min divided by 33 1/3 revolutions per min)
-            let period = 60 / (33 + 1 / 3);
-            let midiResolution = 52; // the controller expects a value range of 64-115
-            let timeElapsed = duration * playposition;
-            let spinner = Math.round(timeElapsed % period * (midiResolution / period));
-            if (spinner < 0) {
-                spinner += 115;
-            } else {
-                spinner += 64;
-            }
-
-            midi.sendShortMsg(0xB0 + channel, 0x06, spinner);
-        },
-    });
-
-    //////////////////////////////////////////////////////////////////
-    // Crossfader Assignment Switch
-    /////////////////////////////////////////////////////////////////
-
-    // Mixxx maps the crossfader assignment switch ("orientation" COs)
-    // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
-    // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
-    this.orientationSwitch = new components.Component({
-        key: "orientation",
-        inValueScale: function (value) {
-            if (value == 1) {
-                return 0;
-            } else if (value == 2) {
-                return 2;
-            } else if (value == 0) {
-                return 1;
-            }
-            return 1;
-        },
-    });
-
-    //////////////////////////////////////////////////////////////////
-    // Play Controls
-    //////////////////////////////////////////////////////////////////
-
-    this.playButton = new components.PlayButton({
-        midi: [0x90 + channel, 0x00],
-        off: 0x01,
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: 4,
-    });
-
-    this.cueButton = new components.CueButton({
-        midi: [0x90 + channel, 0x01],
-        off: 0x01,
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: 4,
-        reverseRollOnShift: NumarkNS4FX.config.cueReverseRoll,
-    });
-
-    this.syncButton = new components.SyncButton({
-        midi: [0x90 + channel, 0x02],
-        off: 0x01,
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: 1
-    });
-
-    //////////////////////////////////////////////////////////////////
-    // Pre-Fader Listen (PFL) Button
-    //////////////////////////////////////////////////////////////////
-
-    this.pflButton = new components.Button({
-        midi: [0x90 + channel, 0x1B],
-        key: "pfl",
-        off: 0x01,
-        output: function (value, group, control) {
-            console.info("Outputting PFL / Quick Effect Enable of " + this.group + " " + this.key + " = " + value + " / " + group + " " + control);
-            components.Button.prototype.output.call(this, value, group, control);
-            if (control === "pfl") {
-                NumarkNS4FX.pflToggle(value, group, control);
-            }
-        },
-
-        shift: function () {
-            console.info("Shifting PFL / Quick Effect Enable of " + this.group);
-            this.group = `[QuickEffectRack1_${deck.group}]`;
-            this.key = "enabled";
-            this.inKey = "enabled";
-            this.outKey = "enabled";
-            this.trigger();
-        },
-        unshift: function () {
-            console.info("Unshifting PFL / Quick Effect Enable of " + this.group);
-            this.group = deck.group;
-            this.key = "pfl";
-            this.inKey = "pfl";
-            this.outKey = "pfl";
-            this.off = 0x01;
-            this.trigger();
-        },
-    });
-
-    // We use the "Stutter" button (first pad in bottom row) as a kind
-    // of secondary shift button to expand the usefulness of the other pads.
-    this.secondaryShiftButton = new NumarkNS4FX.VirtualButton({
-        midi: [0x94 + channel, 0x18],
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: 8,
-        type: components.Button.types.powerWindow,
-    });
-
-    //////////////////////////////////////////////////////////////////
-    // Hotcue Banks
-    //////////////////////////////////////////////////////////////////
-
-    // For some strange reason, there is no particular order
-    // to the MIDI indices of the first row of pad buttons
-    // as well as their shifted versions.
-    let hotcueSwitchOffsets = [
-        0x00, 0x0D, 0x07, 0x0B,
-        0x02, 0x06, 0x0E, 0x0F
-    ];
-
-    // Array indexing is based on 1 because it makes more sense in the XML
-    this.hotcueBanks = new components.ComponentContainer({
-        activeNumber: 1,
-        setActive: function (bankNumber) {
-            this.activeNumber = bankNumber;
-            this.forEachComponentContainer(function (container) {
-                if (container instanceof NumarkNS4FX.HotcueBank) {
-                    container.setActive(container.number == bankNumber);
-                    container.trigger();
+        this.activeSwitch = new components.Button({
+            input: function (channel, control, value, status, group) {
+                if (value === 0) {
+                    deck.setActive(false);
+                } else if (value === 127) {
+                    deck.setActive(true);
                 }
-            });
-        },
-        currentActive: function () {
-            return this[this.activeNumber];
-        },
-        trigger: function () {
-            this.forEachComponentContainer(function (container) {
-                if (container instanceof NumarkNS4FX.HotcueBank) {
-                    container.trigger();
-                }
-            });
-        },
-    });
+            },
+        });
 
-    for (let i = 0; i < hotcueSwitchOffsets.length; i++) {
-        this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+        /**
+         * @param {boolean} active
+         * @this {NumarkNS4FX.Deck}
+         */
+        this.setActive = function (active) {
+            this.active = active;
+
+            if (!active) {
+                // trigger soft takeover on the pitch control
+                this.pitch.softTakeoverOnNextChange();
+            }
+        };
+
+        //////////////////////////////////////////////////////////////////
+        // Jog Wheel
+        //////////////////////////////////////////////////////////////////
+
+        this.wheel = new NumarkNS4FX.JogWheel({
+            deck: number,
             group: this.group,
-            deck: deck,
-            number: i + 1,
-            switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
-        })
-    }
+        });
 
-    // Number of hotcues accessible via the controller
-    const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
-    const hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
+        //////////////////////////////////////////////////////////////////
+        // Controller Screen
+        //////////////////////////////////////////////////////////////////
 
-    // Array indexing is based on 1 because it makes more sense in the XML
-    for (let i = 0; i < hotcueCount; i++) {
-        let hotcueNumber = i + 1;
-        let bankNumber = 1 + Math.floor(i / hotcueBankSize);
-        let indexInBank = i % hotcueBankSize;
-        let numberInBank = 1 + indexInBank;
+        this.bpm = new components.Component({
+            outKey: "bpm",
+            output: function (value, group, control) {
+                if (!NumarkNS4FX.config.enableWheelDisplay) {
+                    return;
+                }
 
-        // Multiple virtual hotcue buttons share a single real
-        // button - that's why we have to use banks.
-        this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
-            midi: [0x94 + channel, 0x14 + indexInBank],
+                // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
+                // NNN for 200 <= BPM <= 250 (display value caps out at 250)
+                NumarkNS4FX.screen.sendScreenBpmMidi(number, value);
+            },
+        });
+
+        this.duration = new components.Component({
+            outKey: "duration",
+            output: function (duration, group, control) {
+                if (!NumarkNS4FX.config.enableWheelDisplay) {
+                    return;
+                }
+
+                // Update duration
+                let durationMs = NumarkNS4FX.screen.timeMs(1.0, duration);
+                NumarkNS4FX.screen.sendScreenDurationMidi(number, durationMs);
+
+                // When the duration changes, we need to update the play position
+                deck.position.trigger();
+            },
+        });
+
+        this.position = new components.Component({
+            outKey: "playposition",
+            output: function (playposition, group, control) {
+                if (!NumarkNS4FX.config.enableWheelDisplay) {
+                    return;
+                }
+
+                // The controller appears to expect a value in the range of 0-51
+                // representing the position of the track. Here we send a message to the
+                // controller to update the position display with our current position.
+                let pos = Math.round(playposition * 52);
+                if (pos < 0) {
+                    pos = 0;
+                }
+                midi.sendShortMsg(0xB0 + channel, 0x3F, pos);
+
+                // Get the current duration
+                let duration = deck.duration.outGetValue();
+
+                // Update the time display
+                let timeMs = NumarkNS4FX.screen.timeMs(playposition, duration);
+                NumarkNS4FX.screen.sendScreenTimeMidi(number, timeMs);
+
+                // Update the spinner (range 64-115, 52 values)
+                //
+                // the visual spinner in the Mixxx interface takes 1.8 seconds to loop
+                // (60 seconds/min divided by 33 1/3 revolutions per min)
+                let period = 60 / (33 + 1 / 3);
+                let midiResolution = 52; // the controller expects a value range of 64-115
+                let timeElapsed = duration * playposition;
+                let spinner = Math.round(timeElapsed % period * (midiResolution / period));
+                if (spinner < 0) {
+                    spinner += 115;
+                } else {
+                    spinner += 64;
+                }
+
+                midi.sendShortMsg(0xB0 + channel, 0x06, spinner);
+            },
+        });
+
+        //////////////////////////////////////////////////////////////////
+        // Crossfader Assignment Switch
+        /////////////////////////////////////////////////////////////////
+
+        // Mixxx maps the crossfader assignment switch ("orientation" COs)
+        // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
+        // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
+        this.orientationSwitch = new components.Component({
+            key: "orientation",
+            inValueScale: function (value) {
+                if (value == 1) {
+                    return 0;
+                } else if (value == 2) {
+                    return 2;
+                } else if (value == 0) {
+                    return 1;
+                }
+                return 1;
+            },
+        });
+
+        //////////////////////////////////////////////////////////////////
+        // Play Controls
+        //////////////////////////////////////////////////////////////////
+
+        this.playButton = new components.PlayButton({
+            midi: [0x90 + channel, 0x00],
+            off: 0x01,
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: 4,
+        });
+
+        this.cueButton = new components.CueButton({
+            midi: [0x90 + channel, 0x01],
+            off: 0x01,
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: 4,
+            reverseRollOnShift: NumarkNS4FX.config.cueReverseRoll,
+        });
+
+        this.syncButton = new components.SyncButton({
+            midi: [0x90 + channel, 0x02],
+            off: 0x01,
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: 1
+        });
+
+        //////////////////////////////////////////////////////////////////
+        // Pre-Fader Listen (PFL) / Quick Effect Enable Button
+        //////////////////////////////////////////////////////////////////
+
+        this.pflButton = new NumarkNS4FX.ShiftableComponent({
+            group: deck.group,
+            default: new components.Button({
+                group: deck.group,
+                midi: [0x90 + channel, 0x1B],
+                type: components.Button.types.toggle,
+                key: "pfl",
+                off: 0x01,
+                on: 0x0F,
+                outConnect: false, // Connected manually by ShiftableComponent
+            }),
+            shifted: new components.Button({
+                midi: [0x90 + channel, 0x1B],
+                type: components.Button.types.toggle,
+                group: `[QuickEffectRack1_${deck.group}]`,
+                key: "enabled",
+                off: 0x00,
+                on: 0x08,
+                outConnect: false, // Connected manually by ShiftableComponent
+            }),
+        });
+
+        // We use the "Stutter" button (first pad in bottom row) as a kind
+        // of secondary shift button to expand the usefulness of the other pads.
+        this.secondaryShiftButton = new NumarkNS4FX.VirtualButton({
+            midi: [0x94 + channel, 0x18],
             sendShifted: true,
             shiftControl: true,
             shiftOffset: 8,
-            valueMap: {
-                off: 0,
-                normal: 3,
-                loop: 127
-            },
-            group: this.group,
-            number: hotcueNumber,
-            numberInBank: numberInBank,
+            type: components.Button.types.powerWindow,
         });
-    }
 
-    //////////////////////////////////////////////////////////////////
-    // Pitch Fader
-    //////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////
+        // Hotcue Banks
+        //////////////////////////////////////////////////////////////////
 
-    class PitchPot extends components.Pot {
-        connect() {
-            components.Component.prototype.connect.call(this);
-            components.Pot.prototype.connect.call(this);
+        // For some strange reason, there is no particular order
+        // to the MIDI indices of the first row of pad buttons
+        // as well as their shifted versions.
+        let hotcueSwitchOffsets = [
+            0x00, 0x0D, 0x07, 0x0B,
+            0x02, 0x06, 0x0E, 0x0F
+        ];
+
+        // Array indexing is based on 1 because it makes more sense in the XML
+        this.hotcueBanks = new components.ComponentContainer({
+            activeNumber: 1,
+            setActive: function (bankNumber) {
+                this.activeNumber = bankNumber;
+                this.forEachComponentContainer(function (container) {
+                    if (container instanceof NumarkNS4FX.HotcueBank) {
+                        container.setActive(container.number == bankNumber);
+                        container.trigger();
+                    }
+                });
+            },
+            currentActive: function () {
+                return this[this.activeNumber];
+            },
+            trigger: function () {
+                this.forEachComponentContainer(function (container) {
+                    if (container instanceof NumarkNS4FX.HotcueBank) {
+                        container.trigger();
+                    }
+                });
+            },
+        });
+
+        for (let i = 0; i < hotcueSwitchOffsets.length; i++) {
+            this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+                group: this.group,
+                deck: deck,
+                number: i + 1,
+                switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
+            });
         }
-        disconnect() {
-            components.Component.prototype.disconnect.call(this);
-            components.Pot.prototype.disconnect.call(this);
+
+        // Number of hotcues accessible via the controller
+        const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
+        const hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
+
+        // Array indexing is based on 1 because it makes more sense in the XML
+        for (let i = 0; i < hotcueCount; i++) {
+            let hotcueNumber = i + 1;
+            let bankNumber = 1 + Math.floor(i / hotcueBankSize);
+            let indexInBank = i % hotcueBankSize;
+            let numberInBank = 1 + indexInBank;
+
+            // Multiple virtual hotcue buttons share a single real
+            // button - that's why we have to use banks.
+            this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
+                midi: [0x94 + channel, 0x14 + indexInBank],
+                sendShifted: true,
+                shiftControl: true,
+                shiftOffset: 8,
+                valueMap: {
+                    off: 0,
+                    normal: 3,
+                    loop: 127
+                },
+                group: this.group,
+                number: hotcueNumber,
+                numberInBank: numberInBank,
+            });
         }
-        softTakeoverOnNextChange() {
-            components.Pot.prototype.disconnect.call(this);
-        }
-        trigger() {
-            components.Component.prototype.trigger.call(this);
-        }
-        /**
-         * @param {number} value
-         * @param {string} _group
-         * @param {string} _control
-         */
-        output(value, _group, _control) {
-            // Update deck screen
-            let rateRange = engine.getValue(this.group, "rateRange");
-            NumarkNS4FX.screen.sendScreenSpeedMidi(number, value * rateRange);
-            midi.sendShortMsg(0x90 + channel, 9, value > 0 ? 127 : 0); // Up indicator
-            midi.sendShortMsg(0x90 + channel, 10, value < 0 ? 127 : 0); // Down indicator
-        }
-    };
 
-    PitchPot.prototype.outConnect = true;
-    PitchPot.prototype.inConnect = true;
+        //////////////////////////////////////////////////////////////////
+        // Pitch Fader
+        //////////////////////////////////////////////////////////////////
+        class PitchPot extends components.Pot {
+            connect() {
+                components.Component.prototype.connect.call(this);
+                components.Pot.prototype.connect.call(this);
+            }
+            disconnect() {
+                components.Component.prototype.disconnect.call(this);
+                components.Pot.prototype.disconnect.call(this);
+            }
+            softTakeoverOnNextChange() {
+                components.Pot.prototype.disconnect.call(this);
+            }
+            trigger() {
+                components.Component.prototype.trigger.call(this);
+            }
+            /**
+             * @param {number} value
+             * @param {string} _group
+             * @param {string} _control
+             */
+            output(value, _group, _control) {
+                // Update deck screen
+                let rateRange = engine.getValue(this.group, "rateRange");
+                NumarkNS4FX.screen.sendScreenSpeedMidi(number, value * rateRange);
+                midi.sendShortMsg(0x90 + channel, 9, value > 0 ? 127 : 0); // Up indicator
+                midi.sendShortMsg(0x90 + channel, 10, value < 0 ? 127 : 0); // Down indicator
+            }
+        };
 
-    this.pitch = new PitchPot({
-        key: "rate",
-        invert: true,
-    });
+        PitchPot.prototype.outConnect = true;
+        PitchPot.prototype.inConnect = true;
 
-    //////////////////////////////////////////////////////////////////
-    // Pitch Bend Buttons
-    //////////////////////////////////////////////////////////////////
+        this.pitch = new PitchPot({
+            key: "rate",
+            invert: true,
+        });
 
-    /** @this {components.Button} */
-    let pitch_or_keylock = function (channel, control, value, status, group) {
-        if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
-            // Toggle keylock, both keys are pressed
-            script.toggleControl(this.group, "keylock");
-        }
-        else {
-            components.Button.prototype.input.call(this, channel, control, value, status, group);
-        }
-    };
-
-    this.pitchBendUpButton = new components.Button({
-        inKey: 'rate_temp_up',
-        input: pitch_or_keylock,
-    });
-
-    this.pitchBendDownButton = new components.Button({
-        inKey: 'rate_temp_down',
-        input: pitch_or_keylock,
-    });
-
-    this.pitchBendUpButton.other = this.pitchBendDownButton;
-    this.pitchBendDownButton.other = this.pitchBendUpButton;
-
-    //////////////////////////////////////////////////////////////////
-    // Key Up/Down Buttons
-    //////////////////////////////////////////////////////////////////
-
-    /**
-     * @param {number} channel
-     * @param {number} control
-     * @param {number} value
-     * @param {number} status
-     * @param {string} group
-     * @this {components.Button & {is_pressed: boolean, other: components.Button & {is_pressed: boolean}}}
-     */
-    const key_up_or_down = function (channel, control, value, status, group) {
-        this.is_pressed = this.isPress(channel, control, value, status);
-        if (this.is_pressed) {
-            if (this.other.is_pressed) {
-                // reset if both buttons are pressed
-                engine.setValue(deck.currentDeck, "pitch_adjust", 0.0);
+        //////////////////////////////////////////////////////////////////
+        // Pitch Bend Buttons
+        //////////////////////////////////////////////////////////////////
+        /** @this {components.Button} */
+        let pitch_or_keylock = function (channel, control, value, status, group) {
+            if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
+                // Toggle keylock, both keys are pressed
+                script.toggleControl(this.group, "keylock");
             }
             else {
-                this.inSetValue(1.0);
+                components.Button.prototype.input.call(this, channel, control, value, status, group);
             }
-        }
-    };
+        };
 
-    this.keyUpButton = new components.Button({
-        inKey: 'pitch_up',
-        direction: 1,
-        input: key_up_or_down,
-    });
+        this.pitchBendUpButton = new components.Button({
+            inKey: 'rate_temp_up',
+            input: pitch_or_keylock,
+        });
 
-    this.keyDownButton = new components.Button({
-        inKey: 'pitch_down',
-        direction: -1,
-        input: key_up_or_down,
-    });
+        this.pitchBendDownButton = new components.Button({
+            inKey: 'rate_temp_down',
+            input: pitch_or_keylock,
+        });
 
-    this.keyUpButton.other = this.keyDownButton;
-    this.keyDownButton.other = this.keyUpButton;
+        this.pitchBendUpButton.other = this.pitchBendDownButton;
+        this.pitchBendDownButton.other = this.pitchBendUpButton;
 
-    ////////////////////////////////////////////////////////////////
-    // Loop Controls
-    //////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////
+        // Key Up/Down Buttons
+        //////////////////////////////////////////////////////////////////
+        /**
+         * @param {number} channel
+         * @param {number} control
+         * @param {number} value
+         * @param {number} status
+         * @param {string} group
+         * @this {components.Button & {is_pressed: boolean, other: components.Button & {is_pressed: boolean}}}
+         */
+        const key_up_or_down = function (channel, control, value, status, group) {
+            this.is_pressed = this.isPress(channel, control, value, status);
+            if (this.is_pressed) {
+                if (this.other.is_pressed) {
+                    // reset if both buttons are pressed
+                    engine.setValue(deck.currentDeck, "pitch_adjust", 0.0);
+                }
+                else {
+                    this.inSetValue(1.0);
+                }
+            }
+        };
 
-    this.loopButton = new components.Button({
-        midi: [0x94 + channel, 0x40],
-        inKey: "beatloop_activate",
-        outKey: "loop_enabled",
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: 1,
-    });
+        this.keyUpButton = new components.Button({
+            inKey: 'pitch_up',
+            direction: 1,
+            input: key_up_or_down,
+        });
 
-    this.loopHalveButton = new components.Button({
-        inKey: "loop_halve",
-    });
+        this.keyDownButton = new components.Button({
+            inKey: 'pitch_down',
+            direction: -1,
+            input: key_up_or_down,
+        });
 
-    this.loopDoubleButton = new components.Button({
-        inKey: "loop_double",
-    });
+        this.keyUpButton.other = this.keyDownButton;
+        this.keyDownButton.other = this.keyUpButton;
 
-    // The "Loop x 1/2" button doubles as the "Loop In" button using
-    // Shift, so we also use it to indicate the loop anchor mode.
-    this.loopInButton = new NumarkNS4FX.ShortOrLongPressButton({
-        midi: [0x94 + channel, 0x36],
-        inKey: "loop_in",
-        outKey: "loop_anchor",
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: -2,
-        outValueScale: function (value) {
-            return value == 0 ? 127 : 0;
-        },
-        shortPress: function (_channel, _control, _value, _status, _group) {
-            this.inSetValue(1);
-            this.inSetValue(0);
-        },
-        longPress: function (_channel, _control, _value, _status, _group) {
-            this.outSetValue(0);
-        },
-    });
+        ////////////////////////////////////////////////////////////////
+        // Loop Controls
+        //////////////////////////////////////////////////////////////////
+        this.loopButton = new components.Button({
+            midi: [0x94 + channel, 0x40],
+            inKey: "beatloop_activate",
+            outKey: "loop_enabled",
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: 1,
+        });
 
-    // The "Loop x 2" button doubles as the "Loop Out" button using
-    // Shift, so we also use it to indicate the loop anchor mode.
-    this.loopOutButton = new NumarkNS4FX.ShortOrLongPressButton({
-        midi: [0x94 + channel, 0x37],
-        inKey: "loop_out",
-        outKey: "loop_anchor",
-        sendShifted: true,
-        shiftControl: true,
-        shiftOffset: -2,
-        outValueScale: function (value) {
-            return value == 1 ? 127 : 0;
-        },
-        shortPress: function (_channel, _control, _value, _status, _group) {
-            this.inSetValue(1);
-            this.inSetValue(0);
-        },
-        longPress: function (_channel, _control, _value, _status, _group) {
-            this.outSetValue(1);
-        },
-    });
+        this.loopHalveButton = new components.Button({
+            inKey: "loop_halve",
+        });
 
-    this.reconnectComponents(function (c) {
-        if (c.group === undefined) {
-            // 'this' inside a function passed to reconnectComponents refers to the ComponentContainer
-            // so 'this' refers to the custom Deck object being constructed
-            c.group = this.currentDeck;
-        }
-    });
+        this.loopDoubleButton = new components.Button({
+            inKey: "loop_double",
+        });
 
-    this.startup = function () {
-        this.hotcueBanks.setActive(1);
-        this.hotcueBanks.trigger();
-        this.wheel.startup();
-    };
+        // The "Loop x 1/2" button doubles as the "Loop In" button using
+        // Shift, so we also use it to indicate the loop anchor mode.
+        this.loopInButton = new NumarkNS4FX.ShortOrLongPressButton({
+            midi: [0x94 + channel, 0x36],
+            inKey: "loop_in",
+            outKey: "loop_anchor",
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: -2,
+            outValueScale: function (value) {
+                return value == 0 ? 127 : 0;
+            },
+            shortPress: function (_channel, _control, _value, _status, _group) {
+                this.inSetValue(1);
+                this.inSetValue(0);
+            },
+            longPress: function (_channel, _control, _value, _status, _group) {
+                this.outSetValue(0);
+            },
+        });
+
+        // The "Loop x 2" button doubles as the "Loop Out" button using
+        // Shift, so we also use it to indicate the loop anchor mode.
+        this.loopOutButton = new NumarkNS4FX.ShortOrLongPressButton({
+            midi: [0x94 + channel, 0x37],
+            inKey: "loop_out",
+            outKey: "loop_anchor",
+            sendShifted: true,
+            shiftControl: true,
+            shiftOffset: -2,
+            outValueScale: function (value) {
+                return value == 1 ? 127 : 0;
+            },
+            shortPress: function (_channel, _control, _value, _status, _group) {
+                this.inSetValue(1);
+                this.inSetValue(0);
+            },
+            longPress: function (_channel, _control, _value, _status, _group) {
+                this.outSetValue(1);
+            },
+        });
+
+        this.reconnectComponents(function (c) {
+            if (c.group === undefined) {
+                // 'this' inside a function passed to reconnectComponents refers to the ComponentContainer
+                // so 'this' refers to the custom Deck object being constructed
+                c.group = this.currentDeck;
+            }
+        });
+
+        this.startup = function () {
+            this.hotcueBanks.setActive(1);
+            this.hotcueBanks.trigger();
+            this.wheel.startup();
+        };
+    }
 };
-
-NumarkNS4FX.Deck.prototype = Object.create(components.Deck.prototype);
 
 //////////////////////////////////////////////////////////////////////
 // Main Mixer Controls
