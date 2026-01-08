@@ -17,8 +17,36 @@ var NumarkNS4FX = {};
 //////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.config = {
+    /////////////////////////////////////////////////////////////////
+    // Default Behavior on Startup
+    /////////////////////////////////////////////////////////////////
+
     /** Should the jog wheel be enabled on startup? */
     enableWheelOnStartup: !!engine.getSetting("enableWheelOnStartup"),
+
+    /////////////////////////////////////////////////////////////////
+    // Customization Options
+    /////////////////////////////////////////////////////////////////
+
+    /** Enables the ability to do a reverse roll while shift-pressing the cue button */
+    cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
+
+    /** Should `Shift + Load` eject the track or load and play? */
+    shiftLoadEjects: engine.getSetting('shift_eject'),
+
+    /** Action to perform when browse knob is pressed: "load" or "preview" */
+    browseKnobActionOnPress: engine.getSetting("browseKnobActionOnPress"),
+
+    /////////////////////////////////////////////////////////////////
+    // Layout Options
+    /////////////////////////////////////////////////////////////////
+
+    /** Number of hotcues per bank - either 4 or 8 */
+    hotcueBankSize: engine.getSetting("hotcueBankSize") == "8" ? 8 : 4,
+
+    /////////////////////////////////////////////////////////////////
+    // Debugging Options
+    /////////////////////////////////////////////////////////////////
 
     /** Enable/disable updating the jog wheel (useful for preventing MIDI "noise" when debugging) */
     enableWheelDisplay: !!engine.getSetting("enableWheelDisplay"),
@@ -26,17 +54,8 @@ NumarkNS4FX.config = {
     /** Enable/disable updating the vumeters (useful for preventing MIDI "noise" when debugging) */
     enableVuMeter: !!engine.getSetting("enableVuMeter"),
 
-    /** Enables the ability to do a reverse roll while shift-pressing the cue button */
-    cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
-
     /** Enable workaround for unwanted "Fader Cuts" feature */
     disableFaderCuts: !!engine.getSetting("disableFaderCuts"),
-
-    /** Number of hotcues per bank - either 4 or 8 */
-    hotcueBankSize: engine.getSetting("hotcueBankSize") == "8" ? 8 : 4,
-
-    /** Action to perform when browse knob is pressed: "load" or "preview" */
-    browseKnobActionOnPress: engine.getSetting("browseKnobActionOnPress")
 };
 
 //////////////////////////////////////////////////////////////////////
@@ -49,6 +68,36 @@ NumarkNS4FX.config = {
 
 /**
  * SysEx messages used for interacting with the Numark NS4FX controller.
+ * RGB = RGB' * ALPHA + 1 * (1 - ALPHA)
+ * RGB = RGB' * ALPHA + 1 - ALPHA
+ * RGB = (RGB' - 1) * ALPHA + 1
+ * RGB - 1 = (RGB' - 255) * ALPHA
+ * (RGB - 1) / ALPHA = RGB' - 1
+ * (RGB - 1) / ALPHA + 1 = RGB'
+ * R' = (R - 1) / ALPHA + 1
+ * R' = R / ALPHA - 1 / ALPHA + 1
+ * R' = R * ALPHA' - ALPHA' + 1
+ * H' = 4.0 + (R-G)/(max-min)
+ * H' = 4.0 + (R-G)/(max-min)
+ * Notes:
+ * - 0x00 0x01 0x3F is the Numark manufacturer ID used in SysEx messages.
+ * F0 00 20 7F    | 00    | F7 | request initial state | Roland DJ-505
+ * F0 00 20 7F    | 01    | F7 | unlock pads | Roland DJ-505
+ * F0 00 20 7F    | 02    | F7 | shutdown | NS4FX
+ * F0 00 20 7F    | 03    | F7 | enables 4 bottom pads "fader cuts" for 8 | MPFX
+ * F0 00 20 7F    | 13    | F7 | enables only 4 top pads "fader cuts" | MPFX
+ * F0 00 20 7F    | 03 01 | F7 | request controller status | NS4FX
+ * F0 00 20 7F    | XX 01 | XX XX XX XX XX XX | F7 | set screen bpm | Serato
+ * F0 00 20 7F    | XX 02 | XX XX XX XX XX XX XX XX | F7 | ???
+ * F0 00 20 7F    | XX 03 | XX XX XX XX XX XX XX XX | F7 | set screen duration | Serato
+ * F0 00 20 7F    | XX 04 | XX XX XX XX XX XX XX XX | F7 | set screen time | Serato
+ * F0 00 01 3F 7F | 3A 60 00 04 04 01 00 00       | F7 | exit demo mode | Numark (NS4FX)
+ * F0 00 01 3F 7F | 72 60 00 01 49 01 00 00 00 00 | F7 | request controller status | Numark (NS7)
+ * F0 00 01 3F 7F | 72 50 00 10 04 01 00 00 00 0C 06 03 00 09 03 03 0C 0B 08 00 0B 03 00 01 0A | F7 | request #1 | Numark (NS7)
+ * F0 00 01 3F 7F | 72 50 00 10 04 01 00 00 00 03 0F 05 03 0F 0D 0F 0C 0F 0B 03 09 03 0D 0A 0A | F7 | request #1 | Numark (NS7)
+ * F0 00 01 3F 7F | 72 51 00 10 04 01 01 00 05 0D 0D 03 07 05 0E 08 | F7 | response #1 | Numark (NS7)
+ * F0 00 01 3F 7F | 72 51 00 10 04 01 01 00 05 0E 06 0F 05 0A 03 09 | F7 | response #2 | Numark (NS7)
+ * F0 7E 00 06 01 F7 | Init Mixtrack Platinum FX | MPFX
  */
 NumarkNS4FX.sysexMessages = {
     /** Exit demo mode on initialization. */
@@ -690,11 +739,11 @@ NumarkNS4FX.screen = {
      * @returns
      */
     sendScreenSpeedMidi: function (deck, speed) {
-       midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displaySpeed(deck, speed));
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.displaySpeed(deck, speed));
     },
 };
 
-NumarkNS4FX.Decks = new components.ComponentContainer();
+NumarkNS4FX.Decks = /** @type {components.ComponentContainer<NumarkNS4FX.Deck>} */ (/** @type {any} */ (new components.ComponentContainer()));
 
 NumarkNS4FX.getActiveDeck = function (/** @type {"left" | "right"} */ side) {
     if (side === "left") {
@@ -720,6 +769,7 @@ NumarkNS4FX.init = function () {
     }
 
     NumarkNS4FX.topLevel = new NumarkNS4FX.TopLevelControls();
+    NumarkNS4FX.topLevel.startup();
 
     NumarkNS4FX.beats = new NumarkNS4FX.BeatsKnob();
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
@@ -771,7 +821,7 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 
         // Type hints for TypeScript compiler - @member annotation isn't supported.
         if (false) {
-            this.valueMap = {off:0, normal:0, loop:0, other:0};
+            this.valueMap = { off: 0, normal: 0, loop: 0, other: 0 };
         }
     }
 
@@ -872,10 +922,11 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer 
 //////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.JogWheel = class JogWheel {
+    /** @param {Partial<NumarkNS4FX.JogWheel>} options */
     constructor(options) {
-    this.deck = options.deck;
-    this.deck_channel = this.deck - 1;
-    Object.assign(this, options);
+        this.deck = options.deck;
+        this.deck_channel = this.deck - 1;
+        Object.assign(this, options);
     }
 
     /////////////////////////////////////////////////////////////////
@@ -936,7 +987,7 @@ NumarkNS4FX.JogWheel = class JogWheel {
 
         this.scratchDisable();
     }
-scratchDisable() {
+    scratchDisable() {
         this.searching = false;
         this.stopScratchTimer();
         engine.scratchDisable(this.deck, false);
@@ -1124,7 +1175,7 @@ NumarkNS4FX.Deck = function (number) {
         },
     });
 
-/**
+    /**
      * @param {boolean} active
      * @this {NumarkNS4FX.Deck}
      */
@@ -1279,12 +1330,29 @@ NumarkNS4FX.Deck = function (number) {
         key: "pfl",
         off: 0x01,
         output: function (value, group, control) {
+            console.info("Outputting PFL / Quick Effect Enable of " + this.group + " " + this.key + " = " + value + " / " + group + " " + control);
             components.Button.prototype.output.call(this, value, group, control);
-            NumarkNS4FX.pflToggle(value, group, control);
+            if (control === "pfl") {
+                NumarkNS4FX.pflToggle(value, group, control);
+            }
         },
-        shift: function() {
+
+        shift: function () {
+            console.info("Shifting PFL / Quick Effect Enable of " + this.group);
+            this.group = `[QuickEffectRack1_${deck.group}]`;
+            this.key = "enabled";
+            this.inKey = "enabled";
+            this.outKey = "enabled";
+            this.trigger();
         },
-        unshift: function() {
+        unshift: function () {
+            console.info("Unshifting PFL / Quick Effect Enable of " + this.group);
+            this.group = deck.group;
+            this.key = "pfl";
+            this.inKey = "pfl";
+            this.outKey = "pfl";
+            this.off = 0x01;
+            this.trigger();
         },
     });
 
@@ -1596,6 +1664,16 @@ NumarkNS4FX.TopLevelControls = function () {
             }
         },
     });
+
+    this.startup = function () {
+        // midi.sendShortMsg(0x88, 0x09, 0x00); // Tap button
+        // midi.sendShortMsg(0x88, 0x00, 0x00); // HPF button
+        // midi.sendShortMsg(0x88, 0x01, 0x00); // LPF button
+        // midi.sendShortMsg(0x88, 0x02, 0x00); // Flanger button
+        // midi.sendShortMsg(0x89, 0x03, 0x00); // Echo button
+        // midi.sendShortMsg(0x89, 0x04, 0x00); // Reverb button
+        // midi.sendShortMsg(0x89, 0x05, 0x00); // Phaser button
+    };
 };
 
 NumarkNS4FX.TopLevelControls.prototype = Object.create(components.ComponentContainer);
@@ -1691,8 +1769,6 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
         });
     }
 };
-
-NumarkNS4FX.BrowseKnob.prototype = new components.ComponentContainer();
 
 // Zero vu meters when toggling PFL
 NumarkNS4FX.pflToggle = function (_value, _group, _control) {
