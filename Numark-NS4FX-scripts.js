@@ -1537,6 +1537,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         //////////////////////////////////////////////////////////////////
         // Pitch Fader
         //////////////////////////////////////////////////////////////////
+        
         class PitchPot extends components.Pot {
             connect() {
                 components.Component.prototype.connect.call(this);
@@ -1577,22 +1578,53 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         //////////////////////////////////////////////////////////////////
         // Pitch Bend Buttons
         //////////////////////////////////////////////////////////////////
-        /** @this {components.Button} */
+
+        let bothPressedTimer = undefined;
+        /**
+         * @param {number} channel
+         * @param {number} control
+         * @param {number} value
+         * @param {number} status
+         * @param {string} group
+         * @this {components.Button & {is_pressed: boolean, other: components.Button & {is_pressed: boolean}}}
+         */
         let pitch_or_keylock = function (channel, control, value, status, group) {
-            if (this.other.inGetValue() > 0.0 && this.isPress(channel, control, value, status)) {
-                // Toggle keylock, both keys are pressed
-                script.toggleControl(this.group, "keylock");
-            }
-            else {
-                components.Button.prototype.input.call(this, channel, control, value, status, group);
+            this.is_pressed = this.isPress(channel, control, value, status);
+            if (this.is_pressed) {
+                if (this.other.is_pressed) {
+                    bothPressedTimer = engine.beginTimer(this.longPressTimeout, () => {
+                        // Reset if both buttons are pressed
+                        engine.setValue(this.group, "pitch_adjust", 0.0);
+                        this.other.inSetValue(0.0)
+                        this.inSetValue(0.0);
+                        bothPressedTimer = undefined;
+                    }, true);
+                }
+                else {
+                    this.inSetValue(1.0);
+                }
+            } else {
+                this.inSetValue(0.0);
+
+                // Second button was released before timer expired:
+                // Retroactively treat press of second button as normal pitch bend.
+                if (bothPressedTimer) {
+                    engine.stopTimer(bothPressedTimer);
+                    bothPressedTimer = undefined;
+                    if (this.other.is_pressed) {
+                        this.other.inSetValue(1.0);
+                    }
+                }
             }
         };
 
+        /** @type {components.Button & {other?: components.Button}} */
         this.pitchBendUpButton = new components.Button({
             inKey: 'rate_temp_up',
             input: pitch_or_keylock,
         });
 
+        /** @type {components.Button & {other?: components.Button}} */
         this.pitchBendDownButton = new components.Button({
             inKey: 'rate_temp_down',
             input: pitch_or_keylock,
@@ -1616,21 +1648,27 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             this.is_pressed = this.isPress(channel, control, value, status);
             if (this.is_pressed) {
                 if (this.other.is_pressed) {
-                    // reset if both buttons are pressed
-                    engine.setValue(deck.currentDeck, "pitch_adjust", 0.0);
+                    // Toggle keylock, both keys are pressed
+                    script.toggleControl(this.group, "keylock");
+                    this.other.inSetValue(0.0)
+                    this.inSetValue(0.0);
                 }
                 else {
                     this.inSetValue(1.0);
                 }
+            } else {
+                this.inSetValue(0.0);
             }
         };
 
+        /** @type {components.Button & {other?: components.Button}} */
         this.keyUpButton = new components.Button({
             inKey: 'pitch_up',
             direction: 1,
             input: key_up_or_down,
         });
 
+        /** @type {components.Button & {other?: components.Button}} */
         this.keyDownButton = new components.Button({
             inKey: 'pitch_down',
             direction: -1,
