@@ -28,7 +28,16 @@ NumarkNS4FX.config = {
     // Customization Options
     /////////////////////////////////////////////////////////////////
 
-    /** Enables the ability to do a reverse roll while shift-pressing the cue button */
+    /** Keep LEDs dimmed instead of off when inactive. */
+    inactiveLightsAlwaysBacklit: !!engine.getSetting("inactiveLightsAlwaysBacklit"),
+
+    /** LED on value. */
+    get ledOn() { return 0x7F; },
+
+    /** LED off value based on inactiveLightsAlwaysBacklit setting. */
+    get ledOff() { return this.inactiveLightsAlwaysBacklit ? 0x01 : 0x00; },
+
+    /** Enables the ability to do a reverse roll while shift-pressing the cue button. */
     cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
     /** Action to perform when the load button is pressed. */
@@ -923,8 +932,8 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer 
 
         this.switchButton = new components.Button({
             midi: options.switchButtonMidi,
-            on: 0x7F,
-            off: 0x01,
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
             type: components.Button.types.toggle,
             inGetValue: function () {
                 return deck.hotcueBanks.activeNumber == bank.number ? 1 : 0;
@@ -1388,7 +1397,8 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         this.playButton = new components.PlayButton({
             midi: [0x90 + channel, 0x00],
-            off: 0x01,
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
             sendShifted: true,
             shiftControl: true,
             shiftOffset: 4,
@@ -1396,7 +1406,8 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         this.cueButton = new components.CueButton({
             midi: [0x90 + channel, 0x01],
-            off: 0x01,
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
             sendShifted: true,
             shiftControl: true,
             shiftOffset: 4,
@@ -1405,7 +1416,8 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         this.syncButton = new components.SyncButton({
             midi: [0x90 + channel, 0x02],
-            off: 0x01,
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
             sendShifted: true,
             shiftControl: true,
             shiftOffset: 1
@@ -1422,6 +1434,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 midi: [0x90 + channel, 0x1B],
                 type: components.Button.types.toggle,
                 key: "pfl",
+                // TODO: Review whether we should use ledOff/ledOn config values here
                 off: 0x01,
                 on: 0x0F,
                 outConnect: false, // Connected manually by ShiftableComponent
@@ -1717,8 +1730,8 @@ NumarkNS4FX.TopLevelControls = function () {
         key: "headSplit",
         type: components.Button.types.toggle,
         midi: [0x88, 0x09],
-        on: 0x7f,
-        off: 0x00,
+        on: NumarkNS4FX.config.ledOn,
+        off: NumarkNS4FX.config.ledOff,
     })
 
     this.crossfader = new components.Pot({
