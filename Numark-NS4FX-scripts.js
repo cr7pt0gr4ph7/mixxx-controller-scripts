@@ -68,36 +68,6 @@ NumarkNS4FX.config = {
 
 /**
  * SysEx messages used for interacting with the Numark NS4FX controller.
- * RGB = RGB' * ALPHA + 1 * (1 - ALPHA)
- * RGB = RGB' * ALPHA + 1 - ALPHA
- * RGB = (RGB' - 1) * ALPHA + 1
- * RGB - 1 = (RGB' - 255) * ALPHA
- * (RGB - 1) / ALPHA = RGB' - 1
- * (RGB - 1) / ALPHA + 1 = RGB'
- * R' = (R - 1) / ALPHA + 1
- * R' = R / ALPHA - 1 / ALPHA + 1
- * R' = R * ALPHA' - ALPHA' + 1
- * H' = 4.0 + (R-G)/(max-min)
- * H' = 4.0 + (R-G)/(max-min)
- * Notes:
- * - 0x00 0x01 0x3F is the Numark manufacturer ID used in SysEx messages.
- * F0 00 20 7F    | 00    | F7 | request initial state | Roland DJ-505
- * F0 00 20 7F    | 01    | F7 | unlock pads | Roland DJ-505
- * F0 00 20 7F    | 02    | F7 | shutdown | NS4FX
- * F0 00 20 7F    | 03    | F7 | enables 4 bottom pads "fader cuts" for 8 | MPFX
- * F0 00 20 7F    | 13    | F7 | enables only 4 top pads "fader cuts" | MPFX
- * F0 00 20 7F    | 03 01 | F7 | request controller status | NS4FX
- * F0 00 20 7F    | XX 01 | XX XX XX XX XX XX | F7 | set screen bpm | Serato
- * F0 00 20 7F    | XX 02 | XX XX XX XX XX XX XX XX | F7 | ???
- * F0 00 20 7F    | XX 03 | XX XX XX XX XX XX XX XX | F7 | set screen duration | Serato
- * F0 00 20 7F    | XX 04 | XX XX XX XX XX XX XX XX | F7 | set screen time | Serato
- * F0 00 01 3F 7F | 3A 60 00 04 04 01 00 00       | F7 | exit demo mode | Numark (NS4FX)
- * F0 00 01 3F 7F | 72 60 00 01 49 01 00 00 00 00 | F7 | request controller status | Numark (NS7)
- * F0 00 01 3F 7F | 72 50 00 10 04 01 00 00 00 0C 06 03 00 09 03 03 0C 0B 08 00 0B 03 00 01 0A | F7 | request #1 | Numark (NS7)
- * F0 00 01 3F 7F | 72 50 00 10 04 01 00 00 00 03 0F 05 03 0F 0D 0F 0C 0F 0B 03 09 03 0D 0A 0A | F7 | request #1 | Numark (NS7)
- * F0 00 01 3F 7F | 72 51 00 10 04 01 01 00 05 0D 0D 03 07 05 0E 08 | F7 | response #1 | Numark (NS7)
- * F0 00 01 3F 7F | 72 51 00 10 04 01 01 00 05 0E 06 0F 05 0A 03 09 | F7 | response #2 | Numark (NS7)
- * F0 7E 00 06 01 F7 | Init Mixtrack Platinum FX | MPFX
  */
 NumarkNS4FX.sysexMessages = {
     /** Exit demo mode on initialization. */
