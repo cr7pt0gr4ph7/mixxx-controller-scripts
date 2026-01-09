@@ -1937,10 +1937,14 @@ NumarkNS4FX.updateShiftState = function () {
 
     if (NumarkNS4FX.shift) {
         NumarkNS4FX.Decks.shift();
+        NumarkNS4FX.topLevel.shift();
+        NumarkNS4FX.beats.shift();
         NumarkNS4FX.browse.shift();
     }
     else {
         NumarkNS4FX.Decks.unshift();
+        NumarkNS4FX.topLevel.unshift();
+        NumarkNS4FX.beats.unshift();
         NumarkNS4FX.browse.unshift();
     }
 };
