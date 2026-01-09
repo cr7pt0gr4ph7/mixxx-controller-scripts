@@ -18,12 +18,6 @@
           the "Scratch" button of each deck to toggle scratching at runtime.
         </description>
       </option>
-      <option variable="shiftLoadEjects" type="boolean" default="true" label="Load: Shift + Load ejects track">
-        <description>
-          If on: Pressing Shift + Load will eject the track from the deck.
-          If off: Pressing Shift + Load will load and play the selected track.
-        </description>
-      </option>
       <option
         variable="inactiveLightsAlwaysBacklit"
         type="boolean"
@@ -34,16 +28,37 @@
         </description>
       </option>
       <option
+        variable="loadAction"
+        type="enum"
+        default="load"
+        label="Load: Action when pressing the Load button">
+        <value label="Eject">eject</value>
+        <value label="Load">load</value>
+        <value label="Load and Play">load+play</value>
+        <value label="Load to Both Decks">load_to_both</value>
+        <description>
+          Behavior when pressing the Load button:
+          [Eject]: Eject the currently loaded track from the deck.
+          [Load]: Load the selected track.
+          [Load and Play]: Load and play the selected track.
+          [Load to Both Decks]: Load the selected track into both active decks.
+        </description>
+      </option>
+      <option
         variable="shiftLoadAction"
         type="enum"
         default="eject"
         label="Load: Action on Shift + Load">
-        <value label="Eject (the currently loaded track)">eject</value>
-        <value label="Load and Play (the selected track)">load+play</value>
+        <value label="Eject">eject</value>
+        <value label="Load">load</value>
+        <value label="Load and Play">load+play</value>
+        <value label="Load to Both Decks">load_to_both</value>
         <description>
           Behavior when pressing Shift + Load:
-          Eject: Pressing Shift + Load will eject the track from the deck.
-          Load and Play: Pressing Shift + Load will load and play the selected track.
+          Eject: Eject the currently loaded track from the deck.
+          Load: Load the selected track.
+          Load and Play: Load and play the selected track.
+          Load to Both Decks: Load the selected track into both active decks.
         </description>
       </option>
       <option
@@ -51,8 +66,42 @@
         type="enum"
         default="load"
         label="Browse: Action when pressing the Browse knob">
-        <value label="Load (selected track) into Deck">load</value>
-        <value label="Preview (the selected track)">preview</value>
+        <value label="Load Track">load</value>
+        <value label="Preview Track">preview</value>
+        <value label="Focus Next Library Panel">focus</value>
+        <value label="Add to Auto DJ Queue (Top)">add_to_autodj_top</value>
+        <value label="Add to Auto DJ Queue (Bottom)">add_to_autodj_bottom</value>
+        <value label="Add to Auto DJ Queue (Replace)">add_to_autodj_replace</value>
+        <description>
+          Behavior when pressing down the Browse knob while Shift is held:
+          [Load]: Load the selected track into the next free deck.
+          [Preview]: Pressing Shift + Load will load and play the selected track.
+          [Move Focus]: Move the focus between the different sections of the library.
+          [Add to Auto DJ Queue (Top)]: Add the selected track to the top of the Auto DJ queue.
+          [Add to Auto DJ Queue (Bottom)]: Add the selected track to the bottom of the Auto DJ queue.
+          [Add to Auto DJ Queue (Replace)]: Replace the Auto DJ queue with the selected track.
+        </description>
+      </option>
+      <option
+        variable="browseKnobShiftAction"
+        type="enum"
+        default="load"
+        label="Browse: Action when pressing the Browse knob + Shift">
+        <value label="Load Track">load</value>
+        <value label="Preview Track">preview</value>
+        <value label="Focus Next Library Panel">focus</value>
+        <value label="Add to Auto DJ Queue (Top)">add_to_autodj_top</value>
+        <value label="Add to Auto DJ Queue (Bottom)">add_to_autodj_bottom</value>
+        <value label="Add to Auto DJ Queue (Replace)">add_to_autodj_replace</value>
+        <description>
+          Behavior when pressing down the Browse knob while Shift is held:
+          [Load]: Load the selected track into the next free deck.
+          [Preview]: Pressing Shift + Load will load and play the selected track.
+          [Move Focus]: Move the focus between the different sections of the library.
+          [Add to Auto DJ Queue (Top)]: Add the selected track to the top of the Auto DJ queue.
+          [Add to Auto DJ Queue (Bottom)]: Add the selected track to the bottom of the Auto DJ queue.
+          [Add to Auto DJ Queue (Replace)]: Replace the Auto DJ queue with the selected track.
+        </description>
       </option>
     </group>
     <group label="Hotcues &amp;&amp; Playback">

@@ -31,11 +31,17 @@ NumarkNS4FX.config = {
     /** Enables the ability to do a reverse roll while shift-pressing the cue button */
     cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
+    /** Action to perform when the load button is pressed. */
+    loadAction: engine.getSetting('loadAction'),
+
     /** Should `Shift + Load` eject the track or load and play? */
     shiftLoadAction: engine.getSetting('shiftLoadAction'),
 
-    /** Action to perform when browse knob is pressed: "load" or "preview" */
+    /** Action to perform when browse knob is pressed: "load", "preview" or "focus". */
     browseKnobAction: engine.getSetting("browseKnobAction"),
+
+    /** Action to perform when browse knob + shift is pressed: "load", "preview" or "focus". */
+    browseKnobShiftAction: engine.getSetting("browseKnobShiftAction"),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
@@ -779,6 +785,10 @@ NumarkNS4FX.screen = {
 
 NumarkNS4FX.Decks = /** @type {components.ComponentContainer<NumarkNS4FX.Deck>} */ (/** @type {any} */ (new components.ComponentContainer()));
 
+/**
+ * @param {'left' | 'right'} side
+ * @returns {NumarkNS4FX.Deck}
+ */
 NumarkNS4FX.getActiveDeck = function (/** @type {"left" | "right"} */ side) {
     if (side === "left") {
         if (NumarkNS4FX.Decks[1].active) {
@@ -1340,17 +1350,39 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         //////////////////////////////////////////////////////////////////
 
         this.loadButton = new components.Button({
-            inKey: 'LoadSelectedTrack',
-            shift: function() {
-                if (NumarkNS4FX.config.shiftLoadAction === 'eject') {
-                    this.inKey = 'eject';
-                }
-                else {
-                    this.inKey = 'LoadSelectedTrackAndPlay';
+            isShifted: /** @type {boolean} */ (false),
+            inSetValue: function (value) {
+                if (this.isShifted) {
+                    this.doAction(NumarkNS4FX.config.loadAction, value);
+                } else {
+                    this.doAction(NumarkNS4FX.config.shiftLoadAction, value);
                 }
             },
-            unshift: function() {
-                this.inKey = 'LoadSelectedTrack';
+            doAction(action, value) {
+                let group = deck.group;
+                let inKey;
+                if (action === 'eject') {
+                    inKey = 'eject';
+                } else if (action === 'load') {
+                    inKey = 'LoadSelectedTrack';
+                } else if (action === 'load+play') {
+                    inKey = 'LoadSelectedTrackAndPlay';
+                } else if (action == 'load_to_both') {
+                    let leftDeck = NumarkNS4FX.getActiveDeck('left').group;
+                    let rightDeck = NumarkNS4FX.getActiveDeck('right').group;
+                    inKey = 'LoadSelectedTrack';
+                    engine.setParameter(leftDeck, inKey, value);
+                    engine.setParameter(rightDeck, inKey, value);
+                    return;
+                }
+
+                engine.setParameter(group, inKey, value);
+            },
+            unshift: function () {
+                this.isShifted = false;
+            },
+            shift: function () {
+                this.isShifted = true;
             },
         });
 
@@ -1785,33 +1817,48 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
         });
 
         this.button = new components.Button({
-            isShifted: false,
+            isShifted: /** @type {boolean} */ (false),
             inSetValue: function (value) {
+                if (this.isShifted) {
+                    this.doAction(NumarkNS4FX.config.browseKnobShiftAction, value);
+                } else {
+                    this.doAction(NumarkNS4FX.config.browseKnobAction, value);
+                }
+            },
+            doAction(action, value) {
                 const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
 
                 let group, inKey;
-                if (this.isShifted) {
-                    console.info("Move focus forward");
+                if (action === 'focus') {
                     group = '[Library]';
                     inKey = 'MoveFocusForward';
-                } else if (NumarkNS4FX.config.browseKnobAction === 'preview' && isTrackTableFocused) {
-                    console.info("Preview selected track");
-                    group = '[PreviewDeck1]';
-                    inKey = 'LoadSelectedTrackAndPlay';
-                } else {
-                    console.info("Go to selected item");
+                } else if (!isTrackTableFocused) {
                     group = '[Library]';
                     inKey = 'GoToItem';
+                } else if (action === 'load') {
+                    group = '[Playlist]'
+                    inKey = 'LoadSelectedIntoFirstStopped';
+                } else if (action === 'preview') {
+                    group = '[PreviewDeck1]';
+                    inKey = 'LoadSelectedTrackAndPlay';
+                } else if (action === 'add_to_autodj_top') {
+                    group = '[AutoDJ]';
+                    inKey = 'AutoDjAddTop';
+                } else if (action === 'add_to_autodj_bottom') {
+                    group = '[AutoDJ]';
+                    inKey = 'AutoDjAddBottom';
+                } else if (action === 'add_to_autodj_replace') {
+                    group = '[AutoDJ]';
+                    inKey = 'AutoDjAddReplace';
                 }
 
-                console.info(`Setting ${group} ${inKey} to ${value}`);
                 engine.setParameter(group, inKey, value);
             },
             unshift: function () {
-                this.isShifted = true;
+                this.isShifted = false;
             },
             shift: function () {
-                this.isShifted = false;
+                this.isShifted = true;
             },
         });
     }
@@ -1833,7 +1880,7 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
         || engine.getValue('[Channel2]', 'pfl')
         || engine.getValue('[Channel3]', 'pfl')
         || engine.getValue('[Channel4]', 'pfl')) {
-        if (engine.getValue(group, "peak_indicator")) {
+        if (engine.getValue(group, 'peak_indicator')) {
             level = 81;
         }
 
