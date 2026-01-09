@@ -120,7 +120,7 @@
         variable="hotcueBankSize"
         type="enum"
         default="4"
-        label="Number of hotcues per bank">
+        label="Pads: Number of Hotcues per bank">
         <value label="4">4</value>
         <value label="8">8</value>
       </option>
@@ -618,6 +618,7 @@
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 1 is disabled.</description>
         <status>0x80</status>
         <midino>0x08</midino>
         <options>
@@ -627,6 +628,7 @@
       <control>
         <group>[Channel2]</group>
         <key>NumarkNS4FX.Decks[2].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 2 is disabled.</description>
         <status>0x81</status>
         <midino>0x08</midino>
         <options>
@@ -636,6 +638,7 @@
       <control>
         <group>[Channel3]</group>
         <key>NumarkNS4FX.Decks[3].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 3 is disabled.</description>
         <status>0x82</status>
         <midino>0x08</midino>
         <options>
@@ -645,6 +648,7 @@
       <control>
         <group>[Channel4]</group>
         <key>NumarkNS4FX.Decks[4].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 4 is disabled.</description>
         <status>0x83</status>
         <midino>0x08</midino>
         <options>
@@ -654,6 +658,7 @@
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 1 is activated.</description>
         <status>0x90</status>
         <midino>0x08</midino>
         <options>
@@ -663,6 +668,7 @@
       <control>
         <group>[Channel2]</group>
         <key>NumarkNS4FX.Decks[2].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 2 is activated.</description>
         <status>0x91</status>
         <midino>0x08</midino>
         <options>
@@ -672,6 +678,7 @@
       <control>
         <group>[Channel3]</group>
         <key>NumarkNS4FX.Decks[3].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 3 is activated.</description>
         <status>0x92</status>
         <midino>0x08</midino>
         <options>
@@ -681,6 +688,7 @@
       <control>
         <group>[Channel4]</group>
         <key>NumarkNS4FX.Decks[4].activeSwitch.input</key>
+        <description>[Layer]: Fires when Deck 4 is activated.</description>
         <status>0x93</status>
         <midino>0x08</midino>
         <options>
@@ -691,6 +699,7 @@
       <control>
         <group>[Master]</group>
         <key>NumarkNS4FX.topLevel.crossfader.input</key>
+        <description>[Crossfader]: Fires when the crossfader is moved.</description>
         <status>0xBF</status>
         <midino>0x08</midino>
         <options>
@@ -701,6 +710,7 @@
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].pitch.inputMSB</key>
+        <description>[Pitch]: MSB of pitch fader for Deck 1.</description>
         <status>0xB0</status>
         <midino>0x09</midino>
         <options>
@@ -710,6 +720,7 @@
       <control>
         <group>[Channel2]</group>
         <key>NumarkNS4FX.Decks[2].pitch.inputMSB</key>
+        <description>[Pitch]: MSB of pitch fader for Deck 2.</description>
         <status>0xB1</status>
         <midino>0x09</midino>
         <options>
@@ -719,6 +730,7 @@
       <control>
         <group>[Channel3]</group>
         <key>NumarkNS4FX.Decks[3].pitch.inputMSB</key>
+        <description>[Pitch]: MSB of pitch fader for Deck 3.</description>
         <status>0xB2</status>
         <midino>0x09</midino>
         <options>
@@ -728,6 +740,7 @@
       <control>
         <group>[Channel4]</group>
         <key>NumarkNS4FX.Decks[4].pitch.inputMSB</key>
+        <description>[Pitch]: MSB of pitch fader for Deck 4.</description>
         <status>0xB3</status>
         <midino>0x09</midino>
         <options>
@@ -912,7 +925,7 @@
       <!-- Player 1-4 Hotcue Bank 1 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[1].switchButton.input</key>
         <status>0x84</status>
         <midino>0x00</midino>
         <options>
@@ -921,7 +934,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[1].switchButton.input</key>
         <status>0x85</status>
         <midino>0x00</midino>
         <options>
@@ -930,7 +943,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[1].switchButton.input</key>
         <status>0x86</status>
         <midino>0x00</midino>
         <options>
@@ -939,7 +952,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[1].switchButton.input</key>
         <status>0x87</status>
         <midino>0x00</midino>
         <options>
@@ -948,7 +961,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[1].switchButton.input</key>
         <status>0x94</status>
         <midino>0x00</midino>
         <options>
@@ -957,7 +970,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[1].switchButton.input</key>
         <status>0x95</status>
         <midino>0x00</midino>
         <options>
@@ -966,7 +979,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[1].switchButton.input</key>
         <status>0x96</status>
         <midino>0x00</midino>
         <options>
@@ -975,7 +988,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[1].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[1].switchButton.input</key>
         <status>0x97</status>
         <midino>0x00</midino>
         <options>
@@ -985,7 +998,7 @@
       <!-- Player 1-4 Hotcue Bank 2 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[2].switchButton.input</key>
         <status>0x84</status>
         <midino>0x0D</midino>
         <options>
@@ -994,7 +1007,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[2].switchButton.input</key>
         <status>0x85</status>
         <midino>0x0D</midino>
         <options>
@@ -1003,7 +1016,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[2].switchButton.input</key>
         <status>0x86</status>
         <midino>0x0D</midino>
         <options>
@@ -1012,7 +1025,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[2].switchButton.input</key>
         <status>0x87</status>
         <midino>0x0D</midino>
         <options>
@@ -1021,7 +1034,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[2].switchButton.input</key>
         <status>0x94</status>
         <midino>0x0D</midino>
         <options>
@@ -1030,7 +1043,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[2].switchButton.input</key>
         <status>0x95</status>
         <midino>0x0D</midino>
         <options>
@@ -1039,7 +1052,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[2].switchButton.input</key>
         <status>0x96</status>
         <midino>0x0D</midino>
         <options>
@@ -1048,7 +1061,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[2].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[2].switchButton.input</key>
         <status>0x97</status>
         <midino>0x0D</midino>
         <options>
@@ -1058,7 +1071,7 @@
       <!-- Player 1-4 Hotcue Bank 3 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[3].switchButton.input</key>
         <status>0x84</status>
         <midino>0x07</midino>
         <options>
@@ -1067,7 +1080,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[3].switchButton.input</key>
         <status>0x85</status>
         <midino>0x07</midino>
         <options>
@@ -1076,7 +1089,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[3].switchButton.input</key>
         <status>0x86</status>
         <midino>0x07</midino>
         <options>
@@ -1085,7 +1098,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[3].switchButton.input</key>
         <status>0x87</status>
         <midino>0x07</midino>
         <options>
@@ -1094,7 +1107,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[3].switchButton.input</key>
         <status>0x94</status>
         <midino>0x07</midino>
         <options>
@@ -1103,7 +1116,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[3].switchButton.input</key>
         <status>0x95</status>
         <midino>0x07</midino>
         <options>
@@ -1112,7 +1125,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[3].switchButton.input</key>
         <status>0x96</status>
         <midino>0x07</midino>
         <options>
@@ -1121,7 +1134,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[3].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[3].switchButton.input</key>
         <status>0x97</status>
         <midino>0x07</midino>
         <options>
@@ -1131,7 +1144,7 @@
       <!-- Player 1-4 Hotcue Bank 4 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[4].switchButton.input</key>
         <status>0x84</status>
         <midino>0x0B</midino>
         <options>
@@ -1140,7 +1153,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[4].switchButton.input</key>
         <status>0x85</status>
         <midino>0x0B</midino>
         <options>
@@ -1149,7 +1162,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[4].switchButton.input</key>
         <status>0x86</status>
         <midino>0x0B</midino>
         <options>
@@ -1158,7 +1171,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[4].switchButton.input</key>
         <status>0x87</status>
         <midino>0x0B</midino>
         <options>
@@ -1167,7 +1180,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[4].switchButton.input</key>
         <status>0x94</status>
         <midino>0x0B</midino>
         <options>
@@ -1176,7 +1189,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[4].switchButton.input</key>
         <status>0x95</status>
         <midino>0x0B</midino>
         <options>
@@ -1185,7 +1198,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[4].switchButton.input</key>
         <status>0x96</status>
         <midino>0x0B</midino>
         <options>
@@ -1194,7 +1207,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[4].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[4].switchButton.input</key>
         <status>0x97</status>
         <midino>0x0B</midino>
         <options>
@@ -1204,7 +1217,7 @@
       <!-- Player 1-4 Hotcue Bank 5 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[5].switchButton.input</key>
         <status>0x84</status>
         <midino>0x02</midino>
         <options>
@@ -1213,7 +1226,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[5].switchButton.input</key>
         <status>0x85</status>
         <midino>0x02</midino>
         <options>
@@ -1222,7 +1235,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[5].switchButton.input</key>
         <status>0x86</status>
         <midino>0x02</midino>
         <options>
@@ -1231,7 +1244,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[5].switchButton.input</key>
         <status>0x87</status>
         <midino>0x02</midino>
         <options>
@@ -1240,7 +1253,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[5].switchButton.input</key>
         <status>0x94</status>
         <midino>0x02</midino>
         <options>
@@ -1249,7 +1262,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[5].switchButton.input</key>
         <status>0x95</status>
         <midino>0x02</midino>
         <options>
@@ -1258,7 +1271,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[5].switchButton.input</key>
         <status>0x96</status>
         <midino>0x02</midino>
         <options>
@@ -1267,7 +1280,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[5].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[5].switchButton.input</key>
         <status>0x97</status>
         <midino>0x02</midino>
         <options>
@@ -1277,7 +1290,7 @@
       <!-- Player 1-4 Hotcue Bank 6 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[6].switchButton.input</key>
         <status>0x84</status>
         <midino>0x06</midino>
         <options>
@@ -1286,7 +1299,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[6].switchButton.input</key>
         <status>0x85</status>
         <midino>0x06</midino>
         <options>
@@ -1295,7 +1308,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[6].switchButton.input</key>
         <status>0x86</status>
         <midino>0x06</midino>
         <options>
@@ -1304,7 +1317,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[6].switchButton.input</key>
         <status>0x87</status>
         <midino>0x06</midino>
         <options>
@@ -1313,7 +1326,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[6].switchButton.input</key>
         <status>0x94</status>
         <midino>0x06</midino>
         <options>
@@ -1322,7 +1335,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[6].switchButton.input</key>
         <status>0x95</status>
         <midino>0x06</midino>
         <options>
@@ -1331,7 +1344,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[6].switchButton.input</key>
         <status>0x96</status>
         <midino>0x06</midino>
         <options>
@@ -1340,7 +1353,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[6].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[6].switchButton.input</key>
         <status>0x97</status>
         <midino>0x06</midino>
         <options>
@@ -1350,7 +1363,7 @@
       <!-- Player 1-4 Hotcue Bank 7 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[7].switchButton.input</key>
         <status>0x84</status>
         <midino>0x0E</midino>
         <options>
@@ -1359,7 +1372,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[7].switchButton.input</key>
         <status>0x85</status>
         <midino>0x0E</midino>
         <options>
@@ -1368,7 +1381,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[7].switchButton.input</key>
         <status>0x86</status>
         <midino>0x0E</midino>
         <options>
@@ -1377,7 +1390,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[7].switchButton.input</key>
         <status>0x87</status>
         <midino>0x0E</midino>
         <options>
@@ -1386,7 +1399,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[7].switchButton.input</key>
         <status>0x94</status>
         <midino>0x0E</midino>
         <options>
@@ -1395,7 +1408,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[7].switchButton.input</key>
         <status>0x95</status>
         <midino>0x0E</midino>
         <options>
@@ -1404,7 +1417,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[7].switchButton.input</key>
         <status>0x96</status>
         <midino>0x0E</midino>
         <options>
@@ -1413,7 +1426,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[7].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[7].switchButton.input</key>
         <status>0x97</status>
         <midino>0x0E</midino>
         <options>
@@ -1423,7 +1436,7 @@
       <!-- Player 1-4 Hotcue Bank 8 Selector -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[8].switchButton.input</key>
         <status>0x84</status>
         <midino>0x0F</midino>
         <options>
@@ -1432,7 +1445,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[8].switchButton.input</key>
         <status>0x85</status>
         <midino>0x0F</midino>
         <options>
@@ -1441,7 +1454,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[8].switchButton.input</key>
         <status>0x86</status>
         <midino>0x0F</midino>
         <options>
@@ -1450,7 +1463,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[8].switchButton.input</key>
         <status>0x87</status>
         <midino>0x0F</midino>
         <options>
@@ -1459,7 +1472,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks[8].switchButton.input</key>
         <status>0x94</status>
         <midino>0x0F</midino>
         <options>
@@ -1468,7 +1481,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks[8].switchButton.input</key>
         <status>0x95</status>
         <midino>0x0F</midino>
         <options>
@@ -1477,7 +1490,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks[8].switchButton.input</key>
         <status>0x96</status>
         <midino>0x0F</midino>
         <options>
@@ -1486,7 +1499,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks[8].switchButton.input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks[8].switchButton.input</key>
         <status>0x97</status>
         <midino>0x0F</midino>
         <options>
@@ -1496,7 +1509,7 @@
       <!-- Player 1-4 Hotcues 1-4 -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[1].input</key>
         <status>0x84</status>
         <midino>0x14</midino>
         <options>
@@ -1505,7 +1518,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[1].input</key>
         <status>0x85</status>
         <midino>0x14</midino>
         <options>
@@ -1514,7 +1527,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[1].input</key>
         <status>0x86</status>
         <midino>0x14</midino>
         <options>
@@ -1523,7 +1536,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[1].input</key>
         <status>0x87</status>
         <midino>0x14</midino>
         <options>
@@ -1532,7 +1545,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[2].input</key>
         <status>0x84</status>
         <midino>0x15</midino>
         <options>
@@ -1541,7 +1554,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[2].input</key>
         <status>0x85</status>
         <midino>0x15</midino>
         <options>
@@ -1550,7 +1563,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[2].input</key>
         <status>0x86</status>
         <midino>0x15</midino>
         <options>
@@ -1559,7 +1572,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[2].input</key>
         <status>0x87</status>
         <midino>0x15</midino>
         <options>
@@ -1568,7 +1581,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[3].input</key>
         <status>0x84</status>
         <midino>0x16</midino>
         <options>
@@ -1577,7 +1590,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[3].input</key>
         <status>0x85</status>
         <midino>0x16</midino>
         <options>
@@ -1586,7 +1599,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[3].input</key>
         <status>0x86</status>
         <midino>0x16</midino>
         <options>
@@ -1595,7 +1608,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[3].input</key>
         <status>0x87</status>
         <midino>0x16</midino>
         <options>
@@ -1604,7 +1617,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[4].input</key>
         <status>0x84</status>
         <midino>0x17</midino>
         <options>
@@ -1613,7 +1626,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[4].input</key>
         <status>0x85</status>
         <midino>0x17</midino>
         <options>
@@ -1622,7 +1635,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[4].input</key>
         <status>0x86</status>
         <midino>0x17</midino>
         <options>
@@ -1631,7 +1644,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[4].input</key>
         <status>0x87</status>
         <midino>0x17</midino>
         <options>
@@ -1640,7 +1653,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[1].input</key>
         <status>0x94</status>
         <midino>0x14</midino>
         <options>
@@ -1649,7 +1662,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[1].input</key>
         <status>0x95</status>
         <midino>0x14</midino>
         <options>
@@ -1658,7 +1671,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[1].input</key>
         <status>0x96</status>
         <midino>0x14</midino>
         <options>
@@ -1667,7 +1680,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[1].input</key>
         <status>0x97</status>
         <midino>0x14</midino>
         <options>
@@ -1676,7 +1689,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[2].input</key>
         <status>0x94</status>
         <midino>0x15</midino>
         <options>
@@ -1685,7 +1698,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[2].input</key>
         <status>0x95</status>
         <midino>0x15</midino>
         <options>
@@ -1694,7 +1707,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[2].input</key>
         <status>0x96</status>
         <midino>0x15</midino>
         <options>
@@ -1703,7 +1716,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[2].input</key>
         <status>0x97</status>
         <midino>0x15</midino>
         <options>
@@ -1712,7 +1725,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[3].input</key>
         <status>0x94</status>
         <midino>0x16</midino>
         <options>
@@ -1721,7 +1734,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[3].input</key>
         <status>0x95</status>
         <midino>0x16</midino>
         <options>
@@ -1730,7 +1743,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[3].input</key>
         <status>0x96</status>
         <midino>0x16</midino>
         <options>
@@ -1739,7 +1752,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[3].input</key>
         <status>0x97</status>
         <midino>0x16</midino>
         <options>
@@ -1748,7 +1761,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[4].input</key>
         <status>0x94</status>
         <midino>0x17</midino>
         <options>
@@ -1757,7 +1770,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[4].input</key>
         <status>0x95</status>
         <midino>0x17</midino>
         <options>
@@ -1766,7 +1779,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[4].input</key>
         <status>0x96</status>
         <midino>0x17</midino>
         <options>
@@ -1775,7 +1788,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[4].input</key>
         <status>0x97</status>
         <midino>0x17</midino>
         <options>
@@ -2076,7 +2089,7 @@
       <!-- Player 1-4 Hotcues 1-4 (Shifted) -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[1].input</key>
         <status>0x84</status>
         <midino>0x1C</midino>
         <options>
@@ -2085,7 +2098,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[1].input</key>
         <status>0x85</status>
         <midino>0x1C</midino>
         <options>
@@ -2094,7 +2107,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[1].input</key>
         <status>0x86</status>
         <midino>0x1C</midino>
         <options>
@@ -2103,7 +2116,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[1].input</key>
         <status>0x87</status>
         <midino>0x1C</midino>
         <options>
@@ -2112,7 +2125,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[2].input</key>
         <status>0x84</status>
         <midino>0x1D</midino>
         <options>
@@ -2121,7 +2134,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[2].input</key>
         <status>0x85</status>
         <midino>0x1D</midino>
         <options>
@@ -2130,7 +2143,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[2].input</key>
         <status>0x86</status>
         <midino>0x1D</midino>
         <options>
@@ -2139,7 +2152,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[2].input</key>
         <status>0x87</status>
         <midino>0x1D</midino>
         <options>
@@ -2148,7 +2161,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[3].input</key>
         <status>0x84</status>
         <midino>0x1E</midino>
         <options>
@@ -2157,7 +2170,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[3].input</key>
         <status>0x85</status>
         <midino>0x1E</midino>
         <options>
@@ -2166,7 +2179,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[3].input</key>
         <status>0x86</status>
         <midino>0x1E</midino>
         <options>
@@ -2175,7 +2188,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[3].input</key>
         <status>0x87</status>
         <midino>0x1E</midino>
         <options>
@@ -2184,7 +2197,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[4].input</key>
         <status>0x84</status>
         <midino>0x1F</midino>
         <options>
@@ -2193,7 +2206,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[4].input</key>
         <status>0x85</status>
         <midino>0x1F</midino>
         <options>
@@ -2202,7 +2215,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[4].input</key>
         <status>0x86</status>
         <midino>0x1F</midino>
         <options>
@@ -2211,7 +2224,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[4].input</key>
         <status>0x87</status>
         <midino>0x1F</midino>
         <options>
@@ -2220,7 +2233,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[1].input</key>
         <status>0x94</status>
         <midino>0x1C</midino>
         <options>
@@ -2229,7 +2242,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[1].input</key>
         <status>0x95</status>
         <midino>0x1C</midino>
         <options>
@@ -2238,7 +2251,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[1].input</key>
         <status>0x96</status>
         <midino>0x1C</midino>
         <options>
@@ -2247,7 +2260,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[1].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[1].input</key>
         <status>0x97</status>
         <midino>0x1C</midino>
         <options>
@@ -2256,7 +2269,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[2].input</key>
         <status>0x94</status>
         <midino>0x1D</midino>
         <options>
@@ -2265,7 +2278,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[2].input</key>
         <status>0x95</status>
         <midino>0x1D</midino>
         <options>
@@ -2274,7 +2287,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[2].input</key>
         <status>0x96</status>
         <midino>0x1D</midino>
         <options>
@@ -2283,7 +2296,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[2].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[2].input</key>
         <status>0x97</status>
         <midino>0x1D</midino>
         <options>
@@ -2292,7 +2305,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[3].input</key>
         <status>0x94</status>
         <midino>0x1E</midino>
         <options>
@@ -2301,7 +2314,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[3].input</key>
         <status>0x95</status>
         <midino>0x1E</midino>
         <options>
@@ -2310,7 +2323,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[3].input</key>
         <status>0x96</status>
         <midino>0x1E</midino>
         <options>
@@ -2319,7 +2332,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[3].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[3].input</key>
         <status>0x97</status>
         <midino>0x1E</midino>
         <options>
@@ -2328,7 +2341,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[1].padBanks.currentActive().pads[4].input</key>
         <status>0x94</status>
         <midino>0x1F</midino>
         <options>
@@ -2337,7 +2350,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[2].padBanks.currentActive().pads[4].input</key>
         <status>0x95</status>
         <midino>0x1F</midino>
         <options>
@@ -2346,7 +2359,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[3].padBanks.currentActive().pads[4].input</key>
         <status>0x96</status>
         <midino>0x1F</midino>
         <options>
@@ -2355,7 +2368,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].hotcueBanks.currentActive().hotcues[4].input</key>
+        <key>NumarkNS4FX.Decks[4].padBanks.currentActive().pads[4].input</key>
         <status>0x97</status>
         <midino>0x1F</midino>
         <options>
@@ -2871,6 +2884,7 @@
       <control>
         <group>[Channel1]</group>
         <key>NumarkNS4FX.Decks[1].pitch.inputLSB</key>
+        <description>[Pitch]: LSB of pitch fader for Deck 1.</description>
         <status>0xB0</status>
         <midino>0x29</midino>
         <options>
@@ -2880,6 +2894,7 @@
       <control>
         <group>[Channel2]</group>
         <key>NumarkNS4FX.Decks[2].pitch.inputLSB</key>
+        <description>[Pitch]: LSB of pitch fader for Deck 2.</description>
         <status>0xB1</status>
         <midino>0x29</midino>
         <options>
@@ -2889,6 +2904,7 @@
       <control>
         <group>[Channel3]</group>
         <key>NumarkNS4FX.Decks[3].pitch.inputLSB</key>
+        <description>[Pitch]: LSB of pitch fader for Deck 3.</description>
         <status>0xB2</status>
         <midino>0x29</midino>
         <options>
@@ -2898,6 +2914,7 @@
       <control>
         <group>[Channel4]</group>
         <key>NumarkNS4FX.Decks[4].pitch.inputLSB</key>
+        <description>[Pitch]: LSB of pitch fader for Deck 4.</description>
         <status>0xB3</status>
         <midino>0x29</midino>
         <options>

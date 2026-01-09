@@ -1,20 +1,20 @@
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Type Hints
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 /// <reference path="lib/console-api.d.ts" />
 /// <reference path="lib/engine-api.d.ts" />
 /// <reference path="lib/midi-components-0.0.js" />
 /// <reference path="lib/midi-controller-api.d.ts" />
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Controller Object
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 var NumarkNS4FX = {};
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Config Options
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.config = {
     /////////////////////////////////////////////////////////////////
@@ -73,9 +73,9 @@ NumarkNS4FX.config = {
     disableFaderCuts: !!engine.getSetting("disableFaderCuts"),
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Sysex Messages
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 //
 // CONSTANTS DO NOT CHANGE (if you don't know what you are doing)
@@ -213,9 +213,9 @@ NumarkNS4FX.sysexMessages = {
 
 }
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Fader Cuts Workaround
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.faderCutsWorkaround = {
     faderCutsIndex: 0,
@@ -253,10 +253,10 @@ NumarkNS4FX.faderCutsWorkaround = {
         }
         for (let i = 1; i <= 1 /* 4 */; i++) {
             let deck = NumarkNS4FX.Decks[i];
-            let bank = deck.hotcueBanks[3];
+            let bank = deck.padBanks[3];
             if (bank.active) {
                 for (let i = 1; i <= Math.min(4, NumarkNS4FX.config.hotcueBankSize); i++) {
-                    let pad = bank.hotcues[i];
+                    let pad = bank.pads[i];
                     if (pad.inGetValue()) {
                         let curve = this.faderCutCurves[i - 1];
                         if (curve.length == 0) {
@@ -524,9 +524,9 @@ NumarkNS4FX.faderCutsWorkaround = {
     ]
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Base Component Overrides
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 // This should be a static property, so make it one
 components.Button.types = components.Button.prototype.types;
@@ -553,9 +553,9 @@ components.Component.prototype.send = function (/** @type {number} */ value) {
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Base Components
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.VirtualButton = function (options) {
     components.Button.call(this, options);
@@ -631,7 +631,6 @@ NumarkNS4FX.ShiftableComponent = class ShiftableComponent extends components.Com
     }
 
     shift() {
-        console.log("shift() called" + this.shifted);
         this.isShifted = true;
         if (this.isConnected) {
             this.default?.disconnect();
@@ -641,7 +640,6 @@ NumarkNS4FX.ShiftableComponent = class ShiftableComponent extends components.Com
     }
 
     unshift() {
-        console.log("unshift() called");
         this.isShifted = false;
         if (this.isConnected) {
             this.shifted?.disconnect();
@@ -651,7 +649,6 @@ NumarkNS4FX.ShiftableComponent = class ShiftableComponent extends components.Com
     }
 
     connect() {
-        console.log("connect() called");
         this.isConnected = true;
         (this.isShifted ? this.shifted : this.default)?.connect();
     }
@@ -733,9 +730,9 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Controller Screens
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.screen = {
     /**
@@ -853,9 +850,106 @@ NumarkNS4FX.shutdown = function () {
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
+// Pad Banks
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
+    /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super({});
+
+        let bank = this;
+        let deck = options.deck;
+        this.group = options.group;
+        this.active = false;
+        this.number = options.number;
+        this.pads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
+
+        this.switchButton = new components.Button({
+            midi: options.switchButtonMidi,
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
+            type: components.Button.types.toggle,
+            inGetValue: function () {
+                return deck.padBanks.activeNumber == bank.number ? 1 : 0;
+            },
+            inSetValue: function (value) {
+                deck.padBanks.setActive(bank.number);
+            },
+            trigger: function () {
+                let value = this.inGetValue();
+                this.send(this.outValueScale(value));
+            },
+        });
+    }
+
+    /**
+     * Enable/disable this pad bank.
+     *
+     * @param {boolean} value Whether to enable or disable the pad bank
+     */
+    setActive(value) {
+        if (this.active == value) {
+            return;
+        }
+        this.active = value;
+        this.activeChanged(value);
+    }
+
+    /**
+     * Invoked when this pad bank becomes active or inactive.
+     *
+     * @param {boolean} value Whether the pad bank is now active
+     */
+    activeChanged(value) {
+        this.pads.forEachComponent(function (component) {
+            component.enabled = value;
+        });
+    }
+
+    trigger() {
+        this.forEachComponent(function (component) {
+            component.trigger();
+        }, true);
+    }
+};
+
+NumarkNS4FX.PadBanks = class PadBanks extends components.ComponentContainer {
+    constructor(initialLayer) {
+        super(initialLayer);
+    }
+
+    /** @param {number} bankNumber */
+    setActive(bankNumber) {
+        this.activeNumber = bankNumber;
+        this.forEachComponentContainer(function (container) {
+            if (container instanceof NumarkNS4FX.PadBank) {
+                container.setActive(container.number == bankNumber);
+                container.trigger();
+            }
+        });
+    }
+
+    /** @returns {NumarkNS4FX.PadBank} */
+    currentActive() {
+        return this[this.activeNumber];
+    }
+
+    trigger() {
+        this.forEachComponentContainer(function (container) {
+            if (container instanceof NumarkNS4FX.PadBank) {
+                container.trigger();
+            }
+        });
+    }
+};
+
+NumarkNS4FX.PadBanks.prototype.activeNumber = 1;
+
+/////////////////////////////////////////////////////////////////////
 // Hotcue Buttons
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
     /** @param {Partial<HotcueButton>} options */
@@ -918,61 +1012,16 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 
 NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
-NumarkNS4FX.HotcueBank = class HotcueBank extends components.ComponentContainer {
+NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
     /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
     constructor(options) {
-        super({});
-
-        let bank = this;
-        let deck = options.deck;
-        this.group = options.group;
-        this.active = false;
-        this.number = options.number;
-        this.hotcues = /** @type {components.ComponentContainer<NumarkNS4FX.HotcueButton>} */ (new components.ComponentContainer());
-
-        this.switchButton = new components.Button({
-            midi: options.switchButtonMidi,
-            on: NumarkNS4FX.config.ledOn,
-            off: NumarkNS4FX.config.ledOff,
-            type: components.Button.types.toggle,
-            inGetValue: function () {
-                return deck.hotcueBanks.activeNumber == bank.number ? 1 : 0;
-            },
-            inSetValue: function (value) {
-                deck.hotcueBanks.setActive(bank.number);
-            },
-            trigger: function () {
-                let value = this.inGetValue();
-                this.send(this.outValueScale(value));
-            },
-        });
-
-        /**
-         * Enable/disable this hotcue bank.
-         *
-         * @param {boolean} value Whether to enable or disable the hotcue bank
-         */
-        this.setActive = function (value) {
-            if (bank.active == value) {
-                return;
-            }
-            bank.active = value;
-            bank.hotcues.forEachComponent(function (component) {
-                component.enabled = value;
-            });
-        };
-
-        this.trigger = function () {
-            this.forEachComponent(function (component) {
-                component.trigger();
-            }, true);
-        };
+        super(options);
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Jog Wheel
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.JogWheel = class JogWheel {
     /** @param {{group: string, deck: number}} options */
@@ -982,9 +1031,9 @@ NumarkNS4FX.JogWheel = class JogWheel {
         Object.assign(this, options);
     }
 
-    /////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////
     // Scratch On/Off Button
-    /////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////
 
     startup() {
         // Initialize wheel mode
@@ -1009,9 +1058,9 @@ NumarkNS4FX.JogWheel = class JogWheel {
         midi.sendShortMsg(0x90 + channel, 0x07, on_off);
     }
 
-    //////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
     // After-Touch Delay
-    //////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
 
     // These functions track if the user has let go of the jog wheel
     // but it is still spinning, and stop scratching only when it
@@ -1103,9 +1152,9 @@ NumarkNS4FX.JogWheel = class JogWheel {
         }
     }
 
-    //////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
     // Wheel Movement Detection
-    //////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
 
     /**
      * Called when the jog wheel is being moved.
@@ -1204,9 +1253,9 @@ NumarkNS4FX.JogWheel.prototype.scratch_direction = null; // true == forward
 NumarkNS4FX.JogWheel.prototype.scratch_accumulator = 0;
 NumarkNS4FX.JogWheel.prototype.last_scratch_tick = 0;
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Deck Component
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.Deck = class Deck extends components.Deck {
     /** @param {number} number */
@@ -1335,7 +1384,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         //////////////////////////////////////////////////////////////////
         // Crossfader Assignment Switch
-        /////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////
 
         // Mixxx maps the crossfader assignment switch ("orientation" COs)
         // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
@@ -1467,47 +1516,27 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         // For some strange reason, there is no particular order
         // to the MIDI indices of the first row of pad buttons
         // as well as their shifted versions.
-        let hotcueSwitchOffsets = [
+        let bankSwitchOffsets = [
             0x00, 0x0D, 0x07, 0x0B,
             0x02, 0x06, 0x0E, 0x0F
         ];
 
         // Array indexing is based on 1 because it makes more sense in the XML
-        this.hotcueBanks = new components.ComponentContainer({
-            activeNumber: 1,
-            setActive: function (bankNumber) {
-                this.activeNumber = bankNumber;
-                this.forEachComponentContainer(function (container) {
-                    if (container instanceof NumarkNS4FX.HotcueBank) {
-                        container.setActive(container.number == bankNumber);
-                        container.trigger();
-                    }
-                });
-            },
-            currentActive: function () {
-                return this[this.activeNumber];
-            },
-            trigger: function () {
-                this.forEachComponentContainer(function (container) {
-                    if (container instanceof NumarkNS4FX.HotcueBank) {
-                        container.trigger();
-                    }
-                });
-            },
-        });
+        this.padBanks = new NumarkNS4FX.PadBanks();
+        this.hotcueBanks = this.padBanks; // Legacy alias for compatibility
 
-        for (let i = 0; i < hotcueSwitchOffsets.length; i++) {
-            this.hotcueBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+        for (let i = 0; i < bankSwitchOffsets.length; i++) {
+            this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
                 group: this.group,
                 deck: deck,
                 number: i + 1,
-                switchButtonMidi: [0x94 + deck.channel, hotcueSwitchOffsets[i]],
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[i]],
             });
         }
 
         // Number of hotcues accessible via the controller
         const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
-        const hotcueCount = Math.min(32, hotcueSwitchOffsets.length * hotcueBankSize);
+        const hotcueCount = Math.min(32, bankSwitchOffsets.length * hotcueBankSize);
 
         // Array indexing is based on 1 because it makes more sense in the XML
         for (let i = 0; i < hotcueCount; i++) {
@@ -1518,7 +1547,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
             // Multiple virtual hotcue buttons share a single real
             // button - that's why we have to use banks.
-            this.hotcueBanks[bankNumber].hotcues[numberInBank] = new NumarkNS4FX.HotcueButton({
+            this.hotcueBanks[bankNumber].pads[numberInBank] = new NumarkNS4FX.HotcueButton({
                 midi: [0x94 + channel, 0x14 + indexInBank],
                 sendShifted: true,
                 shiftControl: true,
@@ -1537,7 +1566,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         //////////////////////////////////////////////////////////////////
         // Pitch Fader
         //////////////////////////////////////////////////////////////////
-        
+
         class PitchPot extends components.Pot {
             connect() {
                 components.Component.prototype.connect.call(this);
@@ -1678,7 +1707,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         this.keyUpButton.other = this.keyDownButton;
         this.keyDownButton.other = this.keyUpButton;
 
-        ////////////////////////////////////////////////////////////////
+        //////////////////////////////////////////////////////////////////
         // Loop Controls
         //////////////////////////////////////////////////////////////////
         this.loopButton = new components.Button({
@@ -1749,53 +1778,55 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         });
 
         this.startup = function () {
-            this.hotcueBanks.setActive(1);
-            this.hotcueBanks.trigger();
+            this.padBanks.setActive(1);
+            this.padBanks.trigger();
             this.wheel.startup();
         };
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Main Mixer Controls
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
-NumarkNS4FX.TopLevelControls = function () {
-    components.ComponentContainer.call(this);
+NumarkNS4FX.TopLevelControls = class TopLevelControls extends components.ComponentContainer {
+    constructor() {
+        super();
 
-    this.headSplit = new components.Button({
-        group: "[Master]",
-        key: "headSplit",
-        type: components.Button.types.toggle,
-        midi: [0x88, 0x09],
-        on: NumarkNS4FX.config.ledOn,
-        off: NumarkNS4FX.config.ledOff,
-    })
+        this.headSplit = new components.Button({
+            group: "[Master]",
+            key: "headSplit",
+            type: components.Button.types.toggle,
+            midi: [0x88, 0x09],
+            on: NumarkNS4FX.config.ledOn,
+            off: NumarkNS4FX.config.ledOff,
+        });
 
-    this.crossfader = new components.Pot({
-        group: "[Master]",
-        inKey: "crossfader",
-        shouldIgnoreInput: function (midiValue) {
-            return NumarkNS4FX.faderCutsWorkaround.shouldIgnoreCrossfaderInput(midiValue);
-        },
-        input: function (channel, control, value, status, group) {
-            if (!this.shouldIgnoreInput(value)) {
-                components.Pot.prototype.input.call(this, channel, control, value, status, group);
-            }
-        },
-        inputLSB: function (channel, control, value, status, group) {
-            if (!this.shouldIgnoreInput(value)) {
-                components.Pot.prototype.inputLSB.call(this, channel, control, value, status, group);
-            }
-        },
-        inputMSB: function (channel, control, value, status, group) {
-            if (!this.shouldIgnoreInput(value)) {
-                components.Pot.prototype.inputMSB.call(this, channel, control, value, status, group);
-            }
-        },
-    });
+        this.crossfader = new components.Pot({
+            group: "[Master]",
+            inKey: "crossfader",
+            shouldIgnoreInput: function (midiValue) {
+                return NumarkNS4FX.faderCutsWorkaround.shouldIgnoreCrossfaderInput(midiValue);
+            },
+            input: function (channel, control, value, status, group) {
+                if (!this.shouldIgnoreInput(value)) {
+                    components.Pot.prototype.input.call(this, channel, control, value, status, group);
+                }
+            },
+            inputLSB: function (channel, control, value, status, group) {
+                if (!this.shouldIgnoreInput(value)) {
+                    components.Pot.prototype.inputLSB.call(this, channel, control, value, status, group);
+                }
+            },
+            inputMSB: function (channel, control, value, status, group) {
+                if (!this.shouldIgnoreInput(value)) {
+                    components.Pot.prototype.inputMSB.call(this, channel, control, value, status, group);
+                }
+            },
+        });
+    }
 
-    this.startup = function () {
+    startup() {
         // midi.sendShortMsg(0x88, 0x09, 0x00); // Tap button
         // midi.sendShortMsg(0x88, 0x00, 0x00); // HPF button
         // midi.sendShortMsg(0x88, 0x01, 0x00); // LPF button
@@ -1803,10 +1834,8 @@ NumarkNS4FX.TopLevelControls = function () {
         // midi.sendShortMsg(0x89, 0x03, 0x00); // Echo button
         // midi.sendShortMsg(0x89, 0x04, 0x00); // Reverb button
         // midi.sendShortMsg(0x89, 0x05, 0x00); // Phaser button
-    };
+    }
 };
-
-NumarkNS4FX.TopLevelControls.prototype = Object.create(components.ComponentContainer);
 
 /** @constructor */
 NumarkNS4FX.BeatsKnob = class BeatsKnob extends components.ComponentContainer {
@@ -1963,9 +1992,9 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
     }
 };
 
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 // Shift Buttons
-//////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////
 
 // Track the state of the shift keys
 NumarkNS4FX.shift = false;
