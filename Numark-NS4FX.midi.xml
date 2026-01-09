@@ -33,13 +33,39 @@
           This will consistently ensure buttons are backlit, which can be helpful in low-light environments.
         </description>
       </option>
+      <option
+        variable="shiftLoadAction"
+        type="enum"
+        default="eject"
+        label="Load: Action on Shift + Load">
+        <value label="Eject (the currently loaded track)">eject</value>
+        <value label="Load and Play (the selected track)">load+play</value>
+        <description>
+          Behavior when pressing Shift + Load:
+          Eject: Pressing Shift + Load will eject the track from the deck.
+          Load and Play: Pressing Shift + Load will load and play the selected track.
+        </description>
+      </option>
+      <option
+        variable="browseKnobAction"
+        type="enum"
+        default="load"
+        label="Browse: Action when pressing the Browse knob">
+        <value label="Load (selected track) into Deck">load</value>
+        <value label="Preview (the selected track)">preview</value>
+      </option>
     </group>
     <group label="Hotcues &amp;&amp; Playback">
       <option
         variable="cueReverseRoll"
         type="boolean"
         default="true"
-        label="Enable reverse roll when shift-pressing the cue button">
+        label="Cue: Enable reverse roll when shift-pressing the cue button">
+        <description>
+          When enabled, pressing the cue button while holding the shift button
+          will trigger a reverse roll (scratch) instead of jumping to the cue point
+          and pausing playback.
+        </description>
       </option>
       <option
         variable="hotcueBankSize"
@@ -48,14 +74,6 @@
         label="Number of hotcues per bank">
         <value label="4">4</value>
         <value label="8">8</value>
-      </option>
-      <option
-        variable="browseKnobActionOnPress"
-        type="enum"
-        default="load"
-        label="Action when pressing the browse knob">
-        <value label="Load (selected track) into Deck">load</value>
-        <value label="Preview (selected track)">preview</value>
       </option>
     </group>
     <group label="Debugging Options &amp; Workarounds">
@@ -91,6 +109,7 @@
       <control>
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.knob.input</key>
+        <description>Browse knob used for track selection.</description>
         <status>0xBF</status>
         <midino>0x00</midino>
         <options>
@@ -100,6 +119,7 @@
       <control>
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
+        <group>Browse button used for track loading / preview.</group>
         <status>0x9F</status>
         <midino>0x07</midino>
         <options>

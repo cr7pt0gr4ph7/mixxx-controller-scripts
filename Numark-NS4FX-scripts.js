@@ -32,10 +32,10 @@ NumarkNS4FX.config = {
     cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
     /** Should `Shift + Load` eject the track or load and play? */
-    shiftLoadEjects: engine.getSetting('shiftLoadEjects'),
+    shiftLoadAction: engine.getSetting('shiftLoadAction'),
 
     /** Action to perform when browse knob is pressed: "load" or "preview" */
-    browseKnobActionOnPress: engine.getSetting("browseKnobActionOnPress"),
+    browseKnobAction: engine.getSetting("browseKnobAction"),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
@@ -1377,7 +1377,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         this.loadButton = new components.Button({
             inKey: 'LoadSelectedTrack',
             shift: function() {
-                if (NumarkNS4FX.config.shiftLoadEjects) {
+                if (NumarkNS4FX.config.shiftLoadAction === 'eject') {
                     this.inKey = 'eject';
                 }
                 else {
@@ -1829,7 +1829,7 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                     console.info("Move focus forward");
                     group = '[Library]';
                     inKey = 'MoveFocusForward';
-                } else if (NumarkNS4FX.config.browseKnobActionOnPress === 'preview' && isTrackTableFocused) {
+                } else if (NumarkNS4FX.config.browseKnobAction === 'preview' && isTrackTableFocused) {
                     console.info("Preview selected track");
                     group = '[PreviewDeck1]';
                     inKey = 'LoadSelectedTrackAndPlay';
