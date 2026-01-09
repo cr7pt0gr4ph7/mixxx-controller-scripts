@@ -718,11 +718,6 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
     }
 };
 
-
-NumarkNS4FX.ShortOrLongPressButton.prototype.isLongPressed = false;
-NumarkNS4FX.ShortOrLongPressButton.prototype.longPressTimer = 0;
-NumarkNS4FX.ShortOrLongPressButton.prototype.longPressTimeout = 500; // milliseconds
-
 //////////////////////////////////////////////////////////////////////
 // Controller Screens
 //////////////////////////////////////////////////////////////////////
