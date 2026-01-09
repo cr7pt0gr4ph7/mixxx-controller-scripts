@@ -1766,9 +1766,9 @@ NumarkNS4FX.BeatsKnob = class BeatsKnob extends components.ComponentContainer {
             input: function (_channel, _control, value, _status, _group) {
                 let side;
                 if (NumarkNS4FX.shiftLeft) {
-                    side = "left";
+                    side = /** @type {const} */("left");
                 } else if (NumarkNS4FX.shiftRight) {
-                    side = "right";
+                    side = /** @type {const} */("right");
                 } else {
                     // No side selected, ignore
                     return;
