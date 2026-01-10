@@ -1013,7 +1013,7 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
 NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
-    /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /** @param {{bankSize: number, hotcueOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
     constructor(options) {
         super(options);
     }
@@ -1525,42 +1525,20 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         this.padBanks = new NumarkNS4FX.PadBanks();
         this.hotcueBanks = this.padBanks; // Legacy alias for compatibility
 
+        // Number of hotcues accessible via the controller
+        const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
+        let hotcueBankCount = 0;
+
         for (let i = 0; i < bankSwitchOffsets.length; i++) {
             this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
                 group: this.group,
                 deck: deck,
                 number: i + 1,
+                bankSize: hotcueBankSize,
+                hotcueOffset: hotcueBankCount * hotcueBankSize,
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[i]],
             });
-        }
-
-        // Number of hotcues accessible via the controller
-        const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
-        const hotcueCount = Math.min(32, bankSwitchOffsets.length * hotcueBankSize);
-
-        // Array indexing is based on 1 because it makes more sense in the XML
-        for (let i = 0; i < hotcueCount; i++) {
-            let hotcueNumber = i + 1;
-            let bankNumber = 1 + Math.floor(i / hotcueBankSize);
-            let indexInBank = i % hotcueBankSize;
-            let numberInBank = 1 + indexInBank;
-
-            // Multiple virtual hotcue buttons share a single real
-            // button - that's why we have to use banks.
-            this.hotcueBanks[bankNumber].pads[numberInBank] = new NumarkNS4FX.HotcueButton({
-                midi: [0x94 + channel, 0x14 + indexInBank],
-                sendShifted: true,
-                shiftControl: true,
-                shiftOffset: 8,
-                valueMap: {
-                    off: 0,
-                    normal: 3,
-                    loop: 127
-                },
-                group: this.group,
-                number: hotcueNumber,
-                numberInBank: numberInBank,
-            });
+            hotcueBankCount++;
         }
 
         //////////////////////////////////////////////////////////////////
