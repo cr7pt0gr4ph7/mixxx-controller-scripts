@@ -139,7 +139,7 @@ NumarkNS4FX.sysexMessages = {
         }
         return [
             0xF0, 0x00, 0x20, 0x7F, deck, 0x03,
-            ...this.encodeInt19ToArray(duration - 1),
+            ...this.encodeInt29ToArray(duration - 1),
             0xF7
         ];
     },
@@ -161,7 +161,7 @@ NumarkNS4FX.sysexMessages = {
     /**
      * Encode a 29-bit signed integer into an array of 8 nibbles (4-bit values).
      *
-     * @param {number} number Number to encode (28-bit signed integer)
+     * @param {number} number Number to encode (29-bit signed integer)
      * @returns {number[]} Encoded number as an array of 8 nibbles (4-bit values)
      */
     encodeInt29ToArray: function (number) {
@@ -218,7 +218,7 @@ NumarkNS4FX.sysexMessages = {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.faderCutsWorkaround = {
-    faderCutsIndex: 0,
+    currentIndex: 0,
     shouldIgnoreCrossfaderInput: function (midiValue) {
         // The Numark NS4 FX controller has a firmware "feature" (yes, it's actually
         // an advertised feature, but in our case is more of an annoying bug)
@@ -259,16 +259,16 @@ NumarkNS4FX.faderCutsWorkaround = {
                     let pad = bank.pads[i];
                     if (pad.inGetValue()) {
                         let curve = this.faderCutCurves[i - 1];
-                        if (curve.length == 0) {
+                        if (!curve || curve.length == 0) {
                             return true;
                         }
 
                         // The crossfader always follows a predictable sequence of values
                         // for each of the available fader cuts. We can utilize this fact
                         // to ignore these messages.
-                        if (curve[this.faderCutsIndex] == midiValue) {
+                        if (curve[this.currentIndex] == midiValue) {
                             console.debug("Temporarily ignoring crossfader movement as part of \"Fader Cuts\" workaround.");
-                            this.faderCutsIndex = (this.faderCutsIndex + 1) % curve.length;
+                            this.currentIndex = (this.currentIndex + 1) % curve.length;
                             return true;
                         } else {
                             console.debug("Allowing crossfader movement by user.");
@@ -1005,7 +1005,7 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
      * @this {NumarkNS4FX.HotcueButton}
      */
     inSetValue(value) {
-        NumarkNS4FX.faderCutsIndex = 0;
+        NumarkNS4FX.faderCutsWorkaround.currentIndex = 0;
         components.HotcueButton.prototype.inSetValue.call(this, value);
     }
 };
