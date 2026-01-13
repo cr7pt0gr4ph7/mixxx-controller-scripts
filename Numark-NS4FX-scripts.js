@@ -1109,11 +1109,11 @@ NumarkNS4FX.HotcueBank = class extends NumarkNS4FX.PadBank {
                 valueMap: {
                     off: 0,
                     normal: 3,
-                    loop: 127
+                    loop: 127,
+                    other: 10,
                 },
                 group: this.group,
                 number: hotcueNumber,
-                numberInBank: numberInBank,
             });
         }
     }
