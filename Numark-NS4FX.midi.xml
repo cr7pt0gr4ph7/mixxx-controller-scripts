@@ -117,6 +117,15 @@
         </description>
       </option>
       <option
+        variable="faderCutsMode"
+        type="enum"
+        default="disabled"
+        label="Fader Cuts: Mode for the &quot;Fader Cuts&quot; pads">
+        <value label="Disabled">disabled</value>
+        <value label="Top pads">top_pads</value>
+        <value label="Top and Bottom pads">top_and_bottom_pads</value>
+      </option>
+      <option
         variable="hotcueBankSize"
         type="enum"
         default="4"
@@ -137,12 +146,6 @@
         type="boolean"
         default="true"
         label="Enable VU meter updates (disable to prevent MIDI &quot;noise&quot; when debugging)">
-      </option>
-      <option
-        variable="disableFaderCuts"
-        type="boolean"
-        default="true"
-        label="Enable workaround for unwanted &quot;Fader Cuts&quot; feature">
       </option>
     </group>
   </settings>

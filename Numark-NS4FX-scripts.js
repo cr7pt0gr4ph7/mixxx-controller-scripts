@@ -59,6 +59,9 @@ NumarkNS4FX.config = {
     /** Number of hotcues per bank - either 4 or 8 */
     hotcueBankSize: engine.getSetting("hotcueBankSize") == "8" ? 8 : 4,
 
+    /** Enable workaround for unwanted "Fader Cuts" feature */
+    faderCutsMode: engine.getSetting("faderCutsMode"),
+
     /////////////////////////////////////////////////////////////////
     // Debugging Options
     /////////////////////////////////////////////////////////////////
@@ -68,9 +71,6 @@ NumarkNS4FX.config = {
 
     /** Enable/disable updating the vumeters (useful for preventing MIDI "noise" when debugging) */
     enableVuMeter: !!engine.getSetting("enableVuMeter"),
-
-    /** Enable workaround for unwanted "Fader Cuts" feature */
-    disableFaderCuts: !!engine.getSetting("disableFaderCuts"),
 };
 
 /////////////////////////////////////////////////////////////////////
@@ -93,6 +93,12 @@ NumarkNS4FX.sysexMessages = {
 
     /** Request controller to send current status of controls. */
     controllerStatus: [0xF0, 0x00, 0x20, 0x7F, 0x03, 0x01, 0xF7],
+
+    /** Initialize in "Pro" mode (with top + bottom pads enabled for the "Fader Cuts" bank). */
+    initializeProMode: [0xF0, 0x00, 0x20, 0x7F, 0x03, 0xF7],
+
+    /** Initialize in "Lite" mode (with only top pads enabled for the "Fader Cuts" bank). */
+    initializeLiteMode: [0xF0, 0x00, 0x20, 0x7F, 0x13, 0xF7],
 
     /**
      * Set the BPM displayed on the deck screen.
@@ -248,7 +254,7 @@ NumarkNS4FX.faderCutsWorkaround = {
         //        same sequence of values for a given fader cut to ignore
         //        just the values in that sequence, and pass everything else
         //        through.
-        if (!NumarkNS4FX.config.disableFaderCuts) {
+        if (NumarkNS4FX.config.faderCutsMode === "disabled") {
             return false;
         }
         for (let i = 1; i <= 1 /* 4 */; i++) {
@@ -824,9 +830,15 @@ NumarkNS4FX.init = function () {
     NumarkNS4FX.beats = new NumarkNS4FX.BeatsKnob();
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
+    // Setup fader cut buttons
+    if (NumarkNS4FX.config.faderCutsMode === "disabled" || NumarkNS4FX.config.faderCutsMode === "top_pads") {
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeLiteMode);
+    } else if (NumarkNS4FX.config.faderCutsMode === "top_and_bottom_pads") {
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeProMode);
+    }
+
     // Query controller for component status
-    const statusSysex = NumarkNS4FX.sysexMessages.controllerStatus;
-    midi.sendSysexMsg(statusSysex, statusSysex.length);
+    midi.sendSysexMsg(NumarkNS4FX.sysexMessages.controllerStatus);
 
     // Zero vu meters
     midi.sendShortMsg(0xBF, 0x44, 0);
