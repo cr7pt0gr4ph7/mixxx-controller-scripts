@@ -59,8 +59,11 @@ NumarkNS4FX.config = {
     /** Number of hotcues per bank - either 4 or 8 */
     hotcueBankSize: engine.getSetting("hotcueBankSize") == "8" ? 8 : 4,
 
+    /** Functions of the Pads. */
+    padsMode: /** @type {"standard" | "hotcues_only"} */ (engine.getSetting("padsMode")),
+
     /** Enable workaround for unwanted "Fader Cuts" feature */
-    faderCutsMode: engine.getSetting("faderCutsMode"),
+    faderCutsMode: /** @type {"disabled" | "top_pads" | "top_and_bottom_pads"} */ (engine.getSetting("faderCutsMode")),
 
     /////////////////////////////////////////////////////////////////
     // Debugging Options
@@ -736,6 +739,39 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
     }
 };
 
+NumarkNS4FX.SelectorButton = class SelectorButton extends components.Button {
+    /** @param {Partial<NumarkNS4FX.SelectorButton>} options */
+    constructor(options) {
+        super(options);
+    }
+
+    /**
+     * @param {number} value
+     */
+    inSetValue(value) {
+        engine.setValue(this.group, this.inKey, value > 0 ? this.onValue : this.offValue);
+    }
+
+    /**
+     * @returns {number}
+     */
+    inGetValue() {
+        return engine.getValue(this.group, this.inKey) === this.onValue ? 1 : 0;
+    }
+
+    /**
+     * @param {number} value
+     * @returns {number}
+     * @override
+     */
+    outValueScale(value) {
+        return value === this.onValue ? this.on : this.off;
+    }
+};
+
+NumarkNS4FX.SelectorButton.prototype.onValue = 0;
+NumarkNS4FX.SelectorButton.prototype.offValue = 0;
+
 /////////////////////////////////////////////////////////////////////
 // Controller Screens
 /////////////////////////////////////////////////////////////////////
@@ -896,6 +932,20 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
         });
     }
 
+
+    /**
+     * @param {boolean} isShifted
+     * @param {number} padNumber
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     */
+    padInput(isShifted, padNumber, channel, control, value, status, group) {
+        this.pads[padNumber].input(channel, control, value, status, group);
+    }
+
     /**
      * Enable/disable this pad bank.
      *
@@ -932,6 +982,17 @@ NumarkNS4FX.PadBanks = class PadBanks extends components.ComponentContainer {
         super(initialLayer);
     }
 
+
+    padInput(channel, control, value, status, group) {
+        if (control < 20 || control > 35) {
+            console.error("Pad control number out of range:", control);
+        }
+        const isShifted = control >= 28;
+        const padIndex = isShifted ? control - 28 : control - 20;
+        const padNumber = padIndex + 1;
+        this.currentActive().padInput(isShifted, padNumber, channel, control, value, status, group);
+    }
+
     /** @param {number} bankNumber */
     setActive(bankNumber) {
         this.activeNumber = bankNumber;
@@ -964,7 +1025,7 @@ NumarkNS4FX.PadBanks.prototype.activeNumber = 1;
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
-    /** @param {Partial<HotcueButton>} options */
+    /** @param {Partial<NumarkNS4FX.HotcueButton>} options */
     constructor(options) {
         let optionsWithOverrides = Object.assign({
             outKey: "hotcue_" + options.number + "_type",
@@ -1024,10 +1085,285 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 
 NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
-NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, hotcueOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+NumarkNS4FX.HotcueBank = class extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
     constructor(options) {
         super(options);
+
+        let hotcueOffset = options.bankOffset;
+        let hotcueCount = options.bankSize;
+
+        // Array indexing is based on 1 because it makes more sense in the XML
+        for (let i = 0; i < hotcueCount; i++) {
+            let hotcueNumber = i + 1 + hotcueOffset;
+            let indexInBank = i;
+            let numberInBank = 1 + indexInBank;
+
+            // Multiple virtual hotcue buttons share a single real
+            // button - that's why we have to use banks.
+            this.pads[numberInBank] = new NumarkNS4FX.HotcueButton({
+                midi: [0x94 + options.deck.channel, 0x14 + indexInBank],
+                sendShifted: true,
+                shiftControl: true,
+                shiftOffset: 8,
+                valueMap: {
+                    off: 0,
+                    normal: 3,
+                    loop: 127
+                },
+                group: this.group,
+                number: hotcueNumber,
+                numberInBank: numberInBank,
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Pitch Play Buttons
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, bankLayout: "up" | "middle" | "down", group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        this.shiftedPads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
+
+        const bank = this;
+        const numButtons = options.bankSize;
+        const pitchValues = NumarkNS4FX.PitchPlayBank.pitchLayouts[options.bankLayout];
+
+        // Pitch play buttons
+        for (let i = 0; i < numButtons; i++) {
+            const pitchValue = pitchValues[i];
+            this[i + 1] = new NumarkNS4FX.VirtualButton({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            });
+        }
+    }
+};
+
+NumarkNS4FX.PitchPlayBank.pitchLayouts = {
+    up: [4, 5, 6, 7, 0, 1, 2, 3],
+    middle: [0, 1, 2, 3, -4, -3, -2, -1],
+    down: [-3, -2, -1, 0, -7, -6, -5, -4],
+};
+
+/////////////////////////////////////////////////////////////////////
+// Auto Loop Buttons
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverseOrder?: boolean, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        const numButtons = options.bankSize;
+        const loopSizeNames = ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16", "32", "64", "128"];
+        const loopSize1Index = loopSizeNames.indexOf("1");
+
+        const smallestLoopSizeName = "1";
+        const smallestLoopSizeIndex = loopSizeNames.indexOf(smallestLoopSizeName);
+        const smallestLoopSize = Math.pow(2, smallestLoopSizeIndex - loopSize1Index);
+
+        const largestLoopSizeIndex = smallestLoopSizeIndex + numButtons - 1;
+        const largestLoopSizeName = loopSizeNames[largestLoopSizeIndex];
+        const largestLoopSize = Math.pow(2, largestLoopSizeIndex - loopSize1Index);
+
+        const playInReverse = false;
+
+        // Auto loop buttons from 1 beat to 32 beats
+        for (let i = 0; i < numButtons; i++) {
+            let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1) + smallestLoopSizeIndex - loopSize1Index;
+            let loopSizeBeats = Math.pow(2, loopSizeIndex); // 1, 2, 4, 8, 16, 32
+            console.log(`Creating AutoLoopBank Button: loopSizeBeats=${loopSizeBeats} loopSizeIndex=${loopSizeIndex} i=${i}`);
+            this.pads[i + 1] = new components.Button({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                key: `beatloop_${playInReverse ? "r" : ""}${loopSizeBeats}`,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+                input: function (channel, control, value, status, group) {
+                    if (this.isPress(channel, control, value, status)) {
+                        this.inSetValue(1);
+                    } else if (this.inGetValue() > 0) {
+                        // Write 0 only if our beatloop is still active.
+                        // This avoids accidentally disabling other beatloops
+                        // that have been enabled in the meantime.
+                        //
+                        // It could make sense to fix this in the Mixxx core,
+                        // as it is kind of a bug - writing 0 again should not
+                        // cause a state change.
+                        this.inSetValue(0);
+                    }
+                },
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Loop Roll Buttons
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverse?: boolean, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        const numButtons = Math.min(8, options.bankSize);
+        const loopSizes = ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16", "32", "64", "128"];
+        const loopSize1Index = loopSizes.indexOf("1");
+
+        const smallestLoopSizeName = "1/32";
+        const smallestLoopSizeIndex = loopSizes.indexOf(smallestLoopSizeName);
+        const smallestLoopSize = Math.pow(2, smallestLoopSizeIndex - loopSize1Index);
+
+        const largestLoopSizeIndex = smallestLoopSizeIndex + numButtons - 1;
+        const largestLoopSizeName = loopSizes[largestLoopSizeIndex];
+        const largestLoopSize = Math.pow(2, largestLoopSizeIndex - loopSize1Index);
+
+        const playInReverse = false;
+
+        // Auto loop buttons from 1 beat to 32 beats
+        for (let i = 0; i < numButtons; i++) {
+            let loopSizeIndex = (options.reverse === false ? i : numButtons - i - 1) + smallestLoopSizeIndex;
+            let loopSizeBeats = Math.pow(2, loopSizeIndex); // 1, 2, 4, 8, 16, 32
+            this.pads[i + 1] = new components.Button({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                key: `beatlooproll_${playInReverse ? "r" : ""}${loopSizeBeats}_activate`,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+                input: function (channel, control, value, status, group) {
+                    if (this.isPress(channel, control, value, status)) {
+                        this.inSetValue(1);
+                    } else if (this.inGetValue() > 0) {
+                        // Write 0 only if our beatloop is still active.
+                        // This avoids accidentally disabling other beatloops
+                        // that have been enabled in the meantime.
+                        //
+                        // It could make sense to fix this in the Mixxx core,
+                        // as it is kind of a bug - writing 0 again should not
+                        // cause a state change.
+                        this.inSetValue(0);
+                    }
+                },
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Slicer Buttons
+/////////////////////////////////////////////////////////////////////
+
+// The slicer buttons currently do nothing, as that feature has not
+// been implemented in Mixxx yet. This is just a placeholder implementation
+// to light up the buttons when pressed.
+
+NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        // Slicer buttons
+        for (let i = 0; i < options.bankSize; i++) {
+            this.pads[i + 1] = new NumarkNS4FX.VirtualButton({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Fader Cut Buttons
+/////////////////////////////////////////////////////////////////////
+
+// The fader cuts are implemented by the controller firmware itself,
+// so we don't need to do any actual work here, except for lighting
+// up the button LED while it's pressed.
+
+NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        // Fader Cut buttons
+        for (let i = 0; i < options.bankSize; i++) {
+            this.pads[i + 1] = new components.Button({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Sampler Buttons
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        // Sampler buttons
+        for (let i = 0; i < options.bankSize; i++) {
+            const numberInBank = i + 1;
+            const samplerNumber = i + options.bankOffset + 1;
+
+            this.pads[numberInBank] = new components.SamplerButton({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                number: samplerNumber,
+                volumeByVelocity: false,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            });
+        }
+    }
+};
+
+/////////////////////////////////////////////////////////////////////
+// Scratch Bank Buttons
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.ScratchBank = class ScratchBank extends NumarkNS4FX.PadBank {
+    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    constructor(options) {
+        super(options);
+
+        // Possible modes: clone, load, move
+        const cloneTrack = false
+
+        // Scratch Bank buttons
+        for (let i = 0; i < options.bankSize; i++) {
+            let number = i + 1 + options.bankOffset;
+            this.pads[i + 1] = new NumarkNS4FX.SelectorButton({
+                midi: [0x94 + options.deck.channel, 0x14 + i],
+                type: components.Button.types.push,
+                group: options.group,
+                key: cloneTrack ? 'CloneFromSampler' : 'LoadTrackFromSampler',
+                onValue: number,
+                offValue: 0,
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            });
+        }
     }
 };
 
@@ -1522,7 +1858,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         });
 
         //////////////////////////////////////////////////////////////////
-        // Hotcue Banks
+        // Pad Banks
         //////////////////////////////////////////////////////////////////
 
         // For some strange reason, there is no particular order
@@ -1538,19 +1874,90 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         this.hotcueBanks = this.padBanks; // Legacy alias for compatibility
 
         // Number of hotcues accessible via the controller
-        const hotcueBankSize = NumarkNS4FX.config.hotcueBankSize;
+        const bankSize = NumarkNS4FX.config.hotcueBankSize;
         let hotcueBankCount = 0;
 
-        for (let i = 0; i < bankSwitchOffsets.length; i++) {
-            this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+        if (NumarkNS4FX.config.padsMode === 'hotcues_only') {
+            for (let i = 0; i < bankSwitchOffsets.length; i++) {
+                this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+                    group: this.group,
+                    deck: deck,
+                    number: i + 1,
+                    bankSize: bankSize,
+                    bankOffset: hotcueBankCount * bankSize,
+                    switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[i]],
+                });
+                hotcueBankCount++;
+            }
+        } else {
+            this.padBanks[1] = new NumarkNS4FX.HotcueBank({
                 group: this.group,
                 deck: deck,
-                number: i + 1,
-                bankSize: hotcueBankSize,
-                hotcueOffset: hotcueBankCount * hotcueBankSize,
-                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[i]],
+                number: 1,
+                bankSize: bankSize,
+                bankOffset: 0 * bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[0]],
             });
-            hotcueBankCount++;
+
+            this.padBanks[2] = new NumarkNS4FX.AutoLoopBank({
+                group: this.group,
+                deck: deck,
+                number: 2,
+                bankSize: bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[1]],
+            });
+
+            this.padBanks[3] = new NumarkNS4FX.FaderCutsBank({
+                group: this.group,
+                deck: deck,
+                number: 3,
+                bankSize: bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[2]],
+            });
+
+            this.padBanks[4] = new NumarkNS4FX.SamplerBank({
+                group: this.group,
+                deck: deck,
+                number: 4,
+                bankSize: bankSize,
+                bankOffset: 0 * bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[3]],
+            });
+
+            this.padBanks[5] = new NumarkNS4FX.PitchPlayBank({
+                group: this.group,
+                deck: deck,
+                number: 5,
+                bankSize: bankSize,
+                bankLayout: "middle",
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[4]],
+            });
+
+            this.padBanks[6] = new NumarkNS4FX.LoopRollBank({
+                group: this.group,
+                deck: deck,
+                number: 6,
+                bankSize: bankSize,
+                reverse: true,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[5]],
+            });
+
+            this.padBanks[7] = new NumarkNS4FX.SlicerBank({
+                group: this.group,
+                deck: deck,
+                number: 7,
+                bankSize: bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[6]],
+            });
+
+            this.padBanks[8] = new NumarkNS4FX.ScratchBank({
+                group: this.group,
+                deck: deck,
+                number: 8,
+                bankSize: bankSize,
+                bankOffset: 0 * bankSize,
+                switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[7]],
+            });
         }
 
         //////////////////////////////////////////////////////////////////
