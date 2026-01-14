@@ -1168,6 +1168,97 @@ NumarkNS4FX.PitchPlayBank.pitchLayouts = {
 };
 
 /////////////////////////////////////////////////////////////////////
+// Loop Button Helpers
+/////////////////////////////////////////////////////////////////////
+
+NumarkNS4FX.loopSize = {
+    values: [
+        "1/64", "1/32", "1/16", "1/8", "1/4", "1/2",
+        "1", "2", "4", "8", "16", "32", "64", "128",
+        "256", "512", "1024"
+    ],
+
+    /**
+     * @param {string} loopSize
+     * @returns {number}
+     */
+    getSizeInBeats(loopSize) {
+        return Math.pow(2, this.getExponent(loopSize));
+    },
+
+
+    /**
+     * @param {string} loopSize
+     * @returns {number}
+     */
+    getExponent(loopSize) {
+        const index = this.values.indexOf(loopSize);
+        if (index === -1) {
+            throw new Error(`Invalid loop size name: ${loopSize}`);
+        }
+        return index - this.values.indexOf("1");
+    },
+
+    /**
+     * @param {string} baseLoopSize
+     * @param {number} offset
+     * @returns {string}
+     */
+    relativeTo(baseLoopSize, offset) {
+        const index = this.values.indexOf(baseLoopSize);
+        if (index === -1) {
+            throw new Error(`Invalid loop size name: ${baseLoopSize}`);
+        }
+        const newIndex = index + offset;
+        if (newIndex < 0 || newIndex >= this.values.length) {
+            throw new Error(`Loop size index out of range: ${newIndex}`);
+        }
+        return this.values[newIndex];
+    },
+};
+
+NumarkNS4FX.LoopButton = class LoopButton extends components.Button {
+    /** @param {Partial<NumarkNS4FX.LoopButton>} options */
+    constructor(options) {
+        super({
+            key: `${options.roll ? "beatlooproll" : "beatloop"}_${options.reverse ? "r" : ""}${options.loopSize}`,
+            ...options,
+        });
+
+    }
+
+    /**
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     * @override
+     */
+    input(channel, control, value, status, group) {
+        if (this.isPress(channel, control, value, status)) {
+            this.inSetValue(1);
+        } else if (this.inGetValue() > 0) {
+            // Write 0 only if our beatloop is still active.
+            // This avoids accidentally disabling other beatloops
+            // that have been enabled in the meantime.
+            //
+            // It could make sense to fix this in the Mixxx core,
+            // as it is kind of a bug - writing 0 again should not
+            // cause a state change.
+            this.inSetValue(0);
+        }
+    }
+};
+
+NumarkNS4FX.LoopButton.prototype.on = NumarkNS4FX.config.ledOn;
+NumarkNS4FX.LoopButton.prototype.off = NumarkNS4FX.config.ledOff;
+NumarkNS4FX.LoopButton.prototype.loopSize = 1;
+NumarkNS4FX.LoopButton.prototype.reverse = false;
+NumarkNS4FX.LoopButton.prototype.roll = false;
+
+
+/////////////////////////////////////////////////////////////////////
 // Auto Loop Buttons
 /////////////////////////////////////////////////////////////////////
 
@@ -1176,46 +1267,22 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
     constructor(options) {
         super(options);
 
+        const smallestLoopSize = "1";
         const numButtons = options.bankSize;
-        const loopSizeNames = ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16", "32", "64", "128"];
-        const loopSize1Index = loopSizeNames.indexOf("1");
 
-        const smallestLoopSizeName = "1";
-        const smallestLoopSizeIndex = loopSizeNames.indexOf(smallestLoopSizeName);
-        const smallestLoopSize = Math.pow(2, smallestLoopSizeIndex - loopSize1Index);
-
-        const largestLoopSizeIndex = smallestLoopSizeIndex + numButtons - 1;
-        const largestLoopSizeName = loopSizeNames[largestLoopSizeIndex];
-        const largestLoopSize = Math.pow(2, largestLoopSizeIndex - loopSize1Index);
-
-        const playInReverse = false;
-
-        // Auto loop buttons from 1 beat to 32 beats
+        // Auto loop buttons
         for (let i = 0; i < numButtons; i++) {
-            let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1) + smallestLoopSizeIndex - loopSize1Index;
-            let loopSizeBeats = Math.pow(2, loopSizeIndex); // 1, 2, 4, 8, 16, 32
-            console.log(`Creating AutoLoopBank Button: loopSizeBeats=${loopSizeBeats} loopSizeIndex=${loopSizeIndex} i=${i}`);
-            this.pads[i + 1] = new components.Button({
+            let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
+            let loopSizeBeats = NumarkNS4FX.loopSize.getSizeInBeats(
+                NumarkNS4FX.loopSize.relativeTo(smallestLoopSize, loopSizeIndex));
+
+            this.pads[i + 1] = new NumarkNS4FX.LoopButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
+                /* Connected Control */
                 group: options.group,
-                key: `beatloop_${playInReverse ? "r" : ""}${loopSizeBeats}`,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
-                input: function (channel, control, value, status, group) {
-                    if (this.isPress(channel, control, value, status)) {
-                        this.inSetValue(1);
-                    } else if (this.inGetValue() > 0) {
-                        // Write 0 only if our beatloop is still active.
-                        // This avoids accidentally disabling other beatloops
-                        // that have been enabled in the meantime.
-                        //
-                        // It could make sense to fix this in the Mixxx core,
-                        // as it is kind of a bug - writing 0 again should not
-                        // cause a state change.
-                        this.inSetValue(0);
-                    }
-                },
+                loopSize: loopSizeBeats,
+                roll: false,
+                reverse: false,
             });
         }
     }
@@ -1226,49 +1293,27 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverse?: boolean, switchButtonMidi: number[]}} options */
+    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverseOrder?: boolean, switchButtonMidi: number[]}} options */
     constructor(options) {
         super(options);
 
-        const numButtons = Math.min(8, options.bankSize);
-        const loopSizes = ["1/32", "1/16", "1/8", "1/4", "1/2", "1", "2", "4", "8", "16", "32", "64", "128"];
-        const loopSize1Index = loopSizes.indexOf("1");
-
-        const smallestLoopSizeName = "1/32";
-        const smallestLoopSizeIndex = loopSizes.indexOf(smallestLoopSizeName);
-        const smallestLoopSize = Math.pow(2, smallestLoopSizeIndex - loopSize1Index);
-
-        const largestLoopSizeIndex = smallestLoopSizeIndex + numButtons - 1;
-        const largestLoopSizeName = loopSizes[largestLoopSizeIndex];
-        const largestLoopSize = Math.pow(2, largestLoopSizeIndex - loopSize1Index);
-
+        const smallestLoopSize = "1";
+        const numButtons = options.bankSize;
         const playInReverse = false;
 
-        // Auto loop buttons from 1 beat to 32 beats
+        // Auto loop rollbuttons
         for (let i = 0; i < numButtons; i++) {
-            let loopSizeIndex = (options.reverse === false ? i : numButtons - i - 1) + smallestLoopSizeIndex;
-            let loopSizeBeats = Math.pow(2, loopSizeIndex); // 1, 2, 4, 8, 16, 32
-            this.pads[i + 1] = new components.Button({
+            let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
+            let loopSizeBeats = NumarkNS4FX.loopSize.getSizeInBeats(
+                NumarkNS4FX.loopSize.relativeTo(smallestLoopSize, loopSizeIndex));
+
+            this.pads[i + 1] = new NumarkNS4FX.LoopButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
+                /* Connected Control */
                 group: options.group,
-                key: `beatlooproll_${playInReverse ? "r" : ""}${loopSizeBeats}_activate`,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
-                input: function (channel, control, value, status, group) {
-                    if (this.isPress(channel, control, value, status)) {
-                        this.inSetValue(1);
-                    } else if (this.inGetValue() > 0) {
-                        // Write 0 only if our beatloop is still active.
-                        // This avoids accidentally disabling other beatloops
-                        // that have been enabled in the meantime.
-                        //
-                        // It could make sense to fix this in the Mixxx core,
-                        // as it is kind of a bug - writing 0 again should not
-                        // cause a state change.
-                        this.inSetValue(0);
-                    }
-                },
+                loopSize: loopSizeBeats,
+                roll: true,
+                reverse: false,
             });
         }
     }
