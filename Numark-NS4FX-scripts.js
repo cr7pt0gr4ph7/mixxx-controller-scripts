@@ -1370,6 +1370,16 @@ NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
 // Sampler Buttons
 /////////////////////////////////////////////////////////////////////
 
+NumarkNS4FX.SamplerButton = class SamplerButton extends components.SamplerButton {
+    /** @param {Partial<NumarkNS4FX.SamplerButton>} options */
+    constructor(options) {
+        super(options);
+    }
+};
+
+NumarkNS4FX.SamplerButton.prototype.on = NumarkNS4FX.config.ledOn;
+NumarkNS4FX.SamplerButton.prototype.off = NumarkNS4FX.config.ledOff;
+
 NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
     /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
     constructor(options) {
@@ -1380,12 +1390,10 @@ NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
             const numberInBank = i + 1;
             const samplerNumber = i + options.bankOffset + 1;
 
-            this.pads[numberInBank] = new components.SamplerButton({
+            this.pads[numberInBank] = new NumarkNS4FX.SamplerButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
                 number: samplerNumber,
                 volumeByVelocity: false,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
             });
         }
     }
