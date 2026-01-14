@@ -646,7 +646,6 @@ NumarkNS4FX.ShiftableComponent = class ShiftableComponent extends components.Com
      * @param {string} group
      */
     input(channel, control, value, status, group) {
-        console.log(`input() called -> isShifted: ${this.isShifted}`);
         if (this.isShifted) {
             this.shifted?.input(channel, control, value, status, group);
         } else {
@@ -996,6 +995,13 @@ NumarkNS4FX.PadBanks = class PadBanks extends components.ComponentContainer {
     }
 
 
+    /**
+     * @param {number} channel
+     * @param {number} control
+     * @param {number} value
+     * @param {number} status
+     * @param {string} group
+     */
     padInput(channel, control, value, status, group) {
         if (control < 20 || control > 35) {
             console.error("Pad control number out of range:", control);
@@ -1047,6 +1053,7 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
                 loop: options.on,
                 normal: options.on,
                 other: options.on,
+                ...(options.valueMap ?? {})
             },
         }, options);
 
@@ -1098,7 +1105,7 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 
 NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
-NumarkNS4FX.HotcueBank = class extends NumarkNS4FX.PadBank {
+NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
     /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
     constructor(options) {
         super(options);
@@ -1116,6 +1123,10 @@ NumarkNS4FX.HotcueBank = class extends NumarkNS4FX.PadBank {
             // button - that's why we have to use banks.
             this.pads[numberInBank] = new NumarkNS4FX.HotcueButton({
                 midi: [0x94 + options.deck.channel, 0x14 + indexInBank],
+                /* Connected Control */
+                group: this.group,
+                number: hotcueNumber,
+                /* MIDI Mapping */
                 sendShifted: true,
                 shiftControl: true,
                 shiftOffset: 8,
@@ -1125,8 +1136,6 @@ NumarkNS4FX.HotcueBank = class extends NumarkNS4FX.PadBank {
                     loop: 127,
                     other: 10,
                 },
-                group: this.group,
-                number: hotcueNumber,
             });
         }
     }
@@ -1141,9 +1150,6 @@ NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
     constructor(options) {
         super(options);
 
-        this.shiftedPads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
-
-        const bank = this;
         const numButtons = options.bankSize;
         const pitchValues = NumarkNS4FX.PitchPlayBank.pitchLayouts[options.bankLayout];
 
@@ -1152,7 +1158,6 @@ NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
             const pitchValue = pitchValues[i];
             this[i + 1] = new NumarkNS4FX.VirtualButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
                 group: options.group,
             });
         }
@@ -1307,7 +1312,6 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
 
             this.pads[i + 1] = new NumarkNS4FX.LoopButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                /* Connected Control */
                 group: options.group,
                 loopSize: loopSizeBeats,
                 roll: true,
@@ -1334,10 +1338,7 @@ NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
         for (let i = 0; i < options.bankSize; i++) {
             this.pads[i + 1] = new NumarkNS4FX.VirtualButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
                 group: options.group,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
             });
         }
     }
