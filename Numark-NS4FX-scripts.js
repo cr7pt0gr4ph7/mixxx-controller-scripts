@@ -1260,7 +1260,6 @@ NumarkNS4FX.LoopButton.prototype.loopSize = 1;
 NumarkNS4FX.LoopButton.prototype.reverse = false;
 NumarkNS4FX.LoopButton.prototype.roll = false;
 
-
 /////////////////////////////////////////////////////////////////////
 // Auto Loop Buttons
 /////////////////////////////////////////////////////////////////////
@@ -1302,7 +1301,6 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
 
         const smallestLoopSize = "1";
         const numButtons = options.bankSize;
-        const playInReverse = false;
 
         // Auto loop rollbuttons
         for (let i = 0; i < numButtons; i++) {
