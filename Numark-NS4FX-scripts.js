@@ -1154,8 +1154,6 @@ NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
                 midi: [0x94 + options.deck.channel, 0x14 + i],
                 type: components.Button.types.push,
                 group: options.group,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
             });
         }
     }
@@ -1360,12 +1358,9 @@ NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
 
         // Fader Cut buttons
         for (let i = 0; i < options.bankSize; i++) {
-            this.pads[i + 1] = new components.Button({
+            this.pads[i + 1] = new components.VirtualButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
                 group: options.group,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
             });
         }
     }
@@ -1413,13 +1408,10 @@ NumarkNS4FX.ScratchBank = class ScratchBank extends NumarkNS4FX.PadBank {
             let number = i + 1 + options.bankOffset;
             this.pads[i + 1] = new NumarkNS4FX.SelectorButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
-                type: components.Button.types.push,
                 group: options.group,
                 key: cloneTrack ? 'CloneFromSampler' : 'LoadTrackFromSampler',
                 onValue: number,
                 offValue: 0,
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
             });
         }
     }
