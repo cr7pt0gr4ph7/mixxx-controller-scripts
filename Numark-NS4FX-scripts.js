@@ -566,9 +566,36 @@ components.Component.prototype.send = function (/** @type {number} */ value) {
 // Base Components
 /////////////////////////////////////////////////////////////////////
 
-NumarkNS4FX.VirtualButton = function (options) {
-    components.Button.call(this, options);
+NumarkNS4FX.Button = class Button extends components.Button {
+    /** @param {Partial<NumarkNS4FX.Button>} options */
+    constructor(options) {
+        super(options);
+    }
 };
+
+NumarkNS4FX.Button.prototype.on = NumarkNS4FX.config.ledOn;
+NumarkNS4FX.Button.prototype.off = NumarkNS4FX.config.ledOff;
+
+NumarkNS4FX.VirtualButton = class VirtualButton extends NumarkNS4FX.Button {
+    /** @param {Partial<NumarkNS4FX.VirtualButton>} options */
+    constructor(options) {
+        super(options);
+    }
+
+    /** @returns {boolean} */
+    isPressed() {
+        return this.pressed;
+    }
+
+    /** @param {boolean} pressed */
+    setPressed(pressed) {
+        this.pressed = !!pressed;
+        // @ts-ignore
+        this.output(this.outGetValue());
+    }
+};
+
+NumarkNS4FX.VirtualButton.prototype.pressed = false;
 
 NumarkNS4FX.VirtualButton.InMixin = {
     inSetValue: function (/** @type {number} */ value) {
@@ -600,18 +627,6 @@ NumarkNS4FX.VirtualButton.OutMixin = {
         return this.isPressed() ? 0 : 1;
     },
 };
-
-NumarkNS4FX.VirtualButton.prototype = Object.assign(Object.create(components.Button.prototype), {
-    pressed: false,
-    isPressed: function () {
-        return this.pressed;
-    },
-    setPressed: function (/** @type {boolean} */ pressed) {
-        this.pressed = !!pressed;
-        // @ts-ignore
-        this.output(this.outGetValue());
-    },
-});
 
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.InMixin);
 Object.assign(NumarkNS4FX.VirtualButton.prototype, NumarkNS4FX.VirtualButton.OutMixin);
@@ -739,7 +754,7 @@ NumarkNS4FX.ShortOrLongPressButton = class ShortOrLongPressButton extends compon
     }
 };
 
-NumarkNS4FX.SelectorButton = class SelectorButton extends components.Button {
+NumarkNS4FX.SelectorButton = class SelectorButton extends NumarkNS4FX.Button {
     /** @param {Partial<NumarkNS4FX.SelectorButton>} options */
     constructor(options) {
         super(options);
@@ -914,10 +929,8 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
         this.number = options.number;
         this.pads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
 
-        this.switchButton = new components.Button({
+        this.switchButton = new NumarkNS4FX.Button({
             midi: options.switchButtonMidi,
-            on: NumarkNS4FX.config.ledOn,
-            off: NumarkNS4FX.config.ledOff,
             type: components.Button.types.toggle,
             inGetValue: function () {
                 return deck.padBanks.activeNumber == bank.number ? 1 : 0;
