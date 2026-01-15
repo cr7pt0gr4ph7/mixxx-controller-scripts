@@ -17,35 +17,35 @@ var controls = (function () {
     }
 
     const Deck = {
-        Group: '[Channel<CHANNEL>]',
+        Group: '[Channel<CHANNEL>]', // [Channel1], [Channel2], ...
         Count: AnyInteger,
         Number: class DeckNumber {
         },
     };
 
     const PreviewDeck = {
-        Group: '[PreviewDeck<CHANNEL>]',
+        Group: '[PreviewDeck<CHANNEL>]', // [PreviewDeck1], [PreviewDeck2], ...
         Count: AnyInteger,
         Number: class PreviewDeckNumber {
         },
     };
 
     const Sampler = {
-        Group: "[Sampler<CHANNEL>]",
+        Group: "[Sampler<CHANNEL>]", // [Sampler1], [Sampler2], ...
         Count: AnyInteger,
         Number: class SamplerNumber {
         },
     };
 
     const Auxiliary = {
-        Group: "[Auxiliary<CHANNEL>]",
+        Group: "[Auxiliary<CHANNEL>]", // [Auxiliary1], [Auxiliary2], ...
         Count: AnyInteger,
         Number: class AuxiliaryNumber {
         },
     };
 
     const Microphone = {
-        Group: "[Microphone<CHANNEL>]",
+        Group: "[Microphone<CHANNEL>]", // [Microphone](!), [Microphone2], ...
         Count: AnyInteger,
         Number: class MicrophoneNumber {
         },
