@@ -1,9 +1,9 @@
 /////////////////////////////////////////////////////////////////////
 // Type Hints
 /////////////////////////////////////////////////////////////////////
-/// <reference path="lib/console-api.d.ts" />
-/// <reference path="lib/engine-api.d.ts" />
-/// <reference path="lib/midi-controller-api.d.ts" />
+/// <reference path='lib/console-api.d.ts' />
+/// <reference path='lib/engine-api.d.ts' />
+/// <reference path='lib/midi-controller-api.d.ts' />
 
 var controls = (function () {
     /////////////////////////////////////////////////////////////////
@@ -64,8 +64,8 @@ var controls = (function () {
         /**
          * Constructs a new reference to the specified control.
          *
-         * @param {string} group Group of the control e.g. "[Channel1]"
-         * @param {string} name Name of the control e.g. "play_indicator"
+         * @param {string} group Group of the control e.g. '[Channel1]'
+         * @param {string} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
             this.group = group;
@@ -452,9 +452,9 @@ var controls = (function () {
 
     /**
      * @typedef {object} DirectionNames
-     * @property {"left" | "up" | "backward" | "prev"} backward Name of the action to move backward
-     * @property {"right" | "down" | "forward" | "next"} forward Name of the action to move forward
-     * @property {"move"} move Name of the action to move (without direction)
+     * @property {'left' | 'up' | 'backward' | 'prev'} backward Name of the action to move backward
+     * @property {'right' | 'down' | 'forward' | 'next'} forward Name of the action to move forward
+     * @property {'move'} move Name of the action to move (without direction)
      */
 
     /**
@@ -480,10 +480,10 @@ var controls = (function () {
     const appControls = Group({
         indicators: Group({
             /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
-            "250ms": new ToggleIndicator('[App]', 'indicator_250ms'),
+            '250ms': new ToggleIndicator('[App]', 'indicator_250ms'),
 
             /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
-            "500ms": new ToggleIndicator('[App]', 'indicator_500ms'),
+            '500ms': new ToggleIndicator('[App]', 'indicator_500ms'),
         }),
     })
 
@@ -590,41 +590,64 @@ var controls = (function () {
     // Deck controls
     /////////////////////////////////////////////////////////////////
 
-    const deckGroup = '[Channel?]';
+    const deck = {};
 
-    const deckCtrls = {};
+    /////////////////////////////////////////////////////////////////
+    // Track controls
+    /////////////////////////////////////////////////////////////////
+
+    deck.track = {};
+
+    /** Action. Eject the currently loaded track from the deck. */
+    deck.track.eject = new ToggleAction('<CHANNEL>', 'Eject');
+
+    deck.track.cloneFrom = Group({
+        deck: new IntegerAction('<CHANNEL>', 'CloneFromDeck', Deck.Number),
+        sampler: new IntegerAction('<CHANNEL>', 'CloneFromSampler', Sampler.Number),
+    });
+
+    deck.track.loadFrom = Group({
+        library: new ToggleAction('<CHANNEL>', 'LoadSelectedTrack'),
+        deck: new IntegerAction('<CHANNEL>', 'LoadTrackFromDeck', Deck.Number),
+        sampler: new IntegerAction('<CHANNEL>', 'LoadTrackFromSampler', Sampler.Number),
+    });
+
+    deck.track.loadAndPlayFrom = Group({
+        library: new ToggleAction('<CHANNEL>', 'LoadSelectedTrackAndPlay'),
+    });
 
     /////////////////////////////////////////////////////////////////
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    deckCtrls.hotcue = GroupTemplate([Deck, Hotcue], {
-        status: new DiscreteIndicator(deckGroup, "hotcue_?_status", {}),
-        type: new DiscreteIndicator(deckGroup, "hotcue_?_type", {}),
-        color: new DiscreteControl(deckGroup, "hotcue_?_color", {}),
-        start: new NumericControl(deckGroup, "hotcue_?_position", Time.Frames),
-        end: new NumericControl(deckGroup, "hotcue_?_endposition", Time.Frames),
+    deck.hotcue = GroupTemplate([Deck, Hotcue], {
+        status: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {}),
+        type: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {}),
+        color: new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {}),
+        start: new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_position', Time.Frames),
+        end: new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_endposition', Time.Frames),
         //
-        activate: new ToggleAction(deckGroup, "hotcue_?_activate"),
-        activateCue: new ToggleAction(deckGroup, "hotcue_?_activatecue"),
-        activateLoop: new ToggleAction(deckGroup, "hotcue_?_activateloop"),
-        activatePreview: new ToggleAction(deckGroup, "hotcue_?_activate_preview"),
+        activate: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate'),
+        activateCue: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activatecue'),
+        activateLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activateloop'),
+        activatePreview: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate_preview'),
         //
-        set: new ToggleAction(deckGroup, "hotcue_?_set"),
-        setCue: new ToggleAction(deckGroup, "hotcue_?_setcue"),
-        setLoop: new ToggleAction(deckGroup, "hotcue_?_setloop"),
+        set: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_set'),
+        setCue: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setcue'),
+        setLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setloop'),
         //
-        goTo: new ToggleAction(deckGroup, "hotcue_?_goto"),
-        gotoAndLoop: new ToggleAction(deckGroup, "hotcue_?_gotoandloop"),
-        goToAndPlay: new ToggleAction(deckGroup, "hotcue_?_gotoandplay"),
-        goToAndStop: new ToggleAction(deckGroup, "hotcue_?_gotoandstop"),
+        goTo: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto'),
+        gotoAndLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandloop'),
+        goToAndPlay: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay'),
+        goToAndStop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop'),
         //
-        clear: new ToggleAction(deckGroup, "hotcue_?_clear"),
-        cueloop: new ToggleControl(deckGroup, "hotcue_?_cueloop"),
+        clear: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_clear'),
+        cueloop: new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop'),
     });
 
     const deckControls = GroupTemplate(Deck, {
-        ...deckCtrls
+        track: Group({ ...deck.track }),
+        hotcue: deck.hotcue,
     });
 
     /////////////////////////////////////////////////////////////////
