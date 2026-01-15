@@ -10,19 +10,43 @@ var controls = (function () {
     // Data Types
     /////////////////////////////////////////////////////////////////
 
+    class AnyFloat {
+    }
+
+    class AnyInteger {
+    }
+
     const Deck = {
         Group: '[Channel<CHANNEL>]',
+        Count: AnyInteger,
         Number: class DeckNumber {
+        },
+    };
 
+    const PreviewDeck = {
+        Group: '[PreviewDeck<CHANNEL>]',
+        Count: AnyInteger,
+        Number: class PreviewDeckNumber {
         },
     };
 
     const Sampler = {
+        Group: "[Sampler<CHANNEL>]",
+        Count: AnyInteger,
         Number: class SamplerNumber {
         },
     };
 
+    const Auxiliary = {
+        Group: "[Auxiliary<CHANNEL>]",
+        Count: AnyInteger,
+        Number: class AuxiliaryNumber {
+        },
+    };
+
     const Microphone = {
+        Group: "[Microphone<CHANNEL>]",
+        Count: AnyInteger,
         Number: class MicrophoneNumber {
         },
     };
@@ -37,12 +61,6 @@ var controls = (function () {
         },
     };
 
-    class AnyFloat {
-    }
-
-    class AnyInteger {
-    }
-
     const BeatSize = {
         PowerOfTwo: class PowerOfTwo { },
         Any: AnyFloat,
@@ -52,6 +70,7 @@ var controls = (function () {
         Seconds: AnyFloat,
         Milliseconds: AnyFloat,
         Frames: AnyInteger,
+        Samplerate: AnyInteger,
     };
 
     /////////////////////////////////////////////////////////////////
@@ -199,11 +218,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
+        constructor(group, name, parameterType, min, max) {
             super(group, name, min, max);
+            this.parameterType = parameterType;
         }
     }
 
@@ -216,6 +237,18 @@ var controls = (function () {
          */
         constructor(group, name, min, max) {
             super(group, name, min, max);
+        }
+    }
+
+    class PercentageIndicator extends FloatIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=0.0]
+         * @param {number | undefined} [max=1.0]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min ?? 0.0, max ?? 1.0);
         }
     }
 
@@ -486,7 +519,31 @@ var controls = (function () {
             /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
             '500ms': new ToggleIndicator('[App]', 'indicator_500ms'),
         }),
-    })
+
+        guiTick: Group({
+            '50ms': new TimeIndicator('[App]', 'gui_tick_50ms', Time.Seconds),
+            'full': new TimeIndicator('[App]', 'gui_tick_full_period_s', Time.Seconds),
+        }),
+
+        playback: Group({
+            keylockEngine: new DiscreteControl('[App]', 'keylock_engine', {}),
+            outputLatency: new IntegerIndicator('[App]', 'output_latency', Time.Milliseconds),
+            sampleRate: new IntegerIndicator('[App]', 'sample_rate', Time.Samplerate),
+            audioLatency: Group({
+                overload: new ToggleIndicator('[App]', 'audio_latency_overload'),
+                overloadCount: new IntegerIndicator('[App]', 'audio_latency_overload_count'),
+                usage: new PercentageIndicator('[App]', 'audio_latency_usage', 0.0, 1.0),
+            }),
+        }),
+
+        num: Group({
+            auxiliaries: new IntegerIndicator('[App]', 'num_auxiliaries', Auxiliary.Count),
+            decks: new IntegerIndicator('[App]', 'num_decks', Deck.Count),
+            previewDecks: new IntegerIndicator('[App]', 'num_preview_decks', PreviewDeck.Count),
+            samplers: new IntegerIndicator('[App]', 'num_samplers', Sampler.Count),
+            microphones: new IntegerIndicator('[App]', 'num_microphones', Microphone.Count),
+        }),
+    });
 
     /////////////////////////////////////////////////////////////////
     // Auto-DJ controls
