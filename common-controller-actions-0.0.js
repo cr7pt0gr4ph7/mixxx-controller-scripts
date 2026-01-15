@@ -605,6 +605,7 @@ var controls = (function () {
             previewDecks: new IntegerIndicator('[App]', 'num_preview_decks', PreviewDeck.Count),
             samplers: new IntegerIndicator('[App]', 'num_samplers', Sampler.Count),
             microphones: new IntegerIndicator('[App]', 'num_microphones', Microphone.Count),
+            effects: new IntegerIndicator('[Master]', 'num_effectsavailable', AnyInteger),
         }),
     });
 
@@ -725,23 +726,45 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Main output controls /////////////////////////////////////////
+    // Main / Booth / Headphone output controls /////////////////////
     /////////////////////////////////////////////////////////////////
 
     const mainOutputControls = Group({
-        /** Read only. Peak level indicator for this auxiliary. */
+        /** Read only. Whether the main output has been associated with an output device. */
+        configured: new ToggleIndicator('[Master]', 'enabled'),
+
+        gain: new FloatControlEx('[Master]', 'gain'),
+        delay: new FloatControlEx('[Master]', 'delay'),
+
+        /** Read only. Peak level indicator for the main output. */
         peakIndicator: Group({
-            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
-            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
-            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
+            both: new ToggleIndicator('[Main]', 'peak_indicator'),
+            left: new ToggleIndicator('[Main]', 'peak_indicator_left'),
+            right: new ToggleIndicator('[Main]', 'peak_indicator_right'),
         }),
 
-        /** Read only. Volume level indicator for this auxiliary. */
+        /** Read only. Volume level indicator for the main output. */
         vuMeter: Group({
-            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
-            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
-            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
+            both: new FloatIndicator('[Main]', 'vu_meter'),
+            left: new FloatIndicator('[Main]', 'vu_meter_left'),
+            right: new FloatIndicator('[Main]', 'vu_meter_right'),
         }),
+    });
+
+    const boothOutputControls = Group({
+        /** Read only. Whether the booth output has been associated with an output device. */
+        configured: new ToggleIndicator('[Master]', 'booth_enabled'),
+        gain: new FloatControlEx('[Master]', 'booth_gain'),
+        delay: new FloatControlEx('[Master]', 'boothDelay'),
+    });
+
+    const headphoneOutputControls = Group({
+        /** Read only. Whether the headphone output has been associated with an output device. */
+        configured: new ToggleIndicator('[Master]', 'headEnabled'),
+        gain: new FloatControlEx('[Master]', 'headGain'),
+        delay: new FloatControlEx('[Master]', 'headDelay'),
+        headMix: new FloatControlEx('[Master]', 'headMix'),
+        headSplit: new PowerWindowToggleControl('[Master]', 'headSplit'),
     });
 
     /////////////////////////////////////////////////////////////////
@@ -768,6 +791,19 @@ var controls = (function () {
     const mixerControls = Group({
         profile: mixerProfileControls,
         main: mainOutputControls,
+        booth: boothOutputControls,
+        headphone: headphoneOutputControls,
+
+        balance: new FloatControlEx('[Master]', 'balance'),
+        duckStrength: new FloatControlEx('[Master]', 'duckStrength'),
+        duckMode: new CyclicControl('[Master]', 'talkoverDucking', {
+            off: 0,
+            auto: 1,
+            manual: 2,
+        }),
+        microphoneLatencyCompensation: new FloatControlEx('[Master]', 'microphoneLatencyCompensation'),
+        talkoverMix: new ToggleAction('[Master]', 'talkover_mix'), // TODO: Check Mixxx source code
+        // skinSettings: ?, // TODO: Check Mixxx source code
     });
 
     /////////////////////////////////////////////////////////////////
