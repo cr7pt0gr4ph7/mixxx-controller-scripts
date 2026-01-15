@@ -52,6 +52,11 @@ var controls = (function () {
         Any: AnyFloat,
     }
 
+    const Time = {
+        Seconds: AnyFloat,
+        Milliseconds: AnyFloat,
+    };
+
     /////////////////////////////////////////////////////////////////
     // Base Control Classes
     /////////////////////////////////////////////////////////////////
@@ -217,15 +222,15 @@ var controls = (function () {
         }
     }
 
-    class SecondsIndicator extends FloatIndicator {
+    class TimeIndicator extends FloatIndicator {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
+         * @param {any} parameterType
          */
-        constructor(group, name, min, max) {
-            super(group, name, min, max);
+        constructor(group, name, parameterType) {
+            super(group, name, undefined, undefined);
+            this.parameterType = parameterType;
         }
     }
 
@@ -347,11 +352,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
+        constructor(group, name, parameterType, min, max) {
             super(group, name);
+            this.parameterType = parameterType;
             this.min = min;
             this.max = max;
         }
@@ -361,11 +368,12 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
-            super(group, name, min, max);
+        constructor(group, name, parameterType, min, max) {
+            super(group, name, parameterType, min, max);
         }
     }
 
@@ -373,11 +381,12 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
-            super(group, name, min, max);
+        constructor(group, name, parameterType, min, max) {
+            super(group, name, parameterType, min, max);
         }
     }
 
@@ -493,7 +502,7 @@ var controls = (function () {
                 length: new IntegerIndicator('[AutoDJ]', 'queue_length'),
 
                 /** Read only. Total duration of the Auto DJ queue in seconds. */
-                duration: new SecondsIndicator('[AutoDJ]', 'queue_duration'),
+                duration: new TimeIndicator('[AutoDJ]', 'queue_duration', Time.Seconds),
 
                 /** Action. Shuffle the content of the Auto DJ queue. */
                 shuffle: new ToggleAction('[AutoDJ]', 'shuffle_playlist'),
@@ -530,7 +539,7 @@ var controls = (function () {
                      * Makes the specified column the primary sort column if it is not already.
                      * Toggles between ascending and descending order when the specified column is already the primary sort column.
                      */
-                    toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle'),
+                    toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
                 }),
 
                 focusedColumn: Group({
@@ -544,7 +553,7 @@ var controls = (function () {
 
                 sorting: Group({
                     /** Read/Write. Column by which the library is currently sorted. */
-                    sortedByColumn: new IntegerControl('[Library]', 'sort_column'),
+                    sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
 
                     /** Read/Write. Whether sorting is done in ascending or descending order. */
                     direction: new DiscreteControl('[Library]', 'sort_order', {
