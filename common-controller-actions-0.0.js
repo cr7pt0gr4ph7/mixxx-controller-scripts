@@ -725,7 +725,53 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Auxiliary controls ///////////////////////////////////////////
+    // Main output controls /////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    const mainOutputControls = Group({
+        /** Read only. Peak level indicator for this auxiliary. */
+        peakIndicator: Group({
+            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
+            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
+            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
+        }),
+
+        /** Read only. Volume level indicator for this auxiliary. */
+        vuMeter: Group({
+            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
+            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
+            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Mixer controls ///////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    const mixerProfileControls = Group({
+        equalizer: Group({
+            highEQFrequency: new FloatControlEx('[Mixer Profile]', 'high_eq_frequency'),
+            lowEQFrequency: new FloatControlEx('[Mixer Profile]', 'low_eq_frequency'),
+        }),
+
+        crossfader: Group({
+            calibration: new FloatControlEx('[Mixer Profile]', 'xFaderCalibration'),
+            curve: new FloatControlEx('[Mixer Profile]', 'xFaderCurve'),
+            mode: new DiscreteControl('[Mixer Profile]', 'xFaderMode', {
+                additive: 0,
+                constantPower: 1,
+            }),
+            reverse: new ToggleControl('[Mixer Profile]', 'xFaderReverse'),
+        }),
+    });
+
+    const mixerControls = Group({
+        profile: mixerProfileControls,
+        main: mainOutputControls,
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     const auxControls = GroupTemplate(Auxiliary, {
@@ -771,7 +817,7 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Microphone controls //////////////////////////////////////////
+    // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     const micControls = GroupTemplate(Microphone, {
@@ -898,6 +944,7 @@ var controls = (function () {
         app: appControls,
         autoDJ: autoDJControls,
         library: libraryControls,
+        mixer: mixerControls,
         auxiliary: auxControls,
         microphone: micControls,
         deck: deckControls,
@@ -927,6 +974,7 @@ var controls = (function () {
         app: root.app,
         autoDJ: root.autoDJ,
         library: root.library,
+        mixer: root.mixer,
         auxiliary: root.auxiliary,
         microphone: root.microphone,
         deck: root.deck,
