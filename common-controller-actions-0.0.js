@@ -25,6 +25,28 @@ var controls = (function () {
             this.name = name;
         }
 
+        get value() {
+            return {
+                get: () => {
+                    return this.getValue();
+                },
+                set: (value) =>{
+                    this.setValue(value);
+                }
+            };
+        }
+
+        get parameter() {
+            return {
+                get: () => {
+                    return this.getParameter();
+                },
+                set: (value) =>{
+                    this.setParameter(value);
+                }
+            };
+        }
+
         /**
          * Gets the control's value.
          *
