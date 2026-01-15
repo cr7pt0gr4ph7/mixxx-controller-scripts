@@ -163,6 +163,44 @@ var controls = (function () {
         }
     }
 
+    /////////////////////////////////////////////////////////////////
+    // Control Groups
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * @template {Record<string, Control | ControlGroup>} T
+     */
+    class ControlGroup {
+        /**
+         * @param {string} name
+         * @param {ControlGroup} [parent=undefined]
+         * @param {T | undefined} [controls=undefined]
+         */
+        constructor(name, parent, controls) {
+            this.name = name;
+            this.parent = parent;
+            this.controls = controls;
+            this.key = '';
+        }
+    }
+
+    /**
+     * @template {Record<string, Control | ControlGroup>} T
+     * @param {T} controls
+     * @returns {ControlGroup & T}
+    */
+    function Group(controls) {
+        const newGroup = new ControlGroup('', undefined, controls);
+        for (const key in controls) {
+            // @ts-ignore
+            controls[key].key = key;
+            // @ts-ignore
+            controls[key].parent = newGroup;
+        }
+        // @ts-ignore
+        return newGroup;
+    }
+
     return {
         Control: Control,
         Indicator: Indicator,
@@ -170,6 +208,8 @@ var controls = (function () {
         ToggleIndicator: ToggleIndicator,
         NumericIndicator: NumericIndicator,
         IntegerIndicator: IntegerIndicator,
-        FloatIndicator: FloatIndicator
-    }
+        FloatIndicator: FloatIndicator,
+        ControlGroup: ControlGroup,
+        Group: Group,
+    };
 });
