@@ -103,11 +103,16 @@ var controls = (function () {
         }
     }
 
+    /**
+     * An indicator with a discrete set of possible values.
+     *
+     * @template {Record<string, number>} T
+     */
     class DiscreteIndicator extends Indicator {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {number[]} values
+         * @param {T} values
          */
         constructor(group, name, values) {
             super(group, name);
@@ -121,7 +126,10 @@ var controls = (function () {
          * @param {string} name
          */
         constructor(group, name) {
-            super(group, name, [0, 1]);
+            super(group, name, {
+                off: 0,
+                on: 1,
+            });
         }
     }
 
