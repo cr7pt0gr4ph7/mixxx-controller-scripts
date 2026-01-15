@@ -24,6 +24,44 @@ var controls = (function () {
             this.group = group;
             this.name = name;
         }
+
+        /**
+         * Gets the control's value.
+         *
+         * @returns Value of the control (within it's range according Mixxx Controls manual page:
+         *          https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         */
+        getValue() {
+            return engine.getValue(this.group, this.name);
+        }
+
+        /**
+         * Sets the control's value.
+         *
+         * @param newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         */
+        setValue(newValue) {
+            engine.setValue(this.group, this.name, newValue);
+        }
+
+        /**
+         * Gets the control's value normalized to a range of 0..1
+         *
+         * @returns Value of the control normalized to the range of 0..1
+         */
+        getParameter() {
+            return engine.getParameter(this.group, this.name);
+        }
+
+        /**
+         * Sets the control's value with a normalized range of 0..1
+         *
+         * @param newValue Value to be set, normalized to a range of 0..1
+         */
+        setParameter(newValue) {
+            engine.setParameter(this.group, this.name, newValue);
+        }
     }
 
     return {
