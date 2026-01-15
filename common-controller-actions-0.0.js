@@ -227,6 +227,20 @@ var controls = (function () {
         }
     }
 
+    class IntegerAction extends Action {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
+    // Read/Write Controls
+    /////////////////////////////////////////////////////////////////
+
     class ToggleControl extends ToggleAction {
         /**
          * @param {string} group
@@ -254,7 +268,7 @@ var controls = (function () {
         }
     }
 
-     /**
+    /**
      * An indicator with a discrete set of possible values that can be cycled through.
      *
      * @template {Record<string, number>} const T
@@ -268,6 +282,44 @@ var controls = (function () {
          */
         constructor(group, name, values) {
             super(group, name, values);
+        }
+    }
+
+    class NumericControl extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name);
+            this.min = min;
+            this.max = max;
+        }
+    }
+
+    class IntegerControl extends NumericControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min, max);
+        }
+    }
+
+    class FloatControl extends NumericControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min, max);
         }
     }
 
