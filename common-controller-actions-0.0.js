@@ -434,17 +434,16 @@ var controls = (function () {
     /**
      * @template {Record<string, Control | ControlGroup>} T
      * @param {any} templateParameter
-     * @param {(options: {group: string, number: number, prefix: string}) => T} controls
+     * @param {T} controls
      * @returns {ControlGroup & T}
     */
     function GroupTemplate(templateParameter, controls) {
-        const controlsData = controls({ group: '?', number: 0, prefix: '' });
-        const newGroup = new ControlGroup('', undefined, controlsData);
-        for (const key in controlsData) {
+        const newGroup = new ControlGroup('', undefined, controls);
+        for (const key in controls) {
             // @ts-ignore
-            controlsData[key].key = key;
+            controls[key].key = key;
             // @ts-ignore
-            controlsData[key].parent = newGroup;
+            controls[key].parent = newGroup;
         }
         // @ts-ignore
         return newGroup;
@@ -474,154 +473,169 @@ var controls = (function () {
         });
     }
 
+    /////////////////////////////////////////////////////////////////
+    // App controls
+    /////////////////////////////////////////////////////////////////
+
+    const appControls = Group({
+        indicators: Group({
+            /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
+            "250ms": new ToggleIndicator('[App]', 'indicator_250ms'),
+
+            /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
+            "500ms": new ToggleIndicator('[App]', 'indicator_500ms'),
+        }),
+    })
+
+    /////////////////////////////////////////////////////////////////
+    // Auto-DJ controls
+    /////////////////////////////////////////////////////////////////
+
+    const autoDJControls = Group({
+        /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
+        active: new ToggleControl('[AutoDJ]', 'enabled'),
+
+        /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
+        fade: new ToggleAction('[AutoDJ]', 'fade_now'),
+
+        /** Controls that interact with the Auto DJ queue. */
+        queue: Group({
+            /** Read only. Number of tracks in the Auto DJ queue. */
+            length: new IntegerIndicator('[AutoDJ]', 'queue_length'),
+
+            /** Read only. Total duration of the Auto DJ queue in seconds. */
+            duration: new TimeIndicator('[AutoDJ]', 'queue_duration', Time.Seconds),
+
+            /** Action. Shuffle the content of the Auto DJ queue. */
+            shuffle: new ToggleAction('[AutoDJ]', 'shuffle_playlist'),
+
+            /** Action. Append a random track to the Auto DJ queue. */
+            addRandomTrack: new ToggleAction('[AutoDJ]', 'add_random_track'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Library controls
+    /////////////////////////////////////////////////////////////////
+
+    const libraryControls = Group({
+        /** Read/Write. Which widget in the Mixxx UI is currently focused. */
+        focusedWidget: new DiscreteControl('[Library]', 'focused_widget', {
+            none: 0,
+            search: 1,
+            panel: 2,
+            table: 3,
+            popup: 4,
+            modal: 5,
+            decks: 6,
+        }),
+
+        focus: Group({
+            move: DirectionalActions('[Library]', {
+                backward: 'MoveFocusBackward',
+                forward: 'MoveFocusForward',
+                move: 'MoveFocus',
+            }),
+        }),
+
+        table: Group({
+            column: Group({
+                /**
+                 * Action. Toggle the sort order of the specified column.
+                 * Makes the specified column the primary sort column if it is not already.
+                 * Toggles between ascending and descending order when the specified column is already the primary sort column.
+                 */
+                toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
+            }),
+
+            focusedColumn: Group({
+                /**
+                 * Action. Toggle the sort order of the currently focused column.
+                 * Makes the currently focused column the primary sort column if it is not already.
+                 * Toggles between ascending and descending order when the focused column is already the primary sort column.
+                 */
+                toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
+            }),
+
+            sorting: Group({
+                /** Read/Write. Column by which the library is currently sorted. */
+                sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
+
+                /** Read/Write. Whether sorting is done in ascending or descending order. */
+                direction: new DiscreteControl('[Library]', 'sort_order', {
+                    ascending: 0,
+                    descending: 1,
+                }),
+            })
+        }),
+
+        /**
+         * Controls that interact with the currently selected tracks in the library table.
+         */
+        selection: Group({
+            addToAutoDJQueue: Group({
+                /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+                top: new ToggleAction('[Library]', 'AutoDjAddTop'),
+
+                /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+                bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
+
+                /** Action. Replace the Auto DJ queue with the currently selected tracks. */
+                replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
+            }),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Deck controls
+    /////////////////////////////////////////////////////////////////
+
+    const deckGroup = '[Channel?]';
+
+    const deckCtrls = {};
+
+    /////////////////////////////////////////////////////////////////
+    // Hotcue controls
+    /////////////////////////////////////////////////////////////////
+
+    deckCtrls.hotcue = GroupTemplate([Deck, Hotcue], {
+        status: new DiscreteIndicator(deckGroup, "hotcue_?_status", {}),
+        type: new DiscreteIndicator(deckGroup, "hotcue_?_type", {}),
+        color: new DiscreteControl(deckGroup, "hotcue_?_color", {}),
+        start: new NumericControl(deckGroup, "hotcue_?_position", Time.Frames),
+        end: new NumericControl(deckGroup, "hotcue_?_endposition", Time.Frames),
+        //
+        activate: new ToggleAction(deckGroup, "hotcue_?_activate"),
+        activateCue: new ToggleAction(deckGroup, "hotcue_?_activatecue"),
+        activateLoop: new ToggleAction(deckGroup, "hotcue_?_activateloop"),
+        activatePreview: new ToggleAction(deckGroup, "hotcue_?_activate_preview"),
+        //
+        set: new ToggleAction(deckGroup, "hotcue_?_set"),
+        setCue: new ToggleAction(deckGroup, "hotcue_?_setcue"),
+        setLoop: new ToggleAction(deckGroup, "hotcue_?_setloop"),
+        //
+        goTo: new ToggleAction(deckGroup, "hotcue_?_goto"),
+        gotoAndLoop: new ToggleAction(deckGroup, "hotcue_?_gotoandloop"),
+        goToAndPlay: new ToggleAction(deckGroup, "hotcue_?_gotoandplay"),
+        goToAndStop: new ToggleAction(deckGroup, "hotcue_?_gotoandstop"),
+        //
+        clear: new ToggleAction(deckGroup, "hotcue_?_clear"),
+        cueloop: new ToggleControl(deckGroup, "hotcue_?_cueloop"),
+    });
+
+    const deckControls = GroupTemplate(Deck, {
+        ...deckCtrls
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Root controls
+    /////////////////////////////////////////////////////////////////
+
     const root = Group({
-        app: Group({
-            indicators: Group({
-                /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
-                "250ms": new ToggleIndicator('[App]', 'indicator_250ms'),
-
-                /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
-                "500ms": new ToggleIndicator('[App]', 'indicator_500ms'),
-            }),
-        }),
-
-        /** Controls that interact with the Auto DJ feature. */
-        autoDJ: Group({
-            /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
-            active: new ToggleControl('[AutoDJ]', 'enabled'),
-
-            /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
-            fade: new ToggleAction('[AutoDJ]', 'fade_now'),
-
-            /** Controls that interact with the Auto DJ queue. */
-            queue: Group({
-                /** Read only. Number of tracks in the Auto DJ queue. */
-                length: new IntegerIndicator('[AutoDJ]', 'queue_length'),
-
-                /** Read only. Total duration of the Auto DJ queue in seconds. */
-                duration: new TimeIndicator('[AutoDJ]', 'queue_duration', Time.Seconds),
-
-                /** Action. Shuffle the content of the Auto DJ queue. */
-                shuffle: new ToggleAction('[AutoDJ]', 'shuffle_playlist'),
-
-                /** Action. Append a random track to the Auto DJ queue. */
-                addRandomTrack: new ToggleAction('[AutoDJ]', 'add_random_track'),
-            }),
-        }),
-
-        library: Group({
-            /** Read/Write. Which widget in the Mixxx UI is currently focused. */
-            focusedWidget: new DiscreteControl('[Library]', 'focused_widget', {
-                none: 0,
-                search: 1,
-                panel: 2,
-                table: 3,
-                popup: 4,
-                modal: 5,
-                decks: 6,
-            }),
-
-            focus: Group({
-                move: DirectionalActions('[Library]', {
-                    backward: 'MoveFocusBackward',
-                    forward: 'MoveFocusForward',
-                    move: 'MoveFocus',
-                }),
-            }),
-
-            table: Group({
-                column: Group({
-                    /**
-                     * Action. Toggle the sort order of the specified column.
-                     * Makes the specified column the primary sort column if it is not already.
-                     * Toggles between ascending and descending order when the specified column is already the primary sort column.
-                     */
-                    toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
-                }),
-
-                focusedColumn: Group({
-                    /**
-                     * Action. Toggle the sort order of the currently focused column.
-                     * Makes the currently focused column the primary sort column if it is not already.
-                     * Toggles between ascending and descending order when the focused column is already the primary sort column.
-                     */
-                    toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
-                }),
-
-                sorting: Group({
-                    /** Read/Write. Column by which the library is currently sorted. */
-                    sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
-
-                    /** Read/Write. Whether sorting is done in ascending or descending order. */
-                    direction: new DiscreteControl('[Library]', 'sort_order', {
-                        ascending: 0,
-                        descending: 1,
-                    }),
-                })
-            }),
-
-            /**
-             * Controls that interact with the currently selected tracks in the library table.
-             */
-            selection: Group({
-                addToAutoDJQueue: Group({
-                    /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
-                    top: new ToggleAction('[Library]', 'AutoDjAddTop'),
-
-                    /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
-                    bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
-
-                    /** Action. Replace the Auto DJ queue with the currently selected tracks. */
-                    replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
-                }),
-            }),
-        }),
-
-        deck: GroupTemplate(Deck, deck => ({
-            track: Group({
-                eject: new ToggleAction(deck.group, 'Eject'),
-                cloneFrom: Group({
-                    deck: new IntegerAction(deck.group, 'CloneFromDeck', Deck.Number),
-                    sampler: new IntegerAction(deck.group, 'CloneFromSampler', Sampler.Number),
-                }),
-                loadFrom: Group({
-                    library: new ToggleAction(deck.group, 'LoadSelectedTrack'),
-                    deck: new IntegerAction(deck.group, 'LoadTrackFromDeck', Deck.Number),
-                    sampler: new IntegerAction(deck.group, 'LoadTrackFromSampler', Sampler.Number),
-                }),
-                loadAndPlayFrom: Group({
-                    library: new ToggleAction(deck.group, 'LoadSelectedTrackAndPlay'),
-                }),
-            }),
-            loop: Group({
-            }),
-            sync: Group({
-            }),
-            hotcue: GroupTemplate(Hotcue, hotcue => ({
-                status: new DiscreteIndicator(deck.group, hotcue.prefix + "_status", {}),
-                type: new DiscreteIndicator(deck.group, hotcue.prefix + "_type", {}),
-                color: new DiscreteControl(deck.group, hotcue.prefix + "_color", {}),
-                start: new NumericControl(deck.group, hotcue.prefix + "_position", Time.Frames),
-                end: new NumericControl(deck.group, hotcue.prefix + "_endposition", Time.Frames),
-                //
-                activate: new ToggleAction(deck.group, hotcue.prefix + "_activate"),
-                activateCue: new ToggleAction(deck.group, hotcue.prefix + "_activatecue"),
-                activateLoop: new ToggleAction(deck.group, hotcue.prefix + "_activateloop"),
-                activatePreview: new ToggleAction(deck.group, hotcue.prefix + "_activate_preview"),
-                //
-                set: new ToggleAction(deck.group, hotcue.prefix + "_set"),
-                setCue: new ToggleAction(deck.group, hotcue.prefix + "_setcue"),
-                setLoop: new ToggleAction(deck.group, hotcue.prefix + "_setloop"),
-                //
-                goTo: new ToggleAction(deck.group, hotcue.prefix + "_goto"),
-                gotoAndLoop: new ToggleAction(deck.group, hotcue.prefix + "_gotoandloop"),
-                goToAndPlay: new ToggleAction(deck.group, hotcue.prefix + "_gotoandplay"),
-                goToAndStop: new ToggleAction(deck.group, hotcue.prefix + "_gotoandstop"),
-                //
-                clear: new ToggleAction(deck.group, hotcue.prefix + "_clear"),
-                cueloop: new ToggleControl(deck.group, hotcue.prefix + "_cueloop"),
-            })),
-        })),
+        app: appControls,
+        autoDJ: autoDJControls,
+        library: libraryControls,
+        deck: deckControls,
     });
 
     return {
