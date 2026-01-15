@@ -344,6 +344,16 @@ var controls = (function () {
         }
     }
 
+    class PowerWindowToggleControl extends ToggleControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
     /**
     * A control with a discrete set of possible values.
     *
@@ -355,7 +365,7 @@ var controls = (function () {
          * @param {string} name
          * @param {T} values
          */
-        constructor(group, name, values) {
+        constructor(group, name, values, actions) {
             super(group, name);
             this.values = values;
         }
@@ -417,6 +427,59 @@ var controls = (function () {
          */
         constructor(group, name, parameterType, min, max) {
             super(group, name, parameterType, min, max);
+        }
+    }
+
+    class FloatControlEx extends FloatControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {any} [parameterType=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, parameterType, min, max) {
+            super(group, name, parameterType, min, max);
+        }
+
+        get down() {
+            return new ToggleAction(this.group, this.name + '_down');
+        }
+
+        get downSmall() {
+            return new ToggleAction(this.group, this.name + '_down_small');
+        }
+
+        get up() {
+            return new ToggleAction(this.group, this.name + '_up');
+        }
+
+        get upSmall() {
+            return new ToggleAction(this.group, this.name + '_up_small');
+        }
+
+        get toggle() {
+            return new ToggleAction(this.group, this.name + '_toggle');
+        }
+
+        get toggleMinus() {
+            return new ToggleAction(this.group, this.name + '_minus_toggle');
+        }
+
+        get setToDefault() {
+            return new ToggleAction(this.group, this.name + '_set_default');
+        }
+
+        get setToMinusOne() {
+            return new ToggleAction(this.group, this.name + '_set_minus_one');
+        }
+
+        get setToOne() {
+            return new ToggleAction(this.group, this.name + '_set_one');
+        }
+
+        get setToZero() {
+            return new ToggleAction(this.group, this.name + '_set_zero');
         }
     }
 
@@ -662,6 +725,98 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
+    // Auxiliary controls ///////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    const auxControls = GroupTemplate(Auxiliary, {
+        /** Read only. Whether this auxiliary has been associated with an input device. */
+        configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
+
+        /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
+        pfl: new ToggleControl('<CHANNEL>', 'pfl'),
+
+        /** Read/Write. Talkover state for this auxiliary. */
+        talkover: new PowerWindowToggleControl('<CHANNEL>', 'talkover'),
+
+        /** Read/Write. Pregain for this auxiliary. */
+        pregain: new FloatControlEx('<CHANNEL>', 'pregain'),
+
+        /** Read/Write. Volume for this auxiliary. */
+        volume: new FloatControlEx('<CHANNEL>', 'volume'),
+
+        /** Read/Write. The crossfader side this auxiliary is associated with. */
+        crossfaderOrientation: new DiscreteControl('<CHANNEL>', 'orientation', {
+            left: 0,
+            center: 1,
+            right: 2,
+        }, {
+            setLeft: new ToggleAction('<CHANNEL>', 'orientation_left'),
+            setCenter: new ToggleAction('<CHANNEL>', 'orientation_center'),
+            setRight: new ToggleAction('<CHANNEL>', 'orientation_right'),
+        }),
+
+        /** Read only. Peak level indicator for this auxiliary. */
+        peakIndicator: Group({
+            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
+            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
+            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
+        }),
+
+        /** Read only. Volume level indicator for this auxiliary. */
+        vuMeter: Group({
+            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
+            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
+            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Microphone controls //////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    const micControls = GroupTemplate(Microphone, {
+        /** Read only. Whether this auxiliary has been associated with an input device. */
+        configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
+
+        /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
+        pfl: new ToggleControl('<CHANNEL>', 'pfl'),
+
+        /** Read/Write. Talkover state for this auxiliary. */
+        talkover: new PowerWindowToggleControl('<CHANNEL>', 'talkover'),
+
+        /** Read/Write. Pregain for this auxiliary. */
+        pregain: new FloatControlEx('<CHANNEL>', 'pregain'),
+
+        /** Read/Write. Volume for this auxiliary. */
+        volume: new FloatControlEx('<CHANNEL>', 'volume'),
+
+        /** Read/Write. The crossfader side this auxiliary is associated with. */
+        crossfaderOrientation: new DiscreteControl('<CHANNEL>', 'orientation', {
+            left: 0,
+            center: 1,
+            right: 2,
+        }, {
+            setLeft: new ToggleAction('<CHANNEL>', 'orientation_left'),
+            setCenter: new ToggleAction('<CHANNEL>', 'orientation_center'),
+            setRight: new ToggleAction('<CHANNEL>', 'orientation_right'),
+        }),
+
+        /** Read only. Peak level indicator for this auxiliary. */
+        peakIndicator: Group({
+            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
+            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
+            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
+        }),
+
+        /** Read only. Volume level indicator for this auxiliary. */
+        vuMeter: Group({
+            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
+            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
+            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Deck controls ////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -705,7 +860,7 @@ var controls = (function () {
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    const hotcueControls = GroupTemplate([Deck, Hotcue], {
+    const hotcueControls = GroupTemplate(Hotcue, {
         status: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {}),
         type: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {}),
         color: new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {}),
@@ -743,6 +898,8 @@ var controls = (function () {
         app: appControls,
         autoDJ: autoDJControls,
         library: libraryControls,
+        auxiliary: auxControls,
+        microphone: micControls,
         deck: deckControls,
     });
 
@@ -770,6 +927,8 @@ var controls = (function () {
         app: root.app,
         autoDJ: root.autoDJ,
         library: root.library,
+        auxiliary: root.auxiliary,
+        microphone: root.microphone,
         deck: root.deck,
     };
 });
