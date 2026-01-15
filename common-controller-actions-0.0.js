@@ -7,6 +7,52 @@
 
 var controls = (function () {
     /////////////////////////////////////////////////////////////////
+    // Data Types
+    /////////////////////////////////////////////////////////////////
+
+    class Direction {
+    }
+
+    class DeckNumber {
+    }
+
+    class SamplerNumber {
+    }
+
+    class MicrophoneNumber {
+    }
+
+    class ColumnNumber {
+    }
+
+    const Deck = {
+        Number: DeckNumber,
+    };
+
+    const Sampler = {
+        Number: SamplerNumber,
+    };
+
+    const Microphone = {
+        Number: MicrophoneNumber,
+    };
+
+    const Column = {
+        Number: ColumnNumber,
+    };
+
+    class PowerOfTwo {
+    }
+
+    class AnyFloat {
+    }
+
+    const BeatSize = {
+        PowerOfTwo: PowerOfTwo,
+        Any: AnyFloat,
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Base Control Classes
     /////////////////////////////////////////////////////////////////
 
@@ -231,9 +277,11 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          */
-        constructor(group, name) {
+        constructor(group, name, parameterType) {
             super(group, name);
+            this.parameterType = parameterType;
         }
     }
 
@@ -261,11 +309,11 @@ var controls = (function () {
         }
     }
 
-     /**
-     * A control with a discrete set of possible values.
-     *
-     * @template {Record<string, number>} const T
-     */
+    /**
+    * A control with a discrete set of possible values.
+    *
+    * @template {Record<string, number>} const T
+    */
     class DiscreteControl extends Indicator {
         /**
          * @param {string} group
@@ -377,6 +425,25 @@ var controls = (function () {
         // @ts-ignore
         return newGroup;
     }
+
+    /**
+     * @template {Record<string, Control | ControlGroup>} T
+     * @param {any} templateParameter
+     * @param {T} controls
+     * @returns {ControlGroup & T}
+    */
+    function GroupTemplate(templateParameter, controls) {
+        const newGroup = new ControlGroup('', undefined, controls);
+        for (const key in controls) {
+            // @ts-ignore
+            controls[key].key = key;
+            // @ts-ignore
+            controls[key].parent = newGroup;
+        }
+        // @ts-ignore
+        return newGroup;
+    }
+
 
     /**
      * @typedef {object} DirectionNames
@@ -503,6 +570,23 @@ var controls = (function () {
                 }),
             }),
         }),
+
+        deck: GroupTemplate(DeckNumber, {
+            track: Group({
+                cloneFrom: Group({
+                    deck: new IntegerAction('DECK', 'CloneFromDeck', Deck.Number),
+                    sampler: new IntegerAction('DECK', 'CloneFromSampler', Sampler.Number),
+                }),
+                loadFrom: Group({
+                    library: new ToggleAction('DECK', 'LoadSelectedTrack'),
+                    deck: new IntegerAction('DECK', 'LoadTrackFromDeck', Deck.Number),
+                    sampler: new IntegerAction('DECK', 'LoadTrackFromSampler', Sampler.Number),
+                }),
+                loadAndPlayFrom: Group({
+                    library: new ToggleAction('DECK', 'LoadSelectedTrackAndPlay'),
+                }),
+            }),
+        }),
     });
 
     return {
@@ -529,5 +613,6 @@ var controls = (function () {
         app: root.app,
         autoDJ: root.autoDJ,
         library: root.library,
+        deck: root.deck,
     };
 });
