@@ -284,6 +284,30 @@ var controls = (function () {
                 "500ms": new ToggleIndicator('[App]', 'indicator_500ms'),
             }),
         }),
+
+        /** Controls that interact with the Auto DJ feature. */
+        autoDJ: Group({
+            /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
+            active: new ToggleControl('[AutoDJ]', 'enabled'),
+
+            /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
+            fade: new ToggleAction('[AutoDJ]', 'fade_now'),
+
+            /** Controls that interact with the Auto DJ queue. */
+            queue: Group({
+                /** Read only. Number of tracks in the Auto DJ queue. */
+                length: new IntegerIndicator('[AutoDJ]', 'queue_length'),
+
+                /** Read only. Total duration of the Auto DJ queue in seconds. */
+                duration: new SecondsIndicator('[AutoDJ]', 'queue_duration'),
+
+                /** Action. Shuffle the content of the Auto DJ queue. */
+                shuffle: new ToggleAction('[AutoDJ]', 'shuffle_playlist'),
+
+                /** Action. Append a random track to the Auto DJ queue. */
+                addRandomTrack: new ToggleAction('[AutoDJ]', 'add_random_track'),
+            }),
+        }),
     });
 
     return {
@@ -298,5 +322,6 @@ var controls = (function () {
         Group: Group,
         all: root,
         app: root.app,
+        autoDJ: root.autoDJ,
     };
 });
