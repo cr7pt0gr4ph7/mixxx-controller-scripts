@@ -402,6 +402,37 @@ var controls = (function () {
                 addRandomTrack: new ToggleAction('[AutoDJ]', 'add_random_track'),
             }),
         }),
+
+        library: Group({
+            table: Group({
+                column: Group({
+                    /**
+                     * Action. Toggle the sort order of the specified column.
+                     * Makes the specified column the primary sort column if it is not already.
+                     * Toggles between ascending and descending order when the specified column is already the primary sort column.
+                     */
+                    toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle'),
+                }),
+                focusedColumn: Group({
+                    /**
+                     * Action. Toggle the sort order of the currently focused column.
+                     * Makes the currently focused column the primary sort column if it is not already.
+                     * Toggles between ascending and descending order when the focused column is already the primary sort column.
+                     */
+                    toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
+                }),
+                sorting: Group({
+                    /** Read/Write. Column by which the library is currently sorted. */
+                    sortedByColumn: new IntegerControl('[Library]', 'sort_column'),
+
+                    /** Read/Write. Whether sorting is done in ascending or descending order. */
+                    direction: new DiscreteControl('[Library]', 'sort_order', {
+                        ascending: 0,
+                        descending: 1,
+                    }),
+                })
+            })
+        }),
     });
 
     return {
