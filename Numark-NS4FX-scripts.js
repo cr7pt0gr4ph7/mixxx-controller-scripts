@@ -917,7 +917,13 @@ NumarkNS4FX.shutdown = function () {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
-    /** @param {{group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     */
     constructor(options) {
         super({});
 
@@ -1106,7 +1112,15 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
 NumarkNS4FX.HotcueButton.prototype.enabled = false;
 
 NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankOffset
+     * @param {number} options.bankSize
+     */
     constructor(options) {
         super(options);
 
@@ -1146,7 +1160,15 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, bankLayout: "up" | "middle" | "down", group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     * @param {"up" | "middle" | "down"} options.bankLayout
+     */
     constructor(options) {
         super(options);
 
@@ -1265,7 +1287,15 @@ NumarkNS4FX.LoopButton.prototype.roll = false;
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverseOrder?: boolean, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     * @param {boolean} [options.reverseOrder]
+     */
     constructor(options) {
         super(options);
 
@@ -1295,7 +1325,15 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, reverseOrder?: boolean, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     * @param {boolean} [options.reverseOrder]
+     */
     constructor(options) {
         super(options);
 
@@ -1328,7 +1366,14 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
 // to light up the buttons when pressed.
 
 NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     */
     constructor(options) {
         super(options);
 
@@ -1351,7 +1396,14 @@ NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
 // up the button LED while it's pressed.
 
 NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     */
     constructor(options) {
         super(options);
 
@@ -1380,7 +1432,15 @@ NumarkNS4FX.SamplerButton.prototype.on = NumarkNS4FX.config.ledOn;
 NumarkNS4FX.SamplerButton.prototype.off = NumarkNS4FX.config.ledOff;
 
 NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     * @param {number} options.bankOffset
+     */
     constructor(options) {
         super(options);
 
@@ -1403,7 +1463,15 @@ NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.ScratchBank = class ScratchBank extends NumarkNS4FX.PadBank {
-    /** @param {{bankSize: number, bankOffset: number, group: string, deck: NumarkNS4FX.Deck, number: number, switchButtonMidi: number[]}} options */
+    /**
+     * @param {object} options
+     * @param {string} options.group
+     * @param {NumarkNS4FX.Deck} options.deck
+     * @param {number} options.number
+     * @param {number[]} options.switchButtonMidi
+     * @param {number} options.bankSize
+     * @param {number} options.bankOffset
+     */
     constructor(options) {
         super(options);
 
@@ -1429,7 +1497,11 @@ NumarkNS4FX.ScratchBank = class ScratchBank extends NumarkNS4FX.PadBank {
 /////////////////////////////////////////////////////////////////////
 
 NumarkNS4FX.JogWheel = class JogWheel {
-    /** @param {{group: string, deck: number}} options */
+    /**
+     * @param {object} options
+     * @param {number} options.deck
+     * @param {string} options.group
+     */
     constructor(options) {
         this.deck = options.deck;
         this.deck_channel = this.deck - 1;
