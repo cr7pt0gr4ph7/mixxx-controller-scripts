@@ -237,6 +237,40 @@ var controls = (function () {
         }
     }
 
+     /**
+     * A control with a discrete set of possible values.
+     *
+     * @template {Record<string, number>} T
+     */
+    class DiscreteControl extends Indicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {T} values
+         */
+        constructor(group, name, values) {
+            super(group, name);
+            this.values = values;
+        }
+    }
+
+     /**
+     * An indicator with a discrete set of possible values that can be cycled through.
+     *
+     * @template {Record<string, number>} T
+     * @augments DiscreteControl<T>
+     */
+    class CyclicControl extends DiscreteControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {T} values
+         */
+        constructor(group, name, values) {
+            super(group, name, values);
+        }
+    }
+
     /////////////////////////////////////////////////////////////////
     // Control Groups
     /////////////////////////////////////////////////////////////////
