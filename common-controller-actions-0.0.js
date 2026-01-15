@@ -237,6 +237,16 @@ var controls = (function () {
         }
     }
 
+    class EncoderAction extends Action {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
     /////////////////////////////////////////////////////////////////
@@ -466,12 +476,22 @@ var controls = (function () {
 
     return {
         Control: Control,
+        DiscreteControl: DiscreteControl,
+        ToggleControl: ToggleControl,
+        CyclicControl: CyclicControl,
+        NumericControl: NumericControl,
+        IntegerControl: IntegerControl,
+        FloatControl: FloatControl,
         Indicator: Indicator,
         DiscreteIndicator: DiscreteIndicator,
         ToggleIndicator: ToggleIndicator,
         NumericIndicator: NumericIndicator,
         IntegerIndicator: IntegerIndicator,
         FloatIndicator: FloatIndicator,
+        Action: Action,
+        ToggleAction: ToggleAction,
+        IntegerAction: IntegerAction,
+        EncoderAction: EncoderAction,
         ControlGroup: ControlGroup,
         Group: Group,
         all: root,
