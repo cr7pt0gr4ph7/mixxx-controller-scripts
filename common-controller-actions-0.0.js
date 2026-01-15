@@ -810,7 +810,7 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const auxControls = GroupTemplate(Auxiliary, {
+    const auxiliaryOrMicrophoneControls = {
         /** Read only. Whether this auxiliary has been associated with an input device. */
         configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
 
@@ -850,6 +850,10 @@ var controls = (function () {
             left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
             right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
         }),
+    }
+
+    const auxControls = GroupTemplate(Auxiliary, {
+        ...auxiliaryOrMicrophoneControls
     });
 
     /////////////////////////////////////////////////////////////////
@@ -857,45 +861,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const micControls = GroupTemplate(Microphone, {
-        /** Read only. Whether this auxiliary has been associated with an input device. */
-        configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
-
-        /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
-        pfl: new ToggleControl('<CHANNEL>', 'pfl'),
-
-        /** Read/Write. Talkover state for this auxiliary. */
-        talkover: new PowerWindowToggleControl('<CHANNEL>', 'talkover'),
-
-        /** Read/Write. Pregain for this auxiliary. */
-        pregain: new FloatControlEx('<CHANNEL>', 'pregain'),
-
-        /** Read/Write. Volume for this auxiliary. */
-        volume: new FloatControlEx('<CHANNEL>', 'volume'),
-
-        /** Read/Write. The crossfader side this auxiliary is associated with. */
-        crossfaderOrientation: new DiscreteControl('<CHANNEL>', 'orientation', {
-            left: 0,
-            center: 1,
-            right: 2,
-        }, {
-            setLeft: new ToggleAction('<CHANNEL>', 'orientation_left'),
-            setCenter: new ToggleAction('<CHANNEL>', 'orientation_center'),
-            setRight: new ToggleAction('<CHANNEL>', 'orientation_right'),
-        }),
-
-        /** Read only. Peak level indicator for this auxiliary. */
-        peakIndicator: Group({
-            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
-            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
-            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
-        }),
-
-        /** Read only. Volume level indicator for this auxiliary. */
-        vuMeter: Group({
-            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
-            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
-            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
-        }),
+        ...auxiliaryOrMicrophoneControls
     });
 
     /////////////////////////////////////////////////////////////////
@@ -958,18 +924,30 @@ var controls = (function () {
         setCue: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setcue'),
         setLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setloop'),
         //
-        goTo: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto'),
+        goto: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto'),
         gotoAndLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandloop'),
-        goToAndPlay: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay'),
-        goToAndStop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop'),
+        gotoAndPlay: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay'),
+        gotoAndStop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop'),
         //
         clear: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_clear'),
         cueloop: new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop'),
     });
 
-    const deckControls = GroupTemplate(Deck, {
+    const baseDeckControls = {
         track: Group({ ...loadControls }),
         hotcue: hotcueControls,
+    };
+
+    const deckControls = GroupTemplate(Deck, {
+        ...baseDeckControls,
+    });
+
+    const previewDeckControls = GroupTemplate(PreviewDeck, {
+        ...baseDeckControls,
+    });
+
+    const samplerControls = GroupTemplate(Sampler, {
+        ...baseDeckControls,
     });
 
     /////////////////////////////////////////////////////////////////
@@ -984,6 +962,8 @@ var controls = (function () {
         auxiliary: auxControls,
         microphone: micControls,
         deck: deckControls,
+        previewDeck: previewDeckControls,
+        sampler: samplerControls,
     });
 
     return {
@@ -1014,5 +994,7 @@ var controls = (function () {
         auxiliary: root.auxiliary,
         microphone: root.microphone,
         deck: root.deck,
+        previewDeck: root.previewDeck,
+        sampler: root.sampler,
     };
 });
