@@ -413,6 +413,7 @@ var controls = (function () {
                      */
                     toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle'),
                 }),
+
                 focusedColumn: Group({
                     /**
                      * Action. Toggle the sort order of the currently focused column.
@@ -421,6 +422,7 @@ var controls = (function () {
                      */
                     toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
                 }),
+
                 sorting: Group({
                     /** Read/Write. Column by which the library is currently sorted. */
                     sortedByColumn: new IntegerControl('[Library]', 'sort_column'),
@@ -431,7 +433,23 @@ var controls = (function () {
                         descending: 1,
                     }),
                 })
-            })
+            }),
+
+            /**
+             * Controls that interact with the currently selected tracks in the library table.
+             */
+            selection: Group({
+                addToAutoDJQueue: Group({
+                    /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+                    top: new ToggleAction('[Library]', 'AutoDjAddTop'),
+
+                    /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+                    bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
+
+                    /** Action. Replace the Auto DJ queue with the currently selected tracks. */
+                    replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
+                }),
+            }),
         }),
     });
 
