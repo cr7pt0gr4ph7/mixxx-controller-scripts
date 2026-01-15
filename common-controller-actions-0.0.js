@@ -11,6 +11,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const Deck = {
+        Group: '[Channel<CHANNEL>]',
         Number: class DeckNumber {
 
         },
@@ -515,112 +516,139 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Library controls
+    // Library controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const libraryControls = Group({
-        /** Read/Write. Which widget in the Mixxx UI is currently focused. */
-        focusedWidget: new DiscreteControl('[Library]', 'focused_widget', {
-            none: 0,
-            search: 1,
-            panel: 2,
-            table: 3,
-            popup: 4,
-            modal: 5,
-            decks: 6,
-        }),
+    /////////////////////////////////////////////////////////////////
+    // Focus controls
+    /////////////////////////////////////////////////////////////////
 
-        focus: Group({
-            move: DirectionalActions('[Library]', {
-                backward: 'MoveFocusBackward',
-                forward: 'MoveFocusForward',
-                move: 'MoveFocus',
-            }),
-        }),
+    const focusedWidget = new DiscreteControl('[Library]', 'focused_widget', {
+        none: 0,
+        search: 1,
+        panel: 2,
+        table: 3,
+        popup: 4,
+        modal: 5,
+        decks: 6,
+    });
 
-        table: Group({
-            column: Group({
-                /**
-                 * Action. Toggle the sort order of the specified column.
-                 * Makes the specified column the primary sort column if it is not already.
-                 * Toggles between ascending and descending order when the specified column is already the primary sort column.
-                 */
-                toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
-            }),
-
-            focusedColumn: Group({
-                /**
-                 * Action. Toggle the sort order of the currently focused column.
-                 * Makes the currently focused column the primary sort column if it is not already.
-                 * Toggles between ascending and descending order when the focused column is already the primary sort column.
-                 */
-                toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
-            }),
-
-            sorting: Group({
-                /** Read/Write. Column by which the library is currently sorted. */
-                sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
-
-                /** Read/Write. Whether sorting is done in ascending or descending order. */
-                direction: new DiscreteControl('[Library]', 'sort_order', {
-                    ascending: 0,
-                    descending: 1,
-                }),
-            })
-        }),
-
-        /**
-         * Controls that interact with the currently selected tracks in the library table.
-         */
-        selection: Group({
-            addToAutoDJQueue: Group({
-                /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
-                top: new ToggleAction('[Library]', 'AutoDjAddTop'),
-
-                /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
-                bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
-
-                /** Action. Replace the Auto DJ queue with the currently selected tracks. */
-                replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
-            }),
+    const focus = Group({
+        move: DirectionalActions('[Library]', {
+            backward: 'MoveFocusBackward',
+            forward: 'MoveFocusForward',
+            move: 'MoveFocus',
         }),
     });
 
     /////////////////////////////////////////////////////////////////
-    // Deck controls
+    // Table controls
     /////////////////////////////////////////////////////////////////
 
-    const deck = {};
+    const tableSorting = Group({
+        /** Read/Write. Column by which the library is currently sorted. */
+        sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
+
+        /** Read/Write. Whether sorting is done in ascending or descending order. */
+        direction: new DiscreteControl('[Library]', 'sort_order', {
+            ascending: 0,
+            descending: 1,
+        }),
+    });
+
+    const tableColumn = Group({
+        /**
+         * Action. Toggle the sort order of the specified column.
+         * Makes the specified column the primary sort column if it is not already.
+         * Toggles between ascending and descending order when the specified column is already the primary sort column.
+         */
+        toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
+    });
+
+    const focusedTableColumn = Group({
+        /**
+         * Action. Toggle the sort order of the currently focused column.
+         * Makes the currently focused column the primary sort column if it is not already.
+         * Toggles between ascending and descending order when the focused column is already the primary sort column.
+         */
+        toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Selection controls
+    /////////////////////////////////////////////////////////////////
+
+    const selection = Group({
+        addToAutoDJQueue: Group({
+            /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+            top: new ToggleAction('[Library]', 'AutoDjAddTop'),
+
+            /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+            bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
+
+            /** Action. Replace the Auto DJ queue with the currently selected tracks. */
+            replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
+        }),
+    });
+
+    const libraryControls = Group({
+        /** Read/Write. Which widget in the Mixxx UI is currently focused. */
+        focusedWidget: focusedWidget,
+        focus: focus,
+        table: Group({
+            column: tableColumn,
+            focusedColumn: focusedTableColumn,
+            sorting: tableSorting,
+        }),
+        /** Controls that interact with the currently selected tracks in the library table. */
+        selection: selection,
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Deck controls ////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
 
     /////////////////////////////////////////////////////////////////
     // Track controls
     /////////////////////////////////////////////////////////////////
 
-    deck.track = {};
+    const loadControls = {
+        /** Action. Eject the currently loaded track from the deck. */
+        eject: new ToggleAction(Deck.Group, 'Eject'),
 
-    /** Action. Eject the currently loaded track from the deck. */
-    deck.track.eject = new ToggleAction('<CHANNEL>', 'Eject');
+        /** Action group. Clone the track & play state from another deck or sampler. */
+        cloneFrom: Group({
+            /** Action. Clone the track & play state from another deck. */
+            deck: new IntegerAction(Deck.Group, 'CloneFromDeck', Deck.Number),
 
-    deck.track.cloneFrom = Group({
-        deck: new IntegerAction('<CHANNEL>', 'CloneFromDeck', Deck.Number),
-        sampler: new IntegerAction('<CHANNEL>', 'CloneFromSampler', Sampler.Number),
-    });
+            /** Action. Clone the track & play state from a sampler. */
+            sampler: new IntegerAction(Deck.Group, 'CloneFromSampler', Sampler.Number),
+        }),
 
-    deck.track.loadFrom = Group({
-        library: new ToggleAction('<CHANNEL>', 'LoadSelectedTrack'),
-        deck: new IntegerAction('<CHANNEL>', 'LoadTrackFromDeck', Deck.Number),
-        sampler: new IntegerAction('<CHANNEL>', 'LoadTrackFromSampler', Sampler.Number),
-    });
+        /** Action group. Load a track from the library, another deck, or a sampler. */
+        loadFrom: Group({
+            /** Action. Load the track currently selected in the library. */
+            library: new ToggleAction(Deck.Group, 'LoadSelectedTrack'),
 
-    deck.track.loadAndPlayFrom = Group({
-        library: new ToggleAction('<CHANNEL>', 'LoadSelectedTrackAndPlay'),
-    });
+            /** Action. Load the track currently loaded on another deck. */
+            deck: new IntegerAction(Deck.Group, 'LoadTrackFromDeck', Deck.Number),
+
+            /** Action. Load the track currently loaded on a sampler. */
+            sampler: new IntegerAction(Deck.Group, 'LoadTrackFromSampler', Sampler.Number),
+        }),
+
+        /** Action group. Load & immediately start playing a track. */
+        loadAndPlayFrom: Group({
+            /** Action. Load the track currently selected in the library, and start playing it immediately. */
+            library: new ToggleAction(Deck.Group, 'LoadSelectedTrackAndPlay'),
+        }),
+    };
 
     /////////////////////////////////////////////////////////////////
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    deck.hotcue = GroupTemplate([Deck, Hotcue], {
+    const hotcueControls = GroupTemplate([Deck, Hotcue], {
         status: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {}),
         type: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {}),
         color: new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {}),
@@ -646,8 +674,8 @@ var controls = (function () {
     });
 
     const deckControls = GroupTemplate(Deck, {
-        track: Group({ ...deck.track }),
-        hotcue: deck.hotcue,
+        track: Group({ ...loadControls }),
+        hotcue: hotcueControls,
     });
 
     /////////////////////////////////////////////////////////////////
