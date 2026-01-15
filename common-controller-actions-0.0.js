@@ -30,7 +30,7 @@ var controls = (function () {
                 get: () => {
                     return this.getValue();
                 },
-                set: (value) =>{
+                set: (value) => {
                     this.setValue(value);
                 }
             };
@@ -41,7 +41,7 @@ var controls = (function () {
                 get: () => {
                     return this.getParameter();
                 },
-                set: (value) =>{
+                set: (value) => {
                     this.setParameter(value);
                 }
             };
@@ -86,7 +86,90 @@ var controls = (function () {
         }
     }
 
+    /////////////////////////////////////////////////////////////////
+    // Indicators
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * Indicators are read-only controls that provide status information.
+     */
+    class Indicator extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    class DiscreteIndicator extends Indicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number[]} values
+         */
+        constructor(group, name, values) {
+            super(group, name);
+            this.values = values;
+        }
+    }
+
+    class ToggleIndicator extends DiscreteIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name, [0, 1]);
+        }
+    }
+
+    class NumericIndicator extends Indicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name);
+            this.min = min;
+            this.max = max;
+        }
+    }
+
+    class IntegerIndicator extends NumericIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min, max);
+        }
+    }
+
+    class FloatIndicator extends NumericIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min, max);
+        }
+    }
+
     return {
         Control: Control,
+        Indicator: Indicator,
+        DiscreteIndicator: DiscreteIndicator,
+        ToggleIndicator: ToggleIndicator,
+        NumericIndicator: NumericIndicator,
+        IntegerIndicator: IntegerIndicator,
+        FloatIndicator: FloatIndicator
     }
 });
