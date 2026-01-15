@@ -177,9 +177,16 @@ var controls = (function () {
          * @param {T | undefined} [controls=undefined]
          */
         constructor(name, parent, controls) {
+            /** @readonly */
             this.name = name;
+
+            /** @readonly */
             this.parent = parent;
+
+            /** @readonly */
             this.controls = controls;
+
+            /** @readonly */
             this.key = '';
         }
     }
@@ -201,6 +208,18 @@ var controls = (function () {
         return newGroup;
     }
 
+    const root = Group({
+        app: Group({
+            indicators: Group({
+                /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
+                "250ms": new ToggleIndicator('[App]', 'indicator_250ms'),
+
+                /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
+                "500ms": new ToggleIndicator('[App]', 'indicator_500ms'),
+            }),
+        }),
+    });
+
     return {
         Control: Control,
         Indicator: Indicator,
@@ -211,5 +230,7 @@ var controls = (function () {
         FloatIndicator: FloatIndicator,
         ControlGroup: ControlGroup,
         Group: Group,
+        all: root,
+        app: root.app,
     };
 });
