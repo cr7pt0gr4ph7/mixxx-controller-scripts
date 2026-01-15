@@ -10,51 +10,47 @@ var controls = (function () {
     // Data Types
     /////////////////////////////////////////////////////////////////
 
-    class Direction {
-    }
-
-    class DeckNumber {
-    }
-
-    class SamplerNumber {
-    }
-
-    class MicrophoneNumber {
-    }
-
-    class ColumnNumber {
-    }
-
     const Deck = {
-        Number: DeckNumber,
+        Number: class DeckNumber {
+
+        },
     };
 
     const Sampler = {
-        Number: SamplerNumber,
+        Number: class SamplerNumber {
+        },
     };
 
     const Microphone = {
-        Number: MicrophoneNumber,
+        Number: class MicrophoneNumber {
+        },
+    };
+
+    const Hotcue = {
+        Number: class HotcueNumber {
+        },
     };
 
     const Column = {
-        Number: ColumnNumber,
+        Number: class ColumnNumber {
+        },
     };
-
-    class PowerOfTwo {
-    }
 
     class AnyFloat {
     }
 
+    class AnyInteger {
+    }
+
     const BeatSize = {
-        PowerOfTwo: PowerOfTwo,
+        PowerOfTwo: class PowerOfTwo { },
         Any: AnyFloat,
     }
 
     const Time = {
         Seconds: AnyFloat,
         Milliseconds: AnyFloat,
+        Frames: AnyInteger,
     };
 
     /////////////////////////////////////////////////////////////////
@@ -438,16 +434,17 @@ var controls = (function () {
     /**
      * @template {Record<string, Control | ControlGroup>} T
      * @param {any} templateParameter
-     * @param {T} controls
+     * @param {(options: {group: string, number: number, prefix: string}) => T} controls
      * @returns {ControlGroup & T}
     */
     function GroupTemplate(templateParameter, controls) {
-        const newGroup = new ControlGroup('', undefined, controls);
-        for (const key in controls) {
+        const controlsData = controls({ group: '?', number: 0, prefix: '' });
+        const newGroup = new ControlGroup('', undefined, controlsData);
+        for (const key in controlsData) {
             // @ts-ignore
-            controls[key].key = key;
+            controlsData[key].key = key;
             // @ts-ignore
-            controls[key].parent = newGroup;
+            controlsData[key].parent = newGroup;
         }
         // @ts-ignore
         return newGroup;
@@ -580,22 +577,51 @@ var controls = (function () {
             }),
         }),
 
-        deck: GroupTemplate(DeckNumber, {
+        deck: GroupTemplate(Deck, deck => ({
             track: Group({
+                eject: new ToggleAction(deck.group, 'Eject'),
                 cloneFrom: Group({
-                    deck: new IntegerAction('DECK', 'CloneFromDeck', Deck.Number),
-                    sampler: new IntegerAction('DECK', 'CloneFromSampler', Sampler.Number),
+                    deck: new IntegerAction(deck.group, 'CloneFromDeck', Deck.Number),
+                    sampler: new IntegerAction(deck.group, 'CloneFromSampler', Sampler.Number),
                 }),
                 loadFrom: Group({
-                    library: new ToggleAction('DECK', 'LoadSelectedTrack'),
-                    deck: new IntegerAction('DECK', 'LoadTrackFromDeck', Deck.Number),
-                    sampler: new IntegerAction('DECK', 'LoadTrackFromSampler', Sampler.Number),
+                    library: new ToggleAction(deck.group, 'LoadSelectedTrack'),
+                    deck: new IntegerAction(deck.group, 'LoadTrackFromDeck', Deck.Number),
+                    sampler: new IntegerAction(deck.group, 'LoadTrackFromSampler', Sampler.Number),
                 }),
                 loadAndPlayFrom: Group({
-                    library: new ToggleAction('DECK', 'LoadSelectedTrackAndPlay'),
+                    library: new ToggleAction(deck.group, 'LoadSelectedTrackAndPlay'),
                 }),
             }),
-        }),
+            loop: Group({
+            }),
+            sync: Group({
+            }),
+            hotcue: GroupTemplate(Hotcue, hotcue => ({
+                status: new DiscreteIndicator(deck.group, hotcue.prefix + "_status", {}),
+                type: new DiscreteIndicator(deck.group, hotcue.prefix + "_type", {}),
+                color: new DiscreteControl(deck.group, hotcue.prefix + "_color", {}),
+                start: new NumericControl(deck.group, hotcue.prefix + "_position", Time.Frames),
+                end: new NumericControl(deck.group, hotcue.prefix + "_endposition", Time.Frames),
+                //
+                activate: new ToggleAction(deck.group, hotcue.prefix + "_activate"),
+                activateCue: new ToggleAction(deck.group, hotcue.prefix + "_activatecue"),
+                activateLoop: new ToggleAction(deck.group, hotcue.prefix + "_activateloop"),
+                activatePreview: new ToggleAction(deck.group, hotcue.prefix + "_activate_preview"),
+                //
+                set: new ToggleAction(deck.group, hotcue.prefix + "_set"),
+                setCue: new ToggleAction(deck.group, hotcue.prefix + "_setcue"),
+                setLoop: new ToggleAction(deck.group, hotcue.prefix + "_setloop"),
+                //
+                goTo: new ToggleAction(deck.group, hotcue.prefix + "_goto"),
+                gotoAndLoop: new ToggleAction(deck.group, hotcue.prefix + "_gotoandloop"),
+                goToAndPlay: new ToggleAction(deck.group, hotcue.prefix + "_gotoandplay"),
+                goToAndStop: new ToggleAction(deck.group, hotcue.prefix + "_gotoandstop"),
+                //
+                clear: new ToggleAction(deck.group, hotcue.prefix + "_clear"),
+                cueloop: new ToggleControl(deck.group, hotcue.prefix + "_cueloop"),
+            })),
+        })),
     });
 
     return {
