@@ -106,7 +106,7 @@ var controls = (function () {
     /**
      * An indicator with a discrete set of possible values.
      *
-     * @template {Record<string, number>} T
+     * @template {Record<string, number>} const T
      */
     class DiscreteIndicator extends Indicator {
         /**
@@ -240,7 +240,7 @@ var controls = (function () {
      /**
      * A control with a discrete set of possible values.
      *
-     * @template {Record<string, number>} T
+     * @template {Record<string, number>} const T
      */
     class DiscreteControl extends Indicator {
         /**
@@ -257,7 +257,7 @@ var controls = (function () {
      /**
      * An indicator with a discrete set of possible values that can be cycled through.
      *
-     * @template {Record<string, number>} T
+     * @template {Record<string, number>} const T
      * @augments DiscreteControl<T>
      */
     class CyclicControl extends DiscreteControl {
