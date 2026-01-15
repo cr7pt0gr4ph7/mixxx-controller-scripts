@@ -176,6 +176,60 @@ var controls = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
+    // Actions
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * Actions are controls that can be manipulated.
+     */
+    class Action extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    class ToggleAction extends Action {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+
+        actionOn() {
+            return { now: () => { this.value.set(1); } };
+        }
+
+        actionOff() {
+            return { now: () => { this.value.set(0); } };
+        }
+
+        actionToggle() {
+            return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
+        }
+
+        now() {
+            this.value.set(1);
+            this.value.set(0);
+        }
+    }
+
+    class ToggleControl extends ToggleAction {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Control Groups
     /////////////////////////////////////////////////////////////////
 
