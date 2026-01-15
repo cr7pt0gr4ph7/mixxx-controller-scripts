@@ -404,6 +404,17 @@ var controls = (function () {
         }),
 
         library: Group({
+            /** Read/Write. Which widget in the Mixxx UI is currently focused. */
+            focusedWidget: new DiscreteControl('[Library]', 'focused_widget', {
+                none: 0,
+                search: 1,
+                panel: 2,
+                table: 3,
+                popup: 4,
+                modal: 5,
+                decks: 6,
+            }),
+
             table: Group({
                 column: Group({
                     /**
@@ -466,5 +477,6 @@ var controls = (function () {
         all: root,
         app: root.app,
         autoDJ: root.autoDJ,
+        library: root.library,
     };
 });
