@@ -163,6 +163,18 @@ var controls = (function () {
         }
     }
 
+    class SecondsIndicator extends FloatIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, min, max);
+        }
+    }
+
     /////////////////////////////////////////////////////////////////
     // Control Groups
     /////////////////////////////////////////////////////////////////
