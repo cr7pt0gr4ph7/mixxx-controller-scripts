@@ -378,6 +378,29 @@ var controls = (function () {
         return newGroup;
     }
 
+    /**
+     * @typedef {object} DirectionNames
+     * @property {"left" | "up" | "backward" | "prev"} backward Name of the action to move backward
+     * @property {"right" | "down" | "forward" | "next"} forward Name of the action to move forward
+     * @property {"move"} move Name of the action to move (without direction)
+     */
+
+    /**
+     * @template {string} Prev
+     * @template {string} Next
+     * @template {string} Encoder
+     * @template {({up: Prev, down: Next, move: Encoder} | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder})} Options
+     * @param {string} group
+     * @param {Options} options
+     */
+    function DirectionalActions(group, options) {
+        return Group({
+            backward: new Action(group, options?.up ?? options?.left ?? options?.prev ?? options?.backward),
+            forward: new Action(group, options?.down ?? options?.right ?? options?.next ?? options?.forward),
+            move: new Action(group, options.move),
+        });
+    }
+
     const root = Group({
         app: Group({
             indicators: Group({
@@ -423,6 +446,14 @@ var controls = (function () {
                 popup: 4,
                 modal: 5,
                 decks: 6,
+            }),
+
+            focus: Group({
+                move: DirectionalActions('[Library]', {
+                    backward: 'MoveFocusBackward',
+                    forward: 'MoveFocusForward',
+                    move: 'MoveFocus',
+                }),
             }),
 
             table: Group({
