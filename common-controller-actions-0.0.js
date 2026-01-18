@@ -570,6 +570,29 @@ var controls = (function () {
         });
     }
 
+    /**
+     * @param {string} group
+     */
+    function OrientationControl(group) {
+        return Group({
+            /** Read/Write. Crossfader side assignment (left, right or center). */
+            current: new DiscreteControl(group, 'orientation', {
+                left: 0,
+                center: 1,
+                right: 2,
+            }),
+
+            /** Action. Assign to left side of crossfader. */
+            left: new ToggleAction(group, 'orientation_left'),
+
+            /** Action. Assign to center of crossfader (i.e. not affected by crossfader). */
+            center: new ToggleAction(group, 'orientation_center'),
+
+            /** Action. Assign to right side of crossfader. */
+            right: new ToggleAction(group, 'orientation_right'),
+        });
+    }
+
     /////////////////////////////////////////////////////////////////
     // App controls
     /////////////////////////////////////////////////////////////////
