@@ -615,10 +615,42 @@ var controls = (function () {
             keylockEngine: new DiscreteControl('[App]', 'keylock_engine', {}),
             outputLatency: new IntegerIndicator('[App]', 'output_latency', Time.Milliseconds),
             sampleRate: new IntegerIndicator('[App]', 'sample_rate', Time.Samplerate),
+            audioStatus: new DiscreteIndicator('[SoundManager]', 'status', {
+                disconnected: 0,
+                connecting: 1,
+                connected: 2,
+            }),
             audioLatency: Group({
                 overload: new ToggleIndicator('[App]', 'audio_latency_overload'),
                 overloadCount: new IntegerIndicator('[App]', 'audio_latency_overload_count'),
                 usage: new PercentageIndicator('[App]', 'audio_latency_usage', 0.0, 1.0),
+            }),
+            microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
+        }),
+
+        appearance: Group({
+            durationDisplayMode: new DiscreteControl("[Controls]", "ShowDurationRemaining", {
+                elapsed: 0,
+                remaining: 1,
+                elapsedAndRemaining: 2,
+            }),
+            keyNotation: new DiscreteControl("[Library]", "key_notation", {
+                invalid: 0,
+                custom: 1,
+                openKey: 2,
+                lancelot: 3,
+                traditional: 4,
+                openKeyAndTraditional: 5,
+                lancelotAndTraditional: 6,
+                id3v2: 7,
+            }),
+            timeFormat: new DiscreteControl("[Controls]", "TimeFormat", {
+                traditional: 0,
+                traditionalCoarse: 1,
+                seconds: 2,
+                secondsLong: 3,
+                kiloSeconds: 4,
+                hectoSeconds: 5,
             }),
         }),
 
