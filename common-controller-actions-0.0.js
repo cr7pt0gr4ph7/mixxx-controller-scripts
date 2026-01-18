@@ -558,14 +558,14 @@ var controls = (function () {
      * @template {string} Prev
      * @template {string} Next
      * @template {string} Encoder
-     * @template {({up: Prev, down: Next, move: Encoder} | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder})} Options
+     * @template {({up: Prev, down: Next, move: Encoder} | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder} | {earlier: Prev, later: Next, move: Encoder})} Options
      * @param {string} group
      * @param {Options} options
      */
     function DirectionalActions(group, options) {
         return Group({
-            backward: new Action(group, options?.up ?? options?.left ?? options?.prev ?? options?.backward),
-            forward: new Action(group, options?.down ?? options?.right ?? options?.next ?? options?.forward),
+            backward: new Action(group, options?.up ?? options?.left ?? options?.prev ?? options?.backward ?? options?.earlier),
+            forward: new Action(group, options?.down ?? options?.right ?? options?.next ?? options?.forward ?? options?.later),
             move: new Action(group, options.move),
         });
     }
