@@ -430,7 +430,7 @@ var controls = (function () {
         }
     }
 
-    class FloatControlEx extends FloatControl {
+    class FloatControlGroup extends FloatControl {
         /**
          * @param {string} group
          * @param {string} name
@@ -733,8 +733,9 @@ var controls = (function () {
         /** Read only. Whether the main output has been associated with an output device. */
         configured: new ToggleIndicator('[Master]', 'enabled'),
 
-        gain: new FloatControlEx('[Master]', 'gain'),
-        delay: new FloatControlEx('[Master]', 'delay'),
+        balance: new FloatControlGroup('[Master]', 'balance'),
+        gain: new FloatControlGroup('[Master]', 'gain'),
+        delay: new FloatControlGroup('[Master]', 'delay'),
 
         /** Read only. Peak level indicator for the main output. */
         peakIndicator: Group({
@@ -754,16 +755,16 @@ var controls = (function () {
     const boothOutputControls = Group({
         /** Read only. Whether the booth output has been associated with an output device. */
         configured: new ToggleIndicator('[Master]', 'booth_enabled'),
-        gain: new FloatControlEx('[Master]', 'booth_gain'),
-        delay: new FloatControlEx('[Master]', 'boothDelay'),
+        gain: new FloatControlGroup('[Master]', 'booth_gain'),
+        delay: new FloatControlGroup('[Master]', 'boothDelay'),
     });
 
     const headphoneOutputControls = Group({
         /** Read only. Whether the headphone output has been associated with an output device. */
         configured: new ToggleIndicator('[Master]', 'headEnabled'),
-        gain: new FloatControlEx('[Master]', 'headGain'),
-        delay: new FloatControlEx('[Master]', 'headDelay'),
-        headMix: new FloatControlEx('[Master]', 'headMix'),
+        gain: new FloatControlGroup('[Master]', 'headGain'),
+        delay: new FloatControlGroup('[Master]', 'headDelay'),
+        headMix: new FloatControlGroup('[Master]', 'headMix'),
         headSplit: new PowerWindowToggleControl('[Master]', 'headSplit'),
     });
 
@@ -773,13 +774,13 @@ var controls = (function () {
 
     const mixerProfileControls = Group({
         equalizer: Group({
-            highEQFrequency: new FloatControlEx('[Mixer Profile]', 'high_eq_frequency'),
-            lowEQFrequency: new FloatControlEx('[Mixer Profile]', 'low_eq_frequency'),
+            highEQFrequency: new FloatControlGroup('[Mixer Profile]', 'high_eq_frequency'),
+            lowEQFrequency: new FloatControlGroup('[Mixer Profile]', 'low_eq_frequency'),
         }),
 
         crossfader: Group({
-            calibration: new FloatControlEx('[Mixer Profile]', 'xFaderCalibration'),
-            curve: new FloatControlEx('[Mixer Profile]', 'xFaderCurve'),
+            calibration: new FloatControlGroup('[Mixer Profile]', 'xFaderCalibration'),
+            curve: new FloatControlGroup('[Mixer Profile]', 'xFaderCurve'),
             mode: new DiscreteControl('[Mixer Profile]', 'xFaderMode', {
                 additive: 0,
                 constantPower: 1,
