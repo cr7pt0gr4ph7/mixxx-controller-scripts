@@ -232,11 +232,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {any} [parameterType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
+        constructor(group, name, parameterType, min, max) {
             super(group, name, min, max);
+            this.parameterType = parameterType;
         }
     }
 
@@ -850,14 +852,13 @@ var controls = (function () {
         booth: boothOutputControls,
         headphone: headphoneOutputControls,
 
-        balance: new FloatControlEx('[Master]', 'balance'),
-        duckStrength: new FloatControlEx('[Master]', 'duckStrength'),
+        duckStrength: new FloatControlGroup('[Master]', 'duckStrength'),
         duckMode: new CyclicControl('[Master]', 'talkoverDucking', {
             off: 0,
             auto: 1,
             manual: 2,
         }),
-        microphoneLatencyCompensation: new FloatControlEx('[Master]', 'microphoneLatencyCompensation'),
+        microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
         talkoverMix: new ToggleAction('[Master]', 'talkover_mix'), // TODO: Check Mixxx source code
         // skinSettings: ?, // TODO: Check Mixxx source code
     });
@@ -877,10 +878,10 @@ var controls = (function () {
         talkover: new PowerWindowToggleControl('<CHANNEL>', 'talkover'),
 
         /** Read/Write. Pregain for this auxiliary. */
-        pregain: new FloatControlEx('<CHANNEL>', 'pregain'),
+        pregain: new FloatControlGroup('<CHANNEL>', 'pregain'),
 
         /** Read/Write. Volume for this auxiliary. */
-        volume: new FloatControlEx('<CHANNEL>', 'volume'),
+        volume: new FloatControlGroup('<CHANNEL>', 'volume'),
 
         /** Read/Write. The crossfader side this auxiliary is associated with. */
         crossfaderOrientation: new DiscreteControl('<CHANNEL>', 'orientation', {
