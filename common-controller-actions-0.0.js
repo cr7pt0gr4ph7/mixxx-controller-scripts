@@ -660,7 +660,7 @@ var controls = (function () {
          * @param {string} name
          * @param {T} values
          */
-        constructor(group, name, values, actions) {
+        constructor(group, name, values) {
             super(group, name);
 
             if (typeof values !== "undefined") {
@@ -829,7 +829,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @template {Record<string, Control | ControlGroup>} T
+     * @template {Record<string, Control | ControlGroup | Function>} T
      */
     class ControlGroup {
         /**
@@ -844,8 +844,31 @@ var controls = (function () {
             /** @readonly */
             this.parent = parent;
 
-            /** @readonly */
-            this.controls = controls;
+            if (typeof controls === "undefined") {
+                /**
+                 * @type {{[Key in keyof T]: T[Key] extends Function ? never : T[Key]}}
+                 * @readonly
+                 */
+                this.controls = undefined;
+
+                /**
+                 * @type {{[Key in keyof T]: T[Key] extends Function ? T[Key] : never}}
+                 * @readonly
+                 */
+                this.actions = undefined;
+            } else {
+                this.actions = /** @type {any} */({});
+                this.controls = /** @type {any} */({});
+
+                for (const key in controls) {
+                    const value = controls[key];
+                    if (value instanceof Function) {
+                        this.actions[key] = /** @type {any} */(value);
+                    } else {
+                        this.controls[key] = /** @type {any} */(value);
+                    }
+                }
+            }
 
             /** @readonly */
             this.key = '';
@@ -854,7 +877,7 @@ var controls = (function () {
 
     /**
      * @template {number | string | symbol} Index
-     * @template {Record<string, Control | ControlGroup>} T
+     * @template {Record<string, Control | ControlGroup | Function>} T
      * @augments ControlGroup<T>
      */
     class TemplatedControlGroup extends ControlGroup {
@@ -869,17 +892,28 @@ var controls = (function () {
     }
 
     /**
-     * @template {Record<string, Control | ControlGroup>} T
+     * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {T} controls
      * @returns {ControlGroup & T}
     */
     function Group(controls) {
         const newGroup = new ControlGroup('', undefined, controls);
         for (const key in controls) {
-            // @ts-ignore
-            controls[key].key = key;
-            // @ts-ignore
-            controls[key].parent = newGroup;
+            const control = controls[key];
+            if (control instanceof Function) {
+                Object.defineProperty(newGroup, key, {
+                    value: control,
+                });
+            } else {
+                // @ts-expect-error
+                newGroup[key] = control;
+                if (control instanceof Control || control instanceof ControlGroup) {
+                    // @ts-expect-error
+                    control.key = key;
+                    // @ts-expect-error
+                    control.parent = newGroup;;
+                }
+            }
         }
         // @ts-ignore
         return newGroup;
@@ -888,7 +922,7 @@ var controls = (function () {
     const ActionGroup = Group;
 
     /**
-     * @template {Record<string, Control | ControlGroup>} T
+     * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {any} templateParameter
      * @param {T} controls
      * @returns {TemplatedControlGroup<number, T> & T}
@@ -906,7 +940,7 @@ var controls = (function () {
     }
 
     /**
-     * @template {Record<string, Control | ControlGroup>} T
+     * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {(group: string) => T} controls
      */
     function SubGroup(controls) {
@@ -1206,6 +1240,10 @@ var controls = (function () {
                 }),
             }),
         }),
+        /** @param {number} parameterNumber */
+        getParameter(parameterNumber) {
+            return this.parameter.get(parameterNumber);
+        },
     }));
 
     /////////////////////////////////////////////////////////////////
