@@ -530,6 +530,8 @@ var controls = (function () {
         return newGroup;
     }
 
+    const ActionGroup = Group;
+
     /**
      * @template {Record<string, Control | ControlGroup>} T
      * @param {any} templateParameter
@@ -757,7 +759,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const selection = Group({
-        addToAutoDJQueue: Group({
+        addToAutoDJQueue: ActionGroup({
             /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
             top: new ToggleAction('[Library]', 'AutoDjAddTop'),
 
@@ -962,6 +964,76 @@ var controls = (function () {
     };
 
     /////////////////////////////////////////////////////////////////
+    // Beat grid controls
+    /////////////////////////////////////////////////////////////////
+
+    const beatControls = Group({
+        active: new DiscreteIndicator('<CHANNEL>', 'beat_active', {
+            none: 0,
+            forward: 1,
+            backward: 2
+        }),
+
+        /** Read only. How far along the play position is between the previous and the next beat. */
+        distance: new PercentageIndicator('<CHANNEL>', 'beat_distance'),
+
+        /** Read only. Frame position of the closest beat. */
+        closest: new FloatIndicator('<CHANNEL>', 'beat_closest', Time.Frames),
+
+        /** Read only. Frame position of the closest next beat. */
+        next: new FloatIndicator('<CHANNEL>', 'beat_next', Time.Frames),
+
+        /** Read only. Frame position of the closest previous beat. */
+        previous: new FloatIndicator('<CHANNEL>', 'beat_previous', Time.Frames),
+    });
+
+    const beatGridControls = Group({
+        alignTo: Group({
+            /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
+            currentPosition: new ToggleAction('<CHANNEL>', 'beatgrid_translate_curpos'),
+
+            /** Action. Adjust the beatgrid to match another playing deck. */
+            otherDeck: new ToggleAction('<CHANNEL>', 'beatgrid_translate_match_alignment'),
+        }),
+
+        translate: DirectionalActions('<CHANNEL>', {
+            earlier: 'beatgrid_translate_earlier',
+            later: 'beatgrid_translate_later',
+            move: 'beatgrid_translate_move',
+        }),
+
+        undo: Group({
+            /** Read only. Whether an undo for the last beatgrid adjustment is possible. */
+            available: new ToggleIndicator('<CHANNEL>', 'beatgrid_undo_possible'),
+
+            /** Action. Undo the last beatgrid adjustment made. */
+            lastAdjustment: new ToggleAction('<CHANNEL>', 'beatgrid_undo_adjustment'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Beatjump / Beatloop / Beatroll controls
+    /////////////////////////////////////////////////////////////////
+
+    const beatjumpControls = GroupTemplate(BeatSize.PowerOfTwo, {
+        /** Action. Jump backward by the specified number of beats. */
+        backward: new ToggleAction('<CHANNEL>', 'beatjump_<SIZE>_backward'),
+
+        /** Action. Jump forward by the specified number of beats. */
+        forward: new ToggleAction('<CHANNEL>', 'beatjump_<SIZE>_forward'),
+    });
+
+    const beatloopControls = GroupTemplate(BeatSize.PowerOfTwo, {
+        reverse: Group({
+        })
+    });
+
+    const beatlooprollControls = GroupTemplate(BeatSize.PowerOfTwo, {
+        reverse: Group({
+        })
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
@@ -992,6 +1064,11 @@ var controls = (function () {
 
     const baseDeckControls = {
         track: Group({ ...loadControls }),
+        beat: beatControls,
+        beatGrid: beatGridControls,
+        beatjump: beatjumpControls,
+        beatloop: beatloopControls,
+        beatlooproll: beatlooprollControls,
         hotcue: hotcueControls,
     };
 
