@@ -274,24 +274,9 @@ var controls = (function () {
      * Actions are controls that can be manipulated.
      */
     class Action extends Control {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
-        }
     }
 
     class ToggleAction extends Action {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
-        }
-
         actionOn() {
             return { now: () => { this.value.set(1); } };
         }
@@ -310,7 +295,10 @@ var controls = (function () {
         }
     }
 
-    class IntegerAction extends Action {
+    class HoldAction extends Action {
+    }
+
+    class ParameterizedAction extends Action {
         /**
          * @param {string} group
          * @param {string} name
@@ -322,27 +310,31 @@ var controls = (function () {
         }
     }
 
-    class EncoderAction extends Action {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
-        }
+    class IntegerAction extends ParameterizedAction {
     }
+
+    class SignedIntegerAction extends ParameterizedAction {
+    }
+
+    class EncoderAction extends ParameterizedAction {
+    }
+
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
     /////////////////////////////////////////////////////////////////
 
-    class ToggleControl extends ToggleAction {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
+    class ToggleControl extends Control {
+        actionOn() {
+            return { now: () => { this.value.set(1); } };
+        }
+
+        actionOff() {
+            return { now: () => { this.value.set(0); } };
+        }
+
+        actionToggle() {
+            return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
         }
     }
 
@@ -407,43 +399,15 @@ var controls = (function () {
     }
 
     class IntegerControl extends NumericControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, parameterType, min, max) {
-            super(group, name, parameterType, min, max);
-        }
     }
 
     class FloatControl extends NumericControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, parameterType, min, max) {
-            super(group, name, parameterType, min, max);
-        }
+    }
+
+    class TimeControl extends FloatControl {
     }
 
     class FloatControlGroup extends FloatControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, parameterType, min, max) {
-            super(group, name, parameterType, min, max);
-        }
-
         get down() {
             return new ToggleAction(this.group, this.name + '_down');
         }
