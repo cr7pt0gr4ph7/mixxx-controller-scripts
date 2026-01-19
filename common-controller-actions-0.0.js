@@ -607,7 +607,7 @@ var controls = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
-    // App controls
+    // App controls /////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     const appControls = Group({
@@ -678,7 +678,7 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Auto-DJ controls
+    // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     const autoDJControls = Group({
@@ -794,6 +794,24 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
+    // FX controls //////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /////////////////////////////////////////////////////////////////
+    // Effect Unit controls
+    /////////////////////////////////////////////////////////////////
+
+    const effectUnitControls = GroupTemplate(AnyInteger, {
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Effect controls
+    /////////////////////////////////////////////////////////////////
+
+    const effectControls = GroupTemplate(AnyInteger, {
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Main / Booth / Headphone output controls /////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -878,7 +896,7 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const auxiliaryOrMicrophoneControls = {
+    const externalInputControls = {
         /** Read only. Whether this auxiliary has been associated with an input device. */
         configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
 
@@ -913,7 +931,7 @@ var controls = (function () {
     }
 
     const auxControls = GroupTemplate(Auxiliary, {
-        ...auxiliaryOrMicrophoneControls
+        ...externalInputControls
     });
 
     /////////////////////////////////////////////////////////////////
@@ -921,7 +939,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const micControls = GroupTemplate(Microphone, {
-        ...auxiliaryOrMicrophoneControls
+        ...externalInputControls
     });
 
     /////////////////////////////////////////////////////////////////
@@ -963,6 +981,27 @@ var controls = (function () {
             library: new ToggleAction(Deck.Group, 'LoadSelectedTrackAndPlay'),
         }),
     };
+
+    /////////////////////////////////////////////////////////////////
+    // Play controls
+    /////////////////////////////////////////////////////////////////
+
+    const playControls = Group({
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Playback controls
+    /////////////////////////////////////////////////////////////////
+
+    const playbackControls = Group({
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Playback rate controls
+    /////////////////////////////////////////////////////////////////
+
+    const rateControls = Group({
+    });
 
     /////////////////////////////////////////////////////////////////
     // Beat grid controls
@@ -1035,6 +1074,50 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
+    // Cue point controls
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * @param {string} group
+     * @param {string} name
+     */
+    function SimpleCuePointControlGroup(group, name) {
+        return Group({
+            activateOrSet: new ToggleAction(group, name + '_activate'),
+            clear: new ToggleAction(group, name + '_clear'),
+            enabled: new ToggleIndicator(group, name + '_enabled'),
+            goto: new ToggleAction(group, name + '_goto'),
+            position: new TimeControl(group, name + '_position'),
+            set: new ToggleAction(group, name + '_set'),
+        });
+    }
+
+    const cuePointControls = Group({
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Intro / Outro controls
+    /////////////////////////////////////////////////////////////////
+
+    const introOutroControls = Group({
+        intro: Group({
+            start: SimpleCuePointControlGroup('<CHANNEL>', 'intro_start'),
+            end: SimpleCuePointControlGroup('<CHANNEL>', 'intro_end'),
+        }),
+        outro: Group({
+            start: SimpleCuePointControlGroup('<CHANNEL>', 'outro_start'),
+            end: SimpleCuePointControlGroup('<CHANNEL>', 'outro_end'),
+        }),
+    });
+
+    /////////////////////////////////////////////////////////////////
+    // Cue controls
+    /////////////////////////////////////////////////////////////////
+
+    const cueControls = Group({
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
@@ -1063,6 +1146,10 @@ var controls = (function () {
         cueloop: new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop'),
     });
 
+    /////////////////////////////////////////////////////////////////
+    // Deck / PreviewDeck / Sampler controls
+    /////////////////////////////////////////////////////////////////
+
     const baseDeckControls = {
         track: Group({ ...loadControls }),
         beat: beatControls,
@@ -1070,7 +1157,20 @@ var controls = (function () {
         beatjump: beatjumpControls,
         beatloop: beatloopControls,
         beatlooproll: beatlooprollControls,
+        cue: cueControls,
+        intro: introOutroControls.intro,
+        outro: introOutroControls.outro,
         hotcue: hotcueControls,
+        cues: {
+            ...cuePointControls,
+            cue: cueControls,
+            intro: introOutroControls.intro,
+            outro: introOutroControls.outro,
+            hotcue: hotcueControls,
+        },
+        playControls: playControls,
+        playbackControls: playbackControls,
+        rateControls: rateControls,
     };
 
     const deckControls = GroupTemplate(Deck, {
