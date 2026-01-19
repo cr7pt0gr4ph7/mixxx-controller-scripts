@@ -205,7 +205,7 @@ var controls = (function () {
     /**
      * Represents a control that can be manipulated.
      *
-     * @template {number} [T=number]
+     * @template {number} [T=any]
      * @template [R=any]
      */
     class Control {
@@ -728,13 +728,13 @@ var controls = (function () {
      * A control with a discrete set of possible values.
      *
      * @template {Record<string, number>} const ValueMap
-     * @augments Control<ValueMap[keyof ValueMap] & number, number | string>
+     * @augments Control<ValueMap[string] & number, number | string>
      */
     class DiscreteControl extends Control {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {T} values
+         * @param {ValueMap & Record<string, ValueMap[string]>} values
          */
         constructor(group, name, values) {
             super(group, name);
@@ -762,14 +762,14 @@ var controls = (function () {
 
         /**
          * @param {number | string} value
-         * @returns {ValueMap[keyof ValueMap]}
+         * @returns {number & ValueMap[string]}
          * @protected
          */
         fromRepr(value) {
             if (typeof value === "number") {
-                return /** @type {ValueMap[keyof ValueMap]} */(value);
+                return /** @type {ValueMap[string]} */(value);
             } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
-                return this.possibleValues[value];
+                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
             } else {
                 return /** @type {any} */(value);
             }
@@ -786,7 +786,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueMap} values
+         * @param {ValueMap & Record<string, ValueMap[string]>} values
          */
         constructor(group, name, values) {
             super(group, name, values);
