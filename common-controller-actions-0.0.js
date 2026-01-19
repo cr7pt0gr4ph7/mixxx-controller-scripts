@@ -66,11 +66,27 @@ var controls = (function () {
         Any: AnyFloat,
     }
 
+    /** @satisfies {Record<string, {type: UnderlyingType, unit?: Unit}>} */
     const Time = {
-        Seconds: AnyFloat,
-        Milliseconds: AnyFloat,
-        Frames: AnyInteger,
-        Samplerate: AnyInteger,
+        Seconds: { type: "float", unit: "seconds" },
+        Milliseconds: { type: "float", unit: "milliseconds" },
+        Frames: { type: "float", unit: "milliseconds" },
+        Samplerate: { type: "integer" },
+    };
+
+    const EffectUnit = {
+        Group: "Abstract",
+    };
+
+    const Effect = {
+        Group: "Abstract",
+        Number: AnyInteger,
+        ButtonParameter: {
+            Number: AnyInteger,
+        },
+        Parameter: {
+            Number: AnyInteger,
+        },
     };
 
     /////////////////////////////////////////////////////////////////
@@ -228,6 +244,9 @@ var controls = (function () {
         }
     }
 
+    class CountIndicator extends IntegerIndicator {
+    }
+
     class FloatIndicator extends NumericIndicator {
         /**
          * @param {string} group
@@ -316,7 +335,7 @@ var controls = (function () {
     class SignedIntegerAction extends ParameterizedAction {
     }
 
-    class EncoderAction extends ParameterizedAction {
+    class EncoderAction extends SignedIntegerAction {
     }
 
 
@@ -399,6 +418,9 @@ var controls = (function () {
     }
 
     class IntegerControl extends NumericControl {
+    }
+
+    class SelectorControl extends IntegerControl {
     }
 
     class FloatControl extends NumericControl {
@@ -582,6 +604,13 @@ var controls = (function () {
         return newGroup;
     }
 
+    /**
+     * @template {Record<string, Control | ControlGroup>} T
+     * @param {(group: string) => T} controls
+     */
+    function SubGroup(controls) {
+        return Group(controls("<PARENT_GROUP>"));
+    }
 
     /**
      * @typedef {object} DirectionNames
@@ -797,19 +826,109 @@ var controls = (function () {
     // FX controls //////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * @param {string} group
+     * @param {string} name
+     */
+    function PresetSelectorGroup(group, name) {
+        return Group({
+            count: new IntegerIndicator(group, `num_${name}s`),
+            current: new IntegerAction(group, `loaded_${name}`),
+            prev: new ToggleAction(group, `prev_${name}`),
+            next: new ToggleAction(group, `prev_${name}`),
+            move: new EncoderAction(group, `${name}_selector`),
+        })
+    }
+
+    /////////////////////////////////////////////////////////////////
+    // Effect slot controls
+    /////////////////////////////////////////////////////////////////
+
+    const parameterTypeValues = /** @type {const} */({
+        unknown: 0,
+        linear: 1,
+        linearInverse: 2,
+        logarithmic: 3,
+        logarithmicInverse: 4,
+        /** A step rotary with integer steps arranged with equal distance on scale. */
+        integral: 5,
+        /// For button and enum controls, not accessible from many controllers,
+        /// no linking to meta knob
+        toggle: 6,
+    });
+
+    const effectSlotControls = SubGroup(group => ({
+        loaded: new ToggleIndicator(group, 'loaded'),
+        clear: new ToggleAction(group, 'clear'),
+        effect: PresetSelectorGroup(group, 'effect'),
+        enabled: new ToggleControl(group, 'enabled'),
+        meta: new PercentControlGroup(group, 'meta'),
+        maxButtonParameterCount: new CountIndicator(group, 'num_button_parameterslots'),
+        buttonParameterCount: new CountIndicator(group, 'num_button_parameters'),
+        buttonParameter: GroupTemplate(Effect.ButtonParameter.Number, {
+            /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
+            loaded: new ToggleIndicator(group, 'button_parameter<PARAMETER:1-16>_loaded'),
+
+            /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
+            type: new DiscreteIndicator(group, 'button_parameter<PARAMETER:1-16>_type', parameterTypeValues),
+
+            /** The current value of this effect parameter. */
+            value: new ToggleControl(group, 'button_parameter<PARAMETER:1-16>'),
+        }),
+        maxParameterCount: new CountIndicator(group, 'num_parameterslots'),
+        parameterCount: new CountIndicator(group, 'num_parameters'),
+        parameter: GroupTemplate(Effect.Parameter.Number, {
+            /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
+            loaded: new ToggleIndicator(group, 'parameter<PARAMETER:1-16>_loaded'),
+
+            /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
+            type: new DiscreteIndicator(group, 'parameter<PARAMETER:1-16>_type', parameterTypeValues),
+
+            /** The current value of this effect parameter. */
+            value: new PercentControlGroup(group, 'parameter<PARAMETER:1-16>'),
+
+            /** How this parameter is linked to the meta knob. */
+            link: Group({
+
+                inverted: new ToggleIndicator(group, 'parameter<PARAMETER:1-16>_link_inverse'),
+                type: new DiscreteIndicator(group, 'parameter<PARAMETER:1-16>_link_type', {
+                    /** Not controlled by the meta knob. */
+                    none: 0,
+                    /** Controlled by the meta knob as it is. */
+                    linked: 1,
+                    /** Controlled by the left side of the meta knob. */
+                    linkedLeft: 2,
+                    /** Controlled by the right side of the meta knob. */
+                    linkedRight: 3,
+                    /** Controlled by both sides of the meta knob. */
+                    linkedLeftRight: 4,
+                }),
+            }),
+        }),
+    }));
+
     /////////////////////////////////////////////////////////////////
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
 
-    const effectUnitControls = GroupTemplate(AnyInteger, {
-    });
-
-    /////////////////////////////////////////////////////////////////
-    // Effect controls
-    /////////////////////////////////////////////////////////////////
-
-    const effectControls = GroupTemplate(AnyInteger, {
-    });
+    const effectUnitControls = SubGroup(group => ({
+        preset: PresetSelectorGroup(group, 'chain_preset'),
+        clear: new ToggleAction(group, 'clear'),
+        /** Control. Super parameter knob which controls the meta knobs of the effects in this chain. */
+        super1: new PercentControlGroup(group, 'super1'),
+        enabled: new ToggleControl(group, 'enabled'),
+        mix: new PercentControlGroup(group, 'mix'),
+        mixMode: new CyclicControl(group, 'mix_mode', {
+            "dry/wet": 0,
+            "dry+wet": 1,
+        }),
+        focusedEffect: new SelectorControl(group, 'focused_effect'),
+        effectSlot: effectSlotControls,
+        effectSlotCount: new IntegerIndicator(group, 'num_effectslots'),
+        hasFocus: new ToggleControl(group, 'controller_input_active'),
+        showFocus: new ToggleControl(group, 'show_focus'),
+        showParameters: new ToggleControl(group, 'show_parameters'),
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Main / Booth / Headphone output controls /////////////////////
@@ -1157,10 +1276,6 @@ var controls = (function () {
         beatjump: beatjumpControls,
         beatloop: beatloopControls,
         beatlooproll: beatlooprollControls,
-        cue: cueControls,
-        intro: introOutroControls.intro,
-        outro: introOutroControls.outro,
-        hotcue: hotcueControls,
         cues: {
             ...cuePointControls,
             cue: cueControls,
@@ -1168,6 +1283,7 @@ var controls = (function () {
             outro: introOutroControls.outro,
             hotcue: hotcueControls,
         },
+        fx: effectUnitControls,
         playControls: playControls,
         playbackControls: playbackControls,
         rateControls: rateControls,
@@ -1232,4 +1348,4 @@ var controls = (function () {
         previewDeck: root.previewDeck,
         sampler: root.sampler,
     };
-});
+})();
