@@ -568,6 +568,22 @@ var controls = (function () {
     }
 
     /**
+     * @template {number | string | symbol} Index
+     * @template {Record<string, Control | ControlGroup>} T
+     * @augments ControlGroup<T>
+     */
+    class TemplatedControlGroup extends ControlGroup {
+        /**
+         * @template {TemplatedControlGroup<Index, T>} Self
+         * @this {Self}
+         * @param {Index} index
+         */
+        get(index) {
+            return this;
+        }
+    }
+
+    /**
      * @template {Record<string, Control | ControlGroup>} T
      * @param {T} controls
      * @returns {ControlGroup & T}
@@ -590,10 +606,10 @@ var controls = (function () {
      * @template {Record<string, Control | ControlGroup>} T
      * @param {any} templateParameter
      * @param {T} controls
-     * @returns {ControlGroup & T}
+     * @returns {TemplatedControlGroup<number, T> & T}
     */
     function GroupTemplate(templateParameter, controls) {
-        const newGroup = new ControlGroup('', undefined, controls);
+        const newGroup = new TemplatedControlGroup('', undefined, controls);
         for (const key in controls) {
             // @ts-ignore
             controls[key].key = key;
@@ -609,7 +625,7 @@ var controls = (function () {
      * @param {(group: string) => T} controls
      */
     function SubGroup(controls) {
-        return Group(controls("<PARENT_GROUP>"));
+        return GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"));
     }
 
     /**
@@ -912,21 +928,52 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const effectUnitControls = SubGroup(group => ({
+        /**
+         * Control. Select an effect chain preset for this effect unit.
+         */
         preset: PresetSelectorGroup(group, 'chain_preset'),
+
+        /**
+         * Action. Clear the effect unit.
+         *
+         * Equivalent to invoking {@link effectSlotControls.clear} on each effect slot.
+         */
         clear: new ToggleAction(group, 'clear'),
-        /** Control. Super parameter knob which controls the meta knobs of the effects in this chain. */
+
+        /**
+         * Control. Super parameter knob which controls the meta knobs of the effects in this chain.
+         */
         super1: new PercentControlGroup(group, 'super1'),
+
+        /**
+         * Control. Toggle this effect chain on or off.
+         */
         enabled: new ToggleControl(group, 'enabled'),
+
+        /**
+         * Control. Adjust the mixing of the dry (input) signal with the wet (output) signal of the effect unit.
+         */
         mix: new PercentControlGroup(group, 'mix'),
+
+        /**
+         * Control. Adjust how the dry (input) signal is mixed with the wet (output) signal of the effect unit.
+         */
         mixMode: new CyclicControl(group, 'mix_mode', {
+            /** `mix` crossfades between dry and wet. */
             "dry/wet": 0,
+            /** `mix` adds progressively more wet signal to the unchanged dry signal. */
             "dry+wet": 1,
         }),
+
+        /** Read only. The number of effect slots available in this effect unit. */
+        effectCount: new IntegerIndicator(group, 'num_effectslots'),
+        effects: effectSlotControls,
+
         focusedEffect: new SelectorControl(group, 'focused_effect'),
-        effectSlot: effectSlotControls,
-        effectSlotCount: new IntegerIndicator(group, 'num_effectslots'),
         hasFocus: new ToggleControl(group, 'controller_input_active'),
         showFocus: new ToggleControl(group, 'show_focus'),
+
+        /** Toggle control. Show/hide parameters for effects in this unit. */
         showParameters: new ToggleControl(group, 'show_parameters'),
     }));
 
@@ -1283,7 +1330,8 @@ var controls = (function () {
             outro: introOutroControls.outro,
             hotcue: hotcueControls,
         },
-        fx: effectUnitControls,
+        equalizer: effectUnitControls,
+        quickEffect: effectUnitControls,
         playControls: playControls,
         playbackControls: playbackControls,
         rateControls: rateControls,
