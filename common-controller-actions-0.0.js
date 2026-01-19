@@ -860,8 +860,8 @@ var controls = (function () {
 
     const mixerProfileControls = Group({
         equalizer: Group({
-            highEQFrequency: new FloatControlGroup('[Mixer Profile]', 'high_eq_frequency'),
-            lowEQFrequency: new FloatControlGroup('[Mixer Profile]', 'low_eq_frequency'),
+            highEQFrequency: new FloatControlGroup('[Mixer Profile]', 'HiEQFrequency'),
+            lowEQFrequency: new FloatControlGroup('[Mixer Profile]', 'LoEQFrequency'),
         }),
 
         crossfader: Group({
