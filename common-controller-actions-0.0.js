@@ -206,6 +206,7 @@ var controls = (function () {
      * Represents a control that can be manipulated.
      *
      * @template {number} [T=number]
+     * @template [R=any]
      */
     class Control {
         /**
@@ -286,21 +287,39 @@ var controls = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
+         * @returns {R} Value of the control (within it's range according Mixxx Controls manual page:
          *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
-            return /** @type {T} */(engine.getValue(this.group, this.name));
+            return this.toRepr(/** @type {T} */(engine.getValue(this.group, this.name)));
         }
 
         /**
          * Set the control's value.
          *
-         * @param {T} newValue Value to be set (within it's range according Mixxx Controls manual page:
-         *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @param {T | R} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                         https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         set(newValue) {
-            engine.setValue(this.group, this.name, newValue);
+            engine.setValue(this.group, this.name, /** @type {any} */(this.fromRepr(newValue)));
+        }
+
+        /**
+         * @param {T} value
+         * @returns {R}
+         * @protected
+         */
+        toRepr(value) {
+            return /** @type {any} */(value)
+        }
+
+        /**
+         * @param {T | R} value
+         * @returns {T}
+         * @protected
+         */
+        fromRepr(value) {
+            return /** @type {any} */(value)
         }
 
         /**
@@ -386,6 +405,10 @@ var controls = (function () {
 
     /**
      * Indicators are read-only controls that provide status information.
+     *
+     * @template {number} [T=number]
+     * @template [R=T]
+     * @augments Control<T, R>
      */
     class Indicator extends Control {
     }
@@ -399,6 +422,9 @@ var controls = (function () {
      * An indicator with a discrete set of possible values.
      *
      * @template {Record<string, number>} const ValueMap
+     * @template {number} [T=ValueMap[keyof ValueMap]]
+     * @template [R=keyof ValueMap & string]
+     * @augments Indicator<T, R>
      */
     class BaseDiscreteIndicator extends Indicator {
         /**
@@ -408,7 +434,7 @@ var controls = (function () {
          */
         constructor(group, name, values) {
             super(group, name);
-            this.possibleValues = values;
+            this.possibleValues = /** @type {any} */(values);
         }
     }
 
@@ -435,7 +461,7 @@ var controls = (function () {
     /**
      * An indicator with two possible values (0=off or 1=on).
      *
-     * @augments BaseDiscreteIndicator<{off: 0, on: 1}>
+     * @augments BaseDiscreteIndicator<{off: 0, on: 1}, 0 | 1, boolean>
      */
     class ToggleIndicator extends BaseDiscreteIndicator {
         /**
@@ -447,6 +473,30 @@ var controls = (function () {
                 off: 0,
                 on: 1,
             });
+        }
+
+        /**
+         * @param {number} value
+         * @returns {boolean}
+         * @protected
+         */
+        toRepr(value) {
+            return value > 0;
+        }
+
+        /**
+         * @param {boolean | 0 | 1} value
+         * @returns {0 | 1}
+         * @protected
+         */
+        fromRepr(value) {
+            if (typeof value === "number") {
+                return value;
+            } else if (typeof value === "boolean") {
+                return value ? 1 : 0
+            } else {
+                return value;
+            }
         }
     }
 
@@ -622,6 +672,7 @@ var controls = (function () {
     // Read/Write Controls
     /////////////////////////////////////////////////////////////////
 
+    /** @augments Control<0 | 1, boolean> */
     class ToggleControl extends Control {
         actionOn() {
             return { now: () => { this.value.set(1); } };
@@ -633,6 +684,30 @@ var controls = (function () {
 
         actionToggle() {
             return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
+        }
+
+        /**
+         * @param {number} value
+         * @returns {boolean}
+         * @protected
+         */
+        toRepr(value) {
+            return value > 0;
+        }
+
+        /**
+         * @param {boolean | 0 | 1} value
+         * @returns {0 | 1}
+         * @protected
+         */
+        fromRepr(value) {
+            if (typeof value === "number") {
+                return value;
+            } else if (typeof value === "boolean") {
+                return value ? 1 : 0
+            } else {
+                return value;
+            }
         }
     }
 
@@ -650,11 +725,12 @@ var controls = (function () {
     }
 
     /**
-    * A control with a discrete set of possible values.
-    *
-    * @template {Record<string, number>} const T
-    */
-    class DiscreteControl extends Indicator {
+     * A control with a discrete set of possible values.
+     *
+     * @template {Record<string, number>} const ValueMap
+     * @augments Control<ValueMap[keyof ValueMap] & number, number | string>
+     */
+    class DiscreteControl extends Control {
         /**
          * @param {string} group
          * @param {string} name
@@ -667,19 +743,50 @@ var controls = (function () {
                 this.possibleValues = values;
             }
         }
+
+        /**
+         * @param {number} value
+         * @returns {number | string}
+         * @protected
+         */
+        toRepr(value) {
+            if (this.possibleValues !== undefined) {
+                for (const key in this.possibleValues) {
+                    if (value === this.possibleValues[key]) {
+                        return key;
+                    }
+                }
+            }
+            return `${value}`
+        }
+
+        /**
+         * @param {number | string} value
+         * @returns {ValueMap[keyof ValueMap]}
+         * @protected
+         */
+        fromRepr(value) {
+            if (typeof value === "number") {
+                return /** @type {ValueMap[keyof ValueMap]} */(value);
+            } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
+                return this.possibleValues[value];
+            } else {
+                return /** @type {any} */(value);
+            }
+        }
     }
 
     /**
      * An indicator with a discrete set of possible values that can be cycled through.
      *
-     * @template {Record<string, number>} const T
-     * @augments DiscreteControl<T>
+     * @template {Record<string, number>} const ValueMap
+     * @augments DiscreteControl<ValueMap>
      */
     class CyclicControl extends DiscreteControl {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {T} values
+         * @param {ValueMap} values
          */
         constructor(group, name, values) {
             super(group, name, values);
@@ -829,13 +936,13 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {Record<string, Control<any, any> | ControlGroup | Function>} Controls
      */
     class ControlGroup {
         /**
          * @param {string} name
          * @param {ControlGroup} [parent=undefined]
-         * @param {T | undefined} [controls=undefined]
+         * @param {Controls | undefined} [controls=undefined]
          */
         constructor(name, parent, controls) {
             /** @readonly */
@@ -844,15 +951,15 @@ var controls = (function () {
             /** @readonly */
             this.parent = parent;
 
-            if (typeof controls === "undefined") {
+            if (controls === undefined) {
                 /**
-                 * @type {{[Key in keyof T]: T[Key] extends Function ? never : T[Key]}}
+                 * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? never : Controls[Key]}}
                  * @readonly
                  */
                 this.controls = undefined;
 
                 /**
-                 * @type {{[Key in keyof T]: T[Key] extends Function ? T[Key] : never}}
+                 * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? Controls[Key] : never}}
                  * @readonly
                  */
                 this.actions = undefined;
