@@ -215,8 +215,50 @@ var controls = (function () {
          * @param {string} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
-            this.group = group;
-            this.name = name;
+            Object.defineProperty(this, "group", { value: group });
+            Object.defineProperty(this, "name", { value: name });
+
+            /**
+             * Group of the control e.g. '[Channel1]'.
+             *
+             * @type {string}
+             */
+            this.group;
+
+            /**
+             * Name of the control e.g. 'play_indicator'
+             *
+             * @type {string}
+             */
+            this.name;
+
+            /**
+             * A suitable interaction type for this control.
+             *
+             * @type {InteractionType}
+             */
+            this.interactionType;
+
+            /**
+             * The underlying type of this control's values.
+             *
+             * @type {UnderlyingType}
+             */
+            this.valueType;
+
+            /**
+             * The measurement unit of this control's values.
+             *
+             * @type {Unit | undefined}
+             */
+            this.valueUnit;
+
+            /**
+             * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
+             *
+             * @type {Record<string, T> | undefined}
+             */
+            this.possibleValues;
         }
 
         get value() {
@@ -300,6 +342,44 @@ var controls = (function () {
         }
     }
 
+    Object.defineProperty(Control.prototype, "interactionType", {
+        /** @type {InteractionType | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
+    Object.defineProperty(Control.prototype, "valueType", {
+        /** @type {UnderlyingType | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
+
+    Object.defineProperty(Control.prototype, "valueUnit", {
+        /** @type {Unit | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
+    Object.defineProperty(Control.prototype, "possibleValues", {
+        /** @type {Record<string, number> | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
+    Object.defineProperty(Control.prototype, "minValue", {
+        /** @type {number | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
+    /** @type {number | undefined} */
+    Object.defineProperty(Control.prototype, "maxValue", {
+        /** @type {number | undefined} */
+        value: undefined,
+        writable: true,
+    });
+
     /////////////////////////////////////////////////////////////////
     // Indicators
     /////////////////////////////////////////////////////////////////
@@ -308,33 +388,56 @@ var controls = (function () {
      * Indicators are read-only controls that provide status information.
      */
     class Indicator extends Control {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
-        }
     }
+
+    Object.defineProperty(Indicator.prototype, "interactionType", {
+        /** @type {typeof InteractionType.indicator} */
+        value: InteractionType.indicator,
+    });
 
     /**
      * An indicator with a discrete set of possible values.
      *
-     * @template {Record<string, number>} const T
+     * @template {Record<string, number>} const ValueMap
      */
-    class DiscreteIndicator extends Indicator {
+    class BaseDiscreteIndicator extends Indicator {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {T} values
+         * @param {ValueMap} values
          */
         constructor(group, name, values) {
             super(group, name);
-            this.values = values;
+            this.possibleValues = values;
         }
     }
 
-    class ToggleIndicator extends DiscreteIndicator {
+    Object.defineProperty(BaseDiscreteIndicator.prototype, "valueType", {
+        /** @type {typeof UnderlyingType.enum | typeof UnderlyingType.boolean} */
+        value: UnderlyingType.enum,
+    });
+
+    /**
+     * An indicator with a discrete set of possible values.
+     *
+     * @template {Record<string, number>} const ValueMap
+     *
+     * @augments BaseDiscreteIndicator<ValueMap>
+     */
+    class DiscreteIndicator extends BaseDiscreteIndicator {
+    }
+
+    Object.defineProperty(DiscreteIndicator.prototype, "valueType", {
+        /** @type {typeof UnderlyingType.enum} */
+        value: UnderlyingType.enum,
+    });
+
+    /**
+     * An indicator with two possible values (0=off or 1=on).
+     *
+     * @augments BaseDiscreteIndicator<{off: 0, on: 1}>
+     */
+    class ToggleIndicator extends BaseDiscreteIndicator {
         /**
          * @param {string} group
          * @param {string} name
@@ -347,6 +450,8 @@ var controls = (function () {
         }
     }
 
+    Object.defineProperty(ToggleIndicator.prototype, "valueType", { value: UnderlyingType.boolean });
+
     class NumericIndicator extends Indicator {
         /**
          * @param {string} group
@@ -356,8 +461,11 @@ var controls = (function () {
          */
         constructor(group, name, min, max) {
             super(group, name);
-            this.min = min;
-            this.max = max;
+            Object.defineProperty(this, "minValue", min);
+            Object.defineProperty(this, "maxValue", min);
+
+            /** @type {typeof UnderlyingType.integer | typeof UnderlyingType.float} */
+            this.valueType;
         }
     }
 
@@ -374,6 +482,9 @@ var controls = (function () {
             this.parameterType = parameterType;
         }
     }
+
+    Object.defineProperty(IntegerIndicator.prototype, "valueType", { value: UnderlyingType.integer });
+    Object.defineProperty(IntegerIndicator.prototype, "minValue", { value: 0, writable: true });
 
     class CountIndicator extends IntegerIndicator {
     }
@@ -392,6 +503,9 @@ var controls = (function () {
         }
     }
 
+    Object.defineProperty(FloatIndicator.prototype, "valueType", { value: UnderlyingType.float });
+    Object.defineProperty(FloatIndicator.prototype, "minValue", { value: 0, writable: true });
+
     class PercentageIndicator extends FloatIndicator {
         /**
          * @param {string} group
@@ -404,6 +518,11 @@ var controls = (function () {
         }
     }
 
+    Object.defineProperty(PercentageIndicator.prototype, "valueType", { value: UnderlyingType.float, });
+    Object.defineProperty(PercentageIndicator.prototype, "valueUnit", { value: Unit.percent, });
+    Object.defineProperty(PercentageIndicator.prototype, "minValue", { value: 0 });
+    Object.defineProperty(PercentageIndicator.prototype, "maxValue", { value: 0 });
+
     class TimeIndicator extends FloatIndicator {
         /**
          * @param {string} group
@@ -412,7 +531,7 @@ var controls = (function () {
          */
         constructor(group, name, parameterType) {
             super(group, name, undefined, undefined);
-            this.parameterType = parameterType;
+            this.valueUnit = parameterType;
         }
     }
 
@@ -425,6 +544,9 @@ var controls = (function () {
      */
     class Action extends Control {
     }
+
+    /** @type {typeof InteractionType.press | typeof InteractionType.parametrizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
+    Action.prototype.interactionType = undefined;
 
     class ToggleAction extends Action {
         actionOn() {
@@ -445,8 +567,22 @@ var controls = (function () {
         }
     }
 
+    ToggleAction.prototype.interactionType = InteractionType.press;
+    ToggleAction.prototype.valueType = UnderlyingType.boolean;
+    ToggleAction.prototype.possibleValues = /** @type {const} */({
+        off: 0,
+        on: 1,
+    });
+
     class HoldAction extends Action {
     }
+
+    HoldAction.prototype.interactionType = InteractionType.hold;
+    HoldAction.prototype.valueType = UnderlyingType.boolean;
+    HoldAction.prototype.possibleValues = /** @type {const} */({
+        off: 0,
+        on: 1,
+    });
 
     class ParameterizedAction extends Action {
         /**
@@ -460,15 +596,27 @@ var controls = (function () {
         }
     }
 
+    /** @type {typeof InteractionType.parametrizedPress | typeof InteractionType.encoder } */
+    ParameterizedAction.prototype.interactionType = InteractionType.parametrizedPress;
+
     class IntegerAction extends ParameterizedAction {
     }
+
+    Object.defineProperty(IntegerAction.prototype, "valueType", { value: UnderlyingType.integer });
+    Object.defineProperty(IntegerAction.prototype, "min", { value: 0 });
+    Object.defineProperty(IntegerAction.prototype, "max", { value: +Infinity });
 
     class SignedIntegerAction extends ParameterizedAction {
     }
 
+    Object.defineProperty(SignedIntegerAction.prototype, "valueType", UnderlyingType.integer)
+    Object.defineProperty(SignedIntegerAction.prototype, "min", { value: -Infinity });
+    Object.defineProperty(SignedIntegerAction.prototype, "max", { value: +Infinity });
+
     class EncoderAction extends SignedIntegerAction {
     }
 
+    EncoderAction.prototype.interactionType = InteractionType.encoder;
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
@@ -487,6 +635,9 @@ var controls = (function () {
             return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
         }
     }
+
+    /** @type {InteractionType | undefined} */
+    ToggleControl.prototype.interactionType = InteractionType.toggle;
 
     class PowerWindowToggleControl extends ToggleControl {
         /**
@@ -511,7 +662,10 @@ var controls = (function () {
          */
         constructor(group, name, values, actions) {
             super(group, name);
-            this.values = values;
+
+            if (typeof values !== "undefined") {
+                this.possibleValues = values;
+            }
         }
     }
 
