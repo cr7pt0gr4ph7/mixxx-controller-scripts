@@ -449,6 +449,74 @@ var controls = (function () {
         }
     }
 
+    class SignedFloatControlGroup extends FloatControlGroup {
+    }
+
+    class PercentControlGroup extends FloatControlGroup {
+    }
+
+    class SignedPercentControlGroup extends SignedFloatControlGroup {
+    }
+
+    const orientationValues = /** @type {const} */({
+        left: 0,
+        center: 1,
+        right: 2,
+    });
+
+    /** @augments DiscreteControl<typeof orientationValues> */
+    class OrientationControl extends DiscreteControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name, undefined);
+        }
+    }
+
+    Object.defineProperty(OrientationControl.prototype, "possibleValues", {
+        value: {
+            left: 0,
+            center: 1,
+            right: 2,
+        },
+    })
+
+    class OrientationControlGroup extends OrientationControl {
+        /**
+         * Action. Assign to the specified side of the crossfader.
+         *
+         * @param {"left" | "center" | "right"} orientation
+         */
+        setTo(orientation) {
+            if (orientation === 'left') {
+                return this.setToLeft;
+            } else if (orientation === 'center') {
+                return this.setToCenter;
+            } else if (orientation === 'right') {
+                return this.setToRight;
+            } else {
+                throw new Error(`Invalid orientation: ${orientation}`);
+            }
+        }
+
+        /** Action. Assign to left side of crossfader. */
+        get setToLeft() {
+            return new ToggleAction(this.group, this.name + '_left');
+        }
+
+        /** Action. Assign to center of crossfader (i.e. not affected by crossfader). */
+        get setToCenter() {
+            return new ToggleAction(this.group, this.name + '_center');
+        }
+
+        /** Action. Assign to right side of crossfader. */
+        get setToRight() {
+            return new ToggleAction(this.group, this.name + '_right');
+        }
+    }
+
     /////////////////////////////////////////////////////////////////
     // Control Groups
     /////////////////////////////////////////////////////////////////
@@ -535,29 +603,6 @@ var controls = (function () {
             backward: new Action(group, options?.up ?? options?.left ?? options?.prev ?? options?.backward ?? options?.earlier),
             forward: new Action(group, options?.down ?? options?.right ?? options?.next ?? options?.forward ?? options?.later),
             move: new Action(group, options.move),
-        });
-    }
-
-    /**
-     * @param {string} group
-     */
-    function OrientationControl(group) {
-        return Group({
-            /** Read/Write. Crossfader side assignment (left, right or center). */
-            current: new DiscreteControl(group, 'orientation', {
-                left: 0,
-                center: 1,
-                right: 2,
-            }),
-
-            /** Action. Assign to left side of crossfader. */
-            left: new ToggleAction(group, 'orientation_left'),
-
-            /** Action. Assign to center of crossfader (i.e. not affected by crossfader). */
-            center: new ToggleAction(group, 'orientation_center'),
-
-            /** Action. Assign to right side of crossfader. */
-            right: new ToggleAction(group, 'orientation_right'),
         });
     }
 
@@ -850,15 +895,7 @@ var controls = (function () {
         volume: new FloatControlGroup('<CHANNEL>', 'volume'),
 
         /** Read/Write. The crossfader side this auxiliary is associated with. */
-        crossfaderOrientation: new DiscreteControl('<CHANNEL>', 'orientation', {
-            left: 0,
-            center: 1,
-            right: 2,
-        }, {
-            setLeft: new ToggleAction('<CHANNEL>', 'orientation_left'),
-            setCenter: new ToggleAction('<CHANNEL>', 'orientation_center'),
-            setRight: new ToggleAction('<CHANNEL>', 'orientation_right'),
-        }),
+        crossfaderOrientation: new OrientationControlGroup('<CHANNEL>', 'orientation'),
 
         /** Read only. Peak level indicator for this auxiliary. */
         peakIndicator: Group({
