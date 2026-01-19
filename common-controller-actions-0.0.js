@@ -1588,7 +1588,9 @@ var controls = (function () {
         play: new ToggleAction(group, 'play'),
         playStutter: new ToggleControl(group, 'play_stutter'),
         repeat: new ToggleControl(group, 'repeat'),
-        stop: new Action(group, 'stop'),
+        stop: new ToggleAction(group, 'stop'),
+        reverse: new HoldAction(group, 'reverse'),
+        reverseRoll: new HoldAction(group, 'reverseroll'),
     }));
 
     const indicatorControls = SubGroup(group => ({
@@ -1601,22 +1603,27 @@ var controls = (function () {
     // Playback controls
     /////////////////////////////////////////////////////////////////
 
-    const playbackControls = Group({
-    });
+    const playbackControls = SubGroup(group => ({
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
-    const rateControls = Group({
-    });
+    const rateControls = SubGroup(group => ({
+        /**
+         * Control. When active, the playback continues muted in the background during a loop, reverse, scratch etc.
+         * Once disabled, the audible playback will resume where the track would have been.
+         */
+        slip: new ToggleControl(group, 'slip_enabled'),
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Beat grid controls
     /////////////////////////////////////////////////////////////////
 
-    const beatControls = Group({
-        active: new DiscreteIndicator('<CHANNEL>', 'beat_active', {
+    const beatControls = SubGroup(group => ({
+        active: new DiscreteIndicator(group, 'beat_active', {
             none: 0,
             forward: 1,
             backward: 2
