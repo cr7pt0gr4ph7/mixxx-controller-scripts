@@ -6,15 +6,124 @@
 /// <reference path='lib/midi-controller-api.d.ts' />
 
 var controls = (function () {
+    "use strict";
+
+    /////////////////////////////////////////////////////////////////
+    // Metadata types
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * Represents how a given control is usually interacted with.
+     *
+     * @typedef {keyof typeof InteractionType} InteractionType
+     */
+    const InteractionType = /** @type {const} */({
+        /////////////
+        // Actions //
+        /////////////
+
+        /** Setting to `1` does something. */
+        press: 'press',
+
+        /** Setting to a non-zero values does something. */
+        parametrizedPress: 'parametrizedPress',
+
+        /**
+         * Hold style (i.e. hold to enable temporarily, release to disable).
+         *
+         * The underlying engine control has the same behavior as for `toggle` (and thus also `powerWindow`),
+         * but might benefit from a different representation in the UI.
+         */
+        hold: 'hold',
+
+        /** Encoder knob `+/-1` */
+        encoder: 'encoder',
+
+        //////////////
+        // Controls //
+        //////////////
+
+        /** On/Off toggle. */
+        toggle: 'toggle',
+
+        /**
+         * Power window style (i.e. press shortly to toggle on, hold to enable temporarily).
+         *
+         * The underlying engine control has the same behavior as for `toggle` (and thus also `hold`),
+         * but might benefit from a different representation in the UI.
+         */
+        toggleOrHold: 'toggleOrHold',
+
+        /** Select from a set of discrete values with no semantic ordering between them. */
+        discrete: 'discrete',
+
+        /**
+         * Cycle between the members of a set of discrete values.
+         *
+         * The underlying engine control has the same behavior as for `discrete`,
+         * but might benefit from a different representation in the UI.
+         * Can logically be viewed as an extension of `toggle`.
+         */
+        cycle: 'cycle',
+
+        /** Select from a contiuous range of numeric values. */
+        continuous: 'continuous',
+
+        /** Read-only indicator. */
+        indicator: 'indicator',
+    });
+
+    /**
+     * Represents the base set of permissible values for a control.
+     *
+     * @typedef {keyof typeof UnderlyingType} UnderlyingType
+     */
+    const UnderlyingType = /** @type {const} */({
+        boolean: 'boolean',
+        float: 'float',
+        integer: 'integer',
+        enum: 'enum',
+    });
+
+    /**
+     * Measurement unit of a control value.
+     *
+     * @typedef {keyof typeof Unit} Unit
+     */
+    const Unit = /** @type {const} */({
+        percent: 'percent',
+        seconds: 'seconds',
+        milliseconds: 'milliseconds',
+        decibel: 'decibel',
+        beats: 'beats',
+        frames: 'frames',
+        count: 'count',
+        index: 'index',
+    });
+
+    /**
+     * Shorthand measurement unit of a control value.
+     *
+     * @typedef {(typeof ShortUnit)[keyof typeof ShortUnit]} ShortUnit
+     * @satisfies {Record<Unit, string>}
+     */
+    const ShortUnit = /** @type {const} */({
+        ...Unit,
+        percent: '%',
+        seconds: 's',
+        milliseconds: 'ms',
+        decibel: 'dB',
+    });
+
     /////////////////////////////////////////////////////////////////
     // Data Types
     /////////////////////////////////////////////////////////////////
 
-    class AnyFloat {
-    }
+    /** @satisfies {UnderlyingType} */
+    const AnyFloat = "float";
 
-    class AnyInteger {
-    }
+    /** @satisfies {UnderlyingType} */
+    const AnyInteger = "integer";
 
     const Deck = {
         Group: '[Channel<CHANNEL>]', // [Channel1], [Channel2], ...
@@ -95,6 +204,8 @@ var controls = (function () {
 
     /**
      * Represents a control that can be manipulated.
+     *
+     * @template {number} [T=number]
      */
     class Control {
         /**
@@ -113,7 +224,7 @@ var controls = (function () {
                 get: () => {
                     return this.getValue();
                 },
-                set: (value) => {
+                set: (/** @type {T} */ value) => {
                     this.setValue(value);
                 }
             };
@@ -124,45 +235,45 @@ var controls = (function () {
                 get: () => {
                     return this.getParameter();
                 },
-                set: (value) => {
+                set: (/** @type {number} */ value) => {
                     this.setParameter(value);
                 }
             };
         }
 
         /**
-         * Gets the control's value.
+         * Get the control's value.
          *
-         * @returns Value of the control (within it's range according Mixxx Controls manual page:
-         *          https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
+         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         getValue() {
-            return engine.getValue(this.group, this.name);
+            return /** @type {T} */(engine.getValue(this.group, this.name));
         }
 
         /**
-         * Sets the control's value.
+         * Set the control's value.
          *
-         * @param newValue Value to be set (within it's range according Mixxx Controls manual page:
-         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @param {T} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         setValue(newValue) {
             engine.setValue(this.group, this.name, newValue);
         }
 
         /**
-         * Gets the control's value normalized to a range of 0..1
+         * Get the control's value normalized to a range of `0`..`1`.
          *
-         * @returns Value of the control normalized to the range of 0..1
+         * @returns {number} Value of the control normalized to the range of `0`..`1`
          */
         getParameter() {
             return engine.getParameter(this.group, this.name);
         }
 
         /**
-         * Sets the control's value with a normalized range of 0..1
+         * Set the control's value with a normalized range of `0`..`1`.
          *
-         * @param newValue Value to be set, normalized to a range of 0..1
+         * @param {number} newValue Value to be set, normalized to a range of `0`..`1`
          */
         setParameter(newValue) {
             engine.setParameter(this.group, this.name, newValue);
