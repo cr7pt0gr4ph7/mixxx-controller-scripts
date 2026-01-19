@@ -1347,5 +1347,30 @@ var controls = (function () {
         deck: root.deck,
         previewDeck: root.previewDeck,
         sampler: root.sampler,
+
+        /** @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`. */
+        getAuxiliary(auxNumber) {
+            return this.auxiliary;
+        },
+
+        /** @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`. */
+        getMicrophone(microphoneNumber) {
+            return this.microphone;
+        },
+
+        /** @param {number} deckNumber The number of the deck ranging between 1 and `[App],num_decks`. */
+        getDeck(deckNumber) {
+            return this.deck;
+        },
+
+        /** @param {number} [previewDeckNumber=1] The number of the preview deck ranging between 1 and `[App],num_preview_decks`. */
+        getPreviewDeck(previewDeckNumber) {
+            return this.previewDeck;
+        },
+
+        /** @param {number} samplerNumber The number of the sampler ranging between 1 and `[App],num_samplers`. */
+        getSampler(samplerNumber) {
+            return this.sampler;
+        },
     };
 })();
