@@ -1582,8 +1582,20 @@ var controls = (function () {
     // Play controls
     /////////////////////////////////////////////////////////////////
 
-    const playControls = Group({
-    });
+    const playControls = SubGroup(group => ({
+        fastForward: new HoldAction(group, 'fwd'),
+        fastRewind: new HoldAction(group, 'back'),
+        play: new ToggleAction(group, 'play'),
+        playStutter: new ToggleControl(group, 'play_stutter'),
+        repeat: new ToggleControl(group, 'repeat'),
+        stop: new Action(group, 'stop'),
+    }));
+
+    const indicatorControls = SubGroup(group => ({
+        play: new ToggleIndicator(group, 'play_indicator'),
+        playLatched: new ToggleIndicator(group, 'play_latched'),
+        endOfTrack: new ToggleIndicator(group, 'end_of_track'),
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Playback controls
@@ -1695,16 +1707,16 @@ var controls = (function () {
     // Intro / Outro controls
     /////////////////////////////////////////////////////////////////
 
-    const introOutroControls = Group({
+    const introOutroControls = SubGroup(group => ({
         intro: Group({
-            start: SimpleCuePointControlGroup('<CHANNEL>', 'intro_start'),
-            end: SimpleCuePointControlGroup('<CHANNEL>', 'intro_end'),
+            start: SimpleCuePointControlGroup(group, 'intro_start'),
+            end: SimpleCuePointControlGroup(group, 'intro_end'),
         }),
         outro: Group({
-            start: SimpleCuePointControlGroup('<CHANNEL>', 'outro_start'),
-            end: SimpleCuePointControlGroup('<CHANNEL>', 'outro_end'),
+            start: SimpleCuePointControlGroup(group, 'outro_start'),
+            end: SimpleCuePointControlGroup(group, 'outro_end'),
         }),
-    });
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Cue controls
@@ -1762,6 +1774,7 @@ var controls = (function () {
         },
         equalizer: effectUnitControls,
         quickEffect: effectUnitControls,
+        indicators: indicatorControls,
         playControls: playControls,
         playbackControls: playbackControls,
         rateControls: rateControls,
