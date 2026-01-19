@@ -247,6 +247,26 @@ var controls = (function () {
          * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
          *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
+        get() {
+            return /** @type {T} */(engine.getValue(this.group, this.name));
+        }
+
+        /**
+         * Set the control's value.
+         *
+         * @param {T} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         */
+        set(newValue) {
+            engine.setValue(this.group, this.name, newValue);
+        }
+
+        /**
+         * Get the control's value.
+         *
+         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
+         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         */
         getValue() {
             return /** @type {T} */(engine.getValue(this.group, this.name));
         }
