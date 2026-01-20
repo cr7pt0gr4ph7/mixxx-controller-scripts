@@ -1630,17 +1630,17 @@ var controls = (function () {
         }),
 
         /** Read only. How far along the play position is between the previous and the next beat. */
-        distance: new PercentageIndicator('<CHANNEL>', 'beat_distance'),
+        distance: new PercentageIndicator(group, 'beat_distance'),
 
         /** Read only. Frame position of the closest beat. */
-        closest: new FloatIndicator('<CHANNEL>', 'beat_closest', Time.Frames),
+        closest: new FloatIndicator(group, 'beat_closest', Time.Frames),
 
         /** Read only. Frame position of the closest next beat. */
-        next: new FloatIndicator('<CHANNEL>', 'beat_next', Time.Frames),
+        next: new FloatIndicator(group, 'beat_next', Time.Frames),
 
         /** Read only. Frame position of the closest previous beat. */
-        previous: new FloatIndicator('<CHANNEL>', 'beat_previous', Time.Frames),
-    });
+        previous: new FloatIndicator(group, 'beat_previous', Time.Frames),
+    }));
 
     const beatGridControls = Group({
         alignTo: Group({
@@ -1782,7 +1782,7 @@ var controls = (function () {
         equalizer: effectUnitControls,
         quickEffect: effectUnitControls,
         indicators: indicatorControls,
-        playControls: playControls,
+        controls: playControls,
         playbackControls: playbackControls,
         rateControls: rateControls,
     };

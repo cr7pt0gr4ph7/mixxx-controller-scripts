@@ -10,6 +10,20 @@
 // Example Usage of Common Controller Actions
 /////////////////////////////////////////////////////////////////////
 
+// Start & stop playback on deck 1
+controls.deck.get(1).controls.play.now();
+controls.deck.get(1).controls.stop.now();
+
+// Eject the track on deck 2
+controls.deck.get(2).track.eject.now();
+
+// Enable slip mode on deck 3
+controls.deck.get(3).rateControls.slip.set(true);
+
+/////////////////////////////////////////////////////////////////////
+// Example Usage of effect parameters
+/////////////////////////////////////////////////////////////////////
+
 // Access the quick effect slot 1 on deck 1
 const effectSlot1Deck1 = controls.deck.get(1).quickEffect.effects.get(1);
 
