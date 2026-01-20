@@ -223,6 +223,7 @@ var controls = (function () {
              * Group of the control e.g. '[Channel1]'.
              *
              * @type {string}
+             * @hidden
              */
             this.group;
 
@@ -1048,6 +1049,24 @@ var controls = (function () {
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
+     * @param {any} templateParameter
+     * @param {(group: string) => T} controls
+     * @returns {TemplatedControlGroup<number, T> & T}
+    */
+    function SubGroupTemplate(templateParameter, controls) {
+        const newGroup = new TemplatedControlGroup('', undefined, controls("<PARENT_GROUP>"));
+        for (const key in controls) {
+            // @ts-ignore
+            controls[key].key = key;
+            // @ts-ignore
+            controls[key].parent = newGroup;
+        }
+        // @ts-ignore
+        return newGroup;
+    }
+
+    /**
+     * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {(group: string) => T} controls
      */
     function SubGroup(controls) {
@@ -1623,6 +1642,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const beatControls = SubGroup(group => ({
+        /** Read only. Whether we have just passed a beat during playback. */
         active: new DiscreteIndicator(group, 'beat_active', {
             none: 0,
             forward: 1,
@@ -1633,25 +1653,37 @@ var controls = (function () {
         distance: new PercentageIndicator(group, 'beat_distance'),
 
         /** Read only. Frame position of the closest beat. */
-        closest: new FloatIndicator(group, 'beat_closest', Time.Frames),
+        closestBeat: new FloatIndicator(group, 'beat_closest', Time.Frames),
 
         /** Read only. Frame position of the closest next beat. */
-        next: new FloatIndicator(group, 'beat_next', Time.Frames),
+        nextBeat: new FloatIndicator(group, 'beat_next', Time.Frames),
 
         /** Read only. Frame position of the closest previous beat. */
-        previous: new FloatIndicator(group, 'beat_previous', Time.Frames),
+        prevBeat: new FloatIndicator(group, 'beat_previous', Time.Frames),
+
+        /** Action Group. One-shot beat sync actions. */
+        beatSync: ActionGroup({
+            /** Action. One-time beat sync tempo (and phase with quantize enabled). */
+            tempoAndMaybePhase: new ToggleAction(group, 'beatsync'),
+
+            /** Action. One-time beat sync (tempo only). */
+            tempo: new ToggleAction(group, 'beatsync_tempo'),
+
+            /** Action. One-time beat sync (phase only). */
+            phase: new ToggleAction(group, 'beatsync_phase'),
+        }),
     }));
 
-    const beatGridControls = Group({
+    const beatGridControls = SubGroup(group => ({
         alignTo: Group({
             /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
-            currentPosition: new ToggleAction('<CHANNEL>', 'beatgrid_translate_curpos'),
+            currentPosition: new ToggleAction(group, 'beatgrid_translate_curpos'),
 
             /** Action. Adjust the beatgrid to match another playing deck. */
-            otherDeck: new ToggleAction('<CHANNEL>', 'beatgrid_translate_match_alignment'),
+            otherDeck: new ToggleAction(group, 'beatgrid_translate_match_alignment'),
         }),
 
-        translate: DirectionalActions('<CHANNEL>', {
+        translate: DirectionalActions(group, {
             earlier: 'beatgrid_translate_earlier',
             later: 'beatgrid_translate_later',
             move: 'beatgrid_translate_move',
@@ -1659,12 +1691,12 @@ var controls = (function () {
 
         undo: Group({
             /** Read only. Whether an undo for the last beatgrid adjustment is possible. */
-            available: new ToggleIndicator('<CHANNEL>', 'beatgrid_undo_possible'),
+            available: new ToggleIndicator(group, 'beatgrid_undo_possible'),
 
             /** Action. Undo the last beatgrid adjustment made. */
-            lastAdjustment: new ToggleAction('<CHANNEL>', 'beatgrid_undo_adjustment'),
+            lastAdjustment: new ToggleAction(group, 'beatgrid_undo_adjustment'),
         }),
-    });
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Beatjump / Beatloop / Beatroll controls
