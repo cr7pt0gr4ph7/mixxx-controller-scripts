@@ -264,18 +264,16 @@ var controls = (function () {
             this.possibleValues;
         }
 
-        /////////////////////////////////////////////////////////////
-        // Typed value accessors
-        /////////////////////////////////////////////////////////////
+        //////////////////////////
+        // Typed Value Accessor //
+        //////////////////////////
 
         get typedValue() {
             return {
-                get: () => {
-                    return this.get();
-                },
-                set: (/** @type {T | R} */ value) => {
-                    this.set(value);
-                }
+                /** @type {OmitThisParameter<Control["get"]>} */
+                get: this.get.bind(this),
+                /** @type {OmitThisParameter<Control["set"]>} */
+                set: this.set.bind(this),
             };
         }
 
@@ -317,18 +315,16 @@ var controls = (function () {
             return /** @type {any} */(value)
         }
 
-        /////////////////////////////////////////////////////////////
-        // Float value accessors
-        /////////////////////////////////////////////////////////////
+        //////////////////////////
+        // Float Value Accessor //
+        //////////////////////////
 
         get value() {
             return {
-                get: () => {
-                    return this.getValue();
-                },
-                set: (/** @type {T} */ value) => {
-                    this.setValue(value);
-                }
+                /** @type {OmitThisParameter<Control["getValue"]>} */
+                get: this.getValue.bind(this),
+                /** @type {OmitThisParameter<Control["setValue"]>} */
+                set: this.setValue.bind(this),
             };
         }
 
@@ -352,18 +348,16 @@ var controls = (function () {
             engine.setValue(this.group, this.name, newValue);
         }
 
-        /////////////////////////////////////////////////////////////
-        // Normalized value accessors
-        /////////////////////////////////////////////////////////////
+        ///////////////////////////////
+        // Normalized Value Accessor //
+        ///////////////////////////////
 
         get parameter() {
             return {
-                get: () => {
-                    return this.getParameter();
-                },
-                set: (/** @type {number} */ value) => {
-                    this.setParameter(value);
-                }
+                /** @type {OmitThisParameter<Control["getParameter"]>} */
+                get: this.getParameter.bind(this),
+                /** @type {OmitThisParameter<Control["setParameter"]>} */
+                set: this.setParameter.bind(this),
             };
         }
 
