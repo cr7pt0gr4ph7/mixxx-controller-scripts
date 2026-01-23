@@ -263,24 +263,17 @@ var controls = (function () {
             this.possibleValues;
         }
 
-        get value() {
-            return {
-                get: () => {
-                    return this.getValue();
-                },
-                set: (/** @type {T} */ value) => {
-                    this.setValue(value);
-                }
-            };
-        }
+        /////////////////////////////////////////////////////////////
+        // Typed value accessors
+        /////////////////////////////////////////////////////////////
 
-        get parameter() {
+        get typedValue() {
             return {
                 get: () => {
-                    return this.getParameter();
+                    return this.get();
                 },
-                set: (/** @type {number} */ value) => {
-                    this.setParameter(value);
+                set: (/** @type {T | R} */ value) => {
+                    this.set(value);
                 }
             };
         }
@@ -323,6 +316,21 @@ var controls = (function () {
             return /** @type {any} */(value)
         }
 
+        /////////////////////////////////////////////////////////////
+        // Float value accessors
+        /////////////////////////////////////////////////////////////
+
+        get value() {
+            return {
+                get: () => {
+                    return this.getValue();
+                },
+                set: (/** @type {T} */ value) => {
+                    this.setValue(value);
+                }
+            };
+        }
+
         /**
          * Get the control's value.
          *
@@ -341,6 +349,21 @@ var controls = (function () {
          */
         setValue(newValue) {
             engine.setValue(this.group, this.name, newValue);
+        }
+
+        /////////////////////////////////////////////////////////////
+        // Normalized value accessors
+        /////////////////////////////////////////////////////////////
+
+        get parameter() {
+            return {
+                get: () => {
+                    return this.getParameter();
+                },
+                set: (/** @type {number} */ value) => {
+                    this.setParameter(value);
+                }
+            };
         }
 
         /**
@@ -1804,6 +1827,7 @@ var controls = (function () {
         beatjump: beatjumpControls,
         beatloop: beatloopControls,
         beatlooproll: beatlooprollControls,
+        loop: loopControls,
         cues: {
             ...cuePointControls,
             cue: cueControls,
