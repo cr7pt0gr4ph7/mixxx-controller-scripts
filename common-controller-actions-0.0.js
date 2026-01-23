@@ -177,6 +177,7 @@ var controls = (function () {
 
     /** @satisfies {Record<string, {type: UnderlyingType, unit?: Unit}>} */
     const Time = {
+        Beats: { type: "float", unit: "beats" },
         Seconds: { type: "float", unit: "seconds" },
         Milliseconds: { type: "float", unit: "milliseconds" },
         Frames: { type: "float", unit: "milliseconds" },
@@ -691,6 +692,30 @@ var controls = (function () {
     }
 
     EncoderAction.prototype.interactionType = InteractionType.encoder;
+
+    class FloatAction extends ParameterizedAction {
+    }
+
+    Object.defineProperty(FloatAction.prototype, "valueType", { value: UnderlyingType.float });
+    Object.defineProperty(FloatAction.prototype, "min", { value: 0 });
+    Object.defineProperty(FloatAction.prototype, "max", { value: +Infinity });
+
+    class SignedFloatAction extends ParameterizedAction {
+    }
+
+    Object.defineProperty(SignedFloatAction.prototype, "valueType", UnderlyingType.float)
+    Object.defineProperty(SignedFloatAction.prototype, "min", { value: -Infinity });
+    Object.defineProperty(SignedFloatAction.prototype, "max", { value: +Infinity });
+
+    class BeatSizeAction extends FloatAction {
+    }
+
+    Object.defineProperty(BeatSizeAction.prototype, "valueUnit", Unit.beats)
+
+    class SignedBeatSizeAction extends SignedFloatAction {
+    }
+
+    Object.defineProperty(SignedBeatSizeAction.prototype, "valueUnit", Unit.beats)
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
@@ -1744,6 +1769,48 @@ var controls = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
+    // Loop controls
+    /////////////////////////////////////////////////////////////////
+
+
+    const loopControls = SubGroup(group => ({
+        /** Control. Whether we are currently looping. */
+        active: new ToggleControl(group, 'loop_enabled'),
+
+        activate: new ToggleAction('<CHANNEL>', 'beatloop_activate'),
+
+
+        /** Action. Remove the stored loop (and disable it if it is active). */
+        clear: new ToggleAction(group, 'loop_remove'),
+
+        /** Action. Disable looping if a loop is currently active. */
+        exit: new ToggleAction(group, 'loop_exit'),
+
+        /** Control. Define whether the loop is created and adjusted from its starting point or ending point. */
+        anchor: new CyclicControl(group, 'loop_anchor', {
+            start: 0,
+            end: 1,
+        }),
+
+        // backward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_backward'),
+        // forward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_forward'),
+        // exactly: new SignedBeatSizeAction(group, 'loop_move'),
+
+        /** Action. Toggle loop on/off and jump to Loop In point if loop is behind play position. */
+        reloop: new ToggleAction(group, 'reloop_toggle'),
+
+        /** Action. Enable loop, jump to Loop In point and stop playback. */
+        reloopAndStop: new ToggleAction(group, 'reloop_andstop'),
+
+        size: Group({
+            current: new FloatControl(group, 'loop_size', Time.Beats),
+            double: new ToggleAction(group, 'loop_double'),
+            halve: new ToggleAction(group, 'loop_halve'),
+            scale: new BeatSizeAction(group, 'loop_scale'),
+        }),
+    }));
+
+    /////////////////////////////////////////////////////////////////
     // Cue point controls
     /////////////////////////////////////////////////////////////////
 
@@ -1753,12 +1820,23 @@ var controls = (function () {
      */
     function SimpleCuePointControlGroup(group, name) {
         return Group({
-            activateOrSet: new ToggleAction(group, name + '_activate'),
+
             clear: new ToggleAction(group, name + '_clear'),
             enabled: new ToggleIndicator(group, name + '_enabled'),
             goto: new ToggleAction(group, name + '_goto'),
             position: new TimeControl(group, name + '_position'),
+
+            /**
+             * Action. Set cue point to the current play position.
+             * Snaps to nearest beat if quantize is enabled.
+             */
             set: new ToggleAction(group, name + '_set'),
+
+            /**
+             * Action. If cue point is set, jumps to the cue point, else set the cue point to
+             * the current play position. Snaps to nearest beat if quantize is enabled.
+             */
+            setOrGoto: new ToggleAction(group, name + '_activate'),
         });
     }
 
