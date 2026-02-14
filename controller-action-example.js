@@ -20,6 +20,16 @@ controls.deck.get(2).track.eject.now();
 // Enable slip mode on deck 3
 controls.deck.get(3).rateControls.slip.set(true);
 
+// Eject track from the sampler slot 1
+controls.sampler.get(1).track.eject.now();
+
+controls.deck.get(1).indicators.play.onChange((value) => {
+    console.log(`Deck 1 Play Indicator changed: ${value}`);
+});
+
+// controls.deck.get(1).indicators.play.connect({ auto: true }, controller.padBank[1 - 1].pads.get(1 - 1));
+// controls.deck.get(1).indicators.play.connect()
+
 /////////////////////////////////////////////////////////////////////
 // Example Usage of effect parameters
 /////////////////////////////////////////////////////////////////////
