@@ -264,6 +264,32 @@ var controls = (function () {
             this.possibleValues;
         }
 
+        /**
+         * Register a callback to be invoked when the control's value changes.
+         *
+         * This connection has a First-in-First-out (FIFO) buffer - i.e. all value
+         * change events are processed in serial order, and no events are lost.
+         *
+         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         */
+        onChange(callback) {
+            return engine.makeConnection(this.group, this.name, callback);
+        }
+
+        /**
+         * Register a callback to be invoked when the control's value changes.
+         *
+         * This connection is unbuffered - i.e. when value change events occur faster than the
+         * mapping can process them, only the last value set for the control is processed.
+         *
+         * Use this for fast-changing controls where only the latest value matters (e.g. track play position).
+         *
+         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         */
+        onChangeUnbuffered(callback) {
+            return engine.makeUnbufferedConnection(this.group, this.name, callback);
+        }
+
         //////////////////////////
         // Typed Value Accessor //
         //////////////////////////
