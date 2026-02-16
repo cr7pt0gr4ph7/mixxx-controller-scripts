@@ -101,6 +101,7 @@ var controls = (function () {
      * @typedef {keyof typeof UnderlyingType} UnderlyingType
      */
     const UnderlyingType = /** @type {const} */({
+        /** The control is either `1` (on) or `0` (off). */
         boolean: 'boolean',
         float: 'float',
         integer: 'integer',
