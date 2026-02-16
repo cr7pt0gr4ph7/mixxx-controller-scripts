@@ -13,6 +13,7 @@ var controls = (function () {
     const SYM_ACTIONS = Symbol.for("controls.sym.actions");
     const SYM_CONTROLS = Symbol.for("controls.sym.controls");
     const SYM_PARENT = Symbol.for("controls.sym.parent");
+    const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
 
     /////////////////////////////////////////////////////////////////
     // Symbols
@@ -24,6 +25,7 @@ var controls = (function () {
         actions: SYM_ACTIONS,
         controls: SYM_CONTROLS,
         parent: SYM_PARENT,
+        resolve: SYM_RESOLVE,
     });
 
     /////////////////////////////////////////////////////////////////
@@ -221,6 +223,73 @@ var controls = (function () {
             Number: AnyInteger,
         },
     };
+
+    /////////////////////////////////////////////////////////////////
+    // Meta variables
+    /////////////////////////////////////////////////////////////////
+
+    class MetaVariable {
+        /**
+         * @param {string} [name]
+         */
+        constructor(name) {
+            /** @readonly */
+            this.symbol = Symbol(name);
+        }
+    }
+
+    /**
+     * @implements {ProxyHandler<Control>}
+     */
+    class MetaObjectHandler {
+        /**
+         *
+         * @param {MetaVariable[]} [variables]
+         */
+        constructor(variables) {
+            this.variables = variables ?? [];
+        }
+
+        /**
+         * @param {Control} target
+         * @param {string | symbol} propertyKey
+         * @param {MetaObject_} receiver
+         * @returns {any}
+         */
+        get(target, propertyKey, receiver) {
+            if (propertyKey === sym.resolve) {
+                // TODO: Templating logic
+                return undefined;
+            }
+
+            const value = Reflect.get(target, propertyKey, receiver);
+            if (value instanceof TemplatedControlGroup) {
+                // TODO: Templating logic
+                return value;
+            }
+            return value;
+        }
+    }
+
+    class MetaObject_ extends Proxy {
+        /**
+         * @param {any} target
+         * @param {MetaVariable[]} [variables]
+         */
+        constructor(target, variables) {
+            super(target, new MetaObjectHandler(variables));
+        }
+    }
+
+    /**
+     * @template T
+     * @typedef {{[Key in keyof T]: MetaObject<T[Key]>} & {[sym.resolve]: ((vars: Map<MetaVariable, number>) => T)}} MetaObject
+     */
+
+    /**
+     * @type {new <T>(target: T, variables?: MetaVariable[]) => MetaObject<T>}
+     */
+    const MetaObject = /** @type {any} */(MetaObject_);
 
     /////////////////////////////////////////////////////////////////
     // Base Control Classes
@@ -1088,10 +1157,30 @@ var controls = (function () {
     class TemplatedControlGroup extends ControlGroup {
         /**
          * @template {TemplatedControlGroup<Index, T>} Self
+         * @overload
+         * @this {Self}
+         * @param {MetaVariable} index
+         * @returns {MetaObject<Self>}
+         */
+
+        /**
+         * @template {TemplatedControlGroup<Index, T>} Self
+         * @overload
          * @this {Self}
          * @param {Index} index
+         * @returns {Self}
+         */
+
+        /**
+         * @template {TemplatedControlGroup<Index, T>} Self
+         * @this {Self}
+         * @param {Index | MetaVariable} index
+         * @returns {Self | MetaObject<Self>}
          */
         get(index) {
+            if (index instanceof MetaVariable) {
+                return new MetaObject(this, [index]);
+            }
             return this;
         }
     }
@@ -1999,6 +2088,8 @@ var controls = (function () {
     });
 
     return {
+        MetaVariable: MetaVariable,
+        MetaObject: MetaObject,
         Control: Control,
         DiscreteControl: DiscreteControl,
         ToggleControl: ToggleControl,
