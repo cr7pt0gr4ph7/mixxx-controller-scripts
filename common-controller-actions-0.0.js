@@ -224,6 +224,7 @@ var controls = (function () {
              * Group of the control e.g. '[Channel1]'.
              *
              * @type {string}
+             * @readonly
              * @hidden
              */
             this.group;
@@ -232,6 +233,7 @@ var controls = (function () {
              * Name of the control e.g. 'play_indicator'
              *
              * @type {string}
+             * @readonly
              */
             this.name;
 
@@ -239,6 +241,7 @@ var controls = (function () {
              * A suitable interaction type for this control.
              *
              * @type {InteractionType}
+             * @readonly
              */
             this.interactionType;
 
@@ -246,6 +249,7 @@ var controls = (function () {
              * The underlying type of this control's values.
              *
              * @type {UnderlyingType}
+             * @readonly
              */
             this.valueType;
 
@@ -253,6 +257,7 @@ var controls = (function () {
              * The measurement unit of this control's values.
              *
              * @type {Unit | undefined}
+             * @readonly
              */
             this.valueUnit;
 
@@ -260,6 +265,7 @@ var controls = (function () {
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
              * @type {Record<string, T> | undefined}
+             * @readonly
              */
             this.possibleValues;
         }
