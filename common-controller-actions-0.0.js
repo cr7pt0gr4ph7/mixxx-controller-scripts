@@ -69,6 +69,10 @@ var controls = (function () {
         /** Select from a contiuous range of numeric values. */
         continuous: 'continuous',
 
+        ////////////////
+        // Indicators //
+        ////////////////
+
         /** Read-only indicator. */
         indicator: 'indicator',
     });
