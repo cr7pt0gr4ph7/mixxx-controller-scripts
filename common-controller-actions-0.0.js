@@ -8,16 +8,22 @@
 var controls = (function () {
     "use strict";
 
+    const SYM_GROUP = Symbol.for("controls.sym.group");
+    const SYM_NAME = Symbol.for("controls.sym.name");
+    const SYM_ACTIONS = Symbol.for("controls.sym.actions");
+    const SYM_CONTROLS = Symbol.for("controls.sym.controls");
+    const SYM_PARENT = Symbol.for("controls.sym.parent");
+
     /////////////////////////////////////////////////////////////////
     // Symbols
     /////////////////////////////////////////////////////////////////
 
     const sym = /** @type {const} */({
-        group: Symbol.for("controls.sym.group"),
-        name: Symbol.for("controls.sym.name"),
-        actions: Symbol.for("controls.sym.actions"),
-        controls: Symbol.for("controls.sym.controls"),
-        parent: Symbol.for("controls.sym.parent"),
+        group: SYM_GROUP,
+        name: SYM_NAME,
+        actions: SYM_ACTIONS,
+        controls: SYM_CONTROLS,
+        parent: SYM_PARENT,
     });
 
     /////////////////////////////////////////////////////////////////
