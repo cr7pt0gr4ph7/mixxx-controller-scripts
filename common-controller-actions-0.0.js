@@ -9,6 +9,18 @@ var controls = (function () {
     "use strict";
 
     /////////////////////////////////////////////////////////////////
+    // Symbols
+    /////////////////////////////////////////////////////////////////
+
+    const sym = /** @type {const} */({
+        group: Symbol.for("controls.sym.group"),
+        name: Symbol.for("controls.sym.name"),
+        actions: Symbol.for("controls.sym.actions"),
+        controls: Symbol.for("controls.sym.controls"),
+        parent: Symbol.for("controls.sym.parent"),
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Metadata types
     /////////////////////////////////////////////////////////////////
 
@@ -1025,33 +1037,33 @@ var controls = (function () {
          */
         constructor(name, parent, controls) {
             /** @readonly */
-            this.name = name;
+            this[sym.name] = name;
 
             /** @readonly */
-            this.parent = parent;
+            this[sym.parent] = parent;
 
             if (controls === undefined) {
                 /**
                  * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? never : Controls[Key]}}
                  * @readonly
                  */
-                this.controls = undefined;
+                this[sym.controls] = undefined;
 
                 /**
                  * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? Controls[Key] : never}}
                  * @readonly
                  */
-                this.actions = undefined;
+                this[sym.actions] = undefined;
             } else {
-                this.actions = /** @type {any} */({});
-                this.controls = /** @type {any} */({});
+                this[sym.actions] = /** @type {any} */({});
+                this[sym.controls] = /** @type {any} */({});
 
                 for (const key in controls) {
                     const value = controls[key];
                     if (value instanceof Function) {
-                        this.actions[key] = /** @type {any} */(value);
+                        this[sym.actions][key] = /** @type {any} */(value);
                     } else {
-                        this.controls[key] = /** @type {any} */(value);
+                        this[sym.controls][key] = /** @type {any} */(value);
                     }
                 }
             }
