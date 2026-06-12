@@ -2448,14 +2448,16 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                     group = '[PreviewDeck1]';
                     inKey = 'LoadSelectedTrackAndPlay';
                 } else if (action === 'add_to_autodj_top') {
-                    group = '[AutoDJ]';
+                    group = '[Library]';
                     inKey = 'AutoDjAddTop';
                 } else if (action === 'add_to_autodj_bottom') {
-                    group = '[AutoDJ]';
+                    group = '[Library]';
                     inKey = 'AutoDjAddBottom';
                 } else if (action === 'add_to_autodj_replace') {
-                    group = '[AutoDJ]';
+                    group = '[Library]';
                     inKey = 'AutoDjAddReplace';
+                } else {
+                    console.log("Invalid browse knob action: " + action);
                 }
 
                 engine.setParameter(group, inKey, value);

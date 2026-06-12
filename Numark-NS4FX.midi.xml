@@ -184,7 +184,27 @@
       <control>
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
-        <group>Browse button used for track loading / preview.</group>
+        <description>Browse button used for track loading / preview.</description>
+        <status>0x9F</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>NumarkNS4FX.browse.button.input</key>
+        <description>Browse button used for track loading / preview.</description>
+        <status>0x8F</status>
+        <midino>0x06</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Library]</group>
+        <key>NumarkNS4FX.browse.button.input</key>
+        <description>Browse button used for track loading / preview.</description>
         <status>0x9F</status>
         <midino>0x07</midino>
         <options>
@@ -194,6 +214,7 @@
       <control>
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
+        <description>Browse button used for track loading / preview.</description>
         <status>0x8F</status>
         <midino>0x07</midino>
         <options>
