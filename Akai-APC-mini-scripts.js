@@ -276,7 +276,7 @@ AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
 
-AkaiAPCMini.BeatLoopButton = class BeatloopButton extends components.BeatLoopButton {
+AkaiAPCMini.BeatLoopButton = class BeatloopButton extends components.Button {
     constructor(options) {
         super(options);
     }
