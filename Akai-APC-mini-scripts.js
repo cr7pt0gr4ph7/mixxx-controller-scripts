@@ -185,6 +185,39 @@ const HOTCUE_COLOR_MAPPER = new ColorMapper({
     0xFF8000: 9 || 60 // Orange
 });
 
+const BEAT_SIZES = {
+    "512": "512",
+    "256": "256",
+    "128": "128",
+    "64": "64",
+    "32": "32",
+    "16": "16",
+    "8": "8",
+    "4": "4",
+    "2": "2",
+    "1": "1",
+    "1/2": "0.5",
+    "1/4": "0.25",
+    "1/8": "0.125",
+    "1/16": "0.0625",
+    "1/32": "0.03125",
+}
+
+/**
+ * @template [T=unknown]
+ * @param {T[]} array
+ * @param {number} count
+ * @returns {T[]}
+ */
+const sliceOrPad = function (array, count) {
+    if (array.length === count) {
+        return array;
+    }
+    let result = [...array];
+    result.length = count;
+    return result;
+};
+
 AkaiAPCMini = {};
 
 //
@@ -270,6 +303,27 @@ AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
     }
 };
 
+AkaiAPCMini.LoopModifyButton = class LoopModifyButton extends components.Button {
+    constructor(options) {
+        super(options);
+        this.outKey = "loop_anchor";
+    }
+
+    shift() {
+        this.inKey = "loop_anchor";
+        this.invert = this.isHalve;
+    }
+
+    unshift() {
+        this.inKey = this.isHalve ? "loop_halve" : "loop_double";
+        this.invert = false;
+    }
+
+    inSetValue(value) {
+        components.Button.prototype.inSetValue.call(this, this.invert ? (value > 0 ? 1 : 0) : value);
+    }
+};
+
 //
 // Decks
 //
@@ -294,22 +348,48 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
         }
 
         this.playButton = new components.PlayButton({
-            group
+            group,
         });
 
         this.loopButton = new components.LoopToggleButton({
-            group
+            group,
         });
 
-        this.beatloopButtons = [];
+        this.loopHalveButton = new AkaiAPCMini.LoopModifyButton({
+            group,
+            isHalve: true,
+        })
+
+        this.loopDoubleButton = new AkaiAPCMini.LoopModifyButton({
+            group,
+            isHalve: false,
+        });
+
+        this.beatLoopButtons = [
+            "8",
+            "4",
+            "2",
+            "1"
+        ].map(loopSize => new AkaiAPCMini.BeatLoopButton({
+            group,
+            loopSize,
+        }));
     }
 
     getButtons(layout, count) {
         if (layout == "hotcues") {
-            return this.hotcueButtons.slice(0, count);
+            return sliceOrPad(this.hotcueButtons, count);
+        }
+        if (layout == "controls") {
+            return sliceOrPad([
+                this.playButton,
+                this.loopButton,
+                this.loopHalveButton,
+                this.loopDoubleButton,
+            ], count);
         }
         if (layout == "beatloops") {
-
+            return sliceOrPad(this.beatLoopButtons, count);
         }
         throw new Error(`Unsupported layout name "${layout}"`);
     }
