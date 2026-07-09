@@ -880,19 +880,23 @@ NumarkNS4FX.init = function () {
     NumarkNS4FX.beats = new NumarkNS4FX.BeatsKnob();
     NumarkNS4FX.browse = new NumarkNS4FX.BrowseKnob();
 
-    // Setup fader cut buttons
-    if (NumarkNS4FX.config.faderCutsMode === "disabled" || NumarkNS4FX.config.faderCutsMode === "top_pads") {
-        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeLiteMode);
-    } else if (NumarkNS4FX.config.faderCutsMode === "top_and_bottom_pads") {
-        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeProMode);
+    let skipInit = false;
+
+    if (!skipInit) {
+        // Setup fader cut buttons
+        if (NumarkNS4FX.config.faderCutsMode === "disabled" || NumarkNS4FX.config.faderCutsMode === "top_pads") {
+            midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeLiteMode);
+        } else if (NumarkNS4FX.config.faderCutsMode === "top_and_bottom_pads") {
+            midi.sendSysexMsg(NumarkNS4FX.sysexMessages.initializeProMode);
+        }
+
+        // Query controller for component status
+        midi.sendSysexMsg(NumarkNS4FX.sysexMessages.controllerStatus);
+
+        // Zero vu meters
+        midi.sendShortMsg(0xBF, 0x44, 0);
+        midi.sendShortMsg(0xBF, 0x45, 0);
     }
-
-    // Query controller for component status
-    midi.sendSysexMsg(NumarkNS4FX.sysexMessages.controllerStatus);
-
-    // Zero vu meters
-    midi.sendShortMsg(0xBF, 0x44, 0);
-    midi.sendShortMsg(0xBF, 0x45, 0);
 
     // Setup vumeter tracking
     if (NumarkNS4FX.config.enableVuMeter) {
