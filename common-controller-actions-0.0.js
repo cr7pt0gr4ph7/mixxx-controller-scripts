@@ -1186,7 +1186,7 @@ var controls = (function () {
      */
     function SubGroup(controls) {
         let anyString = "";
-        return GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"), anyString);
+        return group => GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"), anyString)(group);
     }
 
     /**
@@ -1893,20 +1893,20 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
         /** Action. Jump backward by the specified number of beats. */
-        backward: new ToggleAction('<CHANNEL>', 'beatjump_<SIZE>_backward'),
+        backward: new ToggleAction(group, 'beatjump_<SIZE>_backward'),
 
         /** Action. Jump forward by the specified number of beats. */
-        forward: new ToggleAction('<CHANNEL>', 'beatjump_<SIZE>_forward'),
+        forward: new ToggleAction(group, 'beatjump_<SIZE>_forward'),
     });
 
-    const beatloopControls = GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
         reverse: Group({
         })
     });
 
-    const beatlooprollControls = GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatlooprollControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
         reverse: Group({
         })
     });
@@ -1919,7 +1919,7 @@ var controls = (function () {
         /** Control. Whether we are currently looping. */
         active: new ToggleControl(group, 'loop_enabled'),
 
-        activate: new ToggleAction('<CHANNEL>', 'beatloop_activate'),
+        activate: new ToggleAction(group, 'beatloop_activate'),
 
 
         /** Action. Remove the stored loop (and disable it if it is active). */
