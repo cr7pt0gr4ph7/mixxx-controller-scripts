@@ -153,42 +153,42 @@ var controls = (function () {
     /** @satisfies {UnderlyingType} */
     const AnyInteger = "integer";
 
-    const Deck = {
+    const DeckT = {
         Group: '[Channel<CHANNEL>]', // [Channel1], [Channel2], ...
         Count: AnyInteger,
         Number: class DeckNumber {
         },
     };
 
-    const PreviewDeck = {
+    const PreviewDeckT = {
         Group: '[PreviewDeck<CHANNEL>]', // [PreviewDeck1], [PreviewDeck2], ...
         Count: AnyInteger,
         Number: class PreviewDeckNumber {
         },
     };
 
-    const Sampler = {
+    const SamplerT = {
         Group: "[Sampler<CHANNEL>]", // [Sampler1], [Sampler2], ...
         Count: AnyInteger,
         Number: class SamplerNumber {
         },
     };
 
-    const Auxiliary = {
+    const AuxiliaryT = {
         Group: "[Auxiliary<CHANNEL>]", // [Auxiliary1], [Auxiliary2], ...
         Count: AnyInteger,
         Number: class AuxiliaryNumber {
         },
     };
 
-    const Microphone = {
+    const MicrophoneT = {
         Group: "[Microphone<CHANNEL>]", // [Microphone](!), [Microphone2], ...
         Count: AnyInteger,
         Number: class MicrophoneNumber {
         },
     };
 
-    const Hotcue = {
+    const HotcueT = {
         Number: class HotcueNumber {
         },
     };
@@ -212,11 +212,11 @@ var controls = (function () {
         Samplerate: { type: "integer" },
     };
 
-    const EffectUnit = {
+    const EffectUnitT = {
         Group: "Abstract",
     };
 
-    const Effect = {
+    const EffectT = {
         Group: "Abstract",
         Number: AnyInteger,
         ButtonParameter: {
@@ -1332,11 +1332,11 @@ var controls = (function () {
         }),
 
         num: Group({
-            auxiliaries: new IntegerIndicator('[App]', 'num_auxiliaries', Auxiliary.Count),
-            decks: new IntegerIndicator('[App]', 'num_decks', Deck.Count),
-            previewDecks: new IntegerIndicator('[App]', 'num_preview_decks', PreviewDeck.Count),
-            samplers: new IntegerIndicator('[App]', 'num_samplers', Sampler.Count),
-            microphones: new IntegerIndicator('[App]', 'num_microphones', Microphone.Count),
+            auxiliaries: new IntegerIndicator('[App]', 'num_auxiliaries', AuxiliaryT.Count),
+            decks: new IntegerIndicator('[App]', 'num_decks', DeckT.Count),
+            previewDecks: new IntegerIndicator('[App]', 'num_preview_decks', PreviewDeckT.Count),
+            samplers: new IntegerIndicator('[App]', 'num_samplers', SamplerT.Count),
+            microphones: new IntegerIndicator('[App]', 'num_microphones', MicrophoneT.Count),
             effects: new IntegerIndicator('[Master]', 'num_effectsavailable', AnyInteger),
         }),
     });
@@ -1508,7 +1508,7 @@ var controls = (function () {
         meta: new PercentControlGroup(group, 'meta'),
         maxButtonParameterCount: new CountIndicator(group, 'num_button_parameterslots'),
         buttonParameterCount: new CountIndicator(group, 'num_button_parameters'),
-        buttonParameter: GroupTemplate(Effect.ButtonParameter.Number, {
+        buttonParameter: GroupTemplate(EffectT.ButtonParameter.Number, {
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             loaded: new ToggleIndicator(group, 'button_parameter<PARAMETER:1-16>_loaded'),
 
@@ -1520,7 +1520,7 @@ var controls = (function () {
         }),
         maxParameterCount: new CountIndicator(group, 'num_parameterslots'),
         parameterCount: new CountIndicator(group, 'num_parameters'),
-        parameter: GroupTemplate(Effect.Parameter.Number, {
+        parameter: GroupTemplate(EffectT.Parameter.Number, {
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             loaded: new ToggleIndicator(group, 'parameter<PARAMETER:1-16>_loaded'),
 
@@ -1734,7 +1734,7 @@ var controls = (function () {
         }),
     }
 
-    const auxControls = GroupTemplate(Auxiliary, {
+    const auxControls = GroupTemplate(AuxiliaryT, {
         ...externalInputControls
     });
 
@@ -1748,7 +1748,7 @@ var controls = (function () {
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const micControls = GroupTemplate(Microphone, {
+    const micControls = GroupTemplate(MicrophoneT, {
         ...externalInputControls
     });
 
@@ -1765,33 +1765,33 @@ var controls = (function () {
 
     const loadControls = {
         /** Action. Eject the currently loaded track from the deck. */
-        eject: new ToggleAction(Deck.Group, 'Eject'),
+        eject: new ToggleAction(DeckT.Group, 'Eject'),
 
         /** Action group. Clone the track & play state from another deck or sampler. */
         cloneFrom: Group({
             /** Action. Clone the track & play state from another deck. */
-            deck: new IntegerAction(Deck.Group, 'CloneFromDeck', Deck.Number),
+            deck: new IntegerAction(DeckT.Group, 'CloneFromDeck', DeckT.Number),
 
             /** Action. Clone the track & play state from a sampler. */
-            sampler: new IntegerAction(Deck.Group, 'CloneFromSampler', Sampler.Number),
+            sampler: new IntegerAction(DeckT.Group, 'CloneFromSampler', SamplerT.Number),
         }),
 
         /** Action group. Load a track from the library, another deck, or a sampler. */
         loadFrom: Group({
             /** Action. Load the track currently selected in the library. */
-            library: new ToggleAction(Deck.Group, 'LoadSelectedTrack'),
+            library: new ToggleAction(DeckT.Group, 'LoadSelectedTrack'),
 
             /** Action. Load the track currently loaded on another deck. */
-            deck: new IntegerAction(Deck.Group, 'LoadTrackFromDeck', Deck.Number),
+            deck: new IntegerAction(DeckT.Group, 'LoadTrackFromDeck', DeckT.Number),
 
             /** Action. Load the track currently loaded on a sampler. */
-            sampler: new IntegerAction(Deck.Group, 'LoadTrackFromSampler', Sampler.Number),
+            sampler: new IntegerAction(DeckT.Group, 'LoadTrackFromSampler', SamplerT.Number),
         }),
 
         /** Action group. Load & immediately start playing a track. */
         loadAndPlayFrom: Group({
             /** Action. Load the track currently selected in the library, and start playing it immediately. */
-            library: new ToggleAction(Deck.Group, 'LoadSelectedTrackAndPlay'),
+            library: new ToggleAction(DeckT.Group, 'LoadSelectedTrackAndPlay'),
         }),
     };
 
@@ -2018,33 +2018,34 @@ var controls = (function () {
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    const hotcueControls = GroupTemplate(Hotcue, {
-        status: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {}),
-        type: new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {}),
-        color: new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {}),
-        start: new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_position', Time.Frames),
-        end: new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_endposition', Time.Frames),
-        //
-        activate: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate'),
-        activateCue: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activatecue'),
-        activateLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activateloop'),
-        activatePreview: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate_preview'),
-        //
-        set: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_set'),
-        setCue: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setcue'),
-        setLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setloop'),
-        //
-        goto: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto'),
-        gotoAndLoop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandloop'),
-        gotoAndPlay: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay'),
-        gotoAndStop: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop'),
-        //
-        clear: new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_clear'),
-        cueloop: new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop'),
-    });
-
-    class Hotcue_ {
+    class Hotcue extends ControlGroup {
+        constructor() {
+            this.status = new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {});
+            this.type = new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {});
+            this.color = new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {});
+            this.start = new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_position', Time.Frames);
+            this.end = new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_endposition', Time.Frames);
+            //
+            this.activate = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate');
+            this.activateCue = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activatecue');
+            this.activateLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activateloop');
+            this.activatePreview = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate_preview');
+            //
+            this.set = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_set');
+            this.setCue = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setcue');
+            this.setLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setloop');
+            //
+            this.goto = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto');
+            this.gotoAndLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandloop');
+            this.gotoAndPlay = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay');
+            this.gotoAndStop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop');
+            //
+            this.clear = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_clear');
+            this.cueloop = new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop');
+        }
     }
+
+    const hotcueControls = new Hotcue();
 
     /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
@@ -2073,15 +2074,15 @@ var controls = (function () {
         rateControls: rateControls,
     };
 
-    const deckControls = GroupTemplate(Deck, {
+    const deckControls = GroupTemplate(DeckT, {
         ...baseDeckControls,
     });
 
-    const previewDeckControls = GroupTemplate(PreviewDeck, {
+    const previewDeckControls = GroupTemplate(PreviewDeckT, {
         ...baseDeckControls,
     });
 
-    const samplerControls = GroupTemplate(Sampler, {
+    const samplerControls = GroupTemplate(SamplerT, {
         ...baseDeckControls,
     });
 
@@ -2222,46 +2223,6 @@ var controls = (function () {
         Deck: Deck_,
         PreviewDeck: PreviewDeck_,
         Sampler: Sampler_,
-
-        /**
-         * @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`.
-         * @returns {Auxiliary_}
-         */
-        getAuxiliary(auxNumber) {
-            return this.auxiliary.get(auxNumber);
-        },
-
-        /**
-         * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
-         * @returns {Microphone_}
-         */
-        getMicrophone(microphoneNumber) {
-            return this.microphone.get(microphoneNumber);
-        },
-
-        /**
-         * @param {number} deckNumber The number of the deck ranging between 1 and `[App],num_decks`.
-         * @returns {Deck_}
-         */
-        getDeck(deckNumber) {
-            return this.deck.get(deckNumber);
-        },
-
-        /**
-         * @param {number} [previewDeckNumber=1] The number of the preview deck ranging between 1 and `[App],num_preview_decks`.
-         * @returns {PreviewDeck_}
-         */
-        getPreviewDeck(previewDeckNumber) {
-            return this.previewDeck.get(previewDeckNumber);
-        },
-
-        /**
-         * @param {number} samplerNumber The number of the sampler ranging between 1 and `[App],num_samplers`.
-         * @returns {Sampler_}
-         */
-        getSampler(samplerNumber) {
-            return this.sampler.get(samplerNumber);
-        },
     };
 })();
 
