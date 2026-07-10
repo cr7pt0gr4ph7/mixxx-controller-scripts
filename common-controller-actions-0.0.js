@@ -147,12 +147,6 @@ var controls = (function () {
     // Data Types
     /////////////////////////////////////////////////////////////////
 
-    /** @satisfies {UnderlyingType} */
-    const AnyFloat = "float";
-
-    /** @satisfies {UnderlyingType} */
-    const AnyInteger = "integer";
-
     const Column = {
         Number: class ColumnNumber {
         },
@@ -160,7 +154,7 @@ var controls = (function () {
 
     const BeatSize = {
         PowerOfTwo: class PowerOfTwo { },
-        Any: AnyFloat,
+        Any: UnderlyingType.float,
     }
 
     /** @satisfies {Record<string, {type: UnderlyingType, unit?: Unit}>} */
@@ -170,17 +164,6 @@ var controls = (function () {
         Milliseconds: { type: "float", unit: "milliseconds" },
         Frames: { type: "float", unit: "milliseconds" },
         Samplerate: { type: "integer" },
-    };
-
-    const EffectT = {
-        Group: "Abstract",
-        Number: AnyInteger,
-        ButtonParameter: {
-            Number: AnyInteger,
-        },
-        Parameter: {
-            Number: AnyInteger,
-        },
     };
 
     /////////////////////////////////////////////////////////////////
@@ -613,8 +596,8 @@ var controls = (function () {
          */
         constructor(group, name, min, max) {
             super(group, name);
-            Object.defineProperty(this, "minValue", min);
-            Object.defineProperty(this, "maxValue", min);
+            Object.defineProperty(this, "minValue", { value: min });
+            Object.defineProperty(this, "maxValue", { value: min });
 
             /** @type {typeof UnderlyingType.integer | typeof UnderlyingType.float} */
             this.valueType;
@@ -1695,6 +1678,9 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class ExternalInput {
+        /**
+         * @param {string} group
+         */
         constructor(group) {
             /** Read only. Whether this auxiliary has been associated with an input device. */
             this.configured = new ToggleIndicator(group, 'input_configured');
@@ -1732,12 +1718,12 @@ var controls = (function () {
 
     class Auxiliary extends ExternalInput {
         /**
-         * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
+         * @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`.
          * @returns {string}
          */
-        static getGroup(microphoneNumber) {
+        static getGroup(auxNumber) {
             // [Auxiliary1], [Auxiliary2], ...
-            return `[Auxiliary${microphoneNumber}]`;
+            return `[Auxiliary${auxNumber}]`;
         }
     }
 
