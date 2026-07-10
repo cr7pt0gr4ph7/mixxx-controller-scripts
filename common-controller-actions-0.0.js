@@ -1203,7 +1203,7 @@ var controls = (function () {
             // @ts-ignore
             controls[key].parent = newGroup;
         }
-        const factory =  function(index) {
+        const factory = function (index) {
             if (index instanceof MetaVariable) {
                 return new MetaObject(newGroup, [index]);
             }
@@ -1228,7 +1228,7 @@ var controls = (function () {
             // @ts-ignore
             controls[key].parent = newGroup;
         }
-        const factory =  function(index) {
+        const factory = function (index) {
             if (index instanceof MetaVariable) {
                 return new MetaObject(newGroup, [index]);
             }
@@ -1274,78 +1274,84 @@ var controls = (function () {
     // App controls /////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const appControls = Group({
-        indicators: Group({
-            /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
-            '250ms': new ToggleIndicator('[App]', 'indicator_250ms'),
+    class AppControls {
+        constructor() {
+            const APP_GROUP = '[App]';
+            const SOUND_MANAGER_GROUP = '[SoundManager]';
+            const MASTER_GROUP = '[Master]';
 
-            /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
-            '500ms': new ToggleIndicator('[App]', 'indicator_500ms'),
-        }),
+            this.indicators = Group({
+                /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
+                '250ms': new ToggleIndicator(APP_GROUP, 'indicator_250ms'),
 
-        guiTick: Group({
-            '50ms': new TimeIndicator('[App]', 'gui_tick_50ms', Time.Seconds),
-            'full': new TimeIndicator('[App]', 'gui_tick_full_period_s', Time.Seconds),
-        }),
+                /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
+                '500ms': new ToggleIndicator(APP_GROUP, 'indicator_500ms'),
+            });
 
-        playback: Group({
-            keylockEngine: new DiscreteControl('[App]', 'keylock_engine', {}),
-            outputLatency: new IntegerIndicator('[App]', 'output_latency', Time.Milliseconds),
-            sampleRate: new IntegerIndicator('[App]', 'sample_rate', Time.Samplerate),
-            audioStatus: new DiscreteIndicator('[SoundManager]', 'status', {
-                disconnected: 0,
-                connecting: 1,
-                connected: 2,
-            }),
-            audioLatency: Group({
-                overload: new ToggleIndicator('[App]', 'audio_latency_overload'),
-                overloadCount: new IntegerIndicator('[App]', 'audio_latency_overload_count'),
-                usage: new PercentageIndicator('[App]', 'audio_latency_usage', 0.0, 1.0),
-            }),
-            microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
-        }),
+            this.guiTick = Group({
+                '50ms': new TimeIndicator(APP_GROUP, 'gui_tick_50ms', Time.Seconds),
+                'full': new TimeIndicator(APP_GROUP, 'gui_tick_full_period_s', Time.Seconds),
+            });
 
-        appearance: Group({
-            durationDisplayMode: new DiscreteControl("[Controls]", "ShowDurationRemaining", {
-                elapsed: 0,
-                remaining: 1,
-                elapsedAndRemaining: 2,
-            }),
-            keyNotation: new DiscreteControl("[Library]", "key_notation", {
-                invalid: 0,
-                custom: 1,
-                openKey: 2,
-                lancelot: 3,
-                traditional: 4,
-                openKeyAndTraditional: 5,
-                lancelotAndTraditional: 6,
-                id3v2: 7,
-            }),
-            timeFormat: new DiscreteControl("[Controls]", "TimeFormat", {
-                traditional: 0,
-                traditionalCoarse: 1,
-                seconds: 2,
-                secondsLong: 3,
-                kiloSeconds: 4,
-                hectoSeconds: 5,
-            }),
-        }),
+            this.playback = Group({
+                keylockEngine: new DiscreteControl(APP_GROUP, 'keylock_engine', {}),
+                outputLatency: new IntegerIndicator(APP_GROUP, 'output_latency', Time.Milliseconds),
+                sampleRate: new IntegerIndicator(APP_GROUP, 'sample_rate', Time.Samplerate),
+                audioStatus: new DiscreteIndicator(SOUND_MANAGER_GROUP, 'status', {
+                    disconnected: 0,
+                    connecting: 1,
+                    connected: 2,
+                }),
+                audioLatency: Group({
+                    overload: new ToggleIndicator(APP_GROUP, 'audio_latency_overload'),
+                    overloadCount: new IntegerIndicator(APP_GROUP, 'audio_latency_overload_count'),
+                    usage: new PercentageIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
+                }),
+                microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
+            });
 
-        num: Group({
-            auxiliaries: new IntegerIndicator('[App]', 'num_auxiliaries', AuxiliaryT.Count),
-            decks: new IntegerIndicator('[App]', 'num_decks', DeckT.Count),
-            previewDecks: new IntegerIndicator('[App]', 'num_preview_decks', PreviewDeckT.Count),
-            samplers: new IntegerIndicator('[App]', 'num_samplers', SamplerT.Count),
-            microphones: new IntegerIndicator('[App]', 'num_microphones', MicrophoneT.Count),
-            effects: new IntegerIndicator('[Master]', 'num_effectsavailable', AnyInteger),
-        }),
-    });
+            this.appearance = Group({
+                durationDisplayMode: new DiscreteControl("[Controls]", "ShowDurationRemaining", {
+                    elapsed: 0,
+                    remaining: 1,
+                    elapsedAndRemaining: 2,
+                }),
+                keyNotation: new DiscreteControl("[Library]", "key_notation", {
+                    invalid: 0,
+                    custom: 1,
+                    openKey: 2,
+                    lancelot: 3,
+                    traditional: 4,
+                    openKeyAndTraditional: 5,
+                    lancelotAndTraditional: 6,
+                    id3v2: 7,
+                }),
+                timeFormat: new DiscreteControl("[Controls]", "TimeFormat", {
+                    traditional: 0,
+                    traditionalCoarse: 1,
+                    seconds: 2,
+                    secondsLong: 3,
+                    kiloSeconds: 4,
+                    hectoSeconds: 5,
+                }),
+            });
+
+            this.num = Group({
+                auxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries', AuxiliaryT.Count),
+                decks: new IntegerIndicator(APP_GROUP, 'num_decks', DeckT.Count),
+                previewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks', PreviewDeckT.Count),
+                samplers: new IntegerIndicator(APP_GROUP, 'num_samplers', SamplerT.Count),
+                microphones: new IntegerIndicator(APP_GROUP, 'num_microphones', MicrophoneT.Count),
+                effects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable', AnyInteger),
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    class AutoDJ {
+    class AutoDJControls {
         constructor() {
             const AUTODJ_GROUP = '[AutoDJ]';
 
@@ -1372,7 +1378,7 @@ var controls = (function () {
         }
     }
 
-    const autoDJControls = new AutoDJ();
+    const autoDJControls = new AutoDJControls();
 
     /////////////////////////////////////////////////////////////////
     // Library controls /////////////////////////////////////////////
@@ -1439,31 +1445,33 @@ var controls = (function () {
     // Selection controls
     /////////////////////////////////////////////////////////////////
 
-    const selection = Group({
-        addToAutoDJQueue: ActionGroup({
-            /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
-            top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
+    class LibraryControls {
+        constructor() {
+            /** Read/Write. Which widget in the Mixxx UI is currently focused. */
+            this.focusedWidget = focusedWidget;
+            this.focus = focus;
 
-            /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
-            bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
+            this.table = Group({
+                column: tableColumn,
+                focusedColumn: focusedTableColumn,
+                sorting: tableSorting,
+            });
 
-            /** Action. Replace the Auto DJ queue with the currently selected tracks. */
-            replace: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddReplace'),
-        }),
-    });
+            /** Controls that interact with the currently selected tracks in the library table. */
+            this.selection = Group({
+                addToAutoDJQueue: ActionGroup({
+                    /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+                    top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
 
-    const libraryControls = Group({
-        /** Read/Write. Which widget in the Mixxx UI is currently focused. */
-        focusedWidget: focusedWidget,
-        focus: focus,
-        table: Group({
-            column: tableColumn,
-            focusedColumn: focusedTableColumn,
-            sorting: tableSorting,
-        }),
-        /** Controls that interact with the currently selected tracks in the library table. */
-        selection: selection,
-    });
+                    /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+                    bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
+
+                    /** Action. Replace the Auto DJ queue with the currently selected tracks. */
+                    replace: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddReplace'),
+                }),
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // FX controls //////////////////////////////////////////////////
@@ -1558,62 +1566,69 @@ var controls = (function () {
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
 
-    const effectUnitControls = SubGroup(group => ({
-        /**
-         * Control. Select an effect chain preset for this effect unit.
-         */
-        preset: PresetSelectorGroup(group, 'chain_preset'),
+    class EffectUnit {
+        constructor(group) {
+            /**
+             * Control. Select an effect chain preset for this effect unit.
+             */
+            this.preset = PresetSelectorGroup(group, 'chain_preset');
 
-        /**
-         * Action. Clear the effect unit.
-         *
-         * Equivalent to invoking {@link effectSlotControls.clear} on each effect slot.
-         */
-        clear: new ToggleAction(group, 'clear'),
+            /**
+             * Action. Clear the effect unit.
+             *
+             * Equivalent to invoking {@link effectSlotControls.clear} on each effect slot.
+             */
+            this.clear = new ToggleAction(group, 'clear');
 
-        /**
-         * Control. Super parameter knob which controls the meta knobs of the effects in this chain.
-         */
-        super1: new PercentControlGroup(group, 'super1'),
+            /**
+             * Control. Super parameter knob which controls the meta knobs of the effects in this chain.
+             */
+            this.super1 = new PercentControlGroup(group, 'super1');
 
-        /**
-         * Control. Toggle this effect chain on or off.
-         */
-        enabled: new ToggleControl(group, 'enabled'),
+            /**
+             * Control. Toggle this effect chain on or off.
+             */
+            this.enabled = new ToggleControl(group, 'enabled');
 
-        /**
-         * Control. Adjust the mixing of the dry (input) signal with the wet (output) signal of the effect unit.
-         */
-        mix: new PercentControlGroup(group, 'mix'),
+            /**
+             * Control. Adjust the mixing of the dry (input) signal with the wet (output) signal of the effect unit.
+             */
+            this.mix = new PercentControlGroup(group, 'mix');
 
-        /**
-         * Control. Adjust how the dry (input) signal is mixed with the wet (output) signal of the effect unit.
-         */
-        mixMode: new CyclicControl(group, 'mix_mode', {
-            /** `mix` crossfades between dry and wet. */
-            "dry/wet": 0,
-            /** `mix` adds progressively more wet signal to the unchanged dry signal. */
-            "dry+wet": 1,
-        }),
+            /**
+             * Control. Adjust how the dry (input) signal is mixed with the wet (output) signal of the effect unit.
+             */
+            this.mixMode = new CyclicControl(group, 'mix_mode', {
+                /** `mix` crossfades between dry and wet. */
+                "dry/wet": 0,
+                /** `mix` adds progressively more wet signal to the unchanged dry signal. */
+                "dry+wet": 1,
+            });
 
-        /** Read only. The number of effect slots available in this effect unit. */
-        effectCount: new IntegerIndicator(group, 'num_effectslots'),
-        effects: effectSlotControls,
+            /** Read only. The number of effect slots available in this effect unit. */
+            this.effectCount = new IntegerIndicator(group, 'num_effectslots');
+            this.effects = effectSlotControls;
 
-        focusedEffect: new SelectorControl(group, 'focused_effect'),
-        hasFocus: new ToggleControl(group, 'controller_input_active'),
-        showFocus: new ToggleControl(group, 'show_focus'),
+            this.focusedEffect = new SelectorControl(group, 'focused_effect');
+            this.hasFocus = new ToggleControl(group, 'controller_input_active');
+            this.showFocus = new ToggleControl(group, 'show_focus');
 
-        /** Toggle control. Show/hide parameters for effects in this unit. */
-        showParameters: new ToggleControl(group, 'show_parameters'),
-    }));
+            /** Toggle control. Show/hide parameters for effects in this unit. */
+            this.showParameters = new ToggleControl(group, 'show_parameters');
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Effect Rack controls
     /////////////////////////////////////////////////////////////////
 
-    const effectRackControls = GroupTemplate('<EFFECT_UNIT>', {
-    });
+    class EffectRack {
+        constructor(number) {
+            this.effectUnit = SubGroupTemplate('<EFFECT_UNIT_NUMBER>', {
+
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Main / Booth / Headphone output controls /////////////////////
@@ -1700,45 +1715,40 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const externalInputControls = {
-        /** Read only. Whether this auxiliary has been associated with an input device. */
-        configured: new ToggleIndicator('<CHANNEL>', 'input_configured'),
-
-        /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
-        pfl: new ToggleControl('<CHANNEL>', 'pfl'),
-
-        /** Read/Write. Talkover state for this auxiliary. */
-        talkover: new PowerWindowToggleControl('<CHANNEL>', 'talkover'),
-
-        /** Read/Write. Pregain for this auxiliary. */
-        pregain: new FloatControlGroup('<CHANNEL>', 'pregain'),
-
-        /** Read/Write. Volume for this auxiliary. */
-        volume: new FloatControlGroup('<CHANNEL>', 'volume'),
-
-        /** Read/Write. The crossfader side this auxiliary is associated with. */
-        crossfaderOrientation: new OrientationControlGroup('<CHANNEL>', 'orientation'),
-
-        /** Read only. Peak level indicator for this auxiliary. */
-        peakIndicator: Group({
-            both: new ToggleIndicator('<CHANNEL>', 'peak_indicator'),
-            left: new ToggleIndicator('<CHANNEL>', 'peak_indicator_left'),
-            right: new ToggleIndicator('<CHANNEL>', 'peak_indicator_right'),
-        }),
-
-        /** Read only. Volume level indicator for this auxiliary. */
-        vuMeter: Group({
-            both: new FloatIndicator('<CHANNEL>', 'vu_meter'),
-            left: new FloatIndicator('<CHANNEL>', 'vu_meter_left'),
-            right: new FloatIndicator('<CHANNEL>', 'vu_meter_right'),
-        }),
-    }
-
-    const auxControls = GroupTemplate(AuxiliaryT, {
-        ...externalInputControls
-    });
-
     class ExternalInput {
+        constructor(group) {
+            /** Read only. Whether this auxiliary has been associated with an input device. */
+            this.configured = new ToggleIndicator(group, 'input_configured');
+
+            /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
+            this.pfl = new ToggleControl(group, 'pfl');
+
+            /** Read/Write. Talkover state for this auxiliary. */
+            this.talkover = new PowerWindowToggleControl(group, 'talkover');
+
+            /** Read/Write. Pregain for this auxiliary. */
+            this.pregain = new FloatControlGroup(group, 'pregain');
+
+            /** Read/Write. Volume for this auxiliary. */
+            this.volume = new FloatControlGroup(group, 'volume');
+
+            /** Read/Write. The crossfader side this auxiliary is associated with. */
+            this.crossfaderOrientation = new OrientationControlGroup(group, 'orientation');
+
+            /** Read only. Peak level indicator for this auxiliary. */
+            this.peakIndicator = Group({
+                both: new ToggleIndicator(group, 'peak_indicator'),
+                left: new ToggleIndicator(group, 'peak_indicator_left'),
+                right: new ToggleIndicator(group, 'peak_indicator_right'),
+            });
+
+            /** Read only. Volume level indicator for this auxiliary. */
+            this.vuMeter = Group({
+                both: new FloatIndicator(group, 'vu_meter'),
+                left: new FloatIndicator(group, 'vu_meter_left'),
+                right: new FloatIndicator(group, 'vu_meter_right'),
+            });
+        }
     }
 
     class Auxiliary extends ExternalInput {
@@ -1747,10 +1757,6 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
-
-    const micControls = GroupTemplate(MicrophoneT, {
-        ...externalInputControls
-    });
 
     class Microphone extends ExternalInput {
     }
@@ -2168,9 +2174,24 @@ var controls = (function () {
     // Root controls
     /////////////////////////////////////////////////////////////////
 
+    class RootControls {
+        constructor() {
+            this.app = appControls;
+            this.autoDJ = new AutoDJControls();
+            this.library = libraryControls;
+            this.mixer = mixerControls;
+            this.effectRack = effectRackControls;
+            this.auxiliary = auxControls;
+            this.microphone = micControls;
+            this.deck = deckControls;
+            this.previewDeck = previewDeckControls;
+            this.sampler = samplerControls;
+        }
+    }
+
     const root = Group({
         app: appControls,
-        autoDJ: autoDJControls,
+        autoDJ: new AutoDJControls(),
         library: libraryControls,
         mixer: mixerControls,
         effectRack: effectRackControls,
