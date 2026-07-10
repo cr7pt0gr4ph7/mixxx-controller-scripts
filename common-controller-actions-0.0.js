@@ -2218,29 +2218,44 @@ var controls = (function () {
         PreviewDeck: PreviewDeck_,
         Sampler: Sampler_,
 
-        /** @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`. */
+        /**
+         * @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`.
+         * @returns {Auxiliary_}
+         */
         getAuxiliary(auxNumber) {
-            return this.auxiliary;
+            return this.auxiliary.get(auxNumber);
         },
 
-        /** @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`. */
+        /**
+         * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
+         * @returns {Microphone_}
+         */
         getMicrophone(microphoneNumber) {
-            return this.microphone;
+            return this.microphone.get(microphoneNumber);
         },
 
-        /** @param {number} deckNumber The number of the deck ranging between 1 and `[App],num_decks`. */
+        /**
+         * @param {number} deckNumber The number of the deck ranging between 1 and `[App],num_decks`.
+         * @returns {Deck_}
+         */
         getDeck(deckNumber) {
-            return this.deck;
+            return this.deck.get(deckNumber);
         },
 
-        /** @param {number} [previewDeckNumber=1] The number of the preview deck ranging between 1 and `[App],num_preview_decks`. */
+        /**
+         * @param {number} [previewDeckNumber=1] The number of the preview deck ranging between 1 and `[App],num_preview_decks`.
+         * @returns {PreviewDeck_}
+         */
         getPreviewDeck(previewDeckNumber) {
-            return this.previewDeck;
+            return this.previewDeck.get(previewDeckNumber);
         },
 
-        /** @param {number} samplerNumber The number of the sampler ranging between 1 and `[App],num_samplers`. */
+        /**
+         * @param {number} samplerNumber The number of the sampler ranging between 1 and `[App],num_samplers`.
+         * @returns {Sampler_}
+         */
         getSampler(samplerNumber) {
-            return this.sampler;
+            return this.sampler.get(samplerNumber);
         },
     };
 })();
