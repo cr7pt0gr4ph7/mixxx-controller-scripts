@@ -191,5 +191,21 @@ var bindable = (function () {
     }
 
     return {
+        Control: Control,
+        Button: Button,
+        Pad: Pad,
+        Toggle: Toggle,
+        Knob: Knob,
+        Fader: Fader,
+        Encoder: Encoder,
+        SizedEncoder: SizedEncoder,
+
+        ControlType: ControlType,
+        ControlSubType: ControlSubType,
+        UnderlyingType: UnderlyingType,
+
+        Converter: Converter,
+        Input: Input,
+        Output: Output,
     };
 })();
