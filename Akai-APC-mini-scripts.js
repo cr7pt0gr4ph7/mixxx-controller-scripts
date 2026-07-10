@@ -411,7 +411,7 @@ AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => 
 
 AkaiAPCMini.resetInputBindings = function () {
     /**
-     * @type {components.Component[][]}
+     * @type {bindable.Pad[][]}
      */
     AkaiAPCMini.grid = [];
 
@@ -420,73 +420,50 @@ AkaiAPCMini.resetInputBindings = function () {
     }
 
     /**
-     * @type {components.Component[]}
+     * @type {bindable.Pad[]}
      */
     AkaiAPCMini.rows = new Array(NUM_GRID_ROWS);
 
     /**
-     * @type {components.Component[]}
+     * @type {bindable.Pad[]}
      */
     AkaiAPCMini.columns = new Array(NUM_GRID_COLS);
 }
 
 AkaiAPCMini.resetInputBindings();
 
-AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
-    return {
-        input(channel, control, value, status, group) {
-            const component = AkaiAPCMini.grid[rowIndex][columnIndex];
-            if (component) {
-                component.input(channel, control, value, status, group);
-                return;
-            }
+AkaiAPCMini.gridButtons = new bindable.ControlGroup();
+AkaiAPCMini.rowButtons = new bindable.ControlGroup();
+AkaiAPCMini.columnButtons = new bindable.ControlGroup();
 
-            // TODO: This is just here for demo purposes and can probably be removed
-            if (value > 0) {
-                midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], control, 1 + Math.floor(Math.random() * 126));
-            } else {
-                midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], control, 0);
-            }
-        }
-    }
+for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
+    const rowIndexFromTop = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1;
+    const columnIndexFromLeft = i % NUM_GRID_COLS;
+    AkaiAPCMini.gridButtons[i] = new bindable.Pad({ channel: 1, control: i })
+    AkaiAPCMini.grid[rowIndexFromTop][columnIndexFromLeft] = AkaiAPCMini.gridButtons[i];
+}
+
+for (let i = 0; i < NUM_GRID_ROWS; i++) {
+    const rowIndexFromTop = NUM_GRID_ROWS - i;
+    AkaiAPCMini.rowButtons[i] = new bindable.Pad({ channel: 1, control: i })
+    AkaiAPCMini.rows[rowIndexFromTop] = AkaiAPCMini.rowButtons[i];
+}
+
+for (let i = 0; i < NUM_GRID_COLS; i++) {
+    AkaiAPCMini.columnButtons[i] = new bindable.Pad({ channel: 1, control: i + 100 })
+    AkaiAPCMini.columns[i] = AkaiAPCMini.columnButtons[i];
+}
+
+AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
+    return AkaiAPCMini.grid[rowIndex][columnIndex];
 };
 
 AkaiAPCMini.rowButton = function (rowIndex) {
-    return {
-        input(channel, control, value, status, group) {
-            const component = AkaiAPCMini.rows[rowIndex];
-            if (component) {
-                component.input(channel, control, value, status, group);
-                return;
-            }
-
-            // TODO: This is just here for demo purposes and can probably be removed
-            if (value > 0) {
-                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.On);
-            } else {
-                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Off);
-            }
-        }
-    }
+    return AkaiAPCMini.rows[rowIndex];
 };
 
 AkaiAPCMini.columnButton = function (columnIndex) {
-    return {
-        input(channel, control, value, status, group) {
-            const component = AkaiAPCMini.columns[columnIndex];
-            if (component) {
-                component.input(channel, control, value, status, group);
-                return;
-            }
-
-            // TODO: This is just here for demo purposes and can probably be removed
-            if (value > 0) {
-                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Blink);
-            } else {
-                midi.sendShortMsg(0x90, control, SINGLE_LED_BEHAVIOR.Off);
-            }
-        }
-    }
+    return AkaiAPCMini.columns[columnIndex];
 };
 
 AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
@@ -503,7 +480,7 @@ AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
     }
 });
 
-AkaiAPCMini.fader = new components.ComponentContainer();
+AkaiAPCMini.fader = new bindable.ControlGroup();
 
 for (let i = 0; i < NUM_FADERS; i++) {
     AkaiAPCMini.fader[i] = new bindable.Fader({ channel: 1, control: 48 + i });
