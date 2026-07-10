@@ -129,19 +129,19 @@ var controls = (function () {
         index: 'index',
     });
 
-    /**
-     * Shorthand measurement unit of a control value.
-     *
-     * @typedef {(typeof ShortUnit)[keyof typeof ShortUnit]} ShortUnit
-     * @satisfies {Record<Unit, string>}
-     */
-    const ShortUnit = /** @type {const} */({
-        // ...Unit,
+    const ShortUnitBase = /** @type {const} */({
         percent: '%',
         seconds: 's',
         milliseconds: 'ms',
         decibel: 'dB',
     });
+
+    /**
+     * Shorthand measurement unit of a control value.
+     *
+     * @typedef {(typeof ShortUnit)[keyof typeof ShortUnit]} ShortUnit
+     */
+    const ShortUnit = Object.assign({}, Unit, ShortUnitBase);
 
     /////////////////////////////////////////////////////////////////
     // Data Types
@@ -230,13 +230,13 @@ var controls = (function () {
         }
     }
 
-    class MetaObject_ extends Proxy {
+    class MetaObject_ /*extends Proxy*/ {
         /**
          * @param {any} target
          * @param {MetaVariable[]} [variables]
          */
         constructor(target, variables) {
-            super(target, new MetaObjectHandler(variables));
+            // super(target, new MetaObjectHandler(variables));
         }
     }
 
@@ -761,7 +761,7 @@ var controls = (function () {
     class SignedIntegerAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(SignedIntegerAction.prototype, "valueType", UnderlyingType.integer)
+    Object.defineProperty(SignedIntegerAction.prototype, "valueType", { value: UnderlyingType.integer });
     Object.defineProperty(SignedIntegerAction.prototype, "min", { value: -Infinity });
     Object.defineProperty(SignedIntegerAction.prototype, "max", { value: +Infinity });
 
@@ -780,19 +780,19 @@ var controls = (function () {
     class SignedFloatAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(SignedFloatAction.prototype, "valueType", UnderlyingType.float)
+    Object.defineProperty(SignedFloatAction.prototype, "valueType", { value: UnderlyingType.float });
     Object.defineProperty(SignedFloatAction.prototype, "min", { value: -Infinity });
     Object.defineProperty(SignedFloatAction.prototype, "max", { value: +Infinity });
 
     class BeatSizeAction extends FloatAction {
     }
 
-    Object.defineProperty(BeatSizeAction.prototype, "valueUnit", Unit.beats)
+    Object.defineProperty(BeatSizeAction.prototype, "valueUnit", { value: Unit.beats });
 
     class SignedBeatSizeAction extends SignedFloatAction {
     }
 
-    Object.defineProperty(SignedBeatSizeAction.prototype, "valueUnit", Unit.beats)
+    Object.defineProperty(SignedBeatSizeAction.prototype, "valueUnit", { value: Unit.beats });
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
