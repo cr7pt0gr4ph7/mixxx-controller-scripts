@@ -166,6 +166,35 @@ var bindable = (function () {
      * A physical control on a MIDI controller (e.g., button, knob, fader).
      */
     class Control {
+        /**
+         * Bind this physical control to the specified logical control in the Mixxx GUI.
+         */
+        bind(control) {
+            console.log(`Binding ${this} to ${control}`);
+        }
+
+        /**
+         * Callback for MIDI messages received from the controller.
+         *
+         * @param {number} channel The MIDI channel number.
+         * @param {number} control The MIDI control number.
+         * @param {number} value The MIDI value.
+         * @param {number} _status The MIDI status byte.
+         * @param {string} _group The group of the control e.g. "[Channel1]", as specified in the mapping XML.
+         * @returns {void}
+         */
+        input(channel, control, value, _status, _group) {
+        }
+
+        /**
+         * Sends a MIDI message to the controller with the specified value.
+         *
+         * @param {number} value The MIDI value to be sent.
+         * @param {string} _group The group of the control e.g. "[Channel1]".
+         * @param {string} _control The name of the control e.g. "play_indicator".
+         */
+        output(value, _group, _control) {
+        }
     }
 
     class Button extends Control {

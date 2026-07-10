@@ -4,6 +4,8 @@
 /// <reference path="lib/engine-api.d.ts"/>
 /// <reference path="lib/midi-components-0.0.js"/>
 /// <reference path="lib/midi-controller-api.d.ts"/>
+/// <reference path="common-controller-actions-0.0.js"/>
+/// <reference path="common-controller-bindings-0.0.js"/>
 const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
 const NUM_GRID_COLS = 8;
@@ -504,55 +506,18 @@ AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
 AkaiAPCMini.fader = new components.ComponentContainer();
 
 for (let i = 0; i < NUM_FADERS; i++) {
-    AkaiAPCMini.fader[i] = new components.Pot({
-        key: "xyz",
-    });
+    AkaiAPCMini.fader[i] = new bindable.Fader({ channel: 1, note: 48 + i });
 }
 
-AkaiAPCMini.fader[0].group = "[EffectRack1_EffectUnit1_Effect1]";
-AkaiAPCMini.fader[0].key = "meta";
-AkaiAPCMini.fader[0].inKey = "meta";
-AkaiAPCMini.fader[0].outKey = "meta";
-
-AkaiAPCMini.fader[1].group = "[EffectRack1_EffectUnit1_Effect2]";
-AkaiAPCMini.fader[1].key = "meta";
-AkaiAPCMini.fader[1].inKey = "meta";
-AkaiAPCMini.fader[1].outKey = "meta";
-
-AkaiAPCMini.fader[2].group = "[EffectRack1_EffectUnit1_Effect3]";
-AkaiAPCMini.fader[2].key = "meta";
-AkaiAPCMini.fader[2].inKey = "meta";
-AkaiAPCMini.fader[2].outKey = "meta";
-
-AkaiAPCMini.fader[3].group = "[EffectRack1_EffectUnit1]";
-AkaiAPCMini.fader[3].key = "mix";
-AkaiAPCMini.fader[3].inKey = "mix";
-AkaiAPCMini.fader[3].outKey = "mix";
-
-AkaiAPCMini.fader[4].group = "[EffectRack1_EffectUnit2_Effect1]";
-AkaiAPCMini.fader[4].key = "meta";
-AkaiAPCMini.fader[4].inKey = "meta";
-AkaiAPCMini.fader[4].outKey = "meta";
-
-AkaiAPCMini.fader[5].group = "[EffectRack1_EffectUnit2_Effect2]";
-AkaiAPCMini.fader[5].key = "meta";
-AkaiAPCMini.fader[5].inKey = "meta";
-AkaiAPCMini.fader[5].outKey = "meta";
-
-AkaiAPCMini.fader[6].group = "[EffectRack1_EffectUnit2_Effect3]";
-AkaiAPCMini.fader[6].key = "meta";
-AkaiAPCMini.fader[6].inKey = "meta";
-AkaiAPCMini.fader[6].outKey = "meta";
-
-AkaiAPCMini.fader[7].group = "[EffectRack1_EffectUnit2]";
-AkaiAPCMini.fader[7].key = "mix";
-AkaiAPCMini.fader[7].inKey = "mix";
-AkaiAPCMini.fader[7].outKey = "mix";
-
-AkaiAPCMini.fader[8].group = "[Master]";
-AkaiAPCMini.fader[8].key = "crossfader";
-AkaiAPCMini.fader[8].inKey = "crossfader";
-AkaiAPCMini.fader[8].outKey = "crossfader";
+AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);
+AkaiAPCMini.fader[1].bind(controls.effectRack(1).effectUnit(1).effect(2).meta);
+AkaiAPCMini.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(4).meta);
+AkaiAPCMini.fader[3].bind(controls.effectRack(1).effectUnit(1).mix);
+AkaiAPCMini.fader[4].bind(controls.effectRack(1).effectUnit(2).effect(1).meta);
+AkaiAPCMini.fader[5].bind(controls.effectRack(1).effectUnit(2).effect(2).meta);
+AkaiAPCMini.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(4).meta);
+AkaiAPCMini.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
+AkaiAPCMini.fader[7].bind(controls.mixer.crossfader);
 
 //
 // Mapping of generic controls to specific functions

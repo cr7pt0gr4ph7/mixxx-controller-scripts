@@ -1605,7 +1605,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effects = num => new EffectSlot(slotGroup(num));
+            this.effect = num => new EffectSlot(slotGroup(num));
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -1696,6 +1696,7 @@ var controls = (function () {
             this.main = mainOutputControls;
             this.booth = boothOutputControls;
             this.headphone = headphoneOutputControls;
+            this.crossfader = new FloatControl('[Master]', 'crossfader', UnderlyingType.float, -1.0, 1.0);
 
             this.duckStrength = new FloatControlGroup('[Master]', 'duckStrength');
             this.duckMode = new CyclicControl('[Master]', 'talkoverDucking', {
@@ -1928,13 +1929,13 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => {
+    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
         /** Action. Jump backward by the specified number of beats. */
         backward: new ToggleAction(group, Meta.str`beatjump_${size}_backward`),
 
         /** Action. Jump forward by the specified number of beats. */
         forward: new ToggleAction(group, Meta.str`beatjump_${size}_forward`),
-    });
+    }));
 
     const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
         reverse: Group({
