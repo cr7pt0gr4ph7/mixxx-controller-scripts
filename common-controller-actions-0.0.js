@@ -1613,6 +1613,14 @@ var controls = (function () {
     }));
 
     /////////////////////////////////////////////////////////////////
+    // Effect Rack controls
+    /////////////////////////////////////////////////////////////////
+
+    const effectRackControls = GroupTemplate('<EFFECT_UNIT>', {
+    });
+
+
+    /////////////////////////////////////////////////////////////////
     // Main / Booth / Headphone output controls /////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -2008,7 +2016,6 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
     // Cue controls
     /////////////////////////////////////////////////////////////////
-
     const cueControls = Group({
     });
 
@@ -2170,6 +2177,7 @@ var controls = (function () {
         autoDJ: autoDJControls,
         library: libraryControls,
         mixer: mixerControls,
+        effectRack: effectRackControls,
         auxiliary: auxControls,
         microphone: micControls,
         deck: deckControls,
@@ -2198,12 +2206,14 @@ var controls = (function () {
         IntegerAction: IntegerAction,
         EncoderAction: EncoderAction,
         ControlGroup: ControlGroup,
+
         Group: Group,
         all: root,
         app: root.app,
         autoDJ: root.autoDJ,
         library: root.library,
         mixer: root.mixer,
+        effectRack: root.effectRack,
         auxiliary: root.auxiliary,
         microphone: root.microphone,
         deck: root.deck,
