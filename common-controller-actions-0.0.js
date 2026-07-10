@@ -1335,28 +1335,6 @@ var controls = (function () {
     const LIBRARY_GROUP = '[Library]';
 
     /////////////////////////////////////////////////////////////////
-    // Focus controls
-    /////////////////////////////////////////////////////////////////
-
-    const focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
-        none: 0,
-        search: 1,
-        panel: 2,
-        table: 3,
-        popup: 4,
-        modal: 5,
-        decks: 6,
-    });
-
-    const focus = Group({
-        move: DirectionalActions(LIBRARY_GROUP, {
-            backward: 'MoveFocusBackward',
-            forward: 'MoveFocusForward',
-            move: 'MoveFocus',
-        }),
-    });
-
-    /////////////////////////////////////////////////////////////////
     // Table controls
     /////////////////////////////////////////////////////////////////
 
@@ -1389,21 +1367,37 @@ var controls = (function () {
         toggleSorting: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
     });
 
-    /////////////////////////////////////////////////////////////////
-    // Selection controls
-    /////////////////////////////////////////////////////////////////
+    class LibraryTableControls {
+        constructor() {
+            this.column = tableColumn;
+            this.focusedColumn = focusedTableColumn;
+            this.sorting = tableSorting;
+        }
+    }
 
     class LibraryControls {
         constructor() {
             /** Read/Write. Which widget in the Mixxx UI is currently focused. */
-            this.focusedWidget = focusedWidget;
-            this.focus = focus;
-
-            this.table = Group({
-                column: tableColumn,
-                focusedColumn: focusedTableColumn,
-                sorting: tableSorting,
+            this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
+                none: 0,
+                search: 1,
+                panel: 2,
+                table: 3,
+                popup: 4,
+                modal: 5,
+                decks: 6,
             });
+
+            this.focus = Group({
+                move: DirectionalActions(LIBRARY_GROUP, {
+                    backward: 'MoveFocusBackward',
+                    forward: 'MoveFocusForward',
+                    move: 'MoveFocus',
+                }),
+            });;
+
+            /** Controls that configure the sorting order of the library table. */
+            this.table = new LibraryTableControls();
 
             /** Controls that interact with the currently selected tracks in the library table. */
             this.selection = Group({
