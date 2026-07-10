@@ -193,6 +193,18 @@ var controls = (function () {
     // Meta variables
     /////////////////////////////////////////////////////////////////
 
+    const Meta = {
+        str(strings) {
+            const insertions = Array.from(arguments).slice(1);
+            let result = strings[0];
+            for (let i = 1; i < strings.length; i++) {
+                result += `${insertions[i - 1]}`;
+                result += strings[i];
+            }
+            return result;
+        }
+    };
+
     class MetaVariable {
         /**
          * @param {string} [name]
@@ -1916,12 +1928,12 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => {
         /** Action. Jump backward by the specified number of beats. */
-        backward: new ToggleAction(group, 'beatjump_<SIZE>_backward'),
+        backward: new ToggleAction(group, Meta.str`beatjump_${size}_backward`),
 
         /** Action. Jump forward by the specified number of beats. */
-        forward: new ToggleAction(group, 'beatjump_<SIZE>_forward'),
+        forward: new ToggleAction(group, Meta.str`beatjump_${size}_forward`),
     });
 
     const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
@@ -1985,22 +1997,22 @@ var controls = (function () {
          * @param {string} name
          */
         constructor(group, name) {
-            this.clear = new ToggleAction(group, name + '_clear');
-            this.enabled = new ToggleIndicator(group, name + '_enabled');
-            this.goto = new ToggleAction(group, name + '_goto');
-            this.position = new TimeControl(group, name + '_position');
+            this.clear = new ToggleAction(group, Meta.str`${name}_clear`);
+            this.enabled = new ToggleIndicator(group, Meta.str`${name}_enabled`);
+            this.goto = new ToggleAction(group, Meta.str`${name}_goto`);
+            this.position = new TimeControl(group, Meta.str`${name}_position`);
 
             /**
              * Action. Set cue point to the current play position.
              * Snaps to nearest beat if quantize is enabled.
              */
-            this.set = new ToggleAction(group, name + '_set');
+            this.set = new ToggleAction(group, Meta.str`${name}_set`);
 
             /**
              * Action. If cue point is set, jumps to the cue point, else set the cue point to
              * the current play position. Snaps to nearest beat if quantize is enabled.
              */
-            this.setOrGoto = new ToggleAction(group, name + '_activate');
+            this.setOrGoto = new ToggleAction(group, Meta.str`${name}_activate`);
         }
     }
 
@@ -2036,28 +2048,28 @@ var controls = (function () {
          * @param {number} hotcue
          */
         constructor(group, hotcue) {
-            this.status = new DiscreteIndicator(group, `hotcue_${hotcue}_status`, {});
-            this.type = new DiscreteIndicator(group, `hotcue_${hotcue}_type`, {});
-            this.color = new DiscreteControl(group, `hotcue_${hotcue}_color`, {});
-            this.start = new NumericControl(group, `hotcue_${hotcue}_position`, Time.Frames);
-            this.end = new NumericControl(group, `hotcue_${hotcue}_endposition`, Time.Frames);
+            this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {});
+            this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, {});
+            this.color = new DiscreteControl(group, Meta.str`hotcue_${hotcue}_color`, {});
+            this.start = new NumericControl(group, Meta.str`hotcue_${hotcue}_position`, Time.Frames);
+            this.end = new NumericControl(group, Meta.str`hotcue_${hotcue}_endposition`, Time.Frames);
             //
-            this.activate = new ToggleAction(group, `hotcue_${hotcue}_activate`);
-            this.activateCue = new ToggleAction(group, `hotcue_${hotcue}_activatecue`);
-            this.activateLoop = new ToggleAction(group, `hotcue_${hotcue}_activateloop`);
-            this.activatePreview = new ToggleAction(group, `hotcue_${hotcue}_activate_preview`);
+            this.activate = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate`);
+            this.activateCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activatecue`);
+            this.activateLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activateloop`);
+            this.activatePreview = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
             //
-            this.set = new ToggleAction(group, `hotcue_${hotcue}_set`);
-            this.setCue = new ToggleAction(group, `hotcue_${hotcue}_setcue`);
-            this.setLoop = new ToggleAction(group, `hotcue_${hotcue}_setloop`);
+            this.set = new ToggleAction(group, Meta.str`hotcue_${hotcue}_set`);
+            this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
+            this.setLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setloop`);
             //
-            this.goto = new ToggleAction(group, `hotcue_${hotcue}_goto`);
-            this.gotoAndLoop = new ToggleAction(group, `hotcue_${hotcue}_gotoandloop`);
-            this.gotoAndPlay = new ToggleAction(group, `hotcue_${hotcue}_gotoandplay`);
-            this.gotoAndStop = new ToggleAction(group, `hotcue_${hotcue}_gotoandstop`);
+            this.goto = new ToggleAction(group, Meta.str`hotcue_${hotcue}_goto`);
+            this.gotoAndLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandloop`);
+            this.gotoAndPlay = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandplay`);
+            this.gotoAndStop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandstop`);
             //
-            this.clear = new ToggleAction(group, `hotcue_${hotcue}_clear`);
-            this.cueloop = new ToggleControl(group, `hotcue_${hotcue}_cueloop`);
+            this.clear = new ToggleAction(group, Meta.str`hotcue_${hotcue}_clear`);
+            this.cueloop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
         }
     }
 
@@ -2086,8 +2098,8 @@ var controls = (function () {
                 outro: introOutroControls(group).outro,
                 hotcue: number => new Hotcue(group, number),
             });
-            this.equalizer = new EffectUnit(`[EqualizerRack1_${group}]`);
-            this.quickEffect = new EffectUnit(`[QuickEffectRack1_${group}]`);
+            this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
+            this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
 
             this.indicators = indicatorControls(group);
             /**
