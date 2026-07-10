@@ -1462,41 +1462,42 @@ var controls = (function () {
         toggle: 6,
     });
 
-    const effectSlotControls = SubGroup(group => ({
-        loaded: new ToggleIndicator(group, 'loaded'),
-        clear: new ToggleAction(group, 'clear'),
-        effect: PresetSelectorGroup(group, 'effect'),
-        enabled: new ToggleControl(group, 'enabled'),
-        meta: new PercentControlGroup(group, 'meta'),
-        maxButtonParameterCount: new CountIndicator(group, 'num_button_parameterslots'),
-        buttonParameterCount: new CountIndicator(group, 'num_button_parameters'),
-        buttonParameter: GroupTemplate(EffectT.ButtonParameter.Number, {
+    class EffectButtonParameter {
+        /**
+         * @param {string} group
+         * @param {number} number Parameter number (1..16)
+         */
+        constructor(group, number) {
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
-            loaded: new ToggleIndicator(group, 'button_parameter<PARAMETER:1-16>_loaded'),
+            this.loaded = new ToggleIndicator(group, `button_parameter${number}_loaded`);
 
             /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
-            type: new DiscreteIndicator(group, 'button_parameter<PARAMETER:1-16>_type', parameterTypeValues),
+            this.type = new DiscreteIndicator(group, `button_parameter${number}_type`, parameterTypeValues);
 
             /** The current value of this effect parameter. */
-            value: new ToggleControl(group, 'button_parameter<PARAMETER:1-16>'),
-        }),
-        maxParameterCount: new CountIndicator(group, 'num_parameterslots'),
-        parameterCount: new CountIndicator(group, 'num_parameters'),
-        parameter: GroupTemplate(EffectT.Parameter.Number, {
+            this.value = new ToggleControl(group, `button_parameter${number}`);
+        }
+    }
+
+    class EffectParameter {
+        /**
+         * @param {string} group
+         * @param {number} number Parameter number (1..16)
+         */
+        constructor(group, number) {
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
-            loaded: new ToggleIndicator(group, 'parameter<PARAMETER:1-16>_loaded'),
+            this.loaded = new ToggleIndicator(group, `parameter${number}_loaded`);
 
             /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
-            type: new DiscreteIndicator(group, 'parameter<PARAMETER:1-16>_type', parameterTypeValues),
+            this.type = new DiscreteIndicator(group, `parameter${number}_type`, parameterTypeValues);
 
             /** The current value of this effect parameter. */
-            value: new PercentControlGroup(group, 'parameter<PARAMETER:1-16>'),
+            this.value = new PercentControlGroup(group, `parameter${number}`);
 
             /** How this parameter is linked to the meta knob. */
-            link: Group({
-
-                inverted: new ToggleIndicator(group, 'parameter<PARAMETER:1-16>_link_inverse'),
-                type: new DiscreteIndicator(group, 'parameter<PARAMETER:1-16>_link_type', {
+            this.link = Group({
+                inverted: new ToggleIndicator(group, `parameter${number}_link_inverse`),
+                type: new DiscreteIndicator(group, `parameter${number}_link_type`, {
                     /** Not controlled by the meta knob. */
                     none: 0,
                     /** Controlled by the meta knob as it is. */
@@ -1508,20 +1509,37 @@ var controls = (function () {
                     /** Controlled by both sides of the meta knob. */
                     linkedLeftRight: 4,
                 }),
-            }),
-        }),
-        /** @param {number} parameterNumber */
-        getParameter(parameterNumber) {
-            return this.parameter.get(parameterNumber);
-        },
-    }));
+            });
+        }
+    }
 
+
+
+    class EffectSlot {
+        constructor(group) {
+            this.loaded = new ToggleIndicator(group, 'loaded');
+            this.clear = new ToggleAction(group, 'clear');
+            this.effect = PresetSelectorGroup(group, 'effect');
+            this.enabled = new ToggleControl(group, 'enabled');
+            this.meta = new PercentControlGroup(group, 'meta');
+            this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
+            this.buttonParameterCount = new CountIndicator(group, 'num_button_parameters');
+            this.buttonParameter = num => new EffectButtonParameter(group, num);
+            this.maxParameterCount = new CountIndicator(group, 'num_parameterslots');
+            this.parameterCount = new CountIndicator(group, 'num_parameters');
+            this.parameter = num => new EffectParameter(group, num);
+        }
+    }
     /////////////////////////////////////////////////////////////////
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
 
     class EffectUnit {
-        constructor(group) {
+        /**
+         * @param {string} group
+         * @param {(slotNumber: number) => string} slotGroup
+         */
+        constructor(group, slotGroup) {
             /**
              * Control. Select an effect chain preset for this effect unit.
              */
@@ -1561,7 +1579,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effects = effectSlotControls;
+            this.effects = num => new EffectSlot(slotGroup(num));
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -1577,8 +1595,11 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class EffectRack {
-        constructor(number) {
-            this.effectUnit = num => new EffectUnit(num);
+        constructor(rackNumber) {
+            this.effectUnit = unitNumber => new EffectUnit(
+                `EffectRack${rackNumber}_EffectUnit${unitNumber}`,
+                slotNumber => `EffectRack${rackNumber}_EffectUnit${unitNumber}_Effect${slotNumber}`,
+            );
         }
     }
 
@@ -1646,22 +1667,25 @@ var controls = (function () {
         }),
     });
 
-    const mixerControls = Group({
-        profile: mixerProfileControls,
-        main: mainOutputControls,
-        booth: boothOutputControls,
-        headphone: headphoneOutputControls,
+    class MixerControls {
+        constructor() {
+            this.profile = mixerProfileControls;
+            this.main = mainOutputControls;
+            this.booth = boothOutputControls;
+            this.headphone = headphoneOutputControls;
 
-        duckStrength: new FloatControlGroup('[Master]', 'duckStrength'),
-        duckMode: new CyclicControl('[Master]', 'talkoverDucking', {
-            off: 0,
-            auto: 1,
-            manual: 2,
-        }),
-        microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
-        talkoverMix: new ToggleAction('[Master]', 'talkover_mix'), // TODO: Check Mixxx source code
-        // skinSettings: ?, // TODO: Check Mixxx source code
-    });
+            this.duckStrength = new FloatControlGroup('[Master]', 'duckStrength');
+            this.duckMode = new CyclicControl('[Master]', 'talkoverDucking', {
+                off: 0,
+                auto: 1,
+                manual: 2,
+            });
+            this.microphoneLatencyCompensation = new FloatControlGroup('[Master]', 'microphoneLatencyCompensation');
+            this.talkoverMix = new ToggleAction('[Master]', 'talkover_mix'); // TODO: Check Mixxx source code
+            // this.skinSettings = ?; // TODO: Check Mixxx source code
+        }
+
+    }
 
     /////////////////////////////////////////////////////////////////
     // Auxiliary input controls /////////////////////////////////////
@@ -1703,15 +1727,6 @@ var controls = (function () {
         }
     }
 
-
-
-    const AuxiliaryT = {
-        Group: "[Auxiliary<CHANNEL>]", // [Auxiliary1], [Auxiliary2], ...
-        Count: AnyInteger,
-        Number: class AuxiliaryNumber {
-        },
-    };
-
     class Auxiliary extends ExternalInput {
         /**
          * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
@@ -1727,7 +1742,6 @@ var controls = (function () {
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-
     class Microphone extends ExternalInput {
         /**
          * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
@@ -1735,7 +1749,7 @@ var controls = (function () {
          */
         static getGroup(microphoneNumber) {
             // [Microphone](!), [Microphone2], ...
-            if (microphoneNumber == 1) {
+            if (microphoneNumber === 1) {
                 return '[Microphone]';
             } else {
                 return `[Microphone${microphoneNumber}]`;
@@ -1998,6 +2012,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
     // Cue controls
     /////////////////////////////////////////////////////////////////
+
     const cueControls = Group({
     });
 
