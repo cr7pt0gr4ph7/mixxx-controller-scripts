@@ -17,18 +17,51 @@ controls.deck.get(1).controls.stop.now();
 // Eject the track on deck 2
 controls.deck.get(2).track.eject.now();
 
-// Enable slip mode on deck 3
-controls.deck.get(3).rateControls.slip.set(true);
-
 // Eject track from the sampler slot 1
 controls.sampler.get(1).track.eject.now();
 
-controls.deck.get(1).indicators.play.onChange((value) => {
-    console.log(`Deck 1 Play Indicator changed: ${value}`);
-});
+// Passing a deck object around
+/** @param {controls.Deck} deck */
+function testDeckActions(deck) {
+    // Start & stop playback on deck
+    deck.controls.play();
+    deck.controls.stop();
 
-// controls.deck.get(1).indicators.play.connect({ auto: true }, controller.padBank[1 - 1].pads.get(1 - 1));
-// controls.deck.get(1).indicators.play.connect()
+    // Eject track from deck
+    deck.track.eject.now();
+
+    // Enable slip mode on deck
+    deck.rateControls.slip.set(true);
+
+    // Subscribe to change events
+    deck.indicators.play.onChange((value) => {
+        console.log(`[Deck ${deck.number}] Play Indicator changed: ${value}`);
+    });
+}
+
+// Passing a deck object around
+/** @param {controls.PreviewDeck} previewDeck */
+function testPreviewDeckActions(previewDeck) {
+    // Start & stop playback on preview deck
+    previewDeck.controls.play.now();
+    previewDeck.controls.stop.now();
+
+    // Eject track from preview deck
+    previewDeck.track.eject.now();
+
+    // Subscribe to change events
+    previewDeck.indicators.play.onChange((value) => {
+        console.log(`[Preview Deck] Play Indicator changed: ${value}`);
+    });
+}
+
+// Passing a sampler object around
+/** @param {controls.Sampler} sampler */
+function testSamplerActions(sampler) {
+    // Eject track from sampler
+    sampler.track.eject.now();
+}
+
 
 /////////////////////////////////////////////////////////////////////
 // Example Usage of effect parameters

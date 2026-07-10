@@ -1735,6 +1735,12 @@ var controls = (function () {
         ...externalInputControls
     });
 
+    class ExternalInput_ {
+    }
+
+    class Auxiliary_ extends ExternalInput_ {
+    }
+
     /////////////////////////////////////////////////////////////////
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
@@ -1742,6 +1748,9 @@ var controls = (function () {
     const micControls = GroupTemplate(Microphone, {
         ...externalInputControls
     });
+
+    class Microphone_ extends ExternalInput_ {
+    }
 
     /////////////////////////////////////////////////////////////////
     // Deck controls ////////////////////////////////////////////////
@@ -2032,6 +2041,9 @@ var controls = (function () {
         cueloop: new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop'),
     });
 
+    class Hotcue_ {
+    }
+
     /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
@@ -2070,6 +2082,84 @@ var controls = (function () {
     const samplerControls = GroupTemplate(Sampler, {
         ...baseDeckControls,
     });
+
+    class Player_ {
+        constructor() {
+            /**
+             * @type {typeof baseDeckControls.track}
+             * @group Track controls
+             */
+            this.track;
+            /** @type {typeof baseDeckControls.beat} */
+            this.beat;
+            /** @type {typeof baseDeckControls.beatGrid} */
+            this.beatGrid;
+            /** @type {typeof baseDeckControls.beatjump} */
+            this.beatjump;
+            /** @type {typeof baseDeckControls.beatloop} */
+            this.beatloop;
+            /** @type {typeof baseDeckControls.beatlooproll} */
+            this.beatlooproll;
+            /** @type {typeof baseDeckControls.loop} */
+            this.loop;
+            /** @type {typeof baseDeckControls.cues} */
+            this.cues;
+            /** @type {typeof baseDeckControls.equalizer} */
+            this.equalizer;
+            /** @type {typeof baseDeckControls.quickEffect} */
+            this.quickEffect;
+            /** @type {typeof baseDeckControls.indicators} */
+            this.indicators;
+            /**
+             * @type {typeof baseDeckControls.controls}
+             * @group Playback controls
+             */
+            this.controls;
+            /** @type {typeof baseDeckControls.playbackControls} */
+            this.playbackControls;
+            /** @type {typeof baseDeckControls.rateControls} */
+            this.rateControls;
+        }
+    }
+
+    class Deck_ extends Player_ {
+        /** @param {number} number */
+        constructor(number) {
+            super();
+
+            /** @readonly */
+            this.number = number;
+
+            /** @readonly */
+            this.index = number - 1;
+        }
+    }
+
+    class PreviewDeck_ extends Player_ {
+        /** @param {number} number */
+        constructor(number = 1) {
+            super();
+
+            /** @readonly */
+            this.number = number;
+
+            /** @readonly */
+            this.index = number - 1;
+        }
+    }
+
+    class Sampler_ extends Player_ {
+        /** @param {number} number */
+        constructor(number) {
+            super();
+
+            /** @readonly */
+            this.number = number;
+
+            /** @readonly */
+            this.index = number - 1;
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Root controls
@@ -2120,6 +2210,14 @@ var controls = (function () {
         previewDeck: root.previewDeck,
         sampler: root.sampler,
 
+        ExternalInput: ExternalInput_,
+        Auxiliary: Auxiliary_,
+        Microphone: Microphone_,
+        Player: Player_,
+        Deck: Deck_,
+        PreviewDeck: PreviewDeck_,
+        Sampler: Sampler_,
+
         /** @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`. */
         getAuxiliary(auxNumber) {
             return this.auxiliary;
@@ -2146,3 +2244,13 @@ var controls = (function () {
         },
     };
 })();
+
+/**
+ * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
+ * @typedef {InstanceType<typeof controls.Auxiliary>} controls.Auxiliary
+ * @typedef {InstanceType<typeof controls.Microphone>} controls.Microphone
+ * @typedef {InstanceType<typeof controls.Player>} controls.Player
+ * @typedef {InstanceType<typeof controls.Deck>} controls.Deck
+ * @typedef {InstanceType<typeof controls.PreviewDeck>} controls.PreviewDeck
+ * @typedef {InstanceType<typeof controls.Sampler>} controls.Sampler
+ */
