@@ -1149,41 +1149,41 @@ var controls = (function () {
         }
     }
 
-    /**
-     * @template {number | string | symbol} Index
-     * @template {Record<string, Control | ControlGroup | Function>} T
-     * @augments ControlGroup<T>
-     */
-    class TemplatedControlGroup extends ControlGroup {
-        /**
-         * @template {TemplatedControlGroup<Index, T>} Self
-         * @overload
-         * @this {Self}
-         * @param {MetaVariable} index
-         * @returns {MetaObject<Self>}
-         */
+    // /**
+    //  * @template {number | string | symbol} Index
+    //  * @template {Record<string, Control | ControlGroup | Function>} T
+    //  * @augments ControlGroup<T>
+    //  */
+    // class TemplatedControlGroup extends ControlGroup {
+    //     /**
+    //      * @template {TemplatedControlGroup<Index, T>} Self
+    //      * @overload
+    //      * @this {Self}
+    //      * @param {MetaVariable} index
+    //      * @returns {MetaObject<Self>}
+    //      */
 
-        /**
-         * @template {TemplatedControlGroup<Index, T>} Self
-         * @overload
-         * @this {Self}
-         * @param {Index} index
-         * @returns {Self}
-         */
+    //     /**
+    //      * @template {TemplatedControlGroup<Index, T>} Self
+    //      * @overload
+    //      * @this {Self}
+    //      * @param {Index} C
+    //      * @returns {Self}
+    //      */
 
-        /**
-         * @template {TemplatedControlGroup<Index, T>} Self
-         * @this {Self}
-         * @param {Index | MetaVariable} index
-         * @returns {Self | MetaObject<Self>}
-         */
-        get(index) {
-            if (index instanceof MetaVariable) {
-                return new MetaObject(this, [index]);
-            }
-            return this;
-        }
-    }
+    //     /**
+    //      * @template {TemplatedControlGroup<Index, T>} Self
+    //      * @this {Self}
+    //      * @param {Index | MetaVariable} index
+    //      * @returns {Self | MetaObject<Self>}
+    //      */
+    //     get(index) {
+    //         if (index instanceof MetaVariable) {
+    //             return new MetaObject(this, [index]);
+    //         }
+    //         return this;
+    //     }
+    // }
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
@@ -1216,39 +1216,60 @@ var controls = (function () {
     const ActionGroup = Group;
 
     /**
+     * @template {number | string | symbol} Index
+     * @template {ControlGroup} Group
+     * @typedef {{(index: Index): Group; (index: MetaVariable): MetaObject<Group>; template: Group;}} TemplatedControlGroup
+     */
+
+
+    /**
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {any} templateParameter
      * @param {T} controls
-     * @returns {TemplatedControlGroup<number, T> & T}
+     * @returns {TemplatedControlGroup<number, T>}
     */
     function GroupTemplate(templateParameter, controls) {
-        const newGroup = new TemplatedControlGroup('', undefined, controls);
+        const newGroup = new ControlGroup('', undefined, controls);
         for (const key in controls) {
             // @ts-ignore
             controls[key].key = key;
             // @ts-ignore
             controls[key].parent = newGroup;
         }
+        const factory =  function(index) {
+            if (index instanceof MetaVariable) {
+                return new MetaObject(newGroup, [index]);
+            }
+            return newGroup;
+        };
+        factory.template = newGroup;
         // @ts-ignore
-        return newGroup;
+        return factory;
     }
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {any} templateParameter
      * @param {(group: string) => T} controls
-     * @returns {TemplatedControlGroup<number, T> & T}
+     * @returns {TemplatedControlGroup<number, T>}
     */
     function SubGroupTemplate(templateParameter, controls) {
-        const newGroup = new TemplatedControlGroup('', undefined, controls("<PARENT_GROUP>"));
+        const newGroup = new ControlGroup('', undefined, controls("<PARENT_GROUP>"));
         for (const key in controls) {
             // @ts-ignore
             controls[key].key = key;
             // @ts-ignore
             controls[key].parent = newGroup;
         }
+        const factory =  function(index) {
+            if (index instanceof MetaVariable) {
+                return new MetaObject(newGroup, [index]);
+            }
+            return newGroup;
+        };
+        factory.template = newGroup;
         // @ts-ignore
-        return newGroup;
+        return factory;
     }
 
     /**

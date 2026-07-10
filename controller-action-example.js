@@ -11,14 +11,14 @@
 /////////////////////////////////////////////////////////////////////
 
 // Start & stop playback on deck 1
-controls.deck.get(1).controls.play.now();
-controls.deck.get(1).controls.stop.now();
+controls.deck(1).controls.play.now();
+controls.deck(1).controls.stop.now();
 
 // Eject the track on deck 2
-controls.deck.get(2).track.eject.now();
+controls.deck(2).track.eject.now();
 
 // Eject track from the sampler slot 1
-controls.sampler.get(1).track.eject.now();
+controls.sampler(1).track.eject.now();
 
 // Passing a deck object around
 /** @param {controls.Deck} deck */
