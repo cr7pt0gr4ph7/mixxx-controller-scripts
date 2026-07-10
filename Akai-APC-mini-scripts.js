@@ -506,7 +506,7 @@ AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
 AkaiAPCMini.fader = new components.ComponentContainer();
 
 for (let i = 0; i < NUM_FADERS; i++) {
-    AkaiAPCMini.fader[i] = new bindable.Fader({ channel: 1, note: 48 + i });
+    AkaiAPCMini.fader[i] = new bindable.Fader({ channel: 1, control: 48 + i });
 }
 
 AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);

@@ -1622,7 +1622,7 @@ var controls = (function () {
 
     class EffectRack {
         constructor(rackNumber) {
-            this.effectUnit = unitNumber => new EffectUnit(`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`);
+            this.effectUnit = unitNumber => new EffectUnit(Meta.str`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`);
         }
     }
 
@@ -2240,6 +2240,26 @@ var controls = (function () {
 })();
 
 /**
+ * @typedef {InstanceType<typeof controls.MetaVariable>} controls.MetaVariable
+ * @typedef {InstanceType<typeof controls.MetaObject>} controls.MetaObject
+ * @typedef {InstanceType<typeof controls.Control>} controls.Control
+ * @typedef {InstanceType<typeof controls.DiscreteControl>} controls.DiscreteControl
+ * @typedef {InstanceType<typeof controls.ToggleControl>} controls.ToggleControl
+ * @typedef {InstanceType<typeof controls.CyclicControl>} controls.CyclicControl
+ * @typedef {InstanceType<typeof controls.NumericControl>} controls.NumericControl
+ * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
+ * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
+ * @typedef {InstanceType<typeof controls.Indicator>} controls.Indicator
+ * @typedef {InstanceType<typeof controls.DiscreteIndicator>} controls.DiscreteIndicator
+ * @typedef {InstanceType<typeof controls.ToggleIndicator>} controls.ToggleIndicator
+ * @typedef {InstanceType<typeof controls.NumericIndicator>} controls.NumericIndicator
+ * @typedef {InstanceType<typeof controls.IntegerIndicator>} controls.IntegerIndicator
+ * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
+ * @typedef {InstanceType<typeof controls.Action>} controls.Action
+ * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
+ * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
+ * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
+ * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
  * @typedef {InstanceType<typeof controls.Auxiliary>} controls.Auxiliary
  * @typedef {InstanceType<typeof controls.Microphone>} controls.Microphone
