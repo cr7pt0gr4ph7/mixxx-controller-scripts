@@ -2159,8 +2159,11 @@ var controls = (function () {
     const root = new RootControls();
 
     return {
+        // Meta Objects
         MetaVariable: MetaVariable,
         MetaObject: MetaObject,
+
+        // Controls
         Control: Control,
         DiscreteControl: DiscreteControl,
         ToggleControl: ToggleControl,
@@ -2168,19 +2171,26 @@ var controls = (function () {
         NumericControl: NumericControl,
         IntegerControl: IntegerControl,
         FloatControl: FloatControl,
+
+        // Indicators
         Indicator: Indicator,
         DiscreteIndicator: DiscreteIndicator,
         ToggleIndicator: ToggleIndicator,
         NumericIndicator: NumericIndicator,
         IntegerIndicator: IntegerIndicator,
         FloatIndicator: FloatIndicator,
+
+        // Actions
         Action: Action,
         ToggleAction: ToggleAction,
         IntegerAction: IntegerAction,
         EncoderAction: EncoderAction,
-        ControlGroup: ControlGroup,
 
+        // Control Groups
+        ControlGroup: ControlGroup,
         Group: Group,
+
+        // Specific controls
         all: root,
         app: root.app,
         autoDJ: root.autoDJ,
