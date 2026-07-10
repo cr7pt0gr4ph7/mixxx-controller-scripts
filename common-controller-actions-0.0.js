@@ -1738,10 +1738,10 @@ var controls = (function () {
         ...externalInputControls
     });
 
-    class ExternalInput_ {
+    class ExternalInput {
     }
 
-    class Auxiliary_ extends ExternalInput_ {
+    class Auxiliary extends ExternalInput {
     }
 
     /////////////////////////////////////////////////////////////////
@@ -1752,7 +1752,7 @@ var controls = (function () {
         ...externalInputControls
     });
 
-    class Microphone_ extends ExternalInput_ {
+    class Microphone extends ExternalInput {
     }
 
     /////////////////////////////////////////////////////////////////
@@ -2086,7 +2086,7 @@ var controls = (function () {
         ...baseDeckControls,
     });
 
-    class Player_ {
+    class Player {
         constructor() {
             /**
              * @type {typeof baseDeckControls.track}
@@ -2125,7 +2125,7 @@ var controls = (function () {
         }
     }
 
-    class Deck_ extends Player_ {
+    class Deck extends Player {
         /** @param {number} number */
         constructor(number) {
             super();
@@ -2138,7 +2138,7 @@ var controls = (function () {
         }
     }
 
-    class PreviewDeck_ extends Player_ {
+    class PreviewDeck extends Player {
         /** @param {number} number */
         constructor(number = 1) {
             super();
@@ -2151,7 +2151,7 @@ var controls = (function () {
         }
     }
 
-    class Sampler_ extends Player_ {
+    class Sampler extends Player {
         /** @param {number} number */
         constructor(number) {
             super();
@@ -2216,13 +2216,13 @@ var controls = (function () {
         previewDeck: root.previewDeck,
         sampler: root.sampler,
 
-        ExternalInput: ExternalInput_,
-        Auxiliary: Auxiliary_,
-        Microphone: Microphone_,
-        Player: Player_,
-        Deck: Deck_,
-        PreviewDeck: PreviewDeck_,
-        Sampler: Sampler_,
+        ExternalInput: ExternalInput,
+        Auxiliary: Auxiliary,
+        Microphone: Microphone,
+        Player: Player,
+        Deck: Deck,
+        PreviewDeck: PreviewDeck,
+        Sampler: Sampler,
     };
 })();
 
