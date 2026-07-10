@@ -9,6 +9,29 @@ var controls = (function () {
     "use strict";
 
     /////////////////////////////////////////////////////////////////
+    // Utilities
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * @param {string} group
+     * @returns {string}
+     */
+    function groupNameWithoutBrackets(group) {
+        if (!group) {
+            return group;
+        }
+        if (group.startsWith('[')) {
+            if (group.endsWith(']')) {
+                return group.substring(1, group.length - 1)
+            } else {
+                throw new Error(`Inconsistent group name: ${group}`)
+            }
+        } else {
+            return group;
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Symbols
     /////////////////////////////////////////////////////////////////
 
@@ -1524,12 +1547,11 @@ var controls = (function () {
 
     class EffectUnit {
         /**
-         * @param {string} name
-         * @param {string} [group=undefined]
+         * @param {string} group
          * @param {(slotNumber: number) => string} [slotGroup=undefined]
          */
-        constructor(name, group, slotGroup) {
-            group = group ?? `[${name}]`;
+        constructor(group, slotGroup) {
+            const name = groupNameWithoutBrackets(group);
             slotGroup = slotGroup ?? (slotNumber => `[${name}_Effect${slotNumber}]`);
 
             /**
@@ -1588,7 +1610,7 @@ var controls = (function () {
 
     class EffectRack {
         constructor(rackNumber) {
-            this.effectUnit = unitNumber => new EffectUnit(`EffectRack${rackNumber}_EffectUnit${unitNumber}`);
+            this.effectUnit = unitNumber => new EffectUnit(`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`);
         }
     }
 
@@ -2064,8 +2086,8 @@ var controls = (function () {
                 outro: introOutroControls(group).outro,
                 hotcue: number => new Hotcue(group, number),
             });
-            this.equalizer = new EffectUnit(`EqualizerRack1_${group}`);
-            this.quickEffect = new EffectUnit(`QuickEffectRack1_${group}`);
+            this.equalizer = new EffectUnit(`[EqualizerRack1_${group}]`);
+            this.quickEffect = new EffectUnit(`[QuickEffectRack1_${group}]`);
 
             this.indicators = indicatorControls(group);
             /**
