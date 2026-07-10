@@ -345,7 +345,7 @@ var controls = (function () {
          * This connection has a First-in-First-out (FIFO) buffer - i.e. all value
          * change events are processed in serial order, and no events are lost.
          *
-         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          */
         onChange(callback) {
             return engine.makeConnection(this.group, this.name, callback);
@@ -359,7 +359,7 @@ var controls = (function () {
          *
          * Use this for fast-changing controls where only the latest value matters (e.g. track play position).
          *
-         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          */
         onChangeUnbuffered(callback) {
             return engine.makeUnbufferedConnection(this.group, this.name, callback);

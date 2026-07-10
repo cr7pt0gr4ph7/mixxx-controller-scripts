@@ -123,7 +123,6 @@ var bindable = (function () {
          */
         constructor(options) {
             this.options = ControlOptions.from(options);
-            this.midiOutput = new MidiOutput(this.options);
 
             /** @type {ScriptConnection | undefined} */
             this.guiConnection = undefined;
@@ -150,7 +149,7 @@ var bindable = (function () {
             if (this.guiConnection) {
                 throw new Error(
                     `Cannot bind MIDI control ${this} to GUI control ${control} as it has already `
-                    + `been bound to ${this.guiControl}. Use rebind() or unbind() instead.`
+                    + `been bound to ${this.guiControl} (connection = ${this.guiConnection}). Use rebind() or unbind() instead.`
                 );
             }
 
@@ -158,8 +157,10 @@ var bindable = (function () {
             // easy redefinition of this.output and/or this.input without
             // having to care about the execution order.
             this.guiConnection = control.onChange(
-                (value, group, control) => this.output(value, group, control)
+                (parameterValue, group, control) => this.output(parameterValue, group, control)
             );
+
+            this.guiControl = control;
 
             this.midiConnection = midi.makeInputHandler(
                 this.options.rawStatus,
@@ -181,6 +182,10 @@ var bindable = (function () {
                 this.guiConnection = undefined;
             }
             this.guiControl = undefined;
+            if (this.midiConnection) {
+                this.midiConnection.disconnect();
+                this.midiConnection = undefined;
+            }
         }
 
         /**
@@ -207,17 +212,43 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
-            // TODO: Conversion
-            this.guiControl?.setValue(value);
+            this.guiControl?.setParameter(this.inValueScale(value));
         }
 
         /**
          * Sends a MIDI message to the controller with the specified value.
          *
-         * @param {number} value The MIDI value to be sent.
+         * @param {number} value The parameter value to be sent (0.0 .. 1.0)
+         * @returns {void}
          */
         output(value) {
-            this.midiOutput?.send(value);
+            this.send(this.outValueScale(value));
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        inValueScale(value) {
+            return value;
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        outValueScale(value) {
+            return value;
+        }
+
+        /**
+         * Send a MIDI message to the controller with the specified raw MIDI value.
+         *
+         * @type {number} value Raw MIDI value to send (0 .. 127)
+         * @returns {void}
+         */
+        send(value) {
+            midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
         }
     }
 
@@ -230,12 +261,32 @@ var bindable = (function () {
     class Toggle extends Control {
     }
 
-    class Knob extends Control {
+    class Analog extends Control {
+        constructor(options) {
+            super(options);
+            this.max = 127;
+        }
+
+        inValueScale(value) {
+            // Hack to get exact center of pots to return 0.5
+            // Also relevant for crossfaders
+            if (value > (this.max / 2)) {
+                return (value - 1) / (this.max - 1);
+            } else {
+                return value / (this.max + 1);
+            }
+        }
+
+        outValueScale(value) {
+            return value * this.max;
+        }
     }
 
-    class Fader extends Control {
+    class Knob extends Analog {
     }
 
+    class Fader extends Analog {
+    }
 
     class Encoder extends Control {
     }
@@ -248,6 +299,7 @@ var bindable = (function () {
         Button: Button,
         Pad: Pad,
         Toggle: Toggle,
+        Analog: Analog,
         Knob: Knob,
         Fader: Fader,
         Encoder: Encoder,

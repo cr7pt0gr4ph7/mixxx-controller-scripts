@@ -511,13 +511,13 @@ for (let i = 0; i < NUM_FADERS; i++) {
 
 AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);
 AkaiAPCMini.fader[1].bind(controls.effectRack(1).effectUnit(1).effect(2).meta);
-AkaiAPCMini.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(4).meta);
+AkaiAPCMini.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(3).meta);
 AkaiAPCMini.fader[3].bind(controls.effectRack(1).effectUnit(1).mix);
 AkaiAPCMini.fader[4].bind(controls.effectRack(1).effectUnit(2).effect(1).meta);
 AkaiAPCMini.fader[5].bind(controls.effectRack(1).effectUnit(2).effect(2).meta);
-AkaiAPCMini.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(4).meta);
+AkaiAPCMini.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(3).meta);
 AkaiAPCMini.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
-AkaiAPCMini.fader[7].bind(controls.mixer.crossfader);
+AkaiAPCMini.fader[8].bind(controls.mixer.crossfader);
 
 //
 // Mapping of generic controls to specific functions
