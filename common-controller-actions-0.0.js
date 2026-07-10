@@ -1928,7 +1928,6 @@ var controls = (function () {
     // Loop controls
     /////////////////////////////////////////////////////////////////
 
-
     const loopControls = SubGroup(group => ({
         /** Control. Whether we are currently looping. */
         active: new ToggleControl(group, 'loop_enabled'),
@@ -2024,30 +2023,30 @@ var controls = (function () {
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    class Hotcue extends ControlGroup {
-        constructor() {
-            this.status = new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_status', {});
-            this.type = new DiscreteIndicator('<CHANNEL>', 'hotcue_<HOTCUE>_type', {});
-            this.color = new DiscreteControl('<CHANNEL>', 'hotcue_<HOTCUE>_color', {});
-            this.start = new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_position', Time.Frames);
-            this.end = new NumericControl('<CHANNEL>', 'hotcue_<HOTCUE>_endposition', Time.Frames);
+    class Hotcue {
+        constructor(group, hotcue) {
+            this.status = new DiscreteIndicator(group, `hotcue_${hotcue}_status`, {});
+            this.type = new DiscreteIndicator(group, `hotcue_${hotcue}_type`, {});
+            this.color = new DiscreteControl(group, `hotcue_${hotcue}_color`, {});
+            this.start = new NumericControl(group, `hotcue_${hotcue}_position`, Time.Frames);
+            this.end = new NumericControl(group, `hotcue_${hotcue}_endposition`, Time.Frames);
             //
-            this.activate = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate');
-            this.activateCue = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activatecue');
-            this.activateLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activateloop');
-            this.activatePreview = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_activate_preview');
+            this.activate = new ToggleAction(group, `hotcue_${hotcue}_activate`);
+            this.activateCue = new ToggleAction(group, `hotcue_${hotcue}_activatecue`);
+            this.activateLoop = new ToggleAction(group, `hotcue_${hotcue}_activateloop`);
+            this.activatePreview = new ToggleAction(group, `hotcue_${hotcue}_activate_preview`);
             //
-            this.set = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_set');
-            this.setCue = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setcue');
-            this.setLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_setloop');
+            this.set = new ToggleAction(group, `hotcue_${hotcue}_set`);
+            this.setCue = new ToggleAction(group, `hotcue_${hotcue}_setcue`);
+            this.setLoop = new ToggleAction(group, `hotcue_${hotcue}_setloop`);
             //
-            this.goto = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_goto');
-            this.gotoAndLoop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandloop');
-            this.gotoAndPlay = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandplay');
-            this.gotoAndStop = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_gotoandstop');
+            this.goto = new ToggleAction(group, `hotcue_${hotcue}_goto`);
+            this.gotoAndLoop = new ToggleAction(group, `hotcue_${hotcue}_gotoandloop`);
+            this.gotoAndPlay = new ToggleAction(group, `hotcue_${hotcue}_gotoandplay`);
+            this.gotoAndStop = new ToggleAction(group, `hotcue_${hotcue}_gotoandstop`);
             //
-            this.clear = new ToggleAction('<CHANNEL>', 'hotcue_<HOTCUE>_clear');
-            this.cueloop = new ToggleControl('<CHANNEL>', 'hotcue_<HOTCUE>_cueloop');
+            this.clear = new ToggleAction(group, `hotcue_${hotcue}_clear`);
+            this.cueloop = new ToggleControl(group, `hotcue_${hotcue}_cueloop`);
         }
     }
 
@@ -2057,77 +2056,34 @@ var controls = (function () {
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
 
-    const baseDeckControls = {
-        track: Group({ ...loadControls }),
-        beat: beatControls,
-        beatGrid: beatGridControls,
-        beatjump: beatjumpControls,
-        beatloop: beatloopControls,
-        beatlooproll: beatlooprollControls,
-        loop: loopControls,
-        cues: {
-            ...cuePointControls,
-            cue: cueControls,
-            intro: introOutroControls.intro,
-            outro: introOutroControls.outro,
-            hotcue: hotcueControls,
-        },
-        equalizer: effectUnitControls,
-        quickEffect: effectUnitControls,
-        indicators: indicatorControls,
-        controls: playControls,
-        playbackControls: playbackControls,
-        rateControls: rateControls,
-    };
-
-    const deckControls = GroupTemplate(DeckT, {
-        ...baseDeckControls,
-    });
-
-    const previewDeckControls = GroupTemplate(PreviewDeckT, {
-        ...baseDeckControls,
-    });
-
-    const samplerControls = GroupTemplate(SamplerT, {
-        ...baseDeckControls,
-    });
-
     class Player {
         constructor() {
             /**
-             * @type {typeof baseDeckControls.track}
              * @group Track controls
              */
-            this.track;
-            /** @type {typeof baseDeckControls.beat} */
-            this.beat;
-            /** @type {typeof baseDeckControls.beatGrid} */
-            this.beatGrid;
-            /** @type {typeof baseDeckControls.beatjump} */
-            this.beatjump;
-            /** @type {typeof baseDeckControls.beatloop} */
-            this.beatloop;
-            /** @type {typeof baseDeckControls.beatlooproll} */
-            this.beatlooproll;
-            /** @type {typeof baseDeckControls.loop} */
-            this.loop;
-            /** @type {typeof baseDeckControls.cues} */
-            this.cues;
-            /** @type {typeof baseDeckControls.equalizer} */
-            this.equalizer;
-            /** @type {typeof baseDeckControls.quickEffect} */
-            this.quickEffect;
-            /** @type {typeof baseDeckControls.indicators} */
-            this.indicators;
+            this.track =  Group({ ...loadControls });
+            this.beat = beatControls;
+            this.beatGrid = beatGridControls;
+            this.beatjump = beatjumpControls;
+            this.beatloop = beatloopControls;
+            this.beatlooproll = beatlooprollControls;
+            this.loop = loopControls;
+            this.cues = {
+                ...cuePointControls,
+                cue: cueControls,
+                intro: introOutroControls.intro,
+                outro: introOutroControls.outro,
+                hotcue: hotcueControls,
+            };
+            this.equalizer = effectUnitControls;
+            this.quickEffect = effectUnitControls;
+            this.indicators = indicatorControls;
             /**
-             * @type {typeof baseDeckControls.controls}
              * @group Playback controls
              */
-            this.controls;
-            /** @type {typeof baseDeckControls.playbackControls} */
-            this.playbackControls;
-            /** @type {typeof baseDeckControls.rateControls} */
-            this.rateControls;
+            this.controls = playControls;
+            this.playbackControls = playbackControls;
+            this.rateControls = rateControls;
         }
     }
 
@@ -2176,10 +2132,10 @@ var controls = (function () {
 
     class RootControls {
         constructor() {
-            this.app = appControls;
+            this.app = new AppControls();
             this.autoDJ = new AutoDJControls();
-            this.library = libraryControls;
-            this.mixer = mixerControls;
+            this.library = new LibraryControls();
+            this.mixer = new MixerControls();
             this.effectRack = effectRackControls;
             this.auxiliary = auxControls;
             this.microphone = micControls;
@@ -2189,18 +2145,7 @@ var controls = (function () {
         }
     }
 
-    const root = Group({
-        app: appControls,
-        autoDJ: new AutoDJControls(),
-        library: libraryControls,
-        mixer: mixerControls,
-        effectRack: effectRackControls,
-        auxiliary: auxControls,
-        microphone: micControls,
-        deck: deckControls,
-        previewDeck: previewDeckControls,
-        sampler: samplerControls,
-    });
+    const root = new RootControls();
 
     return {
         MetaVariable: MetaVariable,
