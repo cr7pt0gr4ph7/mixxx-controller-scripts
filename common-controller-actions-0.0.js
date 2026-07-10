@@ -8,16 +8,19 @@
 var controls = (function () {
     "use strict";
 
+    /////////////////////////////////////////////////////////////////
+    // Symbols
+    /////////////////////////////////////////////////////////////////
+
+    // We use Symbols to avoid controls in a control group from
+    // shadowing internal properties associated with bookkeeping.
+
     const SYM_GROUP = Symbol.for("controls.sym.group");
     const SYM_NAME = Symbol.for("controls.sym.name");
     const SYM_ACTIONS = Symbol.for("controls.sym.actions");
     const SYM_CONTROLS = Symbol.for("controls.sym.controls");
     const SYM_PARENT = Symbol.for("controls.sym.parent");
     const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
-
-    /////////////////////////////////////////////////////////////////
-    // Symbols
-    /////////////////////////////////////////////////////////////////
 
     const sym = /** @type {const} */({
         group: SYM_GROUP,
