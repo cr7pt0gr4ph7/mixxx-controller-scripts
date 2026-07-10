@@ -1147,11 +1147,13 @@ var controls = (function () {
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {number | string} [IndexType = number]
      * @param {any} templateParameter
      * @param {T} controls
-     * @returns {TemplatedControlGroup<number, T>}
+     * @param {IndexType} [indexType=0]
+     * @returns {TemplatedControlGroup<IndexType, T>}
     */
-    function GroupTemplate(templateParameter, controls) {
+    function GroupTemplate(templateParameter, controls, indexType) {
         const newGroup = new ControlGroup('', undefined, controls);
         for (const key in controls) {
             // @ts-ignore
@@ -1200,7 +1202,8 @@ var controls = (function () {
      * @param {(group: string) => T} controls
      */
     function SubGroup(controls) {
-        return GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"));
+        let anyString = "";
+        return GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"), anyString);
     }
 
     /**
@@ -1597,8 +1600,8 @@ var controls = (function () {
     class EffectRack {
         constructor(rackNumber) {
             this.effectUnit = unitNumber => new EffectUnit(
-                `EffectRack${rackNumber}_EffectUnit${unitNumber}`,
-                slotNumber => `EffectRack${rackNumber}_EffectUnit${unitNumber}_Effect${slotNumber}`,
+                `[EffectRack${rackNumber}_EffectUnit${unitNumber}]`,
+                slotNumber => `[EffectRack${rackNumber}_EffectUnit${unitNumber}_Effect${slotNumber}]`,
             );
         }
     }
@@ -2056,33 +2059,44 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class Player {
+        /**
+         * @param {string} group
+         */
         constructor(group) {
             /**
              * @group Track controls
              */
-            this.track = Group({ ...loadControls });
-            this.beat = beatControls;
-            this.beatGrid = beatGridControls;
-            this.beatjump = beatjumpControls;
-            this.beatloop = beatloopControls;
-            this.beatlooproll = beatlooprollControls;
-            this.loop = loopControls;
-            this.cues = {
-                ...cuePointControls,
-                cue: cueControls,
-                intro: introOutroControls.intro,
-                outro: introOutroControls.outro,
-                hotcue: hotcueControls,
-            };
-            this.equalizer = effectUnitControls;
-            this.quickEffect = effectUnitControls;
-            this.indicators = indicatorControls;
+            this.track = loadControls(group);
+            this.beat = beatControls(group);
+            this.beatGrid = beatGridControls(group);
+            this.beatjump = beatjumpControls(group);
+            this.beatloop = beatloopControls(group);
+            this.beatlooproll = beatlooprollControls(group);
+            this.loop = loopControls(group);
+            this.cues = Object.assign({}, cuePointControls, {
+                cue: cueControls(group),
+                intro: introOutroControls(group).intro,
+                outro: introOutroControls(group).outro,
+                hotcue: hotcueControls(group),
+            });
+
+            this.equalizer = new EffectUnit(
+                `[EqualizerRack1_${group}]`,
+                slotNumber => `[EqualizerRack1_${group}_Effect${slotNumber}]`,
+            );
+
+            this.quickEffect = new EffectUnit(
+                `[QuickEffectRack1_${group}]`,
+                slotNumber => `[QuickEffectRack1_${group}_Effect${slotNumber}]`,
+            );
+
+            this.indicators = indicatorControls(group);
             /**
              * @group Playback controls
              */
-            this.controls = playControls;
-            this.playbackControls = playbackControls;
-            this.rateControls = rateControls;
+            this.controls = playControls(group);
+            this.playbackControls = playbackControls(group);
+            this.rateControls = rateControls(group);
         }
     }
 
