@@ -1186,7 +1186,7 @@ var controls = (function () {
      */
     function SubGroup(controls) {
         let anyString = "";
-        return group => GroupTemplate("<PARENT_GROUP>", controls("<PARENT_GROUP>"), anyString)(group);
+        return group => GroupTemplate(group, controls(group), anyString)(group);
     }
 
     /**
@@ -1956,34 +1956,30 @@ var controls = (function () {
     // Cue point controls
     /////////////////////////////////////////////////////////////////
 
-    /**
-     * @param {string} group
-     * @param {string} name
-     */
-    function SimpleCuePointControlGroup(group, name) {
-        return Group({
-
-            clear: new ToggleAction(group, name + '_clear'),
-            enabled: new ToggleIndicator(group, name + '_enabled'),
-            goto: new ToggleAction(group, name + '_goto'),
-            position: new TimeControl(group, name + '_position'),
+    class SimpleCuePointControls {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            this.clear = new ToggleAction(group, name + '_clear');
+            this.enabled = new ToggleIndicator(group, name + '_enabled');
+            this.goto = new ToggleAction(group, name + '_goto');
+            this.position = new TimeControl(group, name + '_position');
 
             /**
              * Action. Set cue point to the current play position.
              * Snaps to nearest beat if quantize is enabled.
              */
-            set: new ToggleAction(group, name + '_set'),
+            this.set = new ToggleAction(group, name + '_set');
 
             /**
              * Action. If cue point is set, jumps to the cue point, else set the cue point to
              * the current play position. Snaps to nearest beat if quantize is enabled.
              */
-            setOrGoto: new ToggleAction(group, name + '_activate'),
-        });
+            this.setOrGoto = new ToggleAction(group, name + '_activate');
+        }
     }
-
-    const cuePointControls = Group({
-    });
 
     /////////////////////////////////////////////////////////////////
     // Intro / Outro controls
@@ -1991,12 +1987,12 @@ var controls = (function () {
 
     const introOutroControls = SubGroup(group => ({
         intro: Group({
-            start: SimpleCuePointControlGroup(group, 'intro_start'),
-            end: SimpleCuePointControlGroup(group, 'intro_end'),
+            start: new SimpleCuePointControls(group, 'intro_start'),
+            end: new SimpleCuePointControls(group, 'intro_end'),
         }),
         outro: Group({
-            start: SimpleCuePointControlGroup(group, 'outro_start'),
-            end: SimpleCuePointControlGroup(group, 'outro_end'),
+            start: new SimpleCuePointControls(group, 'outro_start'),
+            end: new SimpleCuePointControls(group, 'outro_end'),
         }),
     }));
 
@@ -2004,7 +2000,7 @@ var controls = (function () {
     // Cue controls
     /////////////////////////////////////////////////////////////////
 
-    const cueControls = Group({
+    const cueControls = group => Group({
     });
 
     /////////////////////////////////////////////////////////////////
@@ -2061,13 +2057,12 @@ var controls = (function () {
             this.beatloop = beatloopControls(group);
             this.beatlooproll = beatlooprollControls(group);
             this.loop = loopControls(group);
-            this.cues = Object.assign({}, cuePointControls, {
+            this.cues = Group({
                 cue: cueControls(group),
                 intro: introOutroControls(group).intro,
                 outro: introOutroControls(group).outro,
-                hotcue: hotcueControls(group),
+                hotcue: number => new Hotcue(group, number),
             });
-
             this.equalizer = new EffectUnit(
                 `[EqualizerRack1_${group}]`,
                 slotNumber => `[EqualizerRack1_${group}_Effect${slotNumber}]`,
