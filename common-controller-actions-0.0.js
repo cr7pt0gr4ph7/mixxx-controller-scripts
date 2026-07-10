@@ -2270,6 +2270,10 @@ var controls = (function () {
         previewDeck: root.previewDeck,
         sampler: root.sampler,
 
+        makeVirtualToggleControl(name = "?") {
+            return new ToggleControl("[Virtual]", name);
+        },
+
         ExternalInput: ExternalInput,
         Auxiliary: Auxiliary,
         Microphone: Microphone,

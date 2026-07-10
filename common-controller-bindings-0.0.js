@@ -162,6 +162,8 @@ var bindable = (function () {
 
             this.guiControl = control;
 
+            console.log("Connecting to", this.options.rawStatus, this.options.control)
+
             this.midiConnection = midi.makeInputHandler(
                 this.options.rawStatus,
                 this.options.control,
@@ -212,6 +214,7 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
+            console.log("!!!!", channel, control, value, status);
             this.guiControl?.setParameter(this.inValueScale(value));
         }
 
@@ -256,6 +259,9 @@ var bindable = (function () {
     }
 
     class Pad extends Control {
+        constructor(options) {
+            super(Object.assign({status: 0x90}, options));
+        }
     }
 
     class Toggle extends Control {
@@ -294,8 +300,12 @@ var bindable = (function () {
     class SizedEncoder extends Control {
     }
 
+    class ControlGroup {
+    }
+
     return {
         Control: Control,
+        ControlGroup: ControlGroup,
         Button: Button,
         Pad: Pad,
         Toggle: Toggle,

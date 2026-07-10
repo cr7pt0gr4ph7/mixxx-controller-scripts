@@ -278,6 +278,49 @@ AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.But
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
 
+AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
+    input(value) {
+        super.input(value);
+        this.output(value);
+    }
+};
+
+AkaiAPCMini.GridButton = class GridButton extends AkaiAPCMini.PadButton {
+    output(value) {
+        console.log("Grid", value);
+        // TODO: This is just here for demo purposes and can probably be removed
+        if (value > 0) {
+            midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 1 + Math.floor(Math.random() * 126));
+        } else {
+            midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 0);
+        }
+    }
+};
+
+AkaiAPCMini.RowButton = class RowButton extends AkaiAPCMini.PadButton {
+    output(value) {
+        console.log("Row", value);
+        // TODO: This is just here for demo purposes and can probably be removed
+        if (value > 0) {
+            midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.On);
+        } else {
+            midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.Off);
+        }
+    }
+};
+
+AkaiAPCMini.ColumnButton = class ColumnButton extends AkaiAPCMini.PadButton {
+    output(value) {
+        console.log("Column", value);
+        // TODO: This is just here for demo purposes and can probably be removed
+        if (value > 0) {
+            midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.Blink);
+        } else {
+            midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.Off);
+        }
+    }
+};
+
 AkaiAPCMini.BeatLoopButton = class BeatloopButton extends components.Button {
     constructor(options) {
         super(options);
@@ -439,19 +482,22 @@ AkaiAPCMini.columnButtons = new bindable.ControlGroup();
 for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
     const rowIndexFromTop = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1;
     const columnIndexFromLeft = i % NUM_GRID_COLS;
-    AkaiAPCMini.gridButtons[i] = new bindable.Pad({ channel: 1, control: i })
+    AkaiAPCMini.gridButtons[i] = new AkaiAPCMini.GridButton({ status: 0x90, channel: 0, control: i + 1 })
     AkaiAPCMini.grid[rowIndexFromTop][columnIndexFromLeft] = AkaiAPCMini.gridButtons[i];
+    AkaiAPCMini.gridButtons[i].bind(controls.makeVirtualToggleControl());
 }
 
 for (let i = 0; i < NUM_GRID_ROWS; i++) {
     const rowIndexFromTop = NUM_GRID_ROWS - i;
-    AkaiAPCMini.rowButtons[i] = new bindable.Pad({ channel: 1, control: i })
+    AkaiAPCMini.rowButtons[i] = new AkaiAPCMini.RowButton({ status: 0x90, channel: 0, control: i + 112 })
     AkaiAPCMini.rows[rowIndexFromTop] = AkaiAPCMini.rowButtons[i];
+    AkaiAPCMini.rowButtons[i].bind(controls.makeVirtualToggleControl());
 }
 
 for (let i = 0; i < NUM_GRID_COLS; i++) {
-    AkaiAPCMini.columnButtons[i] = new bindable.Pad({ channel: 1, control: i + 100 })
+    AkaiAPCMini.columnButtons[i] = new AkaiAPCMini.ColumnButton({ status: 0x90, channel: 0, control: i + 100 })
     AkaiAPCMini.columns[i] = AkaiAPCMini.columnButtons[i];
+    AkaiAPCMini.columnButtons[i].bind(controls.makeVirtualToggleControl());
 }
 
 AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
@@ -483,7 +529,7 @@ AkaiAPCMini.shiftButton = new AkaiAPCMini.VirtualButton({
 AkaiAPCMini.fader = new bindable.ControlGroup();
 
 for (let i = 0; i < NUM_FADERS; i++) {
-    AkaiAPCMini.fader[i] = new bindable.Fader({ channel: 1, control: 48 + i });
+    AkaiAPCMini.fader[i] = new bindable.Fader({ status: 0xB0, channel: 0, control: 48 + i });
 }
 
 AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);
