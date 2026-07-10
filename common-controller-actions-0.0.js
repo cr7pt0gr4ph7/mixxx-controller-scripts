@@ -337,6 +337,23 @@ var controls = (function () {
              * @readonly
              */
             this.possibleValues;
+
+            /**
+             * True if this control does not correspond to an actual Mixxx engine control.
+             *
+             * @type {boolean}
+             * @readonly
+             */
+            this.virtual = this.group == "[Virtual]";
+
+            if (this.virtual) {
+                /**
+                 * Current value if this is a virtual control.
+                 *
+                 * @type {number}
+                 */
+                this.__value = 0.0;
+            }
         }
 
         /**
@@ -348,7 +365,11 @@ var controls = (function () {
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          */
         onChange(callback) {
-            return engine.makeConnection(this.group, this.name, callback);
+            if (this.virtual) {
+                // Not yet supported for virtual controls
+            } else {
+                return engine.makeConnection(this.group, this.name, callback);
+            }
         }
 
         /**
@@ -362,7 +383,11 @@ var controls = (function () {
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          */
         onChangeUnbuffered(callback) {
-            return engine.makeUnbufferedConnection(this.group, this.name, callback);
+            if (this.virtual) {
+                // Not yet supported for virtual controls
+            } else {
+                return engine.makeUnbufferedConnection(this.group, this.name, callback);
+            }
         }
 
         //////////////////////////
@@ -385,7 +410,7 @@ var controls = (function () {
          *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
-            return this.toRepr(/** @type {T} */(engine.getValue(this.group, this.name)));
+            return this.toRepr(/** @type {T} */(this.getValue()));
         }
 
         /**
@@ -395,7 +420,7 @@ var controls = (function () {
          *                         https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         set(newValue) {
-            engine.setValue(this.group, this.name, /** @type {any} */(this.fromRepr(newValue)));
+            this.setValue(/** @type {any} */(this.fromRepr(newValue)));
         }
 
         /**
@@ -436,7 +461,11 @@ var controls = (function () {
          *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         getValue() {
-            return /** @type {T} */(engine.getValue(this.group, this.name));
+            if (this.virtual) {
+                return /** @type {T} */(this.__value);
+            } else {
+                return /** @type {T} */(engine.getValue(this.group, this.name));
+            }
         }
 
         /**
@@ -446,7 +475,11 @@ var controls = (function () {
          *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         setValue(newValue) {
-            engine.setValue(this.group, this.name, newValue);
+            if (this.virtual) {
+                this.__value = newValue;
+            } else {
+                engine.setValue(this.group, this.name, newValue);
+            }
         }
 
         ///////////////////////////////
@@ -468,7 +501,11 @@ var controls = (function () {
          * @returns {number} Value of the control normalized to the range of `0`..`1`
          */
         getParameter() {
-            return engine.getParameter(this.group, this.name);
+            if (this.virtual) {
+                return this.__value;
+            } else {
+                return engine.getParameter(this.group, this.name);
+            }
         }
 
         /**
@@ -477,7 +514,11 @@ var controls = (function () {
          * @param {number} newValue Value to be set, normalized to a range of `0`..`1`
          */
         setParameter(newValue) {
-            engine.setParameter(this.group, this.name, newValue);
+            if (this.virtual) {
+                this.__value = newValue;
+            } else {
+                engine.setParameter(this.group, this.name, newValue);
+            }
         }
     }
 
