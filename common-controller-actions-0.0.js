@@ -1524,10 +1524,14 @@ var controls = (function () {
 
     class EffectUnit {
         /**
-         * @param {string} group
-         * @param {(slotNumber: number) => string} slotGroup
+         * @param {string} name
+         * @param {string} [group=undefined]
+         * @param {(slotNumber: number) => string} [slotGroup=undefined]
          */
-        constructor(group, slotGroup) {
+        constructor(name, group, slotGroup) {
+            group = group ?? `[${name}]`;
+            slotGroup = slotGroup ?? (slotNumber => `[${name}_Effect${slotNumber}]`);
+
             /**
              * Control. Select an effect chain preset for this effect unit.
              */
@@ -1584,10 +1588,7 @@ var controls = (function () {
 
     class EffectRack {
         constructor(rackNumber) {
-            this.effectUnit = unitNumber => new EffectUnit(
-                `[EffectRack${rackNumber}_EffectUnit${unitNumber}]`,
-                slotNumber => `[EffectRack${rackNumber}_EffectUnit${unitNumber}_Effect${slotNumber}]`,
-            );
+            this.effectUnit = unitNumber => new EffectUnit(`EffectRack${rackNumber}_EffectUnit${unitNumber}`);
         }
     }
 
@@ -2063,15 +2064,8 @@ var controls = (function () {
                 outro: introOutroControls(group).outro,
                 hotcue: number => new Hotcue(group, number),
             });
-            this.equalizer = new EffectUnit(
-                `[EqualizerRack1_${group}]`,
-                slotNumber => `[EqualizerRack1_${group}_Effect${slotNumber}]`,
-            );
-
-            this.quickEffect = new EffectUnit(
-                `[QuickEffectRack1_${group}]`,
-                slotNumber => `[QuickEffectRack1_${group}_Effect${slotNumber}]`,
-            );
+            this.equalizer = new EffectUnit(`EqualizerRack1_${group}`);
+            this.quickEffect = new EffectUnit(`QuickEffectRack1_${group}`);
 
             this.indicators = indicatorControls(group);
             /**
