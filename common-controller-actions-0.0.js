@@ -136,7 +136,7 @@ var controls = (function () {
      * @satisfies {Record<Unit, string>}
      */
     const ShortUnit = /** @type {const} */({
-        ...Unit,
+        // ...Unit,
         percent: '%',
         seconds: 's',
         milliseconds: 'ms',
@@ -1152,42 +1152,6 @@ var controls = (function () {
         }
     }
 
-    // /**
-    //  * @template {number | string | symbol} Index
-    //  * @template {Record<string, Control | ControlGroup | Function>} T
-    //  * @augments ControlGroup<T>
-    //  */
-    // class TemplatedControlGroup extends ControlGroup {
-    //     /**
-    //      * @template {TemplatedControlGroup<Index, T>} Self
-    //      * @overload
-    //      * @this {Self}
-    //      * @param {MetaVariable} index
-    //      * @returns {MetaObject<Self>}
-    //      */
-
-    //     /**
-    //      * @template {TemplatedControlGroup<Index, T>} Self
-    //      * @overload
-    //      * @this {Self}
-    //      * @param {Index} C
-    //      * @returns {Self}
-    //      */
-
-    //     /**
-    //      * @template {TemplatedControlGroup<Index, T>} Self
-    //      * @this {Self}
-    //      * @param {Index | MetaVariable} index
-    //      * @returns {Self | MetaObject<Self>}
-    //      */
-    //     get(index) {
-    //         if (index instanceof MetaVariable) {
-    //             return new MetaObject(this, [index]);
-    //         }
-    //         return this;
-    //     }
-    // }
-
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {T} controls
@@ -1381,38 +1345,46 @@ var controls = (function () {
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const autoDJControls = Group({
-        /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
-        active: new ToggleControl('[AutoDJ]', 'enabled'),
+    class AutoDJ {
+        constructor() {
+            const AUTODJ_GROUP = '[AutoDJ]';
 
-        /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
-        fade: new ToggleAction('[AutoDJ]', 'fade_now'),
+            /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
+            this.active = new ToggleControl(AUTODJ_GROUP, 'enabled');
 
-        /** Controls that interact with the Auto DJ queue. */
-        queue: Group({
-            /** Read only. Number of tracks in the Auto DJ queue. */
-            length: new IntegerIndicator('[AutoDJ]', 'queue_length'),
+            /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
+            this.fade = new ToggleAction(AUTODJ_GROUP, 'fade_now');
 
-            /** Read only. Total duration of the Auto DJ queue in seconds. */
-            duration: new TimeIndicator('[AutoDJ]', 'queue_duration', Time.Seconds),
+            /** Controls that interact with the Auto DJ queue. */
+            this.queue = Group({
+                /** Read only. Number of tracks in the Auto DJ queue. */
+                length: new IntegerIndicator(AUTODJ_GROUP, 'queue_length'),
 
-            /** Action. Shuffle the content of the Auto DJ queue. */
-            shuffle: new ToggleAction('[AutoDJ]', 'shuffle_playlist'),
+                /** Read only. Total duration of the Auto DJ queue in seconds. */
+                duration: new TimeIndicator(AUTODJ_GROUP, 'queue_duration', Time.Seconds),
 
-            /** Action. Append a random track to the Auto DJ queue. */
-            addRandomTrack: new ToggleAction('[AutoDJ]', 'add_random_track'),
-        }),
-    });
+                /** Action. Shuffle the content of the Auto DJ queue. */
+                shuffle: new ToggleAction(AUTODJ_GROUP, 'shuffle_playlist'),
+
+                /** Action. Append a random track to the Auto DJ queue. */
+                addRandomTrack: new ToggleAction(AUTODJ_GROUP, 'add_random_track'),
+            });
+        }
+    }
+
+    const autoDJControls = new AutoDJ();
 
     /////////////////////////////////////////////////////////////////
     // Library controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    const LIBRARY_GROUP = '[Library]';
+
     /////////////////////////////////////////////////////////////////
     // Focus controls
     /////////////////////////////////////////////////////////////////
 
-    const focusedWidget = new DiscreteControl('[Library]', 'focused_widget', {
+    const focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
         none: 0,
         search: 1,
         panel: 2,
@@ -1423,7 +1395,7 @@ var controls = (function () {
     });
 
     const focus = Group({
-        move: DirectionalActions('[Library]', {
+        move: DirectionalActions(LIBRARY_GROUP, {
             backward: 'MoveFocusBackward',
             forward: 'MoveFocusForward',
             move: 'MoveFocus',
@@ -1436,10 +1408,10 @@ var controls = (function () {
 
     const tableSorting = Group({
         /** Read/Write. Column by which the library is currently sorted. */
-        sortedByColumn: new IntegerControl('[Library]', 'sort_column', Column.Number),
+        sortedByColumn: new IntegerControl(LIBRARY_GROUP, 'sort_column', Column.Number),
 
         /** Read/Write. Whether sorting is done in ascending or descending order. */
-        direction: new DiscreteControl('[Library]', 'sort_order', {
+        direction: new DiscreteControl(LIBRARY_GROUP, 'sort_order', {
             ascending: 0,
             descending: 1,
         }),
@@ -1451,7 +1423,7 @@ var controls = (function () {
          * Makes the specified column the primary sort column if it is not already.
          * Toggles between ascending and descending order when the specified column is already the primary sort column.
          */
-        toggleSorting: new IntegerAction('[Library]', 'sort_column_toggle', Column.Number),
+        toggleSorting: new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', Column.Number),
     });
 
     const focusedTableColumn = Group({
@@ -1460,7 +1432,7 @@ var controls = (function () {
          * Makes the currently focused column the primary sort column if it is not already.
          * Toggles between ascending and descending order when the focused column is already the primary sort column.
          */
-        toggleSorting: new ToggleAction('[Library]', 'sort_focused_column'),
+        toggleSorting: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
     });
 
     /////////////////////////////////////////////////////////////////
@@ -1470,13 +1442,13 @@ var controls = (function () {
     const selection = Group({
         addToAutoDJQueue: ActionGroup({
             /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
-            top: new ToggleAction('[Library]', 'AutoDjAddTop'),
+            top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
 
             /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
-            bottom: new ToggleAction('[Library]', 'AutoDjAddBottom'),
+            bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
 
             /** Action. Replace the Auto DJ queue with the currently selected tracks. */
-            replace: new ToggleAction('[Library]', 'AutoDjAddReplace'),
+            replace: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddReplace'),
         }),
     });
 
