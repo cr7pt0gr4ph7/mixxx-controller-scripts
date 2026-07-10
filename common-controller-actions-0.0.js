@@ -153,41 +153,6 @@ var controls = (function () {
     /** @satisfies {UnderlyingType} */
     const AnyInteger = "integer";
 
-    const DeckT = {
-        Group: '[Channel<CHANNEL>]', // [Channel1], [Channel2], ...
-        Count: AnyInteger,
-        Number: class DeckNumber {
-        },
-    };
-
-    const PreviewDeckT = {
-        Group: '[PreviewDeck<CHANNEL>]', // [PreviewDeck1], [PreviewDeck2], ...
-        Count: AnyInteger,
-        Number: class PreviewDeckNumber {
-        },
-    };
-
-    const SamplerT = {
-        Group: "[Sampler<CHANNEL>]", // [Sampler1], [Sampler2], ...
-        Count: AnyInteger,
-        Number: class SamplerNumber {
-        },
-    };
-
-    const AuxiliaryT = {
-        Group: "[Auxiliary<CHANNEL>]", // [Auxiliary1], [Auxiliary2], ...
-        Count: AnyInteger,
-        Number: class AuxiliaryNumber {
-        },
-    };
-
-    const MicrophoneT = {
-        Group: "[Microphone<CHANNEL>]", // [Microphone](!), [Microphone2], ...
-        Count: AnyInteger,
-        Number: class MicrophoneNumber {
-        },
-    };
-
     const HotcueT = {
         Number: class HotcueNumber {
         },
@@ -1751,14 +1716,44 @@ var controls = (function () {
         }
     }
 
+
+
+    const AuxiliaryT = {
+        Group: "[Auxiliary<CHANNEL>]", // [Auxiliary1], [Auxiliary2], ...
+        Count: AnyInteger,
+        Number: class AuxiliaryNumber {
+        },
+    };
+
     class Auxiliary extends ExternalInput {
+        /**
+         * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
+         * @returns {string}
+         */
+        static getGroup(microphoneNumber) {
+            // [Auxiliary1], [Auxiliary2], ...
+            return `[Auxiliary${microphoneNumber}]`;
+        }
     }
 
     /////////////////////////////////////////////////////////////////
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+
     class Microphone extends ExternalInput {
+        /**
+         * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
+         * @returns {string}
+         */
+        static getGroup(microphoneNumber) {
+            // [Microphone](!), [Microphone2], ...
+            if (microphoneNumber == 1) {
+                return '[Microphone]';
+            } else {
+                return `[Microphone${microphoneNumber}]`;
+            }
+        }
     }
 
     /////////////////////////////////////////////////////////////////
@@ -2024,6 +2019,10 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class Hotcue {
+        /**
+         * @param {string} group
+         * @param {number} hotcue
+         */
         constructor(group, hotcue) {
             this.status = new DiscreteIndicator(group, `hotcue_${hotcue}_status`, {});
             this.type = new DiscreteIndicator(group, `hotcue_${hotcue}_type`, {});
@@ -2050,18 +2049,16 @@ var controls = (function () {
         }
     }
 
-    const hotcueControls = new Hotcue();
-
     /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
 
     class Player {
-        constructor() {
+        constructor(group) {
             /**
              * @group Track controls
              */
-            this.track =  Group({ ...loadControls });
+            this.track = Group({ ...loadControls });
             this.beat = beatControls;
             this.beatGrid = beatGridControls;
             this.beatjump = beatjumpControls;
@@ -2090,39 +2087,51 @@ var controls = (function () {
     class Deck extends Player {
         /** @param {number} number */
         constructor(number) {
-            super();
-
-            /** @readonly */
+            super(Deck.getGroup(number));
             this.number = number;
-
-            /** @readonly */
             this.index = number - 1;
+        }
+
+        /**
+         * @param {number} number The number of the deck ranging between 1 and `[App],num_decks`.
+         * @returns {string}
+         */
+        static getGroup(number) {
+            return `[Channel${number}]`; // [Channel1], [Channel2], ...
         }
     }
 
     class PreviewDeck extends Player {
-        /** @param {number} number */
+        /** @param {number} [number = 1] */
         constructor(number = 1) {
-            super();
-
-            /** @readonly */
+            super(PreviewDeck.getGroup(number));
             this.number = number;
-
-            /** @readonly */
             this.index = number - 1;
+        }
+
+        /**
+         * @param {number} [number=1] The number of the preview deck ranging between 1 and `[App],num_preview_decks`.
+         * @returns {string}
+         */
+        static getGroup(number = 1) {
+            return `[PreviewDeck${number}]`; // [PreviewDeck1], [PreviewDeck2], ...
         }
     }
 
     class Sampler extends Player {
         /** @param {number} number */
         constructor(number) {
-            super();
-
-            /** @readonly */
+            super(Sampler.getGroup(number));
             this.number = number;
-
-            /** @readonly */
             this.index = number - 1;
+        }
+
+        /**
+         * @param {number} number The number of the sampler ranging between 1 and `[App],num_samplers`.
+         * @returns {string}
+         */
+        static getGroup(number) {
+            return `[Sampler${number}]`; // [Sampler1], [Sampler2], ...
         }
     }
 
@@ -2136,12 +2145,12 @@ var controls = (function () {
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
-            this.effectRack = effectRackControls;
-            this.auxiliary = auxControls;
-            this.microphone = micControls;
-            this.deck = deckControls;
-            this.previewDeck = previewDeckControls;
-            this.sampler = samplerControls;
+            this.effectRack = num => new EffectRack(num);
+            this.auxiliary = num => new Auxiliary(num);
+            this.microphone = num => new Microphone(num);
+            this.deck = num => new Deck(num);
+            this.previewDeck = new PreviewDeck(1);
+            this.sampler = num => new Sampler(num);
         }
     }
 
