@@ -153,11 +153,6 @@ var controls = (function () {
     /** @satisfies {UnderlyingType} */
     const AnyInteger = "integer";
 
-    const HotcueT = {
-        Number: class HotcueNumber {
-        },
-    };
-
     const Column = {
         Number: class ColumnNumber {
         },
@@ -175,10 +170,6 @@ var controls = (function () {
         Milliseconds: { type: "float", unit: "milliseconds" },
         Frames: { type: "float", unit: "milliseconds" },
         Samplerate: { type: "integer" },
-    };
-
-    const EffectUnitT = {
-        Group: "Abstract",
     };
 
     const EffectT = {
@@ -1302,12 +1293,12 @@ var controls = (function () {
             });
 
             this.num = Group({
-                auxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries', AuxiliaryT.Count),
-                decks: new IntegerIndicator(APP_GROUP, 'num_decks', DeckT.Count),
-                previewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks', PreviewDeckT.Count),
-                samplers: new IntegerIndicator(APP_GROUP, 'num_samplers', SamplerT.Count),
-                microphones: new IntegerIndicator(APP_GROUP, 'num_microphones', MicrophoneT.Count),
-                effects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable', AnyInteger),
+                auxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries'),
+                decks: new IntegerIndicator(APP_GROUP, 'num_decks'),
+                previewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks'),
+                samplers: new IntegerIndicator(APP_GROUP, 'num_samplers'),
+                microphones: new IntegerIndicator(APP_GROUP, 'num_microphones'),
+                effects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable'),
             });
         }
     }
@@ -1342,8 +1333,6 @@ var controls = (function () {
             });
         }
     }
-
-    const autoDJControls = new AutoDJControls();
 
     /////////////////////////////////////////////////////////////////
     // Library controls /////////////////////////////////////////////
@@ -1589,9 +1578,7 @@ var controls = (function () {
 
     class EffectRack {
         constructor(number) {
-            this.effectUnit = SubGroupTemplate('<EFFECT_UNIT_NUMBER>', {
-
-            });
+            this.effectUnit = num => new EffectUnit(num);
         }
     }
 
@@ -1764,37 +1751,37 @@ var controls = (function () {
     // Track controls
     /////////////////////////////////////////////////////////////////
 
-    const loadControls = {
+    const loadControls = SubGroup(group => ({
         /** Action. Eject the currently loaded track from the deck. */
-        eject: new ToggleAction(DeckT.Group, 'Eject'),
+        eject: new ToggleAction(group, 'Eject'),
 
         /** Action group. Clone the track & play state from another deck or sampler. */
         cloneFrom: Group({
             /** Action. Clone the track & play state from another deck. */
-            deck: new IntegerAction(DeckT.Group, 'CloneFromDeck', DeckT.Number),
+            deck: new IntegerAction(group, 'CloneFromDeck', Deck.Number),
 
             /** Action. Clone the track & play state from a sampler. */
-            sampler: new IntegerAction(DeckT.Group, 'CloneFromSampler', SamplerT.Number),
+            sampler: new IntegerAction(group, 'CloneFromSampler', Sampler.Number),
         }),
 
         /** Action group. Load a track from the library, another deck, or a sampler. */
         loadFrom: Group({
             /** Action. Load the track currently selected in the library. */
-            library: new ToggleAction(DeckT.Group, 'LoadSelectedTrack'),
+            library: new ToggleAction(group, 'LoadSelectedTrack'),
 
             /** Action. Load the track currently loaded on another deck. */
-            deck: new IntegerAction(DeckT.Group, 'LoadTrackFromDeck', DeckT.Number),
+            deck: new IntegerAction(group, 'LoadTrackFromDeck', Deck.Number),
 
             /** Action. Load the track currently loaded on a sampler. */
-            sampler: new IntegerAction(DeckT.Group, 'LoadTrackFromSampler', SamplerT.Number),
+            sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler.Number),
         }),
 
         /** Action group. Load & immediately start playing a track. */
         loadAndPlayFrom: Group({
             /** Action. Load the track currently selected in the library, and start playing it immediately. */
-            library: new ToggleAction(DeckT.Group, 'LoadSelectedTrackAndPlay'),
+            library: new ToggleAction(group, 'LoadSelectedTrackAndPlay'),
         }),
-    };
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Play controls
