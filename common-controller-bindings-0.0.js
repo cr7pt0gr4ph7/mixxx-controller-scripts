@@ -344,3 +344,20 @@ var bindable = (function () {
         UnderlyingType: ValueType,
     };
 })();
+
+/**
+ * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
+ * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
+ * @typedef {InstanceType<typeof bindable.ControlArray>} bindable.ControlArray
+ * @typedef {InstanceType<typeof bindable.ControlGrid>} bindable.ControlGrid
+ * @typedef {InstanceType<typeof bindable.Button>} bindable.Button
+ * @typedef {InstanceType<typeof bindable.Pad>} bindable.Pad
+ * @typedef {InstanceType<typeof bindable.Toggle>} bindable.Toggle
+ * @typedef {InstanceType<typeof bindable.Analog>} bindable.Analog
+ * @typedef {InstanceType<typeof bindable.Knob>} bindable.Knob
+ * @typedef {InstanceType<typeof bindable.Fader>} bindable.Fader
+ * @typedef {InstanceType<typeof bindable.Encoder>} bindable.Encoder
+ * @typedef {InstanceType<typeof bindable.SizedEncoder>} bindable.SizedEncoder
+ * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
+ * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
+ */
