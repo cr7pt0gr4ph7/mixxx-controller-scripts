@@ -204,6 +204,22 @@ var controls = (function () {
                 result += strings[i];
             }
             return result;
+        },
+
+        /**
+         * Defer a calculation until the meta variable has been resolved.
+         *
+         * @template {string | number | MetaVariable} Value
+         * @template Result
+         * @param {Value} value
+         * @param {(value: Value) => Result} fn
+         * @returns {Result}
+         */
+        use(value, fn) {
+            if (value instanceof MetaVariable) {
+                // TODO: Defer resolution
+            }
+            return fn(value);
         }
     };
 
@@ -1809,13 +1825,13 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    class ExternalInput  extends ControlGroup {
+    class ExternalInput extends ControlGroup {
         /**
-         * @param {string} name
          * @param {string} group
+         * @param {string} type
          */
-        constructor(name, group) {
-            super(name);
+        constructor(group, type) {
+            super(type);
 
             /** Read only. Whether this auxiliary has been associated with an input device. */
             this.configured = new ToggleIndicator(group, 'input_configured');
@@ -1853,10 +1869,10 @@ var controls = (function () {
 
     class Auxiliary extends ExternalInput {
         /**
-         * @param {string} group
+         * @param {number} number
          */
-        constructor(group) {
-            super('auxiliary', group);
+        constructor(number) {
+            super(Auxiliary.getGroup(number), 'auxiliary');
         }
 
         /**
@@ -1865,7 +1881,7 @@ var controls = (function () {
          */
         static getGroup(auxNumber) {
             // [Auxiliary1], [Auxiliary2], ...
-            return `[Auxiliary${auxNumber}]`;
+            return Meta.str`[Auxiliary${auxNumber}]`;
         }
     }
 
@@ -1875,10 +1891,10 @@ var controls = (function () {
 
     class Microphone extends ExternalInput {
         /**
-         * @param {string} group
+         * @param {number} number
          */
-        constructor(group) {
-            super('microphone', group);
+        constructor(number) {
+            super(Microphone.getGroup(number), 'microphone');
         }
 
         /**
@@ -1887,11 +1903,13 @@ var controls = (function () {
          */
         static getGroup(microphoneNumber) {
             // [Microphone](!), [Microphone2], ...
-            if (microphoneNumber === 1) {
-                return '[Microphone]';
-            } else {
-                return `[Microphone${microphoneNumber}]`;
-            }
+            return Meta.use(microphoneNumber, num => {
+                if (microphoneNumber === 1) {
+                    return '[Microphone]';
+                } else {
+                    return `[Microphone${microphoneNumber}]`;
+                }
+            });
         }
     }
 
@@ -2243,7 +2261,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number) {
-            return `[Channel${number}]`; // [Channel1], [Channel2], ...
+            return Meta.str`[Channel${number}]`; // [Channel1], [Channel2], ...
         }
     }
 
@@ -2260,7 +2278,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number = 1) {
-            return `[PreviewDeck${number}]`; // [PreviewDeck1], [PreviewDeck2], ...
+            return Meta.str`[PreviewDeck${number}]`; // [PreviewDeck1], [PreviewDeck2], ...
         }
     }
 
@@ -2277,7 +2295,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number) {
-            return `[Sampler${number}]`; // [Sampler1], [Sampler2], ...
+            return Meta.str`[Sampler${number}]`; // [Sampler1], [Sampler2], ...
         }
     }
 
