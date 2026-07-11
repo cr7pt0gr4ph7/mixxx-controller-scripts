@@ -22,17 +22,6 @@ var bindable = (function () {
         sizedEncoder: 'sizedEncoder',
     });
 
-    const ControlSubType = /** @type {const} */({
-        button: { name: 'button', type: 'boolean' },
-        pad: { name: 'pad', base: 'button' },
-        toggle: { name: 'toggle', type: 'boolean' },
-        multiToggle: { name: 'multiToggle', type: 'enum' },
-        knob: { name: 'knob' },
-        fader: { name: 'fader' },
-        encoder: { name: 'encoder' },
-        sizedEncoder: { name: 'sizedEncoder' },
-    });
-
     /**
      * Represents the base set of values for a control.
      *
@@ -316,7 +305,6 @@ var bindable = (function () {
         SizedEncoder: SizedEncoder,
 
         ControlType: ControlType,
-        ControlSubType: ControlSubType,
         UnderlyingType: ValueType,
     };
 })();
