@@ -301,9 +301,19 @@ var bindable = (function () {
     class ControlGroup {
     }
 
+    /**
+     * @template {Control | ControlGroup} [T=Control | ControlGroup]
+     * @augments {T[]}
+     * @satisfies {ControlGroup}
+     */
+    class ControlArray extends Array {
+    }
+
     return {
         Control: Control,
         ControlGroup: ControlGroup,
+        ControlArray: ControlArray,
+
         Button: Button,
         Pad: Pad,
         Toggle: Toggle,

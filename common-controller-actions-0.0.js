@@ -2021,7 +2021,7 @@ var controls = (function () {
             otherDeck: new ToggleAction(group, 'beatgrid_translate_match_alignment'),
         }),
 
-        translate: DirectionalActions(group, {
+        translate: new DirectionalActions(group, {
             earlier: 'beatgrid_translate_earlier',
             later: 'beatgrid_translate_later',
             move: 'beatgrid_translate_move',
