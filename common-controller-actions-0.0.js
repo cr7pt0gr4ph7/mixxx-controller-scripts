@@ -1309,16 +1309,18 @@ var controls = (function () {
      * @template {string} Next
      * @template {string} Encoder
      * @template {DirectionalActionOptions<Prev, Next, Encoder>} Options
-     * @param {string} group
-     * @param {Options} options
      */
-    function DirectionalActions(group, options) {
-        const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
-        return Group({
-            backward: new Action(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier),
-            forward: new Action(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later),
-            move: new Action(group, o.move),
-        });
+    class DirectionalActions {
+        /**
+         * @param {string} group
+         * @param {Options} options
+         */
+        constructor(group, options) {
+            const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
+            this.backward = new Action(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
+            this.forward = new Action(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
+            this.move = new Action(group, o.move);
+        }
     }
 
     /////////////////////////////////////////////////////////////////
@@ -1498,7 +1500,7 @@ var controls = (function () {
             });
 
             this.focus = Group({
-                move: DirectionalActions(LIBRARY_GROUP, {
+                move: new DirectionalActions(LIBRARY_GROUP, {
                     backward: 'MoveFocusBackward',
                     forward: 'MoveFocusForward',
                     move: 'MoveFocus',
