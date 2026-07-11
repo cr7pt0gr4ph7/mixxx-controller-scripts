@@ -534,7 +534,6 @@ var controls = (function () {
         writable: true,
     });
 
-
     Object.defineProperty(Control.prototype, "valueUnit", {
         /** @type {Unit | undefined} */
         value: undefined,
@@ -553,7 +552,6 @@ var controls = (function () {
         writable: true,
     });
 
-    /** @type {number | undefined} */
     Object.defineProperty(Control.prototype, "maxValue", {
         /** @type {number | undefined} */
         value: undefined,
@@ -661,7 +659,10 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(ToggleIndicator.prototype, "valueType", { value: ValueType.boolean });
+    Object.defineProperty(ToggleIndicator.prototype, "valueType", {
+        /** @type {typeof ValueType.boolean} */
+        value: ValueType.boolean,
+    });
 
     class NumericIndicator extends Indicator {
         /**
@@ -1608,8 +1609,6 @@ var controls = (function () {
             });
         }
     }
-
-
 
     class EffectSlot {
         constructor(group) {
