@@ -56,7 +56,7 @@ var bindable = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
-    // Base Classes
+    // Controls
     /////////////////////////////////////////////////////////////////
 
     class ControlOptions {
@@ -212,7 +212,6 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
-            console.log("!!!!", channel, control, value, status);
             this.guiControl?.setParameter(this.inValueScale(value));
         }
 
@@ -253,17 +252,25 @@ var bindable = (function () {
         }
     }
 
+    ////////////////////////
+    // Buttons & Switches //
+    ////////////////////////
+
     class Button extends Control {
     }
 
     class Pad extends Control {
         constructor(options) {
-            super(Object.assign({status: 0x90}, options));
+            super(Object.assign({ status: 0x90 }, options));
         }
     }
 
     class Toggle extends Control {
     }
+
+    ////////////////////
+    // Knobs & Faders //
+    ////////////////////
 
     class Analog extends Control {
         constructor(options) {
@@ -292,24 +299,138 @@ var bindable = (function () {
     class Fader extends Analog {
     }
 
+    //////////////
+    // Encoders //
+    //////////////
+
     class Encoder extends Control {
     }
 
     class SizedEncoder extends Control {
     }
 
+    /////////////////////////////////////////////////////////////////
+    // Control Groups
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * @template {Control | ControlGroup} [T=Control | ControlGroup]
+     */
     class ControlGroup {
+        static [Symbol.hasInstance](instance) {
+            // ControlArray and ControlGrid inherit from Array but
+            // should also be considered subtypes of ControlGroup.
+            const isInstanceOf = /** @type {(this: any, instance: any) => boolean} */(Object.prototype[Symbol.hasInstance]);
+            return isInstanceOf(ControlGroup, instance)
+                || isInstanceOf(ControlArray, instance)
+                || isInstanceOf(ControlGrid, instance);
+        }
+
+        /**
+         * Visits each {@link Control} contained within this {@link ControlGroup}.
+         *
+         * @param {(obj: T extends ControlGroup ? never : T) => void} operation The callback function to apply to each Control.
+         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         */
+        forEachControl(operation, recursive) {
+            if (typeof operation !== "function") {
+                console.warn("ERROR: ControlGroup.forEachControl requires a function argument");
+                return;
+            }
+            if (recursive === undefined) { recursive = true; }
+
+            const that = this;
+            var applyOperationTo = function (obj) {
+                if (obj instanceof Control) {
+                    operation.call(that, obj);
+                } else if (recursive && obj instanceof ControlGroup) {
+                    obj.forEachControl(operation);
+                } else if (Array.isArray(obj)) {
+                    obj.forEach(function (element) {
+                        applyOperationTo(element);
+                    });
+                }
+            };
+
+            for (const memberName in this) {
+                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
+                    applyOperationTo(this[memberName]);
+                }
+            }
+        }
+
+        /**
+         * Visits each {@link ControlGroup} contained within this {@link ControlGroup}.
+         *
+         * @param {(obj: T extends ControlGroup ? T : never) => void} operation The callback function to apply to each ControlGroup.
+         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         * @returns
+         */
+        forEachControlGroup(operation, recursive) {
+            if (typeof operation !== "function") {
+                console.warn("ERROR: ControlGroup.forEachControlGroup requires a function argument");
+                return;
+            }
+            if (recursive === undefined) { recursive = true; }
+
+            const that = this;
+            var applyOperationTo = function (obj) {
+                if (obj instanceof ControlGroup) {
+                    operation.call(that, obj);
+
+                    if (recursive) {
+                        obj.forEachControlGroup(operation);
+                    }
+                } else if (Array.isArray(obj)) {
+                    obj.forEach(function (element) {
+                        applyOperationTo(element);
+                    });
+                }
+            };
+
+            for (const memberName in this) {
+                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
+                    applyOperationTo(this[memberName]);
+                }
+            }
+        }
+
+        /**
+         * Compatibility alias for {@link ControlGroup.forEachControl}.
+         *
+         * @param {(obj: T extends ControlGroup ? never : T) => void} operation The callback function to apply to each Control.
+         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         */
+        forEachComponent(operation, recursive) {
+            return this.forEachControl(operation, recursive);
+        }
+
+        /**
+         * Compatibility alias for {@link ControlGroup.forEachControlGroup}.
+         *
+         * @param {(obj: T extends ControlGroup ? T : never) => void} operation The callback function to apply to each ControlGroup.
+         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         * @returns
+         */
+        forEachComponentContainer(operation, recursive) {
+            return this.forEachControlGroup(operation, recursive);
+        }
     }
 
     /**
      * A one-dimensional list of controls.
      *
      * @template {Control | ControlGroup} [T=Control | ControlGroup]
-     * @augments {T[]}
-     * @satisfies {ControlGroup}
+     * @augments T[]
+     * @satisfies {ControlGroup<T>}
      */
     class ControlArray extends Array {
     }
+
+    ControlArray.prototype.forEachControl = ControlGroup.prototype.forEachControl;
+    ControlArray.prototype.forEachControlGroup = ControlGroup.prototype.forEachControlGroup;
+    ControlArray.prototype.forEachComponent = ControlGroup.prototype.forEachComponent;
+    ControlArray.prototype.forEachComponentContainer = ControlGroup.prototype.forEachComponentContainer;
 
     /**
      * A two-dimensional list of controls. By convention, the index `(0, 0)`
@@ -318,12 +439,66 @@ var bindable = (function () {
      * Useful for representing e.g. the main grid of a RGB pad controller.
      *
      * @template {Control | ControlGroup} [T=Control | ControlGroup]
-     * @augments {T[][]}
-     * @satisfies {ControlGroup}
+     * @augments T[][]
+     * @satisfies {ControlGroup<T>}
      */
     class ControlGrid extends Array {
+        /**
+         * @param {number} rowCount The number of rows in the grid.
+         * @param {number} columnCount The number of columns in the grid.
+         * @param {(row: number, column: number) => T | undefined} [factory=undefined] Factory function for the grid cells.
+         */
+        constructor(rowCount, columnCount, factory) {
+            super(rowCount);
 
+            /**
+             * The number of rows in the grid.
+             *
+             * @type {number}
+             * @readonly
+             */
+            this.rowCount;
+
+            /**
+             * The number of columns in the grid.
+             *
+             * @type {number}
+             * @readonly
+             */
+            this.columnCount;
+
+            Object.defineProperty(this, "rowCount", {
+                value: rowCount,
+                writable: false,
+                // Prevent rowCount from showing up in "for ... in ..." loops.
+                enumerable: false,
+            });
+
+            Object.defineProperty(this, "columnCount", {
+                value: columnCount,
+                writable: false,
+                // Prevent columnCount from showing up in "for ... in ..." loops.
+                enumerable: false,
+            });
+
+            for (let row = 0; row < rowCount; row++) {
+                this[row] = new ControlArray(columnCount);
+            }
+
+            if (factory !== undefined && factory !== null) {
+                for (let row = 0; row < rowCount; row++) {
+                    for (let column = 0; column < columnCount; column++) {
+                        this[row][column] = factory(row, column);
+                    }
+                }
+            }
+        }
     }
+
+    ControlGrid.prototype.forEachControl = ControlGroup.prototype.forEachControl;
+    ControlGrid.prototype.forEachControlGroup = ControlGroup.prototype.forEachControlGroup;
+    ControlGrid.prototype.forEachComponent = ControlGroup.prototype.forEachComponent;
+    ControlGrid.prototype.forEachComponentContainer = ControlGroup.prototype.forEachComponentContainer;
 
     return {
         Control: Control,

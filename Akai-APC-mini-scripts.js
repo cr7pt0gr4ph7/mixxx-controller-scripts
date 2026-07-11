@@ -450,68 +450,33 @@ AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => 
     });
 });
 
-/**
- * @type {bindable.Pad[][]}
- */
-AkaiAPCMini.grid;
-
-/**
- * @type {bindable.Pad[]}
- */
-AkaiAPCMini.rows;
-
-/**
- * @type {bindable.Pad[]}
- */
-AkaiAPCMini.columns;
-
-AkaiAPCMini.resetInputBindings = function () {
-    AkaiAPCMini.grid = [];
-
-    for (let row = 0; row < NUM_GRID_ROWS; row++) {
-        AkaiAPCMini.grid[row] = new Array(NUM_GRID_COLS);
-    }
-
-    AkaiAPCMini.rows = new Array(NUM_GRID_ROWS);
-    AkaiAPCMini.columns = new Array(NUM_GRID_COLS);
-}
-
-AkaiAPCMini.resetInputBindings();
-
-AkaiAPCMini.gridButtons = /** @type {bindable.ControlArray<AkaiAPCMini.GridButton>} */(new bindable.ControlArray());
-AkaiAPCMini.rowButtons = /** @type {bindable.ControlArray<AkaiAPCMini.RowButton>} */(new bindable.ControlArray());
-AkaiAPCMini.columnButtons = /** @type {bindable.ControlArray<AkaiAPCMini.ColumnButton>} */(new bindable.ControlArray());
+AkaiAPCMini.grid = /** @type {bindable.ControlGrid<AkaiAPCMini.GridButton>} */(new bindable.ControlGrid(NUM_GRID_ROWS, NUM_GRID_COLS));
+AkaiAPCMini.rows = /** @type {bindable.ControlArray<AkaiAPCMini.RowButton>} */(new bindable.ControlArray(NUM_GRID_ROWS));
+AkaiAPCMini.columns = /** @type {bindable.ControlArray<AkaiAPCMini.ColumnButton>} */(new bindable.ControlArray(NUM_GRID_COLS));
 
 for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
     const rowIndexFromTop = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1;
     const columnIndexFromLeft = i % NUM_GRID_COLS;
-    AkaiAPCMini.gridButtons[i] = new AkaiAPCMini.GridButton({ status: 0x90, channel: 0, control: i })
-    AkaiAPCMini.grid[rowIndexFromTop][columnIndexFromLeft] = AkaiAPCMini.gridButtons[i];
-    AkaiAPCMini.gridButtons[i].bind(controls.makeVirtualToggleControl());
+
+    const button = new AkaiAPCMini.GridButton({ status: 0x90, channel: 0, control: i })
+    button.bind(controls.makeVirtualToggleControl());
+    AkaiAPCMini.grid[rowIndexFromTop][columnIndexFromLeft] = button;
 }
 
 for (let i = 0; i < NUM_GRID_ROWS; i++) {
-    const rowIndexFromTop = NUM_GRID_ROWS - i;
-    AkaiAPCMini.rowButtons[i] = new AkaiAPCMini.RowButton({ status: 0x90, channel: 0, control: i + 112 })
-    AkaiAPCMini.rows[rowIndexFromTop] = AkaiAPCMini.rowButtons[i];
-    AkaiAPCMini.rowButtons[i].bind(controls.makeVirtualToggleControl());
+    const button = new AkaiAPCMini.RowButton({ status: 0x90, channel: 0, control: i + 112 })
+    button.bind(controls.makeVirtualToggleControl());
+    AkaiAPCMini.rows[i] = button;
 }
 
 for (let i = 0; i < NUM_GRID_COLS; i++) {
-    AkaiAPCMini.columnButtons[i] = new AkaiAPCMini.ColumnButton({ status: 0x90, channel: 0, control: i + 100 })
-    AkaiAPCMini.columns[i] = AkaiAPCMini.columnButtons[i];
-    AkaiAPCMini.columnButtons[i].bind(controls.makeVirtualToggleControl());
+    const button = new AkaiAPCMini.ColumnButton({ status: 0x90, channel: 0, control: i + 100 })
+    button.bind(controls.makeVirtualToggleControl());
+    AkaiAPCMini.columns[i] = button;
 }
 
 AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
-    let x = AkaiAPCMini.grid[rowIndex][columnIndex];
-    return {
-        input(channel, control, value, status) {
-            let fn = x.input.toString();
-            console.log("??", channel, control, value, status, fn, x.constructor);
-            x.input(channel, control, value, status);
-        }
-    };
+    return AkaiAPCMini.grid[rowIndex][columnIndex];
 };
 
 AkaiAPCMini.rowButton = function (rowIndex) {
