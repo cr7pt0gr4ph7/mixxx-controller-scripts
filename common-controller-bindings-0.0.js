@@ -302,6 +302,8 @@ var bindable = (function () {
     }
 
     /**
+     * A one-dimensional list of controls.
+     *
      * @template {Control | ControlGroup} [T=Control | ControlGroup]
      * @augments {T[]}
      * @satisfies {ControlGroup}
@@ -309,10 +311,25 @@ var bindable = (function () {
     class ControlArray extends Array {
     }
 
+    /**
+     * A two-dimensional list of controls. By convention, the index `(0, 0)`
+     * should correspond to the control in the top-left corner of the grid.
+     *
+     * Useful for representing e.g. the main grid of a RGB pad controller.
+     *
+     * @template {Control | ControlGroup} [T=Control | ControlGroup]
+     * @augments {T[][]}
+     * @satisfies {ControlGroup}
+     */
+    class ControlGrid extends Array {
+
+    }
+
     return {
         Control: Control,
         ControlGroup: ControlGroup,
         ControlArray: ControlArray,
+        ControlGrid: ControlGrid,
 
         Button: Button,
         Pad: Pad,
