@@ -1251,6 +1251,37 @@ var controls = (function () {
     }
 
     /**
+     * @template {ControlGroup} T
+     * @overload
+     * @param {(num: number) => T} factory
+     * @param {false} [isConstructor=false]
+     * @returns {TemplatedControlGroup<number, T>}
+     */
+    /**
+     * @template {ControlGroup} T
+     * @overload
+     * @param {new (num: number) => T} factory
+     * @param {true} isConstructor
+     * @returns {TemplatedControlGroup<number, T>}
+     */
+    /**
+     * @template {ControlGroup} T
+     * @param {(new (num: number) => T) | ((num: number) => T)} factory
+     * @param {boolean} [isConstructor=false]
+     * @returns {TemplatedControlGroup<number, T>}
+     */
+    function IndexedGroupTemplate(factory, isConstructor = false) {
+        const wrappedFactory = function (num) {
+            // @ts-ignore
+            return isConstructor ? new factory(num) : factory(num);
+        };
+        // @ts-ignore
+        wrappedFactory.template = wrappedFactory(factory.Number);
+        // @ts-ignore
+        return wrappedFactory;
+    }
+
+    /**
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @param {any} templateParameter
      * @param {(group: string) => T} controls
@@ -1606,7 +1637,7 @@ var controls = (function () {
         }
     }
 
-    class EffectParameter  extends ControlGroup {
+    class EffectParameter extends ControlGroup {
         /**
          * @param {string} group
          * @param {number} number Parameter number (1..16)
@@ -1653,10 +1684,10 @@ var controls = (function () {
             this.meta = new PercentControlGroup(group, 'meta');
             this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
             this.buttonParameterCount = new CountIndicator(group, 'num_button_parameters');
-            this.buttonParameter = num => new EffectButtonParameter(group, num);
+            this.buttonParameter = IndexedGroupTemplate(num => new EffectButtonParameter(group, num));
             this.maxParameterCount = new CountIndicator(group, 'num_parameterslots');
             this.parameterCount = new CountIndicator(group, 'num_parameters');
-            this.parameter = num => new EffectParameter(group, num);
+            this.parameter = IndexedGroupTemplate(num => new EffectParameter(group, num));
         }
     }
     /////////////////////////////////////////////////////////////////
@@ -1713,7 +1744,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effect = num => new EffectSlot(slotGroup(num));
+            this.effect = IndexedGroupTemplate(num => new EffectSlot(slotGroup(num)));
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -1728,8 +1759,10 @@ var controls = (function () {
     // Effect Rack controls
     /////////////////////////////////////////////////////////////////
 
-    class EffectRack {
+    class EffectRack extends ControlGroup {
         constructor(rackNumber) {
+            super('effectRack');
+
             this.effectUnit = unitNumber => new EffectUnit(Meta.str`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`);
         }
     }
@@ -1798,7 +1831,7 @@ var controls = (function () {
         }),
     });
 
-    class MixerControls  extends ControlGroup {
+    class MixerControls extends ControlGroup {
         constructor() {
             super('mixer');
 
@@ -2233,7 +2266,7 @@ var controls = (function () {
                 cue: cueControls(group),
                 intro: introOutroControls(group).intro,
                 outro: introOutroControls(group).outro,
-                hotcue: number => new Hotcue(group, number),
+                hotcue: IndexedGroupTemplate(num => new Hotcue(group, num)),
             });
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
@@ -2311,12 +2344,12 @@ var controls = (function () {
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
-            this.effectRack = num => new EffectRack(num);
-            this.auxiliary = num => new Auxiliary(num);
-            this.microphone = num => new Microphone(num);
-            this.deck = num => new Deck(num);
+            this.effectRack = IndexedGroupTemplate(EffectRack, true);
+            this.auxiliary = IndexedGroupTemplate(Auxiliary, true);
+            this.microphone = IndexedGroupTemplate(Microphone, true);
+            this.deck = IndexedGroupTemplate(Deck, true);
             this.previewDeck = new PreviewDeck(1);
-            this.sampler = num => new Sampler(num);
+            this.sampler = IndexedGroupTemplate(Sampler, true);
         }
     }
 
