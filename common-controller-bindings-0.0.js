@@ -88,6 +88,14 @@ var bindable = (function () {
              * @type {number}
              */
             this.rawStatus = 0;
+
+            /**
+             * Whether to automatically connect to the MIDI controller using {@link midi.makeInputHandler}
+             * instead of requiring a manual MIDI XML mapping. Defaults to `false`.
+             *
+             * @type {boolean}
+             */
+            this.autoConnect = false;
         }
 
         /**
@@ -99,6 +107,7 @@ var bindable = (function () {
                 control: options.control ?? 0,
                 status: options.status ?? 0,
                 rawStatus: options.rawStatus ?? (options.status ?? 0) + (options.channel ?? 0),
+                autoConnect: options.autoConnect ?? false,
             }
         }
     }
@@ -151,13 +160,13 @@ var bindable = (function () {
 
             this.guiControl = control;
 
-            console.log("Connecting to", this.options.rawStatus, this.options.control)
-
-            this.midiConnection = midi.makeInputHandler(
-                this.options.rawStatus,
-                this.options.control,
-                (channel, control, value, status) => this.input(channel, control, value, status)
-            );
+            if (this.options.autoConnect) {
+                this.midiConnection = midi.makeInputHandler(
+                    this.options.rawStatus,
+                    this.options.control,
+                    (channel, control, value, status) => this.input(channel, control, value, status)
+                );
+            }
 
             // TODO: Automatically update the GUI/MIDI control on connect? If yes: In which direction?
         }
