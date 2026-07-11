@@ -1272,19 +1272,51 @@ var controls = (function () {
      * @property {'move'} move Name of the action to move (without direction)
      */
 
+
+    /**
+     * This type takes a union of types and returns an intersection of those types.
+     *
+     * For example, given the union type `A | B | C`, it will return the intersection type `A & B & C`.
+     *
+     * @template Union
+     * @typedef {(Union extends any ? (_: Union) => void : never) extends ((_: infer Component) => void) ? Component : never} UnionToIntersection
+     */
+
+    /**
+     * @template Union
+     * @template {keyof any} Properties
+     * @typedef {Union extends (infer Component) ? { [P in keyof Union]: Union[P] } & { [P in Exclude<Properties, keyof Union>]?: never } : never} AddOptionalProperties
+     */
+
+    /**
+     * This type takes a union of types and returns a new type that has all the properties of the union,
+     * but with optional properties for any properties that are not present in all members of the union.
+     *
+     * @template Union
+     * @typedef {AddOptionalProperties<Union, keyof UnionToIntersection<Union>>} Merge
+     */
+
     /**
      * @template {string} Prev
      * @template {string} Next
      * @template {string} Encoder
-     * @template {({up: Prev, down: Next, move: Encoder} | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder} | {earlier: Prev, later: Next, move: Encoder})} Options
+     * @typedef {({up: Prev, down: Next, move: Encoder}  | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder} | {earlier: Prev, later: Next, move: Encoder})} DirectionalActionOptions
+     */
+
+    /**
+     * @template {string} Prev
+     * @template {string} Next
+     * @template {string} Encoder
+     * @template {DirectionalActionOptions<Prev, Next, Encoder>} Options
      * @param {string} group
      * @param {Options} options
      */
     function DirectionalActions(group, options) {
+        const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
         return Group({
-            backward: new Action(group, options?.up ?? options?.left ?? options?.prev ?? options?.backward ?? options?.earlier),
-            forward: new Action(group, options?.down ?? options?.right ?? options?.next ?? options?.forward ?? options?.later),
-            move: new Action(group, options.move),
+            backward: new Action(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier),
+            forward: new Action(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later),
+            move: new Action(group, o.move),
         });
     }
 
