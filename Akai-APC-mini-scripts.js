@@ -235,7 +235,6 @@ AkaiAPCMini.VirtualButton = function (options) {
 
 AkaiAPCMini.VirtualButton.InMixin = {
     inSetValue: function (value) {
-        console.log("inSetValue", value);
         this.setPressed(!!value);
     },
     inSetParameter: function (value) {
@@ -279,15 +278,14 @@ Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InM
 Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
 
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
-    input(value) {
-        super.input(value);
+    input(channel, control, value, status) {
+        super.input(channel, control, value, status);
         this.output(value);
     }
 };
 
 AkaiAPCMini.GridButton = class GridButton extends AkaiAPCMini.PadButton {
     output(value) {
-        console.log("Grid", value);
         // TODO: This is just here for demo purposes and can probably be removed
         if (value > 0) {
             midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 1 + Math.floor(Math.random() * 126));
@@ -299,7 +297,6 @@ AkaiAPCMini.GridButton = class GridButton extends AkaiAPCMini.PadButton {
 
 AkaiAPCMini.RowButton = class RowButton extends AkaiAPCMini.PadButton {
     output(value) {
-        console.log("Row", value);
         // TODO: This is just here for demo purposes and can probably be removed
         if (value > 0) {
             midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.On);
@@ -382,6 +379,7 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
         const deck = this;
         const channel = number - 1;
         const group = "[Channel" + number + "]";
+        let d = controls.deck(number);
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
@@ -452,37 +450,42 @@ AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => 
     });
 });
 
+/**
+ * @type {bindable.Pad[][]}
+ */
+AkaiAPCMini.grid;
+
+/**
+ * @type {bindable.Pad[]}
+ */
+AkaiAPCMini.rows;
+
+/**
+ * @type {bindable.Pad[]}
+ */
+AkaiAPCMini.columns;
+
 AkaiAPCMini.resetInputBindings = function () {
-    /**
-     * @type {bindable.Pad[][]}
-     */
     AkaiAPCMini.grid = [];
 
     for (let row = 0; row < NUM_GRID_ROWS; row++) {
         AkaiAPCMini.grid[row] = new Array(NUM_GRID_COLS);
     }
 
-    /**
-     * @type {bindable.Pad[]}
-     */
     AkaiAPCMini.rows = new Array(NUM_GRID_ROWS);
-
-    /**
-     * @type {bindable.Pad[]}
-     */
     AkaiAPCMini.columns = new Array(NUM_GRID_COLS);
 }
 
 AkaiAPCMini.resetInputBindings();
 
-AkaiAPCMini.gridButtons = new bindable.ControlGroup();
-AkaiAPCMini.rowButtons = new bindable.ControlGroup();
-AkaiAPCMini.columnButtons = new bindable.ControlGroup();
+AkaiAPCMini.gridButtons = /** @type {bindable.ControlArray<AkaiAPCMini.GridButton>} */(new bindable.ControlArray());
+AkaiAPCMini.rowButtons = /** @type {bindable.ControlArray<AkaiAPCMini.RowButton>} */(new bindable.ControlArray());
+AkaiAPCMini.columnButtons = /** @type {bindable.ControlArray<AkaiAPCMini.ColumnButton>} */(new bindable.ControlArray());
 
 for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
     const rowIndexFromTop = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1;
     const columnIndexFromLeft = i % NUM_GRID_COLS;
-    AkaiAPCMini.gridButtons[i] = new AkaiAPCMini.GridButton({ status: 0x90, channel: 0, control: i + 1 })
+    AkaiAPCMini.gridButtons[i] = new AkaiAPCMini.GridButton({ status: 0x90, channel: 0, control: i })
     AkaiAPCMini.grid[rowIndexFromTop][columnIndexFromLeft] = AkaiAPCMini.gridButtons[i];
     AkaiAPCMini.gridButtons[i].bind(controls.makeVirtualToggleControl());
 }
@@ -501,7 +504,14 @@ for (let i = 0; i < NUM_GRID_COLS; i++) {
 }
 
 AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
-    return AkaiAPCMini.grid[rowIndex][columnIndex];
+    let x = AkaiAPCMini.grid[rowIndex][columnIndex];
+    return {
+        input(channel, control, value, status) {
+            let fn = x.input.toString();
+            console.log("??", channel, control, value, status, fn, x.constructor);
+            x.input(channel, control, value, status);
+        }
+    };
 };
 
 AkaiAPCMini.rowButton = function (rowIndex) {
@@ -569,15 +579,15 @@ AkaiAPCMini.setLayout = function (layout) {
         deck.hotcueButtons.forEach(btn => { btn.midi = undefined; });
     });
 
-    AkaiAPCMini.resetInputBindings();
+    // AkaiAPCMini.resetInputBindings();
 
-    for (let i = 0; i < maxButtons; i++) {
-        const position = positions[i];
-        const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
-        AkaiAPCMini.grid[position.row][position.column] = buttons[i];
-        buttons[i].midi = [0x00, hwIndex];
-        buttons[i].trigger();
-    }
+    // for (let i = 0; i < maxButtons; i++) {
+    //     const position = positions[i];
+    //     const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
+    //     AkaiAPCMini.grid[position.row][position.column] = buttons[i];
+    //     buttons[i].midi = [0x00, hwIndex];
+    //     buttons[i].trigger();
+    // }
 }
 
 AkaiAPCMini.init = function () {
