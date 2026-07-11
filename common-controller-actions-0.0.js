@@ -150,13 +150,15 @@ var controls = (function () {
         frames: 'frames',
         count: 'count',
         index: 'index',
+        hertz: 'hertz',
     });
 
-    const ShortUnitBase = /** @type {const} */({
+    const UnitShorthands = /** @type {const} */({
         percent: '%',
         seconds: 's',
         milliseconds: 'ms',
         decibel: 'dB',
+        hertz: 'Hz',
     });
 
     /**
@@ -164,7 +166,7 @@ var controls = (function () {
      *
      * @typedef {(typeof ShortUnit)[keyof typeof ShortUnit]} ShortUnit
      */
-    const ShortUnit = Object.assign({}, Unit, ShortUnitBase);
+    const ShortUnit = Object.assign({}, Unit, UnitShorthands);
 
     /////////////////////////////////////////////////////////////////
     // Data Types
@@ -180,13 +182,13 @@ var controls = (function () {
         Any: ValueType.float,
     }
 
-    /** @satisfies {Record<string, {type: ValueType, unit?: Unit}>} */
+    /** @satisfies {Record<string, {type: ValueType, unit: Unit}>} */
     const Time = {
         Beats: { type: "float", unit: "beats" },
         Seconds: { type: "float", unit: "seconds" },
         Milliseconds: { type: "float", unit: "milliseconds" },
         Frames: { type: "float", unit: "milliseconds" },
-        Samplerate: { type: "integer" },
+        Samplerate: { type: "integer", unit: "hertz" },
     };
 
     /////////////////////////////////////////////////////////////////
