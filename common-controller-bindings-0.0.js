@@ -36,9 +36,9 @@ var bindable = (function () {
     /**
      * Represents the base set of values for a control.
      *
-     * @typedef {keyof typeof UnderlyingType} UnderlyingType
+     * @typedef {keyof typeof ValueType} ValueType
      */
-    const UnderlyingType = /** @type {const} */({
+    const ValueType = /** @type {const} */({
         /**
          * The control has two possible values (e.g. `0` and `127`)
          * that correspond to an "on" resp. "off" state.
@@ -317,6 +317,6 @@ var bindable = (function () {
 
         ControlType: ControlType,
         ControlSubType: ControlSubType,
-        UnderlyingType: UnderlyingType,
+        UnderlyingType: ValueType,
     };
 })();
