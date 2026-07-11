@@ -286,9 +286,6 @@ var controls = (function () {
          * @param {string} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
-            Object.defineProperty(this, "group", { value: group });
-            Object.defineProperty(this, "name", { value: name });
-
             /**
              * Group of the control e.g. '[Channel1]'.
              *
@@ -296,7 +293,7 @@ var controls = (function () {
              * @readonly
              * @hidden
              */
-            this.group;
+            this.group = group;
 
             /**
              * Name of the control e.g. 'play_indicator'
@@ -304,7 +301,7 @@ var controls = (function () {
              * @type {string}
              * @readonly
              */
-            this.name;
+            this.name = name;
 
             /**
              * A suitable interaction type for this control.
@@ -597,10 +594,8 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(BaseDiscreteIndicator.prototype, "valueType", {
-        /** @type {typeof ValueType.enum | typeof ValueType.boolean} */
-        value: ValueType.enum,
-    });
+    /** @type {typeof ValueType.enum | typeof ValueType.boolean} */
+    BaseDiscreteIndicator.prototype.valueType = ValueType.enum;
 
     /**
      * An indicator with a discrete set of possible values.
@@ -612,10 +607,8 @@ var controls = (function () {
     class DiscreteIndicator extends BaseDiscreteIndicator {
     }
 
-    Object.defineProperty(DiscreteIndicator.prototype, "valueType", {
-        /** @type {typeof ValueType.enum} */
-        value: ValueType.enum,
-    });
+    /** @type {typeof ValueType.enum} */
+    DiscreteIndicator.prototype.valueType = ValueType.enum;
 
     /**
      * An indicator with two possible values (0=off or 1=on).
@@ -659,22 +652,20 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(ToggleIndicator.prototype, "valueType", {
-        /** @type {typeof ValueType.boolean} */
-        value: ValueType.boolean,
-    });
+    /** @type {typeof ValueType.boolean} */
+    ToggleIndicator.prototype.valueType = ValueType.boolean;
 
     class NumericIndicator extends Indicator {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
+         * @param {number | undefined} [minValue=undefined]
+         * @param {number | undefined} [maxValue=undefined]
          */
-        constructor(group, name, min, max) {
+        constructor(group, name, minValue, maxValue) {
             super(group, name);
-            Object.defineProperty(this, "minValue", { value: min });
-            Object.defineProperty(this, "maxValue", { value: max });
+            this.minValue = minValue;
+            this.maxValue = maxValue;
 
             /** @type {typeof ValueType.integer | typeof ValueType.float} */
             this.valueType;
@@ -686,17 +677,17 @@ var controls = (function () {
          * @param {string} group
          * @param {string} name
          * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
+         * @param {number | undefined} [minValue=undefined]
+         * @param {number | undefined} [maxValue=undefined]
          */
-        constructor(group, name, parameterType, min, max) {
-            super(group, name, min, max);
+        constructor(group, name, parameterType, minValue, maxValue) {
+            super(group, name, minValue, maxValue);
             this.parameterType = parameterType;
         }
     }
 
-    Object.defineProperty(IntegerIndicator.prototype, "valueType", { value: ValueType.integer });
-    Object.defineProperty(IntegerIndicator.prototype, "minValue", { value: 0, writable: true });
+    IntegerIndicator.prototype.valueType = ValueType.integer;
+    IntegerIndicator.prototype.minValue = 0;
 
     class CountIndicator extends IntegerIndicator {
     }
@@ -706,17 +697,17 @@ var controls = (function () {
          * @param {string} group
          * @param {string} name
          * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
+         * @param {number | undefined} [minValue=undefined]
+         * @param {number | undefined} [maxValue=undefined]
          */
-        constructor(group, name, parameterType, min, max) {
-            super(group, name, min, max);
+        constructor(group, name, parameterType, minValue, maxValue) {
+            super(group, name, minValue, maxValue);
             this.parameterType = parameterType;
         }
     }
 
-    Object.defineProperty(FloatIndicator.prototype, "valueType", { value: ValueType.float });
-    Object.defineProperty(FloatIndicator.prototype, "minValue", { value: 0, writable: true });
+    FloatIndicator.prototype.valueType = ValueType.float;
+    FloatIndicator.prototype.minValue = 0;
 
     class PercentageIndicator extends FloatIndicator {
         /**
@@ -730,10 +721,10 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(PercentageIndicator.prototype, "valueType", { value: ValueType.float, });
-    Object.defineProperty(PercentageIndicator.prototype, "valueUnit", { value: Unit.percent, });
-    Object.defineProperty(PercentageIndicator.prototype, "minValue", { value: 0 });
-    Object.defineProperty(PercentageIndicator.prototype, "maxValue", { value: 0 });
+    PercentageIndicator.prototype.valueType = ValueType.float;
+    PercentageIndicator.prototype.valueUnit = Unit.percent;
+    PercentageIndicator.prototype.minValue = 0;
+    PercentageIndicator.prototype.maxValue = 1.0;
 
     class TimeIndicator extends FloatIndicator {
         /**
@@ -743,6 +734,7 @@ var controls = (function () {
          */
         constructor(group, name, parameterType) {
             super(group, name, undefined, undefined);
+            // TODO: Review this
             this.valueUnit = parameterType;
         }
     }
@@ -814,16 +806,16 @@ var controls = (function () {
     class IntegerAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(IntegerAction.prototype, "valueType", { value: ValueType.integer });
-    Object.defineProperty(IntegerAction.prototype, "min", { value: 0 });
-    Object.defineProperty(IntegerAction.prototype, "max", { value: +Infinity });
+    IntegerAction.prototype.valueType = ValueType.integer;
+    IntegerAction.prototype.min = 0;
+    IntegerAction.prototype.max = +Infinity;
 
     class SignedIntegerAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(SignedIntegerAction.prototype, "valueType", { value: ValueType.integer });
-    Object.defineProperty(SignedIntegerAction.prototype, "min", { value: -Infinity });
-    Object.defineProperty(SignedIntegerAction.prototype, "max", { value: +Infinity });
+    SignedIntegerAction.prototype.valueType = ValueType.integer;
+    SignedIntegerAction.prototype.min = -Infinity;
+    SignedIntegerAction.prototype.max = +Infinity;
 
     class EncoderAction extends SignedIntegerAction {
     }
@@ -833,26 +825,26 @@ var controls = (function () {
     class FloatAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(FloatAction.prototype, "valueType", { value: ValueType.float });
-    Object.defineProperty(FloatAction.prototype, "min", { value: 0 });
-    Object.defineProperty(FloatAction.prototype, "max", { value: +Infinity });
+    FloatAction.prototype.valueType = ValueType.float;
+    FloatAction.prototype.min = 0;
+    FloatAction.prototype.max = +Infinity;
 
     class SignedFloatAction extends ParameterizedAction {
     }
 
-    Object.defineProperty(SignedFloatAction.prototype, "valueType", { value: ValueType.float });
-    Object.defineProperty(SignedFloatAction.prototype, "min", { value: -Infinity });
-    Object.defineProperty(SignedFloatAction.prototype, "max", { value: +Infinity });
+    SignedFloatAction.prototype.valueType = ValueType.float;
+    SignedFloatAction.prototype.min = -Infinity;
+    SignedFloatAction.prototype.max = +Infinity;
 
     class BeatSizeAction extends FloatAction {
     }
 
-    Object.defineProperty(BeatSizeAction.prototype, "valueUnit", { value: Unit.beats });
+    BeatSizeAction.prototype.valueUnit = Unit.beats;
 
     class SignedBeatSizeAction extends SignedFloatAction {
     }
 
-    Object.defineProperty(SignedBeatSizeAction.prototype, "valueUnit", { value: Unit.beats });
+    SignedBeatSizeAction.prototype.valueUnit = Unit.beats;
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
@@ -1075,13 +1067,11 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(OrientationControl.prototype, "possibleValues", {
-        value: {
-            left: 0,
-            center: 1,
-            right: 2,
-        },
-    })
+    OrientationControl.prototype.possibleValues = {
+        left: 0,
+        center: 1,
+        right: 2,
+    };
 
     class OrientationControlGroup extends OrientationControl {
         /**
