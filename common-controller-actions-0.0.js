@@ -674,7 +674,7 @@ var controls = (function () {
         constructor(group, name, min, max) {
             super(group, name);
             Object.defineProperty(this, "minValue", { value: min });
-            Object.defineProperty(this, "maxValue", { value: min });
+            Object.defineProperty(this, "maxValue", { value: max });
 
             /** @type {typeof ValueType.integer | typeof ValueType.float} */
             this.valueType;
