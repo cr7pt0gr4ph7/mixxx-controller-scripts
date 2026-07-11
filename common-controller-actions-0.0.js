@@ -1113,21 +1113,31 @@ var controls = (function () {
     // Control Groups
     /////////////////////////////////////////////////////////////////
 
+    class ControlGroup {
+        /**
+         * @param {string} [name]
+         * @param {ControlGroup} [parent=undefined]
+         */
+        constructor(name, parent) {
+            /** @readonly */
+            this[sym.name] = name;
+
+            /** @readonly */
+            this[sym.parent] = parent;
+        }
+    }
+
     /**
      * @template {Record<string, Control<any, any> | ControlGroup | Function>} Controls
      */
-    class ControlGroup {
+    class InlineControlGroup extends ControlGroup {
         /**
          * @param {string} name
          * @param {ControlGroup} [parent=undefined]
          * @param {Controls | undefined} [controls=undefined]
          */
         constructor(name, parent, controls) {
-            /** @readonly */
-            this[sym.name] = name;
-
-            /** @readonly */
-            this[sym.parent] = parent;
+            super(name, parent);
 
             if (controls === undefined) {
                 /**
@@ -1166,7 +1176,7 @@ var controls = (function () {
      * @returns {ControlGroup & T}
     */
     function Group(controls) {
-        const newGroup = new ControlGroup('', undefined, controls);
+        const newGroup = new InlineControlGroup('', undefined, controls);
         for (const key in controls) {
             const control = controls[key];
             if (control instanceof Function) {
@@ -1206,7 +1216,7 @@ var controls = (function () {
      * @returns {TemplatedControlGroup<IndexType, T>}
     */
     function GroupTemplate(templateParameter, controls, indexType) {
-        const newGroup = new ControlGroup('', undefined, controls);
+        const newGroup = new InlineControlGroup('', undefined, controls);
         for (const key in controls) {
             // @ts-ignore
             controls[key].key = key;
@@ -1231,7 +1241,7 @@ var controls = (function () {
      * @returns {TemplatedControlGroup<number, T>}
     */
     function SubGroupTemplate(templateParameter, controls) {
-        const newGroup = new ControlGroup('', undefined, controls("<PARENT_GROUP>"));
+        const newGroup = new InlineControlGroup('', undefined, controls("<PARENT_GROUP>"));
         for (const key in controls) {
             // @ts-ignore
             controls[key].key = key;
@@ -1327,8 +1337,10 @@ var controls = (function () {
     // App controls /////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    class AppControls {
+    class AppControls extends ControlGroup {
         constructor() {
+            super('app');
+
             const APP_GROUP = '[App]';
             const SOUND_MANAGER_GROUP = '[SoundManager]';
             const MASTER_GROUP = '[Master]';
@@ -1404,8 +1416,10 @@ var controls = (function () {
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    class AutoDJControls {
+    class AutoDJControls extends ControlGroup {
         constructor() {
+            super('autoDJ');
+
             const AUTODJ_GROUP = '[AutoDJ]';
 
             /** Read/Write. Indicates whether Auto DJ is active (1) or inactive (0). */
@@ -1470,16 +1484,20 @@ var controls = (function () {
         toggleSorting: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
     });
 
-    class LibraryTableControls {
+    class LibraryTableControls extends ControlGroup {
         constructor() {
+            super('table');
+
             this.column = tableColumn;
             this.focusedColumn = focusedTableColumn;
             this.sorting = tableSorting;
         }
     }
 
-    class LibraryControls {
+    class LibraryControls extends ControlGroup {
         constructor() {
+            super('library');
+
             /** Read/Write. Which widget in the Mixxx UI is currently focused. */
             this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
                 none: 0,
@@ -1553,12 +1571,14 @@ var controls = (function () {
         toggle: 6,
     });
 
-    class EffectButtonParameter {
+    class EffectButtonParameter extends ControlGroup {
         /**
          * @param {string} group
          * @param {number} number Parameter number (1..16)
          */
         constructor(group, number) {
+            super('buttonParameter');
+
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             this.loaded = new ToggleIndicator(group, `button_parameter${number}_loaded`);
 
@@ -1570,12 +1590,14 @@ var controls = (function () {
         }
     }
 
-    class EffectParameter {
+    class EffectParameter  extends ControlGroup {
         /**
          * @param {string} group
          * @param {number} number Parameter number (1..16)
          */
         constructor(group, number) {
+            super('parameter');
+
             /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             this.loaded = new ToggleIndicator(group, `parameter${number}_loaded`);
 
@@ -1604,8 +1626,10 @@ var controls = (function () {
         }
     }
 
-    class EffectSlot {
+    class EffectSlot extends ControlGroup {
         constructor(group) {
+            super('effect');
+
             this.loaded = new ToggleIndicator(group, 'loaded');
             this.clear = new ToggleAction(group, 'clear');
             this.effect = PresetSelectorGroup(group, 'effect');
@@ -1623,14 +1647,16 @@ var controls = (function () {
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
 
-    class EffectUnit {
+    class EffectUnit extends ControlGroup {
         /**
          * @param {string} group
          * @param {(slotNumber: number) => string} [slotGroup=undefined]
          */
         constructor(group, slotGroup) {
-            const name = groupNameWithoutBrackets(group);
-            slotGroup = slotGroup ?? (slotNumber => `[${name}_Effect${slotNumber}]`);
+            super('effectUnit');
+
+            const baseGroup = groupNameWithoutBrackets(group);
+            slotGroup = slotGroup ?? (slotNumber => `[${baseGroup}_Effect${slotNumber}]`);
 
             /**
              * Control. Select an effect chain preset for this effect unit.
@@ -1756,8 +1782,10 @@ var controls = (function () {
         }),
     });
 
-    class MixerControls {
+    class MixerControls  extends ControlGroup {
         constructor() {
+            super('mixer');
+
             this.profile = mixerProfileControls;
             this.main = mainOutputControls;
             this.booth = boothOutputControls;
@@ -1781,11 +1809,14 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    class ExternalInput {
+    class ExternalInput  extends ControlGroup {
         /**
+         * @param {string} name
          * @param {string} group
          */
-        constructor(group) {
+        constructor(name, group) {
+            super(name);
+
             /** Read only. Whether this auxiliary has been associated with an input device. */
             this.configured = new ToggleIndicator(group, 'input_configured');
 
@@ -1822,6 +1853,13 @@ var controls = (function () {
 
     class Auxiliary extends ExternalInput {
         /**
+         * @param {string} group
+         */
+        constructor(group) {
+            super('auxiliary', group);
+        }
+
+        /**
          * @param {number} auxNumber The number of the auxiliary input ranging between 1 and `[App],num_auxiliaries`.
          * @returns {string}
          */
@@ -1836,6 +1874,13 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class Microphone extends ExternalInput {
+        /**
+         * @param {string} group
+         */
+        constructor(group) {
+            super('microphone', group);
+        }
+
         /**
          * @param {number} microphoneNumber The number of the microphone input ranging between 1 and `[App],num_microphones`.
          * @returns {string}
@@ -2058,12 +2103,14 @@ var controls = (function () {
     // Cue point controls
     /////////////////////////////////////////////////////////////////
 
-    class SimpleCuePointControls {
+    class SimpleCuePointControls extends ControlGroup {
         /**
          * @param {string} group
          * @param {string} name
          */
         constructor(group, name) {
+            super();
+
             this.clear = new ToggleAction(group, Meta.str`${name}_clear`);
             this.enabled = new ToggleIndicator(group, Meta.str`${name}_enabled`);
             this.goto = new ToggleAction(group, Meta.str`${name}_goto`);
@@ -2109,12 +2156,14 @@ var controls = (function () {
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
-    class Hotcue {
+    class Hotcue extends ControlGroup {
         /**
          * @param {string} group
          * @param {number} hotcue
          */
         constructor(group, hotcue) {
+            super('hotcue');
+
             this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {});
             this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, {});
             this.color = new DiscreteControl(group, Meta.str`hotcue_${hotcue}_color`, {});
@@ -2144,11 +2193,14 @@ var controls = (function () {
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
 
-    class Player {
+    class Player extends ControlGroup {
         /**
          * @param {string} group
+         * @param {string} type
          */
-        constructor(group) {
+        constructor(group, type) {
+            super(type);
+
             /**
              * @group Track controls
              */
@@ -2181,7 +2233,7 @@ var controls = (function () {
     class Deck extends Player {
         /** @param {number} number */
         constructor(number) {
-            super(Deck.getGroup(number));
+            super(Deck.getGroup(number), 'deck');
             this.number = number;
             this.index = number - 1;
         }
@@ -2198,7 +2250,7 @@ var controls = (function () {
     class PreviewDeck extends Player {
         /** @param {number} [number = 1] */
         constructor(number = 1) {
-            super(PreviewDeck.getGroup(number));
+            super(PreviewDeck.getGroup(number), 'previewDeck');
             this.number = number;
             this.index = number - 1;
         }
@@ -2215,7 +2267,7 @@ var controls = (function () {
     class Sampler extends Player {
         /** @param {number} number */
         constructor(number) {
-            super(Sampler.getGroup(number));
+            super(Sampler.getGroup(number), 'sampler');
             this.number = number;
             this.index = number - 1;
         }
@@ -2233,8 +2285,10 @@ var controls = (function () {
     // Root controls
     /////////////////////////////////////////////////////////////////
 
-    class RootControls {
+    class RootControls extends ControlGroup {
         constructor() {
+            super('ROOT');
+
             this.app = new AppControls();
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
