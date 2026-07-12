@@ -651,10 +651,8 @@ var controls = (function () {
     class Indicator extends Control {
     }
 
-    Object.defineProperty(Indicator.prototype, "interactionType", {
-        /** @type {typeof InteractionType.indicator} */
-        value: InteractionType.indicator,
-    });
+    /** @type {typeof InteractionType.indicator} */
+    Indicator.prototype.interactionType = InteractionType.indicator;
 
     /**
      * An indicator with a discrete set of possible values.
@@ -1314,6 +1312,16 @@ var controls = (function () {
 
     const ActionGroup = Group;
 
+
+    /**
+     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @param {(group: string) => T} controlsFactory
+     * @returns {(group: string) => ControlGroup & T}
+     */
+    function SubGroup(controlsFactory) {
+        return group => Group(controlsFactory(group));
+    }
+
     /**
      * @template {number | string | symbol} Index
      * @template {ControlGroup} Group
@@ -1381,16 +1389,6 @@ var controls = (function () {
         wrappedFactory.template = wrappedFactory(factory.Number);
         // @ts-ignore
         return wrappedFactory;
-    }
-
-    /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
-     * @param {(group: string) => T} controls
-     * @returns {(group: string) => TemplatedControlGroup<string, T>}
-     */
-    function SubGroup(controls) {
-        let anyString = "";
-        return group => GroupTemplate(group, controls(group), anyString)(group);
     }
 
     /**
