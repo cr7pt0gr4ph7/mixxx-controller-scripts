@@ -1243,7 +1243,8 @@ var controls = (function () {
             }
 
             /** @readonly */
-            this.key = '';
+            // @ts-expect-error
+            this[sym.name] = '';
         }
     }
 
@@ -1264,10 +1265,8 @@ var controls = (function () {
                 // @ts-expect-error
                 newGroup[key] = control;
                 if (control instanceof Control || control instanceof ControlGroup) {
-                    // @ts-expect-error
-                    control.key = key;
-                    // @ts-expect-error
-                    control.parent = newGroup;;
+                    control[sym.name] = key;
+                    control[sym.parent] = newGroup;;
                 }
             }
         }
@@ -1295,10 +1294,8 @@ var controls = (function () {
     function GroupTemplate(templateParameter, controls, indexType) {
         const newGroup = new InlineControlGroup('', undefined, controls);
         for (const key in controls) {
-            // @ts-ignore
-            controls[key].key = key;
-            // @ts-ignore
-            controls[key].parent = newGroup;
+            controls[key][sym.name] = key;
+            controls[key][sym.parent] = newGroup;
         }
         const factory = function (index) {
             if (index instanceof MetaVariable) {
@@ -1352,9 +1349,9 @@ var controls = (function () {
         const newGroup = new InlineControlGroup('', undefined, controls("<PARENT_GROUP>"));
         for (const key in controls) {
             // @ts-ignore
-            controls[key].key = key;
+            controls[key][sym.name] = key;
             // @ts-ignore
-            controls[key].parent = newGroup;
+            controls[key][sym.parent] = newGroup;
         }
         const factory = function (index) {
             if (index instanceof MetaVariable) {
