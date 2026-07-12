@@ -243,10 +243,10 @@ var controls = (function () {
             }
 
             const value = Reflect.get(target, propertyKey, receiver);
-            if (value instanceof TemplatedControlGroup) {
-                // TODO: Templating logic
-                return value;
-            }
+            // if (value instanceof TemplatedControlGroup) {
+            //     // TODO: Templating logic
+            //     return value;
+            // }
             return value;
         }
     }
