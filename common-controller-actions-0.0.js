@@ -153,7 +153,7 @@ var controls = (function () {
         hertz: 'hertz',
     });
 
-    const UnitShorthands = /** @type {const} */({
+    const UnitToShorthand = /** @type {const} */({
         percent: '%',
         seconds: 's',
         milliseconds: 'ms',
@@ -161,12 +161,20 @@ var controls = (function () {
         hertz: 'Hz',
     });
 
+    const ShorthandToUnit = /** @type {const} */({
+        '%': 'percent',
+        's': 'seconds',
+        'ms': 'milliseconds',
+        'dB': 'decibel',
+        'Hz': 'hertz',
+    });
+
     /**
      * Shorthand measurement unit of a control value.
      *
-     * @typedef {(typeof ShortUnit)[keyof typeof ShortUnit]} ShortUnit
+     * @typedef {keyof typeof ShortUnit} ShortUnit
      */
-    const ShortUnit = Object.assign({}, Unit, UnitShorthands);
+    const ShortUnit = Object.assign({}, Unit, ShorthandToUnit);
 
     /////////////////////////////////////////////////////////////////
     // Data Types
@@ -369,6 +377,29 @@ var controls = (function () {
                  */
                 this.__value = 0.0;
                 this.__connections = [];
+            }
+        }
+
+        /**
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | undefined | null} [unitOrType=undefined]
+         * @protected
+         */
+        __setUnitOrType(unitOrType) {
+            if (unitOrType === undefined || unitOrType === null) {
+                return;
+            } else if (typeof unitOrType === "object") {
+                if (unitOrType.type) {
+                    this.valueType = unitOrType.type;
+                }
+                if (unitOrType.unit) {
+                    this.valueUnit = unitOrType.unit;
+                }
+            } else if (typeof unitOrType === "string" && unitOrType in ValueType) {
+                this.valueType = /** @type {ValueType} */(unitOrType);
+            } else if (typeof unitOrType === "string" && unitOrType in ShortUnit) {
+                this.valueUnit = ShortUnit[/** @type {ShortUnit} */(unitOrType)];
+            } else {
+                throw new Error(`Invalid unitOrType: ${unitOrType}`)
             }
         }
 
@@ -737,13 +768,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {any} [parameterType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, parameterType, min, max) {
+        constructor(group, name, unitOrType, min, max) {
             super(group, name, min, max);
-            this.parameterType = parameterType;
+            this.__setUnitOrType(unitOrType);
         }
     }
 
@@ -757,13 +788,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {any} [parameterType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, parameterType, min, max) {
+        constructor(group, name, unitOrType, min, max) {
             super(group, name, min, max);
-            this.parameterType = parameterType;
+            this.__setUnitOrType(unitOrType);
         }
     }
 
@@ -778,7 +809,7 @@ var controls = (function () {
          * @param {number | undefined} [max=1.0]
          */
         constructor(group, name, min, max) {
-            super(group, name, min ?? 0.0, max ?? 1.0);
+            super(group, name, undefined, min ?? 0.0, max ?? 1.0);
         }
     }
 
@@ -869,11 +900,11 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {any} [parameterType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
          */
-        constructor(group, name, parameterType) {
+        constructor(group, name, unitOrType) {
             super(group, name);
-            this.parameterType = parameterType;
+            this.__setUnitOrType(unitOrType)
         }
     }
 
@@ -1057,13 +1088,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {any} [parameterType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, parameterType, min, max) {
+        constructor(group, name, unitOrType, min, max) {
             super(group, name);
-            this.parameterType = parameterType;
+            this.__setUnitOrType(unitOrType);
             this.min = min;
             this.max = max;
         }
