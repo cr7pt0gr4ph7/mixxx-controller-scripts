@@ -69,7 +69,7 @@ function testSamplerActions(sampler) {
 /////////////////////////////////////////////////////////////////////
 
 // Access the quick effect slot 1 on deck 1
-const effectSlot1Deck1 = controls.deck(1).quickEffect.effects(1);
+const effectSlot1Deck1 = controls.deck(1).quickEffect.effect(1);
 
 // Access the effect parameter 1 in this effect slot
 const effectParam1 = effectSlot1Deck1.parameter(1);
