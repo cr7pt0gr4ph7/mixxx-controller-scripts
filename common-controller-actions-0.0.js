@@ -67,16 +67,12 @@ var controls = (function () {
 
     const SYM_GROUP = Symbol.for("controls.sym.group");
     const SYM_NAME = Symbol.for("controls.sym.name");
-    const SYM_ACTIONS = Symbol.for("controls.sym.actions");
-    const SYM_CONTROLS = Symbol.for("controls.sym.controls");
     const SYM_PARENT = Symbol.for("controls.sym.parent");
     const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
 
     const sym = /** @type {const} */({
         group: SYM_GROUP,
         name: SYM_NAME,
-        actions: SYM_ACTIONS,
-        controls: SYM_CONTROLS,
         parent: SYM_PARENT,
         resolve: SYM_RESOLVE,
     });
@@ -1229,60 +1225,16 @@ var controls = (function () {
     class ControlGroup {
         /**
          * @param {string} [name]
-         * @param {ControlGroup} [parent=undefined]
          */
-        constructor(name, parent) {
+        constructor(name) {
             /** @readonly */
             this[sym.name] = name;
-
-            /** @readonly */
-            this[sym.parent] = parent;
         }
     }
 
     /**
-     * @template {Record<string, Control<any, any> | ControlGroup | Function>} Controls
+     * @typedef {Record<string, Control | ControlGroup | Function>} ControlGroupSpec
      */
-    class InlineControlGroup extends ControlGroup {
-        /**
-         * @param {string} name
-         * @param {ControlGroup} [parent=undefined]
-         * @param {Controls | undefined} [controls=undefined]
-         */
-        constructor(name, parent, controls) {
-            super(name, parent);
-
-            if (controls === undefined) {
-                /**
-                 * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? never : Controls[Key]}}
-                 * @readonly
-                 */
-                this[sym.controls] = undefined;
-
-                /**
-                 * @type {{[Key in keyof Controls]: Controls[Key] extends Function ? Controls[Key] : never}}
-                 * @readonly
-                 */
-                this[sym.actions] = undefined;
-            } else {
-                this[sym.actions] = /** @type {any} */({});
-                this[sym.controls] = /** @type {any} */({});
-
-                for (const key in controls) {
-                    const value = controls[key];
-                    if (value instanceof Function) {
-                        this[sym.actions][key] = /** @type {any} */(value);
-                    } else {
-                        this[sym.controls][key] = /** @type {any} */(value);
-                    }
-                }
-            }
-
-            /** @readonly */
-            // @ts-expect-error
-            this[sym.name] = '';
-        }
-    }
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
@@ -1290,7 +1242,7 @@ var controls = (function () {
      * @returns {ControlGroup & T}
     */
     function Group(controls) {
-        const newGroup = new InlineControlGroup('', undefined, controls);
+        const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
         for (const key in controls) {
             const control = controls[key];
             if (control instanceof Function) {
@@ -1306,7 +1258,6 @@ var controls = (function () {
                 }
             }
         }
-        // @ts-ignore
         return newGroup;
     }
 
@@ -1315,11 +1266,11 @@ var controls = (function () {
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
-     * @param {(group: string) => T} controlsFactory
+     * @param {(group: string) => T} factory
      * @returns {(group: string) => ControlGroup & T}
      */
-    function SubGroup(controlsFactory) {
-        return group => Group(controlsFactory(group));
+    function SubGroup(factory) {
+        return group => Group(factory(group));
     }
 
     /**
@@ -1328,36 +1279,32 @@ var controls = (function () {
      * @typedef {{(index: Index): Group; (index: MetaVariable): MetaObject<Group>; template: Group;}} TemplatedControlGroup
      */
 
-
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @template {number | string} [IndexType = number]
-     * @param {any} templateParameter
-     * @param {T | ((index: any) => T)} controlsFactory
-     * @param {IndexType} [indexType=0]
+     * @param {(index: IndexType) => T} factory
      * @returns {TemplatedControlGroup<IndexType, T>}
     */
-    function GroupTemplate(templateParameter, controlsFactory, indexType) {
-        let controls;
-        if (controlsFactory instanceof Function) {
-            // TODO: Use meta variables
-            controls = controlsFactory(0);
-        } else {
-            controls = controlsFactory;
-        }
-        const newGroup = new InlineControlGroup('', undefined, controls);
-        for (const key in controls) {
-            controls[key][sym.name] = key;
-            controls[key][sym.parent] = newGroup;
-        }
-        const factory = function (index) {
+    function GroupTemplate(parameter, factory) {
+        const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
+        const wrappedFactory =  /** @type {({(index: IndexType): ControlGroup & T; (index: MetaVariable): MetaObject<ControlGroup & T>; template: ControlGroup & T})} */(function (index) {
             if (index instanceof MetaVariable) {
                 return new MetaObject(newGroup, [index]);
             }
+            const controls = factory(index);
+            for (const key in controls) {
+                controls[key][sym.name] = key;
+                controls[key][sym.parent] = newGroup;
+            }
             return newGroup;
-        };
-        factory.template = newGroup;
-        return factory;
+        });
+        wrappedFactory.template = newGroup;
+        const templateControls = factory(parameter);
+        for (const key in templateControls) {
+            templateControls[key][sym.name] = key;
+            templateControls[key][sym.parent] = newGroup;
+        }
+        return wrappedFactory;
     }
 
     /**
@@ -1382,12 +1329,12 @@ var controls = (function () {
      */
     function IndexedGroup(factory, isConstructor = false) {
         const wrappedFactory = function (num) {
-            // @ts-ignore
+            // @ts-expect-error
             return isConstructor ? new factory(num) : factory(num);
         };
-        // @ts-ignore
+        // @ts-expect-error
         wrappedFactory.template = wrappedFactory(factory.Number);
-        // @ts-ignore
+        // @ts-expecxt-error
         return wrappedFactory;
     }
 
@@ -2158,15 +2105,15 @@ var controls = (function () {
         forward: new ToggleAction(group, Meta.str`beatjump_${size}_forward`),
     }));
 
-    const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
         reverse: Group({
         })
-    });
+    }));
 
-    const beatlooprollControls = group => GroupTemplate(BeatSize.PowerOfTwo, {
+    const beatlooprollControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
         reverse: Group({
         })
-    });
+    }));
 
     /////////////////////////////////////////////////////////////////
     // Loop controls
