@@ -1286,11 +1286,18 @@ var controls = (function () {
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @template {number | string} [IndexType = number]
      * @param {any} templateParameter
-     * @param {T} controls
+     * @param {T | ((index: any) => T)} controlsFactory
      * @param {IndexType} [indexType=0]
      * @returns {TemplatedControlGroup<IndexType, T>}
     */
-    function GroupTemplate(templateParameter, controls, indexType) {
+    function GroupTemplate(templateParameter, controlsFactory, indexType) {
+        let controls;
+        if (controlsFactory instanceof Function) {
+            // TODO: Use meta variables
+            controls = controlsFactory(0);
+        } else {
+            controls = controlsFactory;
+        }
         const newGroup = new InlineControlGroup('', undefined, controls);
         for (const key in controls) {
             controls[key][sym.name] = key;
@@ -2316,6 +2323,10 @@ var controls = (function () {
         constructor(group, type) {
             super(type);
 
+            this.indicators = indicatorControls(group);
+            this.controls = playControls(group);
+            this.rateControls = rateControls(group);
+
             this.track = loadControls(group);
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
@@ -2331,15 +2342,10 @@ var controls = (function () {
             });
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
-
-            this.indicators = indicatorControls(group);
-            this.controls = playControls(group);
-            this.rateControls = rateControls(group);
         }
     }
 
     class Deck extends Player {
-
         /** @param {number} number */
         constructor(number) {
             super(Deck.getGroup(number), 'deck');
