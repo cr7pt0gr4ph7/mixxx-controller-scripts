@@ -368,6 +368,7 @@ var controls = (function () {
                  * @type {number}
                  */
                 this.__value = 0.0;
+                this.__connections = [];
             }
         }
 
@@ -382,6 +383,37 @@ var controls = (function () {
         onChange(callback) {
             if (this.virtual) {
                 // Not yet supported for virtual controls
+                // Only a single callback is supported for virtual controls
+                const id = `<virtual-${Math.random()}>`
+                let connected = false;
+
+                const connection = {
+                    /** @returns {boolean} */
+                    disconnect: () => {
+                        const wasConnected = connected;
+                        if (wasConnected) {
+                            connected = false;
+                            this.__connections = this.__connections.filter((item) => item !== connection);
+                        }
+                        return wasConnected;
+                    },
+
+                    /** @returns {void} */
+                    trigger: () => {
+                        // TODO: Review what should be passed to the callback (representation, value or parameter)
+                        callback(this.getValue());
+                    },
+
+                    /** @type {string} */
+                    get id() {
+                        return id;
+                    },
+
+                    /** @type {boolean} */
+                    get isConnected() { return connected; },
+                }
+                this.__connections.push(connection);
+                return connection;
             } else {
                 return engine.makeConnection(this.group, this.name, callback);
             }
@@ -399,7 +431,10 @@ var controls = (function () {
          */
         onChangeUnbuffered(callback) {
             if (this.virtual) {
-                // Not yet supported for virtual controls
+                // There is no difference between buffered and unbuffered
+                // for virtual controls, as they are always set on the
+                // JS engine thread anyway.
+                return this.onChange(callback);
             } else {
                 return engine.makeUnbufferedConnection(this.group, this.name, callback);
             }
@@ -492,6 +527,10 @@ var controls = (function () {
         setValue(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
+                for (let c of this.__connections) {
+                    console.log("trigger");
+                    c.trigger();
+                }
             } else {
                 engine.setValue(this.group, this.name, newValue);
             }
@@ -531,6 +570,10 @@ var controls = (function () {
         setParameter(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
+                for (let c of this.__connections) {
+                    console.log("trigger");
+                    c.trigger();
+                }
             } else {
                 engine.setParameter(this.group, this.name, newValue);
             }
