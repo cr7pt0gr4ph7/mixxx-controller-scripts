@@ -6,6 +6,7 @@
 /// <reference path="lib/midi-controller-api.d.ts"/>
 /// <reference path="common-controller-actions-0.0.js"/>
 /// <reference path="common-controller-bindings-0.0.js"/>
+/// <reference path="common-grid-regions-0.0.js"/>
 const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
 const NUM_GRID_COLS = 8;
