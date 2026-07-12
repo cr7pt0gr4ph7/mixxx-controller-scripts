@@ -749,6 +749,24 @@ var controls = (function () {
     class CountIndicator extends IntegerIndicator {
     }
 
+    class SignedIntegerIndicator extends NumericIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, unitOrType, min, max) {
+            super(group, name, min, max);
+            this.__setUnitOrType(unitOrType);
+        }
+    }
+
+    SignedIntegerIndicator.prototype.valueType = ValueType.integer;
+    SignedIntegerIndicator.prototype.min = -Infinity;
+    SignedIntegerIndicator.prototype.max = +Infinity;
+
     class FloatIndicator extends NumericIndicator {
         /**
          * @param {string} group
@@ -796,6 +814,24 @@ var controls = (function () {
             this.valueUnit = parameterType;
         }
     }
+
+    class SignedFloatIndicator extends NumericIndicator {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, unitOrType, min, max) {
+            super(group, name, min, max);
+            this.__setUnitOrType(unitOrType);
+        }
+    }
+
+    SignedFloatIndicator.prototype.valueType = ValueType.float;
+    SignedFloatIndicator.prototype.min = -Infinity;
+    SignedFloatIndicator.prototype.max = +Infinity;
 
     /////////////////////////////////////////////////////////////////
     // Actions
