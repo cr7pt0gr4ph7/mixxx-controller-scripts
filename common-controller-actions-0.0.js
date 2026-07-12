@@ -604,13 +604,13 @@ var controls = (function () {
         writable: true,
     });
 
-    Object.defineProperty(Control.prototype, "minValue", {
+    Object.defineProperty(Control.prototype, "min", {
         /** @type {number | undefined} */
         value: undefined,
         writable: true,
     });
 
-    Object.defineProperty(Control.prototype, "maxValue", {
+    Object.defineProperty(Control.prototype, "max", {
         /** @type {number | undefined} */
         value: undefined,
         writable: true,
@@ -720,13 +720,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {number | undefined} [minValue=undefined]
-         * @param {number | undefined} [maxValue=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, minValue, maxValue) {
+        constructor(group, name, min, max) {
             super(group, name);
-            this.minValue = minValue;
-            this.maxValue = maxValue;
+            this.min = min;
+            this.max = max;
 
             /** @type {typeof ValueType.integer | typeof ValueType.float} */
             this.valueType;
@@ -738,17 +738,17 @@ var controls = (function () {
          * @param {string} group
          * @param {string} name
          * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [minValue=undefined]
-         * @param {number | undefined} [maxValue=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, parameterType, minValue, maxValue) {
-            super(group, name, minValue, maxValue);
+        constructor(group, name, parameterType, min, max) {
+            super(group, name, min, max);
             this.parameterType = parameterType;
         }
     }
 
     IntegerIndicator.prototype.valueType = ValueType.integer;
-    IntegerIndicator.prototype.minValue = 0;
+    IntegerIndicator.prototype.min = 0;
 
     class CountIndicator extends IntegerIndicator {
     }
@@ -758,17 +758,17 @@ var controls = (function () {
          * @param {string} group
          * @param {string} name
          * @param {any} [parameterType=undefined]
-         * @param {number | undefined} [minValue=undefined]
-         * @param {number | undefined} [maxValue=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, parameterType, minValue, maxValue) {
-            super(group, name, minValue, maxValue);
+        constructor(group, name, parameterType, min, max) {
+            super(group, name, min, max);
             this.parameterType = parameterType;
         }
     }
 
     FloatIndicator.prototype.valueType = ValueType.float;
-    FloatIndicator.prototype.minValue = 0;
+    FloatIndicator.prototype.min = 0;
 
     class PercentageIndicator extends FloatIndicator {
         /**
@@ -784,8 +784,8 @@ var controls = (function () {
 
     PercentageIndicator.prototype.valueType = ValueType.float;
     PercentageIndicator.prototype.valueUnit = Unit.percent;
-    PercentageIndicator.prototype.minValue = 0;
-    PercentageIndicator.prototype.maxValue = 1.0;
+    PercentageIndicator.prototype.min = 0;
+    PercentageIndicator.prototype.max = 1.0;
 
     class TimeIndicator extends FloatIndicator {
         /**
