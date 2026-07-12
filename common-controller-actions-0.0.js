@@ -9,6 +9,33 @@ var controls = (function () {
     "use strict";
 
     /////////////////////////////////////////////////////////////////
+    // Utility Types
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * This type takes a union of types and returns an intersection of those types.
+     *
+     * For example, given the union type `A | B | C`, it will return the intersection type `A & B & C`.
+     *
+     * @template Union
+     * @typedef {(Union extends any ? (_: Union) => void : never) extends ((_: infer Component) => void) ? Component : never} UnionToIntersection
+     */
+
+    /**
+     * @template Union
+     * @template {keyof any} Properties
+     * @typedef {Union extends (infer Component) ? { [P in keyof Union]: Union[P] } & { [P in Exclude<Properties, keyof Union>]?: never } : never} AddOptionalProperties
+     */
+
+    /**
+     * This type takes a union of types and returns a new type that has all the properties of the union,
+     * but with optional properties for any properties that are not present in all members of the union.
+     *
+     * @template Union
+     * @typedef {AddOptionalProperties<Union, keyof UnionToIntersection<Union>>} Merge
+     */
+
+    /////////////////////////////////////////////////////////////////
     // Utilities
     /////////////////////////////////////////////////////////////////
 
@@ -1371,30 +1398,6 @@ var controls = (function () {
      * @property {'left' | 'up' | 'backward' | 'prev'} backward Name of the action to move backward
      * @property {'right' | 'down' | 'forward' | 'next'} forward Name of the action to move forward
      * @property {'move'} move Name of the action to move (without direction)
-     */
-
-
-    /**
-     * This type takes a union of types and returns an intersection of those types.
-     *
-     * For example, given the union type `A | B | C`, it will return the intersection type `A & B & C`.
-     *
-     * @template Union
-     * @typedef {(Union extends any ? (_: Union) => void : never) extends ((_: infer Component) => void) ? Component : never} UnionToIntersection
-     */
-
-    /**
-     * @template Union
-     * @template {keyof any} Properties
-     * @typedef {Union extends (infer Component) ? { [P in keyof Union]: Union[P] } & { [P in Exclude<Properties, keyof Union>]?: never } : never} AddOptionalProperties
-     */
-
-    /**
-     * This type takes a union of types and returns a new type that has all the properties of the union,
-     * but with optional properties for any properties that are not present in all members of the union.
-     *
-     * @template Union
-     * @typedef {AddOptionalProperties<Union, keyof UnionToIntersection<Union>>} Merge
      */
 
     /**
