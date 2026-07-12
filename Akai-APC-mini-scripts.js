@@ -229,54 +229,6 @@ AkaiAPCMini = {};
 // This should be a static property, so make it one
 components.Button.types = components.Button.prototype.types;
 
-AkaiAPCMini.VirtualButton = function (options) {
-    components.Button.call(this, options);
-};
-
-AkaiAPCMini.VirtualButton.InMixin = {
-    inSetValue: function (value) {
-        this.setPressed(!!value);
-    },
-    inSetParameter: function (value) {
-        this.setPressed(!!value);
-    },
-    inGetValue: function () {
-        return this.isPressed() ? 1 : 0
-    },
-    inGetParameter: function () {
-        return this.isPressed() ? 0 : 1;
-    },
-};
-
-AkaiAPCMini.VirtualButton.OutMixin = {
-    outSetValue: function (value) {
-        this.setPressed(!!value);
-    },
-    outSetParameter: function (value) {
-        this.setPressed(!!value);
-    },
-    outGetValue: function () {
-        return this.isPressed() ? 0 : 1;
-    },
-    outGetParameter: function () {
-        return this.isPressed() ? 0 : 1;
-    },
-};
-
-AkaiAPCMini.VirtualButton.prototype = Object.assign(Object.create(components.Button.prototype), {
-    pressed: false,
-    isPressed: function () {
-        return this.pressed;
-    },
-    setPressed: function (pressed) {
-        this.pressed = !!pressed;
-        this.output(this.outGetValue());
-    },
-});
-
-Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.InMixin);
-Object.assign(AkaiAPCMini.VirtualButton.prototype, AkaiAPCMini.VirtualButton.OutMixin);
-
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
     input(channel, control, value, status) {
         super.input(channel, control, value, status);
