@@ -1308,6 +1308,16 @@ var controls = (function () {
     }
 
     /**
+     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {number | string} [IndexType = number]
+     * @param {(group: string, index: IndexType) => T} factory
+     * @returns {(group: string) => TemplatedControlGroup<IndexType, T>}
+    */
+    function SubGroupTemplate(parameter, factory) {
+        return group => GroupTemplate(parameter, index => factory(group, index));
+    }
+
+    /**
      * @template {ControlGroup} T
      * @overload
      * @param {(num: number) => T} factory
@@ -2097,7 +2107,7 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
+    const beatjumpControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Action. Jump backward by the specified number of beats. */
         backward: new ToggleAction(group, Meta.str`beatjump_${size}_backward`),
 
@@ -2105,12 +2115,12 @@ var controls = (function () {
         forward: new ToggleAction(group, Meta.str`beatjump_${size}_forward`),
     }));
 
-    const beatloopControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
+    const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         reverse: Group({
         })
     }));
 
-    const beatlooprollControls = group => GroupTemplate(BeatSize.PowerOfTwo, size => ({
+    const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         reverse: Group({
         })
     }));
