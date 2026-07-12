@@ -2347,7 +2347,6 @@ var controls = (function () {
     }
 
     class Deck extends Player {
-        static Number = Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index });
 
         /** @param {number} number */
         constructor(number) {
@@ -2366,8 +2365,6 @@ var controls = (function () {
     }
 
     class PreviewDeck extends Player {
-        static Number = Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index });
-
         /** @param {number} [number = 1] */
         constructor(number = 1) {
             super(PreviewDeck.getGroup(number), 'previewDeck');
@@ -2385,8 +2382,6 @@ var controls = (function () {
     }
 
     class Sampler extends Player {
-        static Number = Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index });
-
         /** @param {number} number */
         constructor(number) {
             super(Sampler.getGroup(number), 'sampler');
@@ -2402,6 +2397,10 @@ var controls = (function () {
             return Meta.str`[Sampler${number}]`; // [Sampler1], [Sampler2], ...
         }
     }
+
+    Deck.Number = Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index });
+    PreviewDeck.Number = Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index });
+    Sampler.Number = Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index });
 
     /////////////////////////////////////////////////////////////////
     // Root controls
