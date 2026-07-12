@@ -744,6 +744,7 @@ var controls = (function () {
 
     IntegerIndicator.prototype.valueType = ValueType.integer;
     IntegerIndicator.prototype.min = 0;
+    IntegerIndicator.prototype.max = +Infinity;
 
     class CountIndicator extends IntegerIndicator {
     }
@@ -764,6 +765,7 @@ var controls = (function () {
 
     FloatIndicator.prototype.valueType = ValueType.float;
     FloatIndicator.prototype.min = 0;
+    FloatIndicator.prototype.max = +Infinity;
 
     class PercentageIndicator extends FloatIndicator {
         /**
