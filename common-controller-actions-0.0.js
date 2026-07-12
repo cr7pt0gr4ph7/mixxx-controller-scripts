@@ -316,8 +316,6 @@ var controls = (function () {
              * Group of the control e.g. '[Channel1]'.
              *
              * @type {string}
-             * @readonly
-             * @hidden
              */
             this.group = group;
 
@@ -325,7 +323,6 @@ var controls = (function () {
              * Name of the control e.g. 'play_indicator'
              *
              * @type {string}
-             * @readonly
              */
             this.name = name;
 
@@ -333,7 +330,6 @@ var controls = (function () {
              * A suitable interaction type for this control.
              *
              * @type {InteractionType}
-             * @readonly
              */
             this.interactionType;
 
@@ -341,7 +337,6 @@ var controls = (function () {
              * The underlying type of this control's values.
              *
              * @type {ValueType}
-             * @readonly
              */
             this.valueType;
 
@@ -349,7 +344,6 @@ var controls = (function () {
              * The measurement unit of this control's values.
              *
              * @type {Unit | undefined}
-             * @readonly
              */
             this.valueUnit;
 
@@ -357,7 +351,6 @@ var controls = (function () {
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
              * @type {Record<string, T> | undefined}
-             * @readonly
              */
             this.possibleValues;
 
@@ -611,41 +604,12 @@ var controls = (function () {
         }
     }
 
-    Object.defineProperty(Control.prototype, "interactionType", {
-        /** @type {InteractionType | undefined} */
-        value: undefined,
-        writable: true,
-    });
-
-    Object.defineProperty(Control.prototype, "valueType", {
-        /** @type {ValueType | undefined} */
-        value: undefined,
-        writable: true,
-    });
-
-    Object.defineProperty(Control.prototype, "valueUnit", {
-        /** @type {Unit | undefined} */
-        value: undefined,
-        writable: true,
-    });
-
-    Object.defineProperty(Control.prototype, "possibleValues", {
-        /** @type {Record<string, number> | undefined} */
-        value: undefined,
-        writable: true,
-    });
-
-    Object.defineProperty(Control.prototype, "min", {
-        /** @type {number | undefined} */
-        value: undefined,
-        writable: true,
-    });
-
-    Object.defineProperty(Control.prototype, "max", {
-        /** @type {number | undefined} */
-        value: undefined,
-        writable: true,
-    });
+    Control.prototype.interactionType = undefined;
+    Control.prototype.valueType = undefined;
+    Control.prototype.valueUnit = undefined;
+    Control.prototype.possibleValues = undefined;
+    Control.prototype.min = undefined;
+    Control.prototype.max = undefined;
 
     /////////////////////////////////////////////////////////////////
     // Indicators
