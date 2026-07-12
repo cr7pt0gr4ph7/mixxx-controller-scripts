@@ -1322,7 +1322,6 @@ var controls = (function () {
             return newGroup;
         };
         factory.template = newGroup;
-        // @ts-ignore
         return factory;
     }
 
@@ -1359,32 +1358,8 @@ var controls = (function () {
 
     /**
      * @template {Record<string, Control | ControlGroup | Function>} T
-     * @param {any} templateParameter
      * @param {(group: string) => T} controls
-     * @returns {TemplatedControlGroup<number, T>}
-    */
-    function SubGroupTemplate(templateParameter, controls) {
-        const newGroup = new InlineControlGroup('', undefined, controls("<PARENT_GROUP>"));
-        for (const key in controls) {
-            // @ts-ignore
-            controls[key][sym.name] = key;
-            // @ts-ignore
-            controls[key][sym.parent] = newGroup;
-        }
-        const factory = function (index) {
-            if (index instanceof MetaVariable) {
-                return new MetaObject(newGroup, [index]);
-            }
-            return newGroup;
-        };
-        factory.template = newGroup;
-        // @ts-ignore
-        return factory;
-    }
-
-    /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
-     * @param {(group: string) => T} controls
+     * @returns {(group: string) => TemplatedControlGroup<string, T>}
      */
     function SubGroup(controls) {
         let anyString = "";
@@ -2234,7 +2209,7 @@ var controls = (function () {
     }));
 
     /////////////////////////////////////////////////////////////////
-    // Cue point controls
+    // Intro / Outro controls
     /////////////////////////////////////////////////////////////////
 
     class SimpleCuePointControls extends ControlGroup {
@@ -2264,27 +2239,164 @@ var controls = (function () {
         }
     }
 
-    /////////////////////////////////////////////////////////////////
-    // Intro / Outro controls
-    /////////////////////////////////////////////////////////////////
-
-    const introOutroControls = SubGroup(group => ({
-        intro: Group({
-            start: new SimpleCuePointControls(group, 'intro_start'),
-            end: new SimpleCuePointControls(group, 'intro_end'),
-        }),
-        outro: Group({
-            start: new SimpleCuePointControls(group, 'outro_start'),
-            end: new SimpleCuePointControls(group, 'outro_end'),
-        }),
-    }));
+    class SimpleCueRangeControls extends ControlGroup {
+        /**
+         * @param {string} group
+         * @param {string} start
+         * @param {string} end
+         */
+        constructor(group, start, end) {
+            super();
+            this.start = new SimpleCuePointControls(group, start);
+            this.end = new SimpleCuePointControls(group, end);
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Cue controls
     /////////////////////////////////////////////////////////////////
 
-    const cueControls = group => Group({
-    });
+    class CueControls extends ControlGroup {
+        /**
+         * @param {string} group
+         */
+        constructor(group) {
+            super('cue');
+
+            /**
+             * Control. The current position of the cue point in samples.
+             * -1 if the cue point is not set.
+             *
+             * See also {@link Hotcue.start}.
+             */
+            this.point = new NumericControl(group, 'cue_point', Time.Frames);
+
+            /**
+             * Action. Set a cue point at the current location.
+             *
+             * See also {@link Hotcue.set}
+             */
+            this.set = new ToggleAction(group, 'cue_set');
+
+            /**
+             * Action. Delete the already set cue point.
+             *
+             * See also {@link Hotcue.clear}.
+             */
+            this.clear = new ToggleAction(group, 'cue_clear');
+
+            /**
+             * Action. If the cue point is set, seek to the cue point.
+             *
+             * See also {@link Hotcue.goto}.
+             */
+            this.goto = new ToggleAction(group, 'cue_goto');
+
+            /**
+             * Action: If the cue point is set, seek to the cue point and start playback.
+             *
+             * See also {@link Hotcue.gotoAndPlay}.
+             *
+             * @since New in version 1.11.0.
+             */
+            this.gotoAndPlay = new ToggleAction(group, 'cue_gotoandplay');
+
+            /**
+             * Action. If the cue point is set, seek to the cue point and stop playback.
+             *
+             * See also {@link Hotcue.gotoAndStop}.
+             *
+             * @since New in version 1.11.0.
+             */
+            this.gotoAndStop = new ToggleAction(group, 'cue_gotoandstop');
+
+            /**
+             * Action. Play from the cue point until released (set to 0).
+             * Press Play/Pause while previewing to exit preview mode.
+             *
+             * See also {@link Hotcue.activatePreview}.
+             */
+            this.preview = new HoldAction(group, 'cue_preview');
+
+            /**
+             * Control. Represents the currently chosen cue mode.
+             * This is a global setting that always applies to all decks.
+             */
+            this.mode = new DiscreteControl(group, 'cue_mode', {
+                /**
+                 * If playing, return to cue point and stop playback.
+                 * If stopped, set cue point at the current location.
+                 * If stopped and at cue point, play from that point until released (set to 0).
+                 */
+                mixxx: 0,
+
+                /**
+                 * Same as default `mixxx` mode, but the buttons are more flashy matching a Pioneer CDJ player.
+                 * Sometimes referred to as "CDJ" mode.
+                 */
+                pioneer: 1,
+
+                /**
+                 * If playing, return to cue point and stop playback (same as `mixxx` mode).
+                 * If stopped, tap Cue button to jump to the cue point, or press Play/Pause
+                 * to set the cue point at the current location and start playback.
+                 * If stopped and at cue point, play from that point until released (set to 0) (same as `mixxx` mode).
+                 */
+                denon: 2,
+
+                /**
+                 * Same as `denon` mode, but without a flashing Play/Pause button.
+                 */
+                numark: 3,
+
+                /**
+                 * Same as default `mixxx` mode, but without blinking indicators.
+                 */
+                mixxx_no_blinking: 4,
+
+                /**
+                 * Stop playback, go to cue point and play after release.
+                 * If already stopped, set a cue point at the current location.
+                 */
+                cue_and_play: 5,
+            });
+
+            /**
+             * Indicator. Indicates the blinking pattern of the CUE button
+             * (i.e. 1 if the button is illuminated, 0 otherwise),
+             * depending on the chosen cue mode (see {@link CueControls.mode}).
+             *
+             * @since New in version 2.0.0.
+             */
+            this.indicator = new ToggleIndicator(group, 'cue_indicator');
+
+            /**
+             * Action. Represents a Cue button with the user-configured cue button mode.
+             *
+             * See also {@link CueControls.mode}.
+             */
+            this.default = new Control(group, 'cue_default');
+
+            /**
+             * Action. Represents a Cue button that is always in CDJ (aka. Mixxx/Pioneer) mode.
+             *
+             * If playing, return to cue point and stop playback.
+             * If stopped, set cue point at the current location.
+             * If stopped and at cue point, plays from that point until released (set to 0).
+             *
+             * @since New in version 1.10.0.
+             */
+            this.cdj = new HoldAction(group, 'cue_cdj');
+
+            /**
+             * Action. Stop playback, go to cue point and play after release (CUP button behavior).
+             * If already stopped, set a cue point at the current location.
+             *
+             * @since New in version 2.1.0.
+             */
+            this.play = new HoldAction(group, 'cue_play');
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Hotcue controls
@@ -2347,9 +2459,9 @@ var controls = (function () {
             this.beatlooproll = beatlooprollControls(group);
             this.loop = loopControls(group);
             this.cues = Group({
-                cue: cueControls(group),
-                intro: introOutroControls(group).intro,
-                outro: introOutroControls(group).outro,
+                cue: new CueControls(group),
+                intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
+                outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
                 hotcue: IndexedGroup(num => new Hotcue(group, num)),
             });
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
