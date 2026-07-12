@@ -2079,13 +2079,6 @@ var controls = (function () {
     }));
 
     /////////////////////////////////////////////////////////////////
-    // Playback controls
-    /////////////////////////////////////////////////////////////////
-
-    const playbackControls = SubGroup(group => ({
-    }));
-
-    /////////////////////////////////////////////////////////////////
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
@@ -2341,7 +2334,6 @@ var controls = (function () {
 
             this.indicators = indicatorControls(group);
             this.controls = playControls(group);
-            this.playbackControls = playbackControls(group);
             this.rateControls = rateControls(group);
         }
     }
