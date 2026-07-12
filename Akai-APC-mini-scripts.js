@@ -246,7 +246,6 @@ AkaiAPCMini.RGBButton = class RGBButton extends AkaiAPCMini.PadButton {
 
 AkaiAPCMini.SingleLEDButton = class SingleLEDButton extends AkaiAPCMini.PadButton {
     output(value) {
-        console.log("Output");
         // TODO: This is just here for demo purposes and can probably be removed
         if (value > 0) {
             midi.sendShortMsg(0x90, this.options.control, 0x02);
