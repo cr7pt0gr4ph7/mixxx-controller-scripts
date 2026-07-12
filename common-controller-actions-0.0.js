@@ -177,29 +177,6 @@ var controls = (function () {
     const ShortUnit = Object.assign({}, Unit, ShorthandToUnit);
 
     /////////////////////////////////////////////////////////////////
-    // Data Types
-    /////////////////////////////////////////////////////////////////
-
-    const Column = {
-        Number: class ColumnNumber {
-        },
-    };
-
-    const BeatSize = {
-        PowerOfTwo: class PowerOfTwo { },
-        Any: ValueType.float,
-    }
-
-    /** @satisfies {Record<string, {type: ValueType, unit: Unit}>} */
-    const Time = {
-        Beats: { type: "float", unit: "beats" },
-        Seconds: { type: "float", unit: "seconds" },
-        Milliseconds: { type: "float", unit: "milliseconds" },
-        Frames: { type: "float", unit: "milliseconds" },
-        Samplerate: { type: "integer", unit: "hertz" },
-    };
-
-    /////////////////////////////////////////////////////////////////
     // Meta variables
     /////////////////////////////////////////////////////////////////
 
@@ -293,6 +270,28 @@ var controls = (function () {
      * @type {new <T>(target: T, variables?: MetaVariable[]) => MetaObject<T>}
      */
     const MetaObject = /** @type {any} */(MetaObject_);
+
+    /////////////////////////////////////////////////////////////////
+    // Data Types
+    /////////////////////////////////////////////////////////////////
+
+    const Column = {
+        Number: ValueType.integer,
+    };
+
+    const BeatSize = {
+        PowerOfTwo: class PowerOfTwo { },
+        Any: ValueType.float,
+    }
+
+    /** @satisfies {Record<string, {type: ValueType, unit: Unit}>} */
+    const Time = {
+        Beats: { type: "float", unit: "beats" },
+        Seconds: { type: "float", unit: "seconds" },
+        Milliseconds: { type: "float", unit: "milliseconds" },
+        Frames: { type: "float", unit: "milliseconds" },
+        Samplerate: { type: "integer", unit: "hertz" },
+    };
 
     /////////////////////////////////////////////////////////////////
     // Base Control Classes
@@ -1328,7 +1327,7 @@ var controls = (function () {
      * @param {boolean} [isConstructor=false]
      * @returns {TemplatedControlGroup<number, T>}
      */
-    function IndexedGroupTemplate(factory, isConstructor = false) {
+    function IndexedGroup(factory, isConstructor = false) {
         const wrappedFactory = function (num) {
             // @ts-ignore
             return isConstructor ? new factory(num) : factory(num);
@@ -1756,10 +1755,10 @@ var controls = (function () {
             this.meta = new PercentControlGroup(group, 'meta');
             this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
             this.buttonParameterCount = new CountIndicator(group, 'num_button_parameters');
-            this.buttonParameter = IndexedGroupTemplate(num => new EffectButtonParameter(group, num));
+            this.buttonParameter = IndexedGroup(num => new EffectButtonParameter(group, num));
             this.maxParameterCount = new CountIndicator(group, 'num_parameterslots');
             this.parameterCount = new CountIndicator(group, 'num_parameters');
-            this.parameter = IndexedGroupTemplate(num => new EffectParameter(group, num));
+            this.parameter = IndexedGroup(num => new EffectParameter(group, num));
         }
     }
     /////////////////////////////////////////////////////////////////
@@ -1816,7 +1815,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effect = IndexedGroupTemplate(num => new EffectSlot(slotGroup(num)));
+            this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)));
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -2324,9 +2323,6 @@ var controls = (function () {
         constructor(group, type) {
             super(type);
 
-            /**
-             * @group Track controls
-             */
             this.track = loadControls(group);
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
@@ -2338,15 +2334,12 @@ var controls = (function () {
                 cue: cueControls(group),
                 intro: introOutroControls(group).intro,
                 outro: introOutroControls(group).outro,
-                hotcue: IndexedGroupTemplate(num => new Hotcue(group, num)),
+                hotcue: IndexedGroup(num => new Hotcue(group, num)),
             });
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
 
             this.indicators = indicatorControls(group);
-            /**
-             * @group Playback controls
-             */
             this.controls = playControls(group);
             this.playbackControls = playbackControls(group);
             this.rateControls = rateControls(group);
@@ -2354,6 +2347,8 @@ var controls = (function () {
     }
 
     class Deck extends Player {
+        static Number = Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index });
+
         /** @param {number} number */
         constructor(number) {
             super(Deck.getGroup(number), 'deck');
@@ -2371,6 +2366,8 @@ var controls = (function () {
     }
 
     class PreviewDeck extends Player {
+        static Number = Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index });
+
         /** @param {number} [number = 1] */
         constructor(number = 1) {
             super(PreviewDeck.getGroup(number), 'previewDeck');
@@ -2388,6 +2385,8 @@ var controls = (function () {
     }
 
     class Sampler extends Player {
+        static Number = Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index });
+
         /** @param {number} number */
         constructor(number) {
             super(Sampler.getGroup(number), 'sampler');
@@ -2416,12 +2415,12 @@ var controls = (function () {
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
-            this.effectRack = IndexedGroupTemplate(EffectRack, true);
-            this.auxiliary = IndexedGroupTemplate(Auxiliary, true);
-            this.microphone = IndexedGroupTemplate(Microphone, true);
-            this.deck = IndexedGroupTemplate(Deck, true);
+            this.effectRack = IndexedGroup(EffectRack, true);
+            this.auxiliary = IndexedGroup(Auxiliary, true);
+            this.microphone = IndexedGroup(Microphone, true);
+            this.deck = IndexedGroup(Deck, true);
             this.previewDeck = new PreviewDeck(1);
-            this.sampler = IndexedGroupTemplate(Sampler, true);
+            this.sampler = IndexedGroup(Sampler, true);
         }
     }
 
