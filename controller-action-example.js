@@ -24,14 +24,15 @@ controls.sampler(1).track.eject.now();
 /** @param {controls.Deck} deck */
 function testDeckActions(deck) {
     // Start & stop playback on deck
-    deck.controls.play();
-    deck.controls.stop();
+    deck.controls.play.now();
+    deck.controls.stop.now();
 
     // Eject track from deck
     deck.track.eject.now();
 
     // Enable slip mode on deck
     deck.rateControls.slip.set(true);
+    deck.rateControls.slip.on();
 
     // Subscribe to change events
     deck.indicators.play.onChange((value) => {

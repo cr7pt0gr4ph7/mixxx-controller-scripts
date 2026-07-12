@@ -805,6 +805,22 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
+     * @typedef {(() => void) & { now(): void }} CallableAction
+     */
+
+    /**
+     * @param {() => void} fn
+     * @returns {CallableAction}
+     */
+    function CallableAction(fn) {
+        const result = function () {
+            return fn.apply(this, arguments);
+        };
+        result.now = fn;
+        return result;
+    }
+
+    /**
      * Actions are controls that can be manipulated.
      */
     class Action extends Control {
@@ -814,16 +830,16 @@ var controls = (function () {
     Action.prototype.interactionType = undefined;
 
     class ToggleAction extends Action {
-        actionOn() {
-            return { now: () => { this.value.set(1); } };
+        get on() {
+            return CallableAction(() => this.value.set(1));
         }
 
-        actionOff() {
-            return { now: () => { this.value.set(0); } };
+        get off() {
+            return CallableAction(() => this.value.set(0));
         }
 
-        actionToggle() {
-            return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
+        get toggle() {
+            return CallableAction(() => this.value.set(this.value.get() > 0 ? 0 : 1));
         }
 
         now() {
@@ -913,16 +929,21 @@ var controls = (function () {
 
     /** @augments Control<0 | 1, boolean> */
     class ToggleControl extends Control {
-        actionOn() {
-            return { now: () => { this.value.set(1); } };
+        get on() {
+            return CallableAction(() => this.value.set(1));
         }
 
-        actionOff() {
-            return { now: () => { this.value.set(0); } };
+        get off() {
+            return CallableAction(() => this.value.set(0));
         }
 
-        actionToggle() {
-            return { now: () => { this.value.set(this.value.get() > 0 ? 0 : 1); } };
+        get toggle() {
+            return CallableAction(() => this.value.set(this.value.get() > 0 ? 0 : 1));
+        }
+
+        now() {
+            this.value.set(1);
+            this.value.set(0);
         }
 
         /**
@@ -1532,6 +1553,18 @@ var controls = (function () {
                 /** Action. Append a random track to the Auto DJ queue. */
                 addRandomTrack: new ToggleAction(AUTODJ_GROUP, 'add_random_track'),
             });
+        }
+
+        get enable() {
+            return this.active.on;
+        }
+
+        get disable() {
+            return this.active.off;
+        }
+
+        get toggle() {
+            return this.active.toggle;
         }
     }
 
