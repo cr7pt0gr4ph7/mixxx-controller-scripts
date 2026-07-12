@@ -830,12 +830,16 @@ var controls = (function () {
             return CallableAction(() => this.value.set(1));
         }
 
+        get enable() {
+            return CallableAction(() => this.value.set(1));
+        }
+
         get off() {
             return CallableAction(() => this.value.set(0));
         }
 
-        get toggle() {
-            return CallableAction(() => this.value.set(this.value.get() > 0 ? 0 : 1));
+        get disable() {
+            return CallableAction(() => this.value.set(0));
         }
 
         now() {
@@ -929,7 +933,15 @@ var controls = (function () {
             return CallableAction(() => this.value.set(1));
         }
 
+        get enable() {
+            return CallableAction(() => this.value.set(1));
+        }
+
         get off() {
+            return CallableAction(() => this.value.set(0));
+        }
+
+        get disable() {
             return CallableAction(() => this.value.set(0));
         }
 
