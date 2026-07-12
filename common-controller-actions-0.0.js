@@ -1420,12 +1420,14 @@ var controls = (function () {
      * @template {string} Encoder
      * @template {DirectionalActionOptions<Prev, Next, Encoder>} Options
      */
-    class DirectionalActions {
+    class DirectionalActions extends ControlGroup {
         /**
          * @param {string} group
          * @param {Options} options
          */
         constructor(group, options) {
+            super();
+
             const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
             this.backward = new Action(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
             this.forward = new Action(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
