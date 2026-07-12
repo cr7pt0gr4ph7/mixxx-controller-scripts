@@ -226,9 +226,6 @@ AkaiAPCMini = {};
 // Generic components
 //
 
-// This should be a static property, so make it one
-components.Button.types = components.Button.prototype.types;
-
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
     input(channel, control, value, status) {
         super.input(channel, control, value, status);
