@@ -236,7 +236,7 @@ var bindable = (function () {
          */
         static merge(option1, option2) {
             if (option1 && option2) {
-                return Object.merge({}, option1, option2);
+                return Object.assign({}, option1, option2);
             } else {
                 return option1 ?? option2;
             }
