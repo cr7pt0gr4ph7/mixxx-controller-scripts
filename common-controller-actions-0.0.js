@@ -2520,6 +2520,7 @@ var controls = (function () {
         // Meta Objects
         MetaVariable: MetaVariable,
         MetaObject: MetaObject,
+        sym: sym,
 
         // Controls
         Control: Control,
@@ -2577,16 +2578,42 @@ var controls = (function () {
 
 /**
  * @typedef {InstanceType<typeof controls.MetaVariable>} controls.MetaVariable
- * @typedef {InstanceType<typeof controls.MetaObject>} controls.MetaObject
- * @typedef {InstanceType<typeof controls.Control>} controls.Control
+ */
+/**
+ * @template T
+ * @typedef {{[Key in keyof T]: controls.MetaObject<T[Key]>} & {[controls.sym.resolve]: ((vars: Map<controls.MetaVariable, number>) => T)}} controls.MetaObject
+ */
+/**
+ * @template {number} [T=any]
+ * @template [R=any]
+ * @typedef {InstanceType<typeof controls.Control<T, R>>} controls.Control
+ */
+/**
+ * @template {Record<string, number>} ValueMap
  * @typedef {InstanceType<typeof controls.DiscreteControl>} controls.DiscreteControl
+ */
+/**
  * @typedef {InstanceType<typeof controls.ToggleControl>} controls.ToggleControl
+ */
+/**
+ * @template {Record<string, number>} ValueMap
  * @typedef {InstanceType<typeof controls.CyclicControl>} controls.CyclicControl
+ */
+/**
  * @typedef {InstanceType<typeof controls.NumericControl>} controls.NumericControl
  * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
  * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
+ */
+/**
+ * @template {number} [T=number]
+ * @template [R=T]
  * @typedef {InstanceType<typeof controls.Indicator>} controls.Indicator
+ */
+/**
+ * @template {Record<string, number>} ValueMap
  * @typedef {InstanceType<typeof controls.DiscreteIndicator>} controls.DiscreteIndicator
+ */
+/**
  * @typedef {InstanceType<typeof controls.ToggleIndicator>} controls.ToggleIndicator
  * @typedef {InstanceType<typeof controls.NumericIndicator>} controls.NumericIndicator
  * @typedef {InstanceType<typeof controls.IntegerIndicator>} controls.IntegerIndicator
