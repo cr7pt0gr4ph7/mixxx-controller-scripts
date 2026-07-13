@@ -308,16 +308,12 @@ AkaiAPCMini.LoopModifyButton = class LoopModifyButton extends components.Button 
 // Decks
 //
 
-AkaiAPCMini.Deck = class Deck extends components.Deck {
+AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
     constructor(number) {
+        // Number is the deck number as a 1-based index
         super(number);
 
-        // Number is the deck number as a 1-based index
-        // Channel is the deck number as a 0-based index
-        const deck = this;
-        const channel = number - 1;
-        const group = "[Channel" + number + "]";
-        let d = controls.deck(number);
+        const myDeck = controls.deck(number);
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
@@ -328,33 +324,11 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
             });
         }
 
-        this.playButton = new components.PlayButton({
-            group,
-        });
-
-        this.loopButton = new components.LoopToggleButton({
-            group,
-        });
-
-        this.loopHalveButton = new AkaiAPCMini.LoopModifyButton({
-            group,
-            isHalve: true,
-        })
-
-        this.loopDoubleButton = new AkaiAPCMini.LoopModifyButton({
-            group,
-            isHalve: false,
-        });
-
-        this.beatLoopButtons = [
-            "8",
-            "4",
-            "2",
-            "1"
-        ].map(loopSize => new AkaiAPCMini.BeatLoopButton({
-            group,
-            loopSize,
-        }));
+        this.playButton = myDeck.controls.play;
+        this.loopButton = myDeck.loop.activate;
+        this.loopHalveButton = myDeck.loop.size.halve;
+        this.loopDoubleButton = myDeck.loop.size.double;
+        this.beatLoopButtons = ["8", "4", "2", "1"].map(loopSize => myDeck.beatloop(loopSize).activate);
     }
 
     getButtons(layout, count) {
@@ -376,7 +350,8 @@ AkaiAPCMini.Deck = class Deck extends components.Deck {
     }
 };
 
-AkaiAPCMini.Decks = new components.ComponentContainer();
+// /** @type {bindable.ControlArray<AkaiAPCMini.Deck>} */
+AkaiAPCMini.Decks = [];
 
 //
 // Generic mappings
@@ -388,9 +363,9 @@ AkaiAPCMini.gridIndices = new regions.Interval(0, NUM_GRID_ROWS - 1).map(row => 
     });
 });
 
-AkaiAPCMini.grid = /** @type {bindable.ControlGrid<AkaiAPCMini.GridButton>} */(new bindable.ControlGrid(NUM_GRID_ROWS, NUM_GRID_COLS));
-AkaiAPCMini.rows = /** @type {bindable.ControlArray<AkaiAPCMini.RowButton>} */(new bindable.ControlArray(NUM_GRID_ROWS));
-AkaiAPCMini.columns = /** @type {bindable.ControlArray<AkaiAPCMini.ColumnButton>} */(new bindable.ControlArray(NUM_GRID_COLS));
+AkaiAPCMini.grid = new bindable.ControlGrid(NUM_GRID_ROWS, NUM_GRID_COLS);
+AkaiAPCMini.rows = new bindable.ControlArray(NUM_GRID_ROWS);
+AkaiAPCMini.columns = new bindable.ControlArray(NUM_GRID_COLS);
 
 for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
     const rowIndexFromTop = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1;
@@ -413,17 +388,9 @@ for (let i = 0; i < NUM_GRID_COLS; i++) {
     AkaiAPCMini.columns[i] = button;
 }
 
-AkaiAPCMini.gridButton = function (rowIndex, columnIndex) {
-    return AkaiAPCMini.grid[rowIndex][columnIndex];
-};
-
-AkaiAPCMini.rowButton = function (rowIndex) {
-    return AkaiAPCMini.rows[rowIndex];
-};
-
-AkaiAPCMini.columnButton = function (columnIndex) {
-    return AkaiAPCMini.columns[columnIndex];
-};
+AkaiAPCMini.gridButton = (rowIndex, columnIndex) => AkaiAPCMini.grid[rowIndex][columnIndex];
+AkaiAPCMini.rowButton = (rowIndex) => AkaiAPCMini.rows[rowIndex];
+AkaiAPCMini.columnButton = (columnIndex) => AkaiAPCMini.columns[columnIndex];
 
 AkaiAPCMini.shiftControl = controls.makeVirtualToggleControl("shift");
 AkaiAPCMini.shiftButton = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: 0x7A });
@@ -464,6 +431,7 @@ AkaiAPCMini.setLayout = function (layout) {
         .rows()
         .map((row, column) => ({ row, column }));
 
+    /** @type {controls.Control[]} */
     const buttons = [];
     AkaiAPCMini.Decks.forEachComponentContainer(deck => buttons.push(...deck.getButtons(layout, 16)));
     const maxButtons = Math.min(positions.length, buttons.length);
@@ -474,17 +442,15 @@ AkaiAPCMini.setLayout = function (layout) {
 
     // AkaiAPCMini.resetInputBindings();
 
-    // for (let i = 0; i < maxButtons; i++) {
-    //     const position = positions[i];
-    //     const hwIndex = AkaiAPCMini.gridIndices[position.row][position.column];
-    //     AkaiAPCMini.grid[position.row][position.column] = buttons[i];
-    //     buttons[i].midi = [0x00, hwIndex];
-    //     buttons[i].trigger();
-    // }
+    for (let i = 0; i < maxButtons; i++) {
+        const position = positions[i];
+        /** @type {bindable.Control} */(AkaiAPCMini.grid[position.row][position.column]).bind(buttons[i]);
+        buttons[i].trigger();
+    }
 }
 
 AkaiAPCMini.init = function () {
-    const numDecks = engine.getValue("[App]", "num_decks");
+    const numDecks = controls.app.num.numDecks;
 
     for (let i = 0; i < numDecks; i++) {
         // Array indexing is based on 1 because it makes more sense in the XML

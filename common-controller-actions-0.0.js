@@ -298,6 +298,10 @@ var controls = (function () {
     // Data Types
     /////////////////////////////////////////////////////////////////
 
+    const Deck_ = { Number: Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index }) };
+    const PreviewDeck_ = { Number: Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index }) };
+    const Sampler_ = { Number: Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index }) };
+
     const Column = {
         Number: ValueType.integer,
     };
@@ -1227,17 +1231,12 @@ var controls = (function () {
          * @param {string} [name]
          */
         constructor(name) {
-            /** @readonly */
-            this[sym.name] = name;
+            /** @type {any} */(this)[sym.name] = name;
         }
     }
 
     /**
-     * @typedef {Record<string, Control | ControlGroup | Function>} ControlGroupSpec
-     */
-
-    /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
      * @param {T} controls
      * @returns {ControlGroup & T}
     */
@@ -1250,7 +1249,6 @@ var controls = (function () {
                     value: control,
                 });
             } else {
-                // @ts-expect-error
                 newGroup[key] = control;
                 if (control instanceof Control || control instanceof ControlGroup) {
                     control[sym.name] = key;
@@ -1265,7 +1263,7 @@ var controls = (function () {
 
 
     /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
      * @param {(group: string) => T} factory
      * @returns {(group: string) => ControlGroup & T}
      */
@@ -1276,20 +1274,20 @@ var controls = (function () {
     /**
      * @template {number | string | symbol} Index
      * @template {ControlGroup} Group
-     * @typedef {{(index: Index): Group; (index: MetaVariable): MetaObject<Group>; template: Group;}} TemplatedControlGroup
+     * @typedef {((index: Index | MetaVariable) => Group) & { template: Group;}} TemplatedControlGroup
      */
 
     /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
      * @template {number | string} [IndexType = number]
      * @param {(index: IndexType) => T} factory
      * @returns {TemplatedControlGroup<IndexType, T>}
     */
     function GroupTemplate(parameter, factory) {
         const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
-        const wrappedFactory =  /** @type {({(index: IndexType): ControlGroup & T; (index: MetaVariable): MetaObject<ControlGroup & T>; template: ControlGroup & T})} */(function (index) {
+        const wrappedFactory = /** @type {TemplatedControlGroup<IndexType, ControlGroup & T>} */(function (index) {
             if (index instanceof MetaVariable) {
-                return new MetaObject(newGroup, [index]);
+                return /** @type {any} */(new MetaObject(newGroup, [index]));
             }
             const controls = factory(index);
             for (const key in controls) {
@@ -1460,12 +1458,12 @@ var controls = (function () {
             });
 
             this.num = Group({
-                auxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries'),
-                decks: new IntegerIndicator(APP_GROUP, 'num_decks'),
-                previewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks'),
-                samplers: new IntegerIndicator(APP_GROUP, 'num_samplers'),
-                microphones: new IntegerIndicator(APP_GROUP, 'num_microphones'),
-                effects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable'),
+                numAuxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries'),
+                numDecks: new IntegerIndicator(APP_GROUP, 'num_decks'),
+                numPreviewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks'),
+                numSamplers: new IntegerIndicator(APP_GROUP, 'num_samplers'),
+                numMicrophones: new IntegerIndicator(APP_GROUP, 'num_microphones'),
+                numEffects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable'),
             });
         }
     }
@@ -1984,10 +1982,10 @@ var controls = (function () {
         /** Action group. Clone the track & play state from another deck or sampler. */
         cloneFrom: Group({
             /** Action. Clone the track & play state from another deck. */
-            deck: new IntegerAction(group, 'CloneFromDeck', Deck.Number),
+            deck: new IntegerAction(group, 'CloneFromDeck', Deck_.Number),
 
             /** Action. Clone the track & play state from a sampler. */
-            sampler: new IntegerAction(group, 'CloneFromSampler', Sampler.Number),
+            sampler: new IntegerAction(group, 'CloneFromSampler', Sampler_.Number),
         }),
 
         /** Action group. Load a track from the library, another deck, or a sampler. */
@@ -1996,10 +1994,10 @@ var controls = (function () {
             library: new ToggleAction(group, 'LoadSelectedTrack'),
 
             /** Action. Load the track currently loaded on another deck. */
-            deck: new IntegerAction(group, 'LoadTrackFromDeck', Deck.Number),
+            deck: new IntegerAction(group, 'LoadTrackFromDeck', Deck_.Number),
 
             /** Action. Load the track currently loaded on a sampler. */
-            sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler.Number),
+            sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler_.Number),
         }),
 
         /** Action group. Load & immediately start playing a track. */
@@ -2116,13 +2114,23 @@ var controls = (function () {
     }));
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
+        enabled: new ToggleControl(group, Meta.str`beatloop_${size}`),
+        activate: new ToggleAction(group, Meta.str`beatloop_${size}_activate`),
+        toggle: new ToggleAction(group, Meta.str`beatloop_${size}_toggle`),
+
         reverse: Group({
-        })
+            enabled: new ToggleControl(group, Meta.str`beatloop_r${size}`),
+            activate: new ToggleAction(group, Meta.str`beatloop_r${size}_activate`),
+            toggle: new ToggleAction(group, Meta.str`beatloop_r${size}_toggle`),
+        }),
     }));
 
     const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
+        activate: new ToggleAction(group, Meta.str`beatlooproll_${size}_activate`),
+
         reverse: Group({
-        })
+            activate: new ToggleAction(group, Meta.str`beatlooproll_r${size}_activate`),
+        }),
     }));
 
     /////////////////////////////////////////////////////////////////
@@ -2134,7 +2142,6 @@ var controls = (function () {
         active: new ToggleControl(group, 'loop_enabled'),
 
         activate: new ToggleAction(group, 'beatloop_activate'),
-
 
         /** Action. Remove the stored loop (and disable it if it is active). */
         clear: new ToggleAction(group, 'loop_remove'),
@@ -2214,7 +2221,7 @@ var controls = (function () {
     // Cue controls
     /////////////////////////////////////////////////////////////////
 
-    class CueControls extends ControlGroup {
+    class MainCueControls extends ControlGroup {
         /**
          * @param {string} group
          */
@@ -2322,7 +2329,7 @@ var controls = (function () {
             /**
              * Indicator. Indicates the blinking pattern of the CUE button
              * (i.e. 1 if the button is illuminated, 0 otherwise),
-             * depending on the chosen cue mode (see {@link CueControls.mode}).
+             * depending on the chosen cue mode (see {@link MainCueControls.mode}).
              *
              * @since New in version 2.0.0.
              */
@@ -2331,7 +2338,7 @@ var controls = (function () {
             /**
              * Action. Represents a Cue button with the user-configured cue button mode.
              *
-             * See also {@link CueControls.mode}.
+             * See also {@link MainCueControls.mode}.
              */
             this.default = new Control(group, 'cue_default');
 
@@ -2417,7 +2424,7 @@ var controls = (function () {
             this.beatlooproll = beatlooprollControls(group);
             this.loop = loopControls(group);
             this.cues = Group({
-                cue: new CueControls(group),
+                mainCue: new MainCueControls(group),
                 intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
                 outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
                 hotcue: IndexedGroup(num => new Hotcue(group, num)),
@@ -2478,9 +2485,9 @@ var controls = (function () {
         }
     }
 
-    Deck.Number = Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index });
-    PreviewDeck.Number = Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index });
-    Sampler.Number = Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index });
+    Deck.Number = Deck_.Number;
+    PreviewDeck.Number = PreviewDeck_.Number;
+    Sampler.Number = Sampler_.Number;
 
     /////////////////////////////////////////////////////////////////
     // Root controls
