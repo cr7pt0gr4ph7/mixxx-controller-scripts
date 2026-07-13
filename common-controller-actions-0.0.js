@@ -395,7 +395,7 @@ var controls = (function () {
                  * @type {number}
                  */
                 this.__value = 0.0;
-                this.__connections = [];
+                this.__bufferedConnections = [];
             }
         }
 
@@ -436,8 +436,6 @@ var controls = (function () {
          */
         onChange(callback) {
             if (this.virtual) {
-                // Not yet supported for virtual controls
-                // Only a single callback is supported for virtual controls
                 const id = `<virtual-${Math.random()}>`
                 let connected = false;
 
@@ -447,14 +445,15 @@ var controls = (function () {
                         const wasConnected = connected;
                         if (wasConnected) {
                             connected = false;
-                            this.__connections = this.__connections.filter((item) => item !== connection);
+                            this.__bufferedConnections = this.__bufferedConnections.filter((item) => item !== connection);
                         }
                         return wasConnected;
                     },
 
                     /** @returns {void} */
                     trigger: () => {
-                        // TODO: Review what should be passed to the callback (representation, value or parameter)
+                        // Pass the control's value (not the parameter value or the representation)
+                        // to mirror the behavior of Mixxx's engine code.
                         callback(this.getValue());
                     },
 
@@ -466,7 +465,7 @@ var controls = (function () {
                     /** @type {boolean} */
                     get isConnected() { return connected; },
                 }
-                this.__connections.push(connection);
+                this.__bufferedConnections.push(connection);
                 return connection;
             } else {
                 return engine.makeConnection(this.group, this.name, callback);
@@ -581,8 +580,7 @@ var controls = (function () {
         setValue(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
-                for (let c of this.__connections) {
-                    console.log("trigger");
+                for (let c of this.__bufferedConnections) {
                     c.trigger();
                 }
             } else {
@@ -624,8 +622,7 @@ var controls = (function () {
         setParameter(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
-                for (let c of this.__connections) {
-                    console.log("trigger");
+                for (let c of this.__bufferedConnections) {
                     c.trigger();
                 }
             } else {
@@ -685,7 +682,6 @@ var controls = (function () {
      * An indicator with a discrete set of possible values.
      *
      * @template {Record<string, number>} const ValueMap
-     *
      * @augments BaseDiscreteIndicator<ValueMap>
      */
     class DiscreteIndicator extends BaseDiscreteIndicator {
