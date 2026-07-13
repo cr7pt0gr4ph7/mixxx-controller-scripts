@@ -708,6 +708,15 @@ var controls = (function () {
         }
 
         /**
+         * Invert the behavior of this toggle indicator.
+         *
+         * @returns {ToggleIndicator}
+         */
+        inverted() {
+            return new InvertedToggleIndicator(this);
+        }
+
+        /**
          * @param {number} value
          * @returns {boolean}
          * @protected
@@ -734,6 +743,50 @@ var controls = (function () {
 
     /** @type {typeof ValueType.boolean} */
     ToggleIndicator.prototype.valueType = ValueType.boolean;
+
+    class InvertedToggleIndicator extends ToggleIndicator {
+        /**
+         * @param {ToggleIndicator} underlyingIndicator
+         */
+        constructor(underlyingIndicator) {
+            super(underlyingIndicator.group, underlyingIndicator.name);
+            this.underlyingControl = underlyingIndicator;
+        }
+
+        toString() {
+            return `Inverted[${this.underlyingControl}]`;
+        }
+
+        /**
+         * Invert the behavior of this toggle indicator.
+         *
+         * @returns {ToggleIndicator}
+         */
+        inverted() {
+            return this.underlyingControl;
+        }
+
+        /** @returns {0 | 1} */
+        getValue() {
+            return this.underlyingControl.getValue() > 0 ? 0 : 1;
+        }
+
+        /** @param {0 | 1} newValue */
+        setValue(newValue) {
+            return newValue > 0 ? this.underlyingControl.setValue(0) : this.underlyingControl.setValue(1);
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            return this.underlyingControl.getParameter() > 0 ? 0 : 1;
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
+        }
+    }
+
 
     class NumericIndicator extends Indicator {
         /**
@@ -954,6 +1007,15 @@ var controls = (function () {
 
     /** @augments Control<0 | 1, boolean> */
     class ToggleControl extends Control {
+        /**
+         * Invert the behavior of this toggle control.
+         *
+         * @returns {ToggleControl}
+         */
+        inverted() {
+            return new InvertedToggleControl(this);
+        }
+
         get on() {
             return CallableAction(() => this.value.set(1));
         }
@@ -1001,6 +1063,49 @@ var controls = (function () {
             } else {
                 return value;
             }
+        }
+    }
+
+    class InvertedToggleControl extends ToggleControl {
+        /**
+         * @param {ToggleControl} underlyingControl
+         */
+        constructor(underlyingControl) {
+            super(underlyingControl.group, underlyingControl.name);
+            this.underlyingControl = underlyingControl;
+        }
+
+        toString() {
+            return `Inverted[${this.underlyingControl}]`;
+        }
+
+        /**
+         * Invert the behavior of this toggle control.
+         *
+         * @returns {ToggleControl}
+         */
+        inverted() {
+            return this.underlyingControl;
+        }
+
+        /** @returns {0 | 1} */
+        getValue() {
+            return this.underlyingControl.getValue() > 0 ? 0 : 1;
+        }
+
+        /** @param {0 | 1} newValue */
+        setValue(newValue) {
+            return newValue > 0 ? this.underlyingControl.setValue(0) : this.underlyingControl.setValue(1);
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            return this.underlyingControl.getParameter() > 0 ? 0 : 1;
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
         }
     }
 
