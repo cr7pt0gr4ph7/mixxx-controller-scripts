@@ -2152,8 +2152,22 @@ var controls = (function () {
     }));
 
     const indicatorControls = SubGroup(group => ({
+        /**
+         * Provides information to be bound with the a Play/Pause button, e.g blinking when play is possible
+         *
+         * @since New in version 2.0.0.
+         */
         play: new ToggleIndicator(group, 'play_indicator'),
+
+        /**
+         * This is set to 1 when the track is playing, but not when previewing.
+        */
         playLatched: new ToggleIndicator(group, 'play_latched'),
+
+        /**
+         * Switches to 1 if the play position is within the end range defined
+         * in Preferences ‣ Waveforms ‣ End of track warning.
+         */
         endOfTrack: new ToggleIndicator(group, 'end_of_track'),
     }));
 
