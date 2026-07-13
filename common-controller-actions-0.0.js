@@ -2680,6 +2680,15 @@ var controls = (function () {
         IntegerControl: IntegerControl,
         FloatControl: FloatControl,
 
+        SelectorControl: SelectorControl,
+        TimeControl: TimeControl,
+        FloatControlGroup: FloatControlGroup,
+        SignedFloatControlGroup: SignedFloatControlGroup,
+        PercentControlGroup: PercentControlGroup,
+        SignedPercentControlGroup: SignedPercentControlGroup,
+        OrientationControl: OrientationControl,
+        OrientationControlGroup: OrientationControlGroup,
+
         // Indicators
         Indicator: Indicator,
         DiscreteIndicator: DiscreteIndicator,
@@ -2688,10 +2697,21 @@ var controls = (function () {
         IntegerIndicator: IntegerIndicator,
         FloatIndicator: FloatIndicator,
 
+        CountIndicator: CountIndicator,
+        PercentageIndicator: PercentageIndicator,
+        TimeIndicator: TimeIndicator,
+
         // Actions
         Action: Action,
         ToggleAction: ToggleAction,
+        HoldAction: HoldAction,
+        ParameterizedAction: ParameterizedAction,
         IntegerAction: IntegerAction,
+        FloatAction: FloatAction,
+        BeatSizeAction: BeatSizeAction,
+        SignedIntegerAction: SignedIntegerAction,
+        SignedFloatAction: SignedFloatAction,
+        SignedBeatSizeAction: SignedBeatSizeAction,
         EncoderAction: EncoderAction,
 
         // Control Groups
@@ -2748,6 +2768,14 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.NumericControl>} controls.NumericControl
  * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
  * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
+ * @typedef {InstanceType<typeof controls.SelectorControl>} controls.SelectorControl
+ * @typedef {InstanceType<typeof controls.TimeControl>} controls.TimeControl
+ * @typedef {InstanceType<typeof controls.FloatControlGroup>} controls.FloatControlGroup
+ * @typedef {InstanceType<typeof controls.SignedFloatControlGroup>} controls.SignedFloatControlGroup
+ * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
+ * @typedef {InstanceType<typeof controls.SignedPercentControlGroup>} controls.SignedPercentControlGroup
+ * @typedef {InstanceType<typeof controls.OrientationControl>} controls.OrientationControl
+ * @typedef {InstanceType<typeof controls.OrientationControlGroup>} controls.OrientationControlGroup
  */
 /**
  * @template {number} [T=number]
@@ -2763,9 +2791,17 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.NumericIndicator>} controls.NumericIndicator
  * @typedef {InstanceType<typeof controls.IntegerIndicator>} controls.IntegerIndicator
  * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
+ * @typedef {InstanceType<typeof controls.CountIndicator>} controls.CountIndicator
+ * @typedef {InstanceType<typeof controls.PercentageIndicator>} controls.PercentageIndicator
+ * @typedef {InstanceType<typeof controls.TimeIndicator>} controls.TimeIndicator
  * @typedef {InstanceType<typeof controls.Action>} controls.Action
  * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
  * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
+ * @typedef {InstanceType<typeof controls.FloatAction>} controls.FloatAction
+ * @typedef {InstanceType<typeof controls.BeatSizeAction>} controls.BeatSizeAction
+ * @typedef {InstanceType<typeof controls.SignedIntegerAction>} controls.SignedIntegerAction
+ * @typedef {InstanceType<typeof controls.SignedFloatAction>} controls.SignedFloatAction
+ * @typedef {InstanceType<typeof controls.SignedBeatSizeAction>} controls.SignedBeatSizeAction
  * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
  * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
