@@ -132,6 +132,10 @@ var bindable = (function () {
             this.midiConnection = undefined;
         }
 
+        toString() {
+            return JSON.stringify(this.options);
+        }
+
         /**
          * Bind this MIDI control to the specified GUI control.
          *
@@ -149,6 +153,10 @@ var bindable = (function () {
                     `Cannot bind MIDI control ${this} to GUI control ${control} as it has already `
                     + `been bound to ${this.guiControl} (connection = ${this.guiConnection}). Use rebind() or unbind() instead.`
                 );
+            }
+
+            if (bindable.debug) {
+                console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
             // Use indirection via lambda instead of Function.bind to allow
@@ -501,6 +509,13 @@ var bindable = (function () {
     ControlGrid.prototype.forEachComponentContainer = ControlGroup.prototype.forEachComponentContainer;
 
     return {
+        /**
+         * Set to true to enable additional debug logging. Defaults to false.
+         *
+         * @type {boolean}
+         */
+        debug: false,
+
         Control: Control,
         ControlGroup: ControlGroup,
         ControlArray: ControlArray,

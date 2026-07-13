@@ -399,6 +399,10 @@ var controls = (function () {
             }
         }
 
+        toString() {
+            return `${this.group},${this.name}`;
+        }
+
         /**
          * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | undefined | null} [unitOrType=undefined]
          * @protected
