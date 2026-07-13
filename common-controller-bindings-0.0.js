@@ -56,6 +56,36 @@ var bindable = (function () {
     });
 
     /////////////////////////////////////////////////////////////////
+    // MIDI Constants
+    /////////////////////////////////////////////////////////////////
+
+    // MIDI Message Data
+    const NOTE_NUMBER = "Note Number";
+    const CONTROLLER_NUMBER = "Controller Number";
+    const PROGRAM_NUMBER = "Program Number";
+
+    const VALUE = "Value";
+    const VELOCITY = "Velocity";
+    const PRESSURE = "Pressure";
+    const UNUSED = "Unused";
+    const SYSEX_DATA = "SysEx Data";
+
+    const PITCH_LSB = "Pitch (LSB)";
+    const PITCH_MSB = "Pitch (MSB)";
+
+    // MIDI Message Types
+    const MIDI_OPERATIONS = /** @type {const} */({
+        0x8: { op: 0x8, shorthand: "NX", name: "Note Off", data: [NOTE_NUMBER, VELOCITY] },
+        0x9: { op: 0x9, shorthand: "NO", name: "Note On", data: [NOTE_NUMBER, VELOCITY] },
+        0xA: { op: 0xA, shorthand: "PA", name: "Polyphonic Aftertouch", data: [NOTE_NUMBER, PRESSURE] },
+        0xB: { op: 0xB, shorthand: "CC", name: "Control Change", data: [CONTROLLER_NUMBER, VALUE] },
+        0xC: { op: 0xC, shorthand: "PC", name: "Program Change", data: [PROGRAM_NUMBER, UNUSED] },
+        0xD: { op: 0xD, shorthand: "CA", name: "Channel Aftertouch", data: [PRESSURE, UNUSED] },
+        0xE: { op: 0xE, shorthand: "PW", name: "Pitch Wheel", data: [PITCH_LSB, PITCH_MSB] },
+        0xF: { op: 0xF, shorthand: "EX", name: "SysEx Message", data: [SYSEX_DATA] },
+    });
+
+    /////////////////////////////////////////////////////////////////
     // Controls
     /////////////////////////////////////////////////////////////////
 
@@ -110,14 +140,18 @@ var bindable = (function () {
          * @param {Partial<ControlOptions>} options
          */
         static from(options) {
+            // Compute the status byte from the provided information,
+            // then extract the channel & opcode information from that.
+            const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
+
             return {
-                channel: options.channel ?? 0,
+                rawStatus: rawStatus,
+                status: rawStatus & 0xF0,
+                channel: rawStatus & 0x0F,
                 control: options.control ?? 0,
-                status: options.status ?? 0,
-                rawStatus: options.rawStatus ?? (options.status ?? 0) + (options.channel ?? 0),
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
-            }
+            };
         }
     }
 
@@ -142,10 +176,17 @@ var bindable = (function () {
         }
 
         toString() {
-            if (this.options.alias) {
-                return `${this.options.alias} (${JSON.stringify(this.options)})`;
+            // TODO: Print 0-based or 1-based channel index?
+            const tag = this.options.alias;
+            const midiStatus = this.options.rawStatus;
+            const midiOp = MIDI_OPERATIONS[(this.options.status & 0xF0) >> 4]?.name ?? "Unknown";
+            const midiChannel = this.options.channel;
+            const midiControl = this.options.control;
+            const midi = `op=0x${midiStatus.toString(16)}/${midiStatus}/${midiOp}, ch=0x${midiChannel.toString(16)}/idx:${midiChannel}/num:${midiChannel + 1}, ctrl=0x${midiControl.toString(16)}/idx:${midiControl}/num:${midiControl + 1}`;
+            if (tag) {
+                return `${tag} (${midi})`;
             } else {
-                return JSON.stringify(this.options);
+                return midi;
             }
         }
 
