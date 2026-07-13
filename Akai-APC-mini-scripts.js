@@ -233,7 +233,9 @@ AkaiAPCMini = {};
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
     input(channel, control, value, status) {
         super.input(channel, control, value, status);
-        this.output(value);
+        if (this.options.output) {
+            this.output(value);
+        }
     }
 };
 
@@ -405,7 +407,7 @@ AkaiAPCMini.gridButton = (rowIndex, columnIndex) => AkaiAPCMini.grid[rowIndex][c
 AkaiAPCMini.rowButton = (rowIndex) => AkaiAPCMini.rows[rowIndex];
 AkaiAPCMini.columnButton = (columnIndex) => AkaiAPCMini.columns[columnIndex];
 
-AkaiAPCMini.shiftControl = new controls.ToggleControl(controls.VIRTUAL, "shift");
+AkaiAPCMini.shiftControl = new controls.HoldAction(controls.VIRTUAL, "shift");
 AkaiAPCMini.shiftButton = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: 0x7A, alias: "Shift", dir: 'in' });
 AkaiAPCMini.shiftButton.bind(AkaiAPCMini.shiftControl);
 

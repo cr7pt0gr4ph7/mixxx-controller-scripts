@@ -455,7 +455,8 @@ var overlays = (function () {
          */
         __connect(type) {
             if (type === 'buffered') {
-                this.control1BufferedConnection = this.control1.onChange(value => {
+                this.lastValue1 = this.control1?.getValue();
+                this.control1BufferedConnection = this.control1?.onChange(value => {
                     const bufferedValue = this.lastValue1 = value;
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
@@ -464,7 +465,8 @@ var overlays = (function () {
                     }
                 });
 
-                this.control2BufferedConnection = this.control2.onChange(value => {
+                this.lastValue2 = this.control2?.getValue();
+                this.control2BufferedConnection = this.control2?.onChange(value => {
                     const bufferedValue = this.lastValue2 = value;
                     if (this.__isShiftPressed(this.lastShift)) {
                         this.__connections?.forEach(conn => conn.callback(bufferedValue));
@@ -473,7 +475,8 @@ var overlays = (function () {
                     }
                 });
             } else if (type === 'unbuffered') {
-                this.control1UnbufferedConnection = this.control1.onChangeUnbuffered(value => {
+                this.lastValue1Unbuffered = this.control1?.getValue();
+                this.control1UnbufferedConnection = this.control1?.onChangeUnbuffered(value => {
                     const unbufferedValue = this.lastValue1Unbuffered = value;
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
@@ -482,7 +485,8 @@ var overlays = (function () {
                     }
                 });
 
-                this.control2UnbufferedConnection = this.control2.onChangeUnbuffered(value => {
+                this.lastValue2Unbuffered = this.control2?.getValue();
+                this.control2UnbufferedConnection = this.control2?.onChangeUnbuffered(value => {
                     const unbufferedValue = this.lastValue2Unbuffered = value;
                     if (this.__isShiftPressed(this.lastShift)) {
                         this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
@@ -493,9 +497,10 @@ var overlays = (function () {
             }
 
             if (this.shiftConnection === undefined) {
+                this.lastShift = this.shift?.getValue();
                 this.shiftConnection = this.shift?.onChange(value => {
                     const shiftPressed = this.__isShiftPressed(value);
-                    const hasShiftChanged = this.__isShiftPressed(this.lastShift) === shiftPressed;
+                    const hasShiftChanged = this.__isShiftPressed(this.lastShift) !== shiftPressed;
                     this.lastShift = value;
                     if (!hasShiftChanged) {
                         // No relevant change to the shift button
@@ -541,6 +546,7 @@ var overlays = (function () {
                 && this.control2UnbufferedConnection === undefined) {
                 this.shiftConnection?.disconnect();
                 this.shiftConnection = undefined;
+                this.lastShift = undefined;
             }
         }
     }
