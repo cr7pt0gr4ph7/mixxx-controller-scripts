@@ -146,20 +146,18 @@ var bindable = (function () {
             /**
              * Whether this control can show visible feedback to the user.
              *
-             * Configure via {@link ControlOptions.dir}.
+             * Normally configured via {@link ControlOptions.dir}.
              *
              * @type {boolean}
-             * @readonly
              */
             this.output = true;
 
             /**
              * Whether this control can receive input from the user.
              *
-             * Configure via {@link ControlOptions.dir}.
+             * Normally configured via {@link ControlOptions.dir}.
              *
              * @type {boolean}
-             * @readonly
              */
             this.input = true;
         }
@@ -180,8 +178,8 @@ var bindable = (function () {
                 control: options.control ?? 0,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
-                output: dir === 'out' || dir === 'in+out',
-                input: dir === 'in' || dir === 'in+out',
+                output: options.output ?? (dir === 'out' || dir === 'in+out'),
+                input: options.input ?? (dir === 'in' || dir === 'in+out'),
             };
         }
     }
@@ -233,7 +231,7 @@ var bindable = (function () {
             }
 
             // Prevent unintentional rebinding of controls by forcing the user to be explicit with their intent.
-            if (this.guiConnection) {
+            if (this.guiControl) {
                 throw new Error(
                     `Cannot bind MIDI control ${this} to GUI control ${control} as it has already `
                     + `been bound to ${this.guiControl} (connection = ${this.guiConnection}). Use rebind() or unbind() instead.`
@@ -244,16 +242,18 @@ var bindable = (function () {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
-            // Use indirection via lambda instead of Function.bind to allow
-            // easy redefinition of this.output and/or this.input without
-            // having to care about the execution order.
-            this.guiConnection = control.onChange(
-                (parameterValue, group, control) => this.output(parameterValue, group, control)
-            );
+            if (this.options.output) {
+                // Use indirection via lambda instead of Function.bind to allow
+                // easy redefinition of this.output and/or this.input without
+                // having to care about the execution order.
+                this.guiConnection = control.onChange(
+                    (parameterValue, group, control) => this.output(parameterValue, group, control)
+                );
+            }
 
             this.guiControl = control;
 
-            if (this.options.autoConnect) {
+            if (this.options.autoConnect && this.options.input) {
                 this.midiConnection = midi.makeInputHandler(
                     this.options.rawStatus,
                     this.options.control,
