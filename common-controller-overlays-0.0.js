@@ -45,13 +45,13 @@ var overlays = (function () {
             }
 
             /**
-             * @type {ScriptConnection[] | undefined}
+             * @type {(ScriptConnection & { callback: (value: number) => void })[] | undefined}
              * @protected
              */
             this.__connections;
 
             /**
-             * @type {ScriptConnection[] | undefined}
+             * @type {(ScriptConnection & { callback: (value: number) => void })[] | undefined}
              * @protected
              */
             this.__connectionsUnbuffered;
@@ -144,17 +144,17 @@ var overlays = (function () {
          * @param {'buffered' | 'unbuffered'} type
          * @protected
          */
-        __onConnect(type) {
+        __connect(type) {
             if (type === 'buffered') {
                 if (this.__connection === undefined) {
                     this.__connection = this.currentControl?.onChange(value => {
-                        this.__connections?.forEach(callback => callback(value));
+                        this.__connections?.forEach(conn => conn.callback(value));
                     });
                 }
             } else if (type === 'unbuffered') {
                 if (this.__connectionUnbuffered === undefined) {
                     this.__connectionUnbuffered = this.currentControl?.onChange(value => {
-                        this.__connectionsUnbuffered?.forEach(callback => callback(value));
+                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(value));
                     });
                 }
             }
@@ -166,7 +166,7 @@ var overlays = (function () {
          * @param {'buffered' | 'unbuffered'} type
          * @protected
          */
-        __onDisconnect(type) {
+        __disconnect(type) {
             if (type === 'buffered') {
                 this.__connection?.disconnect();
                 this.__connection = undefined;
@@ -200,6 +200,8 @@ var overlays = (function () {
             let connected = false;
 
             const connection = {
+                callback: callback,
+
                 /** @returns {boolean} */
                 disconnect: () => {
                     const wasConnected = connected;
@@ -210,7 +212,7 @@ var overlays = (function () {
                         if (index !== -1) {
                             connectionList.splice(index, 1);
                             if (hadConnections && connectionList.length === 0) {
-                                this.__onDisconnect(type);
+                                this.__disconnect(type);
                             }
                         }
                     }
@@ -233,7 +235,7 @@ var overlays = (function () {
             }
             connectionList.push(connection);
             if (connectionList.length === 1) {
-                this.__onConnect(type);
+                this.__connect(type);
             }
             return connection;
         }
@@ -452,21 +454,21 @@ var overlays = (function () {
         /**
          * @param {'buffered' | 'unbuffered'} type
          */
-        __onConnect(type) {
+        __connect(type) {
             if (type === 'buffered') {
                 this.control1BufferedConnection = this.control1.onChange(value => {
                     const bufferedValue = this.lastValue1 = value;
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
                     } else {
-                        this.__connections.forEach(callback => callback(bufferedValue));
+                        this.__connections?.forEach(conn => conn.callback(bufferedValue));
                     }
                 });
 
                 this.control2BufferedConnection = this.control2.onChange(value => {
                     const bufferedValue = this.lastValue2 = value;
                     if (this.__isShiftPressed(this.lastShift)) {
-                        this.__connections.forEach(callback => callback(bufferedValue));
+                        this.__connections?.forEach(conn => conn.callback(bufferedValue));
                     } else {
                         // Ignore - Other control is active
                     }
@@ -477,14 +479,14 @@ var overlays = (function () {
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
                     } else {
-                        this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
+                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
                     }
                 });
 
                 this.control2UnbufferedConnection = this.control2.onChangeUnbuffered(value => {
                     const unbufferedValue = this.lastValue2Unbuffered = value;
                     if (this.__isShiftPressed(this.lastShift)) {
-                        this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
+                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
                     } else {
                         // Ignore - Other control is active
                     }
@@ -504,8 +506,8 @@ var overlays = (function () {
                     const bufferedValue = shiftPressed ? this.lastValue2 : this.lastValue1;
                     const unbufferedValue = shiftPressed ? this.lastValue2Unbuffered : this.lastValue1Unbuffered;
 
-                    this.__connections.forEach(callback => callback(bufferedValue));
-                    this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
+                    this.__connections?.forEach(conn => conn.callback(bufferedValue));
+                    this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
                 });
             }
         }
@@ -513,7 +515,7 @@ var overlays = (function () {
         /**
          * @param {'buffered' | 'unbuffered'} type
          */
-        __onDisconnect(type) {
+        __disconnect(type) {
             if (type === 'buffered') {
                 this.control1BufferedConnection?.disconnect();
                 this.control1BufferedConnection = undefined;
@@ -547,7 +549,6 @@ var overlays = (function () {
     return {
         Wrap: Wrap,
         Shift: Shift,
-        ShiftX: Shift,
     };
 })();
 
