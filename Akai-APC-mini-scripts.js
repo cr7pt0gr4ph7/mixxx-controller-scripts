@@ -12,6 +12,8 @@ const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
 const NUM_GRID_COLS = 8;
 
+bindable.debug = true;
+
 const RGB_LED_BEHAVIOR = {
     Solid: {
         "10%": 0x90,
@@ -361,7 +363,7 @@ AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
 };
 
 // /** @type {bindable.ControlArray<AkaiAPCMini.Deck>} */
-AkaiAPCMini.Decks = [];
+AkaiAPCMini.Decks = new components.ComponentContainer();
 
 //
 // Generic mappings
@@ -468,7 +470,7 @@ AkaiAPCMini.init = function () {
         AkaiAPCMini.Decks[i].reconnectComponents();
     }
 
-    AkaiAPCMini.setLayout("hotcues");
+    AkaiAPCMini.setLayout("controls");
 
     // for (let i = 0; i < 64; i++) {
     //     midi.sendShortMsg(0x96, i, i);
