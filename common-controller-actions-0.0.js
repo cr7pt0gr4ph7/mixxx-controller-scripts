@@ -324,6 +324,9 @@ var controls = (function () {
     // Base Control Classes
     /////////////////////////////////////////////////////////////////
 
+    /** Used for virtual controls not backed by a Mixxx engine control. */
+    const VIRTUAL_GROUP = /** @type {const} */('[Virtual]');
+
     /**
      * Represents a control that can be manipulated.
      *
@@ -386,7 +389,7 @@ var controls = (function () {
              * @type {boolean}
              * @readonly
              */
-            this.virtual = this.group == "[Virtual]";
+            this.virtual = this.group == VIRTUAL_GROUP;
 
             if (this.virtual) {
                 /**
@@ -2618,6 +2621,16 @@ var controls = (function () {
     const root = new RootControls();
 
     return {
+        // Virtual Controls
+        /**
+         * Use this as the group for virtual controls that aren't actually backed
+         * by a Mixxx engine control. This is useful e.g. for shift buttons,
+         * as well as for prototyping.
+         *
+         * @readonly
+         */
+        VIRTUAL: VIRTUAL_GROUP,
+
         // Meta Objects
         MetaVariable: MetaVariable,
         MetaObject: MetaObject,
@@ -2662,19 +2675,6 @@ var controls = (function () {
         deck: root.deck,
         previewDeck: root.previewDeck,
         sampler: root.sampler,
-
-        /**
-         * Use this as the group for virtual controls that aren't actually backed
-         * by a Mixxx engine control. This is useful e.g. for shift buttons,
-         * as well as for prototyping.
-         *
-         * @readonly
-         */
-        VIRTUAL: /** @type {const} */('[Virtual]'),
-
-        makeVirtualToggleControl(name = "?") {
-            return new ToggleControl(controls.VIRTUAL, name);
-        },
 
         ExternalInput: ExternalInput,
         Auxiliary: Auxiliary,
