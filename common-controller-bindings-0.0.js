@@ -55,6 +55,38 @@ var bindable = (function () {
         number: 'number',
     });
 
+
+    /**
+     * Represents how a control behaves once the user stops interacting with it.
+     *
+     * @typedef {keyof typeof releaseBehaviors} ReleaseBehavior
+     */
+    const releaseBehaviors = /** @type {const} */({
+        /**
+         * The control `keep`s its current value on release (e.g. knobs, faders, physical switches and toggle buttons).
+         */
+        keep: 'keep',
+
+        /**
+         * The control immediately `reset`s to a zero value on release (e.g. buttons, pads).
+         */
+        reset: 'reset',
+
+        /**
+         * The control slowly `return`s to a zero value on release (e.g. pitch bend wheel) while emitting intermediate values.
+         *
+         * "Slowly" in this context just means that intermediate values are emitted for a short time
+         * (from some fractions of a second to a few seconds) once the user has stopped touching the control,
+         * instead of instantenously returning to 0, but the control will eventually return to 0 when left to itself.
+         */
+        return: 'return',
+
+        /**
+         * The control `ignore`s the release event but start at zero anyway on the next event (e.g. encoders).
+         */
+        ignore: 'ignore',
+    });
+
     /////////////////////////////////////////////////////////////////
     // MIDI Constants
     /////////////////////////////////////////////////////////////////
@@ -136,6 +168,18 @@ var bindable = (function () {
             this.alias = undefined;
 
             /**
+             * What happens when the user stops interacting with the physical control:
+             *
+             * Some controls `keep` their current value (e.g. knobs, faders, physical switches and toggle buttons),
+             * while others immediately `reset` to a zero value (e.g. buttons, pads),
+             * slowly `return` to a zero value (e.g. pitch bend wheel) while emitting intermediate values,
+             * or simply `ignore` the release event but start at zero anyway on the next event (e.g. encoders).
+             *
+             * @type {ReleaseBehavior | undefined}
+             */
+            this.releaseBehavior = undefined;
+
+            /**
              * Specifies whether this control can show visible feedback to the user,
              * receive input from the user, or both.
              *
@@ -178,9 +222,24 @@ var bindable = (function () {
                 control: options.control ?? 0,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
+                releaseBehavior: options.releaseBehavior ?? undefined,
+                dir: dir,
                 output: options.output ?? (dir === 'out' || dir === 'in+out'),
                 input: options.input ?? (dir === 'in' || dir === 'in+out'),
             };
+        }
+
+        /**
+         * @param {Partial<ControlOptions> | undefined} option1
+         * @param {Partial<ControlOptions> | undefined} option2
+         * @returns {Partial<ControlOptions>}
+         */
+        static merge(option1, option2) {
+            if (option1 && option2) {
+                return Object.merge({}, option1, option2);
+            } else {
+                return option1 ?? option2;
+            }
         }
     }
 
@@ -192,7 +251,7 @@ var bindable = (function () {
          * @param {Partial<ControlOptions>} options
          */
         constructor(options) {
-            this.options = ControlOptions.from(options);
+            this.options = ControlOptions.from(ControlOptions.merge(this.defaultOptions, options));
 
             /** @type {ScriptConnection | undefined} */
             this.guiConnection = undefined;
@@ -202,6 +261,9 @@ var bindable = (function () {
 
             /** @type {MidiInputHandlerController | undefined} */
             this.midiConnection = undefined;
+
+            /** @type {Partial<ControlOptions>} */
+            this.defaultOptions;
         }
 
         toString() {
@@ -352,20 +414,51 @@ var bindable = (function () {
     // Buttons & Switches //
     ////////////////////////
 
+    /**
+     * A button that returns to 0 when released.
+     *
+     * Logically the same as a {@link Pad}, so the distinction is for informational purposes only.
+     *
+     * As a simple guideline, use {@link Pad} for those RGB-backlit rubber pads as well as controls that
+     * are referred to as "pads" in a DJ controller's manual, and {@link Button} for everything else.
+     */
     class Button extends Control {
     }
 
+    /**
+     * A pad button that returns to 0 when released.
+     *
+     * Logically the same as a {@link Pad}, so the distinction is for informational purposes only.
+     *
+     * As a simple guideline, use {@link Pad} for those RGB-backlit rubber pads as well as controls that
+     * are referred to as "pads" in a DJ controller's manual, and {@link Button} for everything else.
+     */
     class Pad extends Control {
-        /**
-         * @param {Partial<ControlOptions>} options
-         */
-        constructor(options) {
-            super(Object.assign({ status: 0x90 }, options));
-        }
     }
 
+    /**
+     * A physical toggle button (e.g. PFL button) that keeps its position once released.
+     */
     class Toggle extends Control {
     }
+
+    /**
+     * A physical switch (e.g. orientation switch) that keeps its position once released.
+     */
+    class Switch extends Control {
+    }
+
+    /** @type {Partial<ControlOptions>} */
+    Toggle.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
+
+    /** @type {Partial<ControlOptions>} */
+    Switch.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
+
+    /** @type {Partial<ControlOptions>} */
+    Pad.prototype.defaultOptions = { status: 0x90, dir: 'in+out', releaseBehavior: 'reset' };
+
+    /** @type {Partial<ControlOptions>} */
+    Button.prototype.defaultOptions = { status: 0x90, dir: 'in+out', releaseBehavior: 'reset' };
 
     ////////////////////
     // Knobs & Faders //
@@ -395,11 +488,38 @@ var bindable = (function () {
         }
     }
 
+    /**
+     * A physical knob that keeps its position once released.
+     */
     class Knob extends Analog {
     }
 
+    /**
+     * A physical fader that keeps its position once released.
+     */
     class Fader extends Analog {
     }
+
+    /**
+     * A pitch bend wheel, modulation wheel or similar control
+     * that automatically returns to the zero position once release.
+     */
+    class BendWheel extends Analog {
+    }
+
+    //
+    // Most knobs and faders aren't motorized, so default to that.
+    // Motorized knobs and faders should use dir: 'in+out'.
+    //
+
+    /** @type {Partial<ControlOptions>} */
+    Knob.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
+
+    /** @type {Partial<ControlOptions>} */
+    Fader.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
+
+    /** @type {Partial<ControlOptions>} */
+    BendWheel.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'return' };
 
     //////////////
     // Encoders //
@@ -410,6 +530,16 @@ var bindable = (function () {
 
     class SizedEncoder extends Control {
     }
+
+    //
+    // Encoders usually can't show feedback to the user.
+    //
+
+    /** @type {Partial<ControlOptions>} */
+    Encoder.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'ignore' };
+
+    /** @type {Partial<ControlOptions>} */
+    SizedEncoder.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'ignore' };
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
