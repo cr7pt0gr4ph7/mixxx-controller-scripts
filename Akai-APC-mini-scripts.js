@@ -383,21 +383,21 @@ for (let i = 0; i < NUM_GRID_ROWS * NUM_GRID_COLS; i++) {
     const row = NUM_GRID_ROWS - Math.trunc(i / NUM_GRID_COLS) - 1; // 1-based row index (counted from the top)
     const col = i % NUM_GRID_COLS; // 1-based column index (counted from the list)
 
-    const button = new AkaiAPCMini.RGBButton({ status: 0x90, channel: 0, control: i })
+    const button = new AkaiAPCMini.RGBButton({ status: 0x90, channel: 0, control: i, alias: `Pad(${row},${col}))` })
     button.bind(new controls.ToggleControl(controls.VIRTUAL, `grid_pad_${row}_${col})`));
     AkaiAPCMini.grid[row][col] = button;
 }
 
 for (let i = 0; i < NUM_GRID_ROWS; i++) {
     const row = i + 1; // 1-based row index (counted from the top)
-    const button = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: i + 112 })
+    const button = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: i + 112, alias: `Row${row}` })
     button.bind(new controls.ToggleControl(controls.VIRTUAL, `row_button_${row}`));
     AkaiAPCMini.rows[i] = button;
 }
 
 for (let i = 0; i < NUM_GRID_COLS; i++) {
     const col = i + 1; // 1-based column index (counted from the left )
-    const button = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: i + 100 })
+    const button = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: i + 100, alias: `Column${col}` })
     button.bind(new controls.ToggleControl(controls.VIRTUAL, `column_button_${col}`));
     AkaiAPCMini.columns[i] = button;
 }
@@ -406,14 +406,14 @@ AkaiAPCMini.gridButton = (rowIndex, columnIndex) => AkaiAPCMini.grid[rowIndex][c
 AkaiAPCMini.rowButton = (rowIndex) => AkaiAPCMini.rows[rowIndex];
 AkaiAPCMini.columnButton = (columnIndex) => AkaiAPCMini.columns[columnIndex];
 
-AkaiAPCMini.shiftControl = controls.ToggleControl(controls.VIRTUAL, "shift");
+AkaiAPCMini.shiftControl = new controls.ToggleControl(controls.VIRTUAL, "shift");
 AkaiAPCMini.shiftButton = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: 0x7A, alias: "Shift" });
 AkaiAPCMini.shiftButton.bind(AkaiAPCMini.shiftControl);
 
 AkaiAPCMini.fader = new bindable.ControlGroup();
 
 for (let i = 0; i < NUM_FADERS; i++) {
-    AkaiAPCMini.fader[i] = new bindable.Fader({ status: 0xB0, channel: 0, control: 48 + i });
+    AkaiAPCMini.fader[i] = new bindable.Fader({ status: 0xB0, channel: 0, control: 48 + i, alias: `Fader${i + 1}` });
 }
 
 AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);

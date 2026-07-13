@@ -96,6 +96,14 @@ var bindable = (function () {
              * @type {boolean}
              */
             this.autoConnect = false;
+
+            /**
+             * Human readable alias for the physical control on the MIDI controller
+             * that this MIDI channel corresponds to. Only used for debugging.
+             *
+             * @type {string | undefined}
+             */
+            this.alias = undefined;
         }
 
         /**
@@ -108,6 +116,7 @@ var bindable = (function () {
                 status: options.status ?? 0,
                 rawStatus: options.rawStatus ?? (options.status ?? 0) + (options.channel ?? 0),
                 autoConnect: options.autoConnect ?? false,
+                alias: options.alias ?? undefined,
             }
         }
     }
@@ -133,7 +142,11 @@ var bindable = (function () {
         }
 
         toString() {
-            return JSON.stringify(this.options);
+            if (this.options.alias) {
+                return `${this.options.alias} (${JSON.stringify(this.options)})`;
+            } else {
+                return JSON.stringify(this.options);
+            }
         }
 
         /**
