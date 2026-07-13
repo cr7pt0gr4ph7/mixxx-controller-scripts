@@ -6,6 +6,7 @@
 /// <reference path="lib/midi-controller-api.d.ts"/>
 /// <reference path="common-controller-actions-0.0.js"/>
 /// <reference path="common-controller-bindings-0.0.js"/>
+/// <reference path="common-controller-overlays-0.0.js"/>
 /// <reference path="common-grid-regions-0.0.js"/>
 const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
@@ -317,17 +318,26 @@ AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
-            this.hotcueButtons[i] = new AkaiAPCMini.HotcueButton({
-                group,
-                number: i + 1,
-                colorMapper: HOTCUE_COLOR_MAPPER
-            });
+            // this.hotcueButtons[i] = new AkaiAPCMini.HotcueButton({
+            //     group,
+            //     number: i + 1,
+            //     colorMapper: HOTCUE_COLOR_MAPPER
+            // });
+            this.hotcueButtons[i] = new controls.ToggleControl(controls.VIRTUAL, `Deck${number}.Hotcue${i + 1}`);
         }
 
         this.playButton = myDeck.controls.play;
         this.loopButton = myDeck.loop.activate;
-        this.loopHalveButton = myDeck.loop.size.halve;
-        this.loopDoubleButton = myDeck.loop.size.double;
+        this.loopHalveButton = new overlays.Shift(
+            myDeck.loop.size.halve,
+            myDeck.loop.anchor.inverted(),
+            AkaiAPCMini.shiftControl,
+        );
+        this.loopDoubleButton = new overlays.Shift(
+            myDeck.loop.size.double,
+            myDeck.loop.anchor,
+            AkaiAPCMini.shiftControl,
+        );
         this.beatLoopButtons = ["8", "4", "2", "1"].map(loopSize => myDeck.beatloop(loopSize).activate);
     }
 

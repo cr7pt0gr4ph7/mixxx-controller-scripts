@@ -2663,8 +2663,17 @@ var controls = (function () {
         previewDeck: root.previewDeck,
         sampler: root.sampler,
 
+        /**
+         * Use this as the group for virtual controls that aren't actually backed
+         * by a Mixxx engine control. This is useful e.g. for shift buttons,
+         * as well as for prototyping.
+         *
+         * @readonly
+         */
+        VIRTUAL: /** @type {const} */('[Virtual]'),
+
         makeVirtualToggleControl(name = "?") {
-            return new ToggleControl("[Virtual]", name);
+            return new ToggleControl(controls.VIRTUAL, name);
         },
 
         ExternalInput: ExternalInput,
