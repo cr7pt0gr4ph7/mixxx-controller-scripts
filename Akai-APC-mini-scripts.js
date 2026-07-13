@@ -261,12 +261,6 @@ AkaiAPCMini.SingleLEDButton = class SingleLEDButton extends AkaiAPCMini.PadButto
     }
 };
 
-AkaiAPCMini.BeatLoopButton = class BeatloopButton extends components.Button {
-    constructor(options) {
-        super(options);
-    }
-};
-
 AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
     constructor(options) {
         super(options);
@@ -285,27 +279,6 @@ AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
             return RGB_LED_BEHAVIOR.Pulse["1/4"];
         }
         return RGB_LED_BEHAVIOR.Solid["100%"];
-    }
-};
-
-AkaiAPCMini.LoopModifyButton = class LoopModifyButton extends components.Button {
-    constructor(options) {
-        super(options);
-        this.outKey = "loop_anchor";
-    }
-
-    shift() {
-        this.inKey = "loop_anchor";
-        this.invert = this.isHalve;
-    }
-
-    unshift() {
-        this.inKey = this.isHalve ? "loop_halve" : "loop_double";
-        this.invert = false;
-    }
-
-    inSetValue(value) {
-        components.Button.prototype.inSetValue.call(this, this.invert ? (value > 0 ? 1 : 0) : value);
     }
 };
 
