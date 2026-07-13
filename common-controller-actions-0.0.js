@@ -1566,15 +1566,20 @@ var controls = (function () {
             });
 
             this.num = Group({
-                numAuxiliaries: new IntegerIndicator(APP_GROUP, 'num_auxiliaries'),
-                numDecks: new IntegerIndicator(APP_GROUP, 'num_decks'),
-                numPreviewDecks: new IntegerIndicator(APP_GROUP, 'num_preview_decks'),
-                numSamplers: new IntegerIndicator(APP_GROUP, 'num_samplers'),
-                numMicrophones: new IntegerIndicator(APP_GROUP, 'num_microphones'),
-                numEffects: new IntegerIndicator(MASTER_GROUP, 'num_effectsavailable'),
+                numAuxiliaries: new CountIndicator(APP_GROUP, 'num_auxiliaries'),
+                numDecks: new CountIndicator(APP_GROUP, 'num_decks'),
+                numPreviewDecks: new CountIndicator(APP_GROUP, 'num_preview_decks'),
+                numSamplers: new CountIndicator(APP_GROUP, 'num_samplers'),
+                numMicrophones: new CountIndicator(APP_GROUP, 'num_microphones'),
+                numEffectTypes: new CountIndicator(MASTER_GROUP, 'num_effectsavailable'),
+                // numEffectRacks => Currently fixed at 2
+                // numEffectUnitsPerRack => Currently fixed at 3
+                // numEffectSlotsPerUnit => See effectRack(...).effectUnit(...).numEffectSlots
             });
         }
     }
+
+    const appControls = new AppControls();
 
     /////////////////////////////////////////////////////////////////
     // Auto-DJ controls /////////////////////////////////////////////
@@ -1719,10 +1724,11 @@ var controls = (function () {
     /**
      * @param {string} group
      * @param {string} name
+     * @param {IntegerIndicator | undefined} [count=undefined]
      */
-    function PresetSelectorGroup(group, name) {
+    function PresetSelectorGroup(group, name, count) {
         return Group({
-            count: new IntegerIndicator(group, `num_${name}s`),
+            count: count ?? new IntegerIndicator(group, `num_${name}s`),
             current: new IntegerAction(group, `loaded_${name}`),
             prev: new ToggleAction(group, `prev_${name}`),
             next: new ToggleAction(group, `prev_${name}`),
@@ -1803,12 +1809,15 @@ var controls = (function () {
     }
 
     class EffectSlot extends ControlGroup {
+        /**
+         * @param {string} group
+         */
         constructor(group) {
             super('effect');
 
             this.loaded = new ToggleIndicator(group, 'loaded');
             this.clear = new ToggleAction(group, 'clear');
-            this.effect = PresetSelectorGroup(group, 'effect');
+            this.effect = PresetSelectorGroup(group, 'effect', appControls.num.numEffectTypes);
             this.enabled = new ToggleControl(group, 'enabled');
             this.meta = new PercentControlGroup(group, 'meta');
             this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
@@ -2605,7 +2614,7 @@ var controls = (function () {
         constructor() {
             super('ROOT');
 
-            this.app = new AppControls();
+            this.app = appControls;
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
