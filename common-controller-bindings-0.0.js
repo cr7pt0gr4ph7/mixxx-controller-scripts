@@ -250,18 +250,21 @@ var bindable = (function () {
             }
         }
 
+        trigger() {
+            this.guiConnection?.trigger();
+        }
+
         /**
          * Rebind this MIDI control to the specified GUI control.
          *
-         * @param {controls.Control} control
+         * @param {controls.Control | undefined} control
          * @returns {void}
          */
         rebind(control) {
-            if (!control) {
-                throw new Error(`GUI control to bind to must not be null or undefined.`);
-            }
             this.unbind();
-            this.bind(control);
+            if (control !== undefined) {
+                this.bind(control);
+            }
         }
 
         /**
