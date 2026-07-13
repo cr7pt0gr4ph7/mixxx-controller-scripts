@@ -420,7 +420,6 @@ var overlays = (function () {
             this.lastValue2 = undefined;
             this.lastValue2Unbuffered = undefined;
             this.lastShift = undefined;
-
         }
 
         toString() {

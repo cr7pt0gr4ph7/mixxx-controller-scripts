@@ -2143,7 +2143,7 @@ var controls = (function () {
     const playControls = SubGroup(group => ({
         fastForward: new HoldAction(group, 'fwd'),
         fastRewind: new HoldAction(group, 'back'),
-        play: new ToggleAction(group, 'play'),
+        play: new ToggleControl(group, 'play'),
         playStutter: new ToggleControl(group, 'play_stutter'),
         repeat: new ToggleControl(group, 'repeat'),
         stop: new ToggleAction(group, 'stop'),

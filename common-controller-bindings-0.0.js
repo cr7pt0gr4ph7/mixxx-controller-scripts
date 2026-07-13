@@ -370,7 +370,48 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
-            this.guiControl?.setParameter(this.inValueScale(value));
+            const behavior = this.getBehavior();
+            const scaledValue = this.inValueScale(value);
+
+            if (behavior === 'normal') {
+                this.guiControl?.setParameter(scaledValue);
+            } else if (behavior === 'triggerOnPress') {
+                if (scaledValue > 0) {
+                    this.guiControl?.setParameter(scaledValue);
+                    this.guiControl?.setParameter(0.0);
+                }
+            } else if (behavior === 'triggerOnRelease') {
+                if (scaledValue <= 0) {
+                    this.guiControl?.setParameter(1.0);
+                    this.guiControl?.setParameter(0.0);
+                }
+            } else if (behavior === 'toggleOnPress') {
+                if (scaledValue > 0 && this.guiControl) {
+                    this.guiControl.setParameter(this.guiControl.getParameter() > 0 ? 0 : 1);
+                }
+            } else if (behavior === 'toggleOnRelease') {
+                if (scaledValue <= 0 && this.guiControl) {
+                    this.guiControl.setParameter(this.guiControl.getParameter() > 0 ? 0 : 1);
+                }
+            } else {
+                throw new Error(`Unsupported control behavior: ${behavior}`);
+            }
+        }
+
+        /**
+         * Gets the interaction behavior of this control.
+         *
+         * @returns {'normal' | 'toggleOnPress' | 'toggleOnRelease' | 'powerWindow' | 'triggerOnPress' | 'triggerOnRelease'}
+         */
+        getBehavior() {
+            const releaseBehavior = this.options.releaseBehavior;
+            const interactionType = this.guiControl?.interactionType;
+
+            if (releaseBehavior === 'reset' && interactionType === "toggle") {
+                return 'toggleOnPress';
+            }
+
+            return 'normal';
         }
 
         /**
