@@ -33,6 +33,8 @@ var overlays = (function () {
          * @param {controls.Control<T, R> | undefined} [underlyingControl=undefined]
          */
         constructor(underlyingControl) {
+            super(undefined, undefined);
+
             if (underlyingControl !== undefined) {
                 /**
                  * The underlying control instance.
@@ -41,6 +43,30 @@ var overlays = (function () {
                  */
                 this.currentControl = underlyingControl;
             }
+
+            /**
+             * @type {ScriptConnection[] | undefined}
+             * @protected
+             */
+            this.__connections;
+
+            /**
+             * @type {ScriptConnection[] | undefined}
+             * @protected
+             */
+            this.__connectionsUnbuffered;
+
+            /**
+             * @type {ScriptConnection | undefined}
+             * @private
+             */
+            this.__connection;
+
+            /**
+             * @type {ScriptConnection | undefined}
+             * @private
+             */
+            this.__connectionUnbuffered;
         }
 
         toString() {
@@ -72,7 +98,7 @@ var overlays = (function () {
          * @type {InteractionType}
          */
         get interactionType() {
-            return this.currentControl.interactionType;
+            return this.currentControl?.interactionType;
         }
 
         /**
@@ -81,7 +107,7 @@ var overlays = (function () {
          * @type {ValueType}
          */
         get valueType() {
-            return this.currentControl.valueType;
+            return this.currentControl?.valueType;
         }
 
         /**
@@ -90,7 +116,7 @@ var overlays = (function () {
          * @type {Unit | undefined}
          */
         get valueUnit() {
-            return this.currentControl.valueUnit;
+            return this.currentControl?.valueUnit;
         }
 
         /**
@@ -99,7 +125,7 @@ var overlays = (function () {
          * @type {Record<string, T> | undefined}
          */
         get possibleValues() {
-            return this.currentControl.possibleValues;
+            return this.currentControl?.possibleValues;
         }
 
         /**
@@ -109,7 +135,7 @@ var overlays = (function () {
          * @readonly
          */
         get virtual() {
-            return this.currentControl.virtual;
+            return this.currentControl?.virtual;
         }
 
         /**
@@ -119,7 +145,19 @@ var overlays = (function () {
          * @protected
          */
         __onConnect(type) {
-
+            if (type === 'buffered') {
+                if (this.__connection === undefined) {
+                    this.__connection = this.currentControl?.onChange(value => {
+                        this.__connections?.forEach(callback => callback(value));
+                    });
+                }
+            } else if (type === 'unbuffered') {
+                if (this.__connectionUnbuffered === undefined) {
+                    this.__connectionUnbuffered = this.currentControl?.onChange(value => {
+                        this.__connectionsUnbuffered?.forEach(callback => callback(value));
+                    });
+                }
+            }
         }
 
         /**
@@ -129,7 +167,13 @@ var overlays = (function () {
          * @protected
          */
         __onDisconnect(type) {
-
+            if (type === 'buffered') {
+                this.__connection?.disconnect();
+                this.__connection = undefined;
+            } else if (type === 'unbuffered') {
+                this.__connectionUnbuffered?.disconnect();
+                this.__connectionUnbuffered = undefined;
+            }
         }
 
 
@@ -138,15 +182,16 @@ var overlays = (function () {
          *
          * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
          * @protected
          */
         __onChange(type, callback) {
-            /** @type {typeof this.__bufferedConnections} */
+            /** @type {typeof this.__connections} */
             let connectionList;
             if (type === 'buffered') {
-                connectionList = this.__bufferedConnections;
+                connectionList = this.__connections = this.__connections ?? [];
             } else if (type === 'unbuffered') {
-                connectionList = this.__unbufferedConnections;
+                connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? [];
             } else {
                 throw new Error(`Invalid connection type: ${type}`);
             }
@@ -200,6 +245,7 @@ var overlays = (function () {
          * change events are processed in serial order, and no events are lost.
          *
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
          */
         onChange(callback) {
             return this.__onChange('buffered', callback);
@@ -214,6 +260,7 @@ var overlays = (function () {
          * Use this for fast-changing controls where only the latest value matters (e.g. track play position).
          *
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
          */
         onChangeUnbuffered(callback) {
             return this.__onChange('unbuffered', callback);
@@ -352,13 +399,11 @@ var overlays = (function () {
          * @param {controls.Control<any, boolean>} shift
          */
         constructor(control1, control2, shift) {
+            super(undefined);
+
             this.control1 = control1;
             this.control2 = control2;
             this.shift = shift;
-
-            // Connections to this control
-            this.__bufferedConnections = [];
-            this.__unbufferedConnections = [];
 
             // Connections to the underlying controls
             this.control1BufferedConnection = undefined;
@@ -387,7 +432,7 @@ var overlays = (function () {
          * @override
          */
         get currentControl() {
-            if (this.shift.get()) {
+            if (this.shift?.get()) {
                 return this.control2;
             } else {
                 return this.control1;
@@ -414,14 +459,14 @@ var overlays = (function () {
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
                     } else {
-                        this.__bufferedConnections.forEach(callback => callback(bufferedValue));
+                        this.__connections.forEach(callback => callback(bufferedValue));
                     }
                 });
 
                 this.control2BufferedConnection = this.control2.onChange(value => {
                     const bufferedValue = this.lastValue2 = value;
                     if (this.__isShiftPressed(this.lastShift)) {
-                        this.__bufferedConnections.forEach(callback => callback(bufferedValue));
+                        this.__connections.forEach(callback => callback(bufferedValue));
                     } else {
                         // Ignore - Other control is active
                     }
@@ -432,14 +477,14 @@ var overlays = (function () {
                     if (this.__isShiftPressed(this.lastShift)) {
                         // Ignore - Other control is active
                     } else {
-                        this.__unbufferedConnections.forEach(callback => callback(unbufferedValue));
+                        this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
                     }
                 });
 
                 this.control2UnbufferedConnection = this.control2.onChangeUnbuffered(value => {
                     const unbufferedValue = this.lastValue2Unbuffered = value;
                     if (this.__isShiftPressed(this.lastShift)) {
-                        this.__unbufferedConnections.forEach(callback => callback(unbufferedValue));
+                        this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
                     } else {
                         // Ignore - Other control is active
                     }
@@ -459,8 +504,8 @@ var overlays = (function () {
                     const bufferedValue = shiftPressed ? this.lastValue2 : this.lastValue1;
                     const unbufferedValue = shiftPressed ? this.lastValue2Unbuffered : this.lastValue1Unbuffered;
 
-                    this.__bufferedConnections.forEach(callback => callback(bufferedValue));
-                    this.__unbufferedConnections.forEach(callback => callback(unbufferedValue));
+                    this.__connections.forEach(callback => callback(bufferedValue));
+                    this.__connectionsUnbuffered.forEach(callback => callback(unbufferedValue));
                 });
             }
         }
@@ -502,6 +547,7 @@ var overlays = (function () {
     return {
         Wrap: Wrap,
         Shift: Shift,
+        ShiftX: Shift,
     };
 })();
 

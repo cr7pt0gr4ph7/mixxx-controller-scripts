@@ -311,11 +311,9 @@ AkaiAPCMini.LoopModifyButton = class LoopModifyButton extends components.Button 
 // Decks
 //
 
-AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
+AkaiAPCMini.Deck = class Deck {
+    /** @param {number} number The deck number as a 1-based index */
     constructor(number) {
-        // Number is the deck number as a 1-based index
-        super(number);
-
         const myDeck = controls.deck(number);
 
         this.hotcueButtons = [];
@@ -344,6 +342,7 @@ AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
     }
 
     getButtons(layout, count) {
+        console.log("getButtons", layout, count);
         if (layout == "hotcues") {
             return sliceOrPad(this.hotcueButtons, count);
         }
@@ -362,8 +361,8 @@ AkaiAPCMini.Deck = class Deck extends components.ComponentContainer {
     }
 };
 
-// /** @type {bindable.ControlArray<AkaiAPCMini.Deck>} */
-AkaiAPCMini.Decks = new components.ComponentContainer();
+/** @type {InstanceType<typeof AkaiAPCMini.Deck>[]} */
+AkaiAPCMini.Decks = [];
 
 //
 // Generic mappings
@@ -447,29 +446,21 @@ AkaiAPCMini.setLayout = function (layout) {
 
     /** @type {controls.Control[]} */
     const buttons = [];
-    AkaiAPCMini.Decks.forEachComponentContainer(deck => buttons.push(...deck.getButtons(layout, 16)));
-    const maxButtons = Math.min(positions.length, buttons.length);
+    AkaiAPCMini.Decks.forEach(deck => buttons.push(...deck.getButtons(layout, 16)));
 
-    AkaiAPCMini.Decks.forEachComponentContainer(deck => {
-        deck.hotcueButtons.forEach(btn => { btn.midi = undefined; });
-    });
-
-    // AkaiAPCMini.resetInputBindings();
-
-    for (let i = 0; i < maxButtons; i++) {
+    for (let i = 0; i < positions.length; i++) {
         const position = positions[i];
-        /** @type {bindable.Control} */(AkaiAPCMini.grid[position.row][position.column]).bind(buttons[i]);
-        buttons[i].trigger();
+        const physicalControl = /** @type {bindable.Control} */(AkaiAPCMini.grid[position.row][position.column]);
+        physicalControl.rebind(buttons[i]);
+        physicalControl.trigger();
     }
 }
 
 AkaiAPCMini.init = function () {
-    const numDecks = controls.app.num.numDecks;
+    const numDecks = controls.app.num.numDecks.get();
 
     for (let i = 0; i < numDecks; i++) {
-        // Array indexing is based on 1 because it makes more sense in the XML
         AkaiAPCMini.Decks[i] = new AkaiAPCMini.Deck(i + 1);
-        AkaiAPCMini.Decks[i].reconnectComponents();
     }
 
     AkaiAPCMini.setLayout("controls");
@@ -517,5 +508,5 @@ AkaiAPCMini.incomingData = function (data, _length) {
 }
 
 AkaiAPCMini.shutdown = function () {
-    AkaiAPCMini.Decks.shutdown();
+    AkaiAPCMini.Decks?.shutdown?.();
 };

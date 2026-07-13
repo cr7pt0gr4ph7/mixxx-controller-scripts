@@ -346,14 +346,18 @@ var controls = (function () {
              *
              * @type {string}
              */
-            this.group = group;
+            if (group !== undefined) {
+                this.group = group;
+            }
 
             /**
              * Name of the control e.g. 'play_indicator'
              *
              * @type {string}
              */
-            this.name = name;
+            if (name !== undefined) {
+                this.name = name;
+            }
 
             /**
              * A suitable interaction type for this control.
@@ -389,21 +393,29 @@ var controls = (function () {
              * @type {boolean}
              * @readonly
              */
-            this.virtual = this.group == VIRTUAL_GROUP;
+            if (group !== undefined) {
+                this.virtual = this.group == VIRTUAL_GROUP;
 
-            if (this.virtual) {
-                /**
-                 * Current value if this is a virtual control.
-                 *
-                 * @type {number}
-                 */
-                this.__value = 0.0;
-                this.__bufferedConnections = [];
+                if (this.virtual) {
+                    /**
+                     * Current value if this is a virtual control.
+                     *
+                     * @type {number}
+                     */
+                    this.__value = 0.0;
+
+                    /**
+                     * @type {ScriptConnection[]}
+                     * @private
+                     */
+                    this.__virtualConnections = [];
+                }
             }
         }
 
         toString() {
-            return `${this.group},${this.name}`;
+            const tag = this[Symbol.toStringTag]?.call(this) ?? this.constructor?.name ?? "Control";
+            return `${tag}(${this.group},${this.name})`;
         }
 
         /**
@@ -448,7 +460,7 @@ var controls = (function () {
                         const wasConnected = connected;
                         if (wasConnected) {
                             connected = false;
-                            this.__bufferedConnections = this.__bufferedConnections.filter((item) => item !== connection);
+                            this.__virtualConnections = this.__virtualConnections.filter((item) => item !== connection);
                         }
                         return wasConnected;
                     },
@@ -468,7 +480,7 @@ var controls = (function () {
                     /** @type {boolean} */
                     get isConnected() { return connected; },
                 }
-                this.__bufferedConnections.push(connection);
+                this.__virtualConnections.push(connection);
                 return connection;
             } else {
                 return engine.makeConnection(this.group, this.name, callback);
@@ -583,7 +595,7 @@ var controls = (function () {
         setValue(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
-                for (let c of this.__bufferedConnections) {
+                for (let c of this.__virtualConnections) {
                     c.trigger();
                 }
             } else {
@@ -625,7 +637,7 @@ var controls = (function () {
         setParameter(newValue) {
             if (this.virtual) {
                 this.__value = newValue;
-                for (let c of this.__bufferedConnections) {
+                for (let c of this.__virtualConnections) {
                     c.trigger();
                 }
             } else {
@@ -2267,10 +2279,10 @@ var controls = (function () {
         exit: new ToggleAction(group, 'loop_exit'),
 
         /** Control. Define whether the loop is created and adjusted from its starting point or ending point. */
-        anchor: new CyclicControl(group, 'loop_anchor', {
+        anchor: new ToggleControl(group, 'loop_anchor'/*, {
             start: 0,
             end: 1,
-        }),
+        }*/),
 
         // backward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_backward'),
         // forward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_forward'),
