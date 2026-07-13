@@ -328,6 +328,87 @@ var controls = (function () {
     const VIRTUAL_GROUP = /** @type {const} */('[Virtual]');
 
     /**
+     * Backend implementation for virtual controls.
+     */
+    class VirtualControlImpl {
+        constructor(value) {
+            /**
+             * Current value if this is a virtual control.
+             *
+             * @type {number}
+             */
+            this.__value = value ?? 0.0;
+
+            /**
+             * @type {(ScriptConnection & { callback: (value: number) => void })[]}
+             * @private
+             */
+            this.__connections = [];
+        }
+
+
+        /**
+         * Get the control's value.
+         *
+         * @returns {number} Value of the control
+         */
+        getValue() {
+            return this.__value;
+        }
+
+        /**
+         * Set the control's value.
+         *
+         * @param {number} newValue Value to be set
+         */
+        setValue(newValue) {
+            this.__value = newValue;
+            for (let connection of this.__connections) {
+                connection.callback(newValue);
+            }
+        }
+
+        /**
+         * @param {(value: number) => void} callback
+         * @returns {ScriptConnection & { callback: (value: number) => void }}
+         */
+        onChange(callback) {
+            const id = `<virtual-${Math.random()}>`;
+            let connected = false;
+
+            const connection = {
+                /** @type {string} */
+                id: id,
+
+                /** @type {(value: number) => void} */
+                callback: callback,
+
+                /** @type {boolean} */
+                get isConnected() { return connected; },
+
+                /** @returns {boolean} */
+                disconnect: () => {
+                    const wasConnected = connected;
+                    if (wasConnected) {
+                        connected = false;
+                        this.__connections = this.__connections.filter((item) => item !== connection);
+                    }
+                    return wasConnected;
+                },
+
+                /** @returns {void} */
+                trigger: () => {
+                    // Pass the control's value (not the parameter value or the representation)
+                    // to mirror the behavior of Mixxx's engine code.
+                    callback(this.__value);
+                },
+            }
+            this.__connections.push(connection);
+            return connection;
+        }
+    }
+
+    /**
      * Represents a control that can be manipulated.
      *
      * @template {number} [T=any]
@@ -397,18 +478,7 @@ var controls = (function () {
                 this.virtual = this.group == VIRTUAL_GROUP;
 
                 if (this.virtual) {
-                    /**
-                     * Current value if this is a virtual control.
-                     *
-                     * @type {number}
-                     */
-                    this.__value = 0.0;
-
-                    /**
-                     * @type {ScriptConnection[]}
-                     * @private
-                     */
-                    this.__virtualConnections = [];
+                    this.__virtual = new VirtualControlImpl();
                 }
             }
         }
@@ -451,37 +521,7 @@ var controls = (function () {
          */
         onChange(callback) {
             if (this.virtual) {
-                const id = `<virtual-${Math.random()}>`
-                let connected = false;
-
-                const connection = {
-                    /** @returns {boolean} */
-                    disconnect: () => {
-                        const wasConnected = connected;
-                        if (wasConnected) {
-                            connected = false;
-                            this.__virtualConnections = this.__virtualConnections.filter((item) => item !== connection);
-                        }
-                        return wasConnected;
-                    },
-
-                    /** @returns {void} */
-                    trigger: () => {
-                        // Pass the control's value (not the parameter value or the representation)
-                        // to mirror the behavior of Mixxx's engine code.
-                        callback(this.getValue());
-                    },
-
-                    /** @type {string} */
-                    get id() {
-                        return id;
-                    },
-
-                    /** @type {boolean} */
-                    get isConnected() { return connected; },
-                }
-                this.__virtualConnections.push(connection);
-                return connection;
+                return this.__virtual.onChange(callback)
             } else {
                 return engine.makeConnection(this.group, this.name, callback);
             }
@@ -580,7 +620,7 @@ var controls = (function () {
          */
         getValue() {
             if (this.virtual) {
-                return /** @type {T} */(this.__value);
+                return /** @type {T} */(this.__virtual.getValue());
             } else {
                 return /** @type {T} */(engine.getValue(this.group, this.name));
             }
@@ -594,10 +634,7 @@ var controls = (function () {
          */
         setValue(newValue) {
             if (this.virtual) {
-                this.__value = newValue;
-                for (let c of this.__virtualConnections) {
-                    c.trigger();
-                }
+                this.__virtual.setValue(newValue);
             } else {
                 engine.setValue(this.group, this.name, newValue);
             }
@@ -623,7 +660,7 @@ var controls = (function () {
          */
         getParameter() {
             if (this.virtual) {
-                return this.__value;
+                return this.__virtual.getValue();
             } else {
                 return engine.getParameter(this.group, this.name);
             }
@@ -636,10 +673,7 @@ var controls = (function () {
          */
         setParameter(newValue) {
             if (this.virtual) {
-                this.__value = newValue;
-                for (let c of this.__virtualConnections) {
-                    c.trigger();
-                }
+                this.__virtual.setValue(newValue);
             } else {
                 engine.setParameter(this.group, this.name, newValue);
             }
