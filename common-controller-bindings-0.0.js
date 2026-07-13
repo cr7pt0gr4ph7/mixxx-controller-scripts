@@ -134,6 +134,34 @@ var bindable = (function () {
              * @type {string | undefined}
              */
             this.alias = undefined;
+
+            /**
+             * Specifies whether this control can show visible feedback to the user,
+             * receive input from the user, or both.
+             *
+             * @type {'in' | 'out' | 'in+out'}
+             */
+            this.dir = 'in+out';
+
+            /**
+             * Whether this control can show visible feedback to the user.
+             *
+             * Configure via {@link ControlOptions.dir}.
+             *
+             * @type {boolean}
+             * @readonly
+             */
+            this.output = true;
+
+            /**
+             * Whether this control can receive input from the user.
+             *
+             * Configure via {@link ControlOptions.dir}.
+             *
+             * @type {boolean}
+             * @readonly
+             */
+            this.input = true;
         }
 
         /**
@@ -143,6 +171,7 @@ var bindable = (function () {
             // Compute the status byte from the provided information,
             // then extract the channel & opcode information from that.
             const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
+            const dir = options.dir ?? 'in+out';
 
             return {
                 rawStatus: rawStatus,
@@ -151,6 +180,8 @@ var bindable = (function () {
                 control: options.control ?? 0,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
+                output: dir === 'out' || dir === 'in+out',
+                input: dir === 'in' || dir === 'in+out',
             };
         }
     }
@@ -325,6 +356,9 @@ var bindable = (function () {
     }
 
     class Pad extends Control {
+        /**
+         * @param {Partial<ControlOptions>} options
+         */
         constructor(options) {
             super(Object.assign({ status: 0x90 }, options));
         }
@@ -338,6 +372,9 @@ var bindable = (function () {
     ////////////////////
 
     class Analog extends Control {
+        /**
+         * @param {Partial<ControlOptions>} options
+         */
         constructor(options) {
             super(options);
             this.max = 127;
