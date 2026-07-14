@@ -264,7 +264,7 @@ var overlays = (function () {
          * Register a callback to be invoked when the control's value changes.
          *
          * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
-         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @param {(value: T) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
          */
         __onChange(type, callback) {
@@ -276,6 +276,14 @@ var overlays = (function () {
             });
 
             return connectionList.add(callback);;
+        }
+
+        /**
+         * @param {'buffered' | 'unbuffered'} type
+         * @param {T} value
+         */
+        __notify(type, value) {
+            return this[`__${type}_connections`]?.notify(value);
         }
 
         //////////////////////////
@@ -398,11 +406,86 @@ var overlays = (function () {
      * @template {number} [T=any]
      * @template [R=any]
      */
+    class ControlConnection {
+        /**
+         * @param {'buffered' | 'unbuffered'} type
+         * @param {controls.Control<T, R> | undefined} control
+         * @param {(value: T, prevValue: T | undefined, type: string) => void} callback
+         */
+        constructor(type, control, callback) {
+            /** @type {T} */
+            this.lastValue = control?.getValue();
+
+            /** @type {ScriptConnection} */
+            this.connection = control?.onChange(type, value => {
+                const prevValue = this.lastValue;
+                this.lastValue = value;
+                callback(value, prevValue, type);
+            });
+        }
+
+        disconnect() {
+            this.connection?.disconnect();
+            this.connection = undefined;
+        }
+    }
+
+    /**
+     * @template {number} [T=any]
+     * @template [R=any]
+     */
+    class ControlConnectionContainer {
+        /**
+         * @param {controls.Control<T, R>} control
+         * @param {(value: T, prevValue: T | undefined, type: 'buffered' | 'unbuffered') => void} callback
+         */
+        constructor(control, callback) {
+            /** @type {controls.Control<T, R>} */
+            this.control = control;
+
+            /** @type {(value: number, prevValue: number, type: 'buffered' | 'unbuffered') => void} */
+            this.callback = callback;
+
+            /** @type {ControlConnection | undefined} */
+            this.buffered;
+
+            /** @type {ControlConnection | undefined} */
+            this.unbuffered;
+        }
+
+        /** @param {'buffered' | 'unbuffered'} type */
+        connect(type) {
+            if (this[type] === undefined) {
+                this[type] = new ControlConnection(type, this.control, this.callback);
+            }
+        }
+
+        /** @param {'buffered' | 'unbuffered'} type */
+        disconnect(type) {
+            this[type]?.disconnect();
+            this[type] = undefined;
+        }
+    }
+
+    /**
+     * Returns whether the specified control value corresponds to a "pressed" state.
+     *
+     * @param {number} value
+     * @returns {boolean}
+     */
+    function isPressedState(value) {
+        return value > 0;
+    }
+
+    /**
+     * @template {number} [T=any]
+     * @template [R=any]
+     */
     class Shift extends Wrap {
         /**
          * @param {controls.Control<T, R>} control1
          * @param {controls.Control<T, R>} control2
-         * @param {controls.Control<any, boolean>} shift
+         * @param {controls.Control<any, any>} shift
          */
         constructor(control1, control2, shift) {
             super(undefined);
@@ -411,19 +494,33 @@ var overlays = (function () {
             this.control2 = control2;
             this.shift = shift;
 
-            // Connections to the underlying controls
-            this.control1BufferedConnection = undefined;
-            this.control1UnbufferedConnection = undefined;
-            this.control2BufferedConnection = undefined;
-            this.control2UnbufferedConnection = undefined;
-            this.shiftConnection = undefined;
+            this.control1Connection = new ControlConnectionContainer(control1, (value, _prevValue, type) => {
+                if (!isPressedState(this.shiftConnection.lastValue)) {
+                    this.__notify(type, value);
+                }
+            });
 
-            // Last values seen by the underlying controls' onChange events.
-            this.lastValue1 = undefined;
-            this.lastValue1Unbuffered = undefined;
-            this.lastValue2 = undefined;
-            this.lastValue2Unbuffered = undefined;
-            this.lastShift = undefined;
+            this.control2Connection = new ControlConnectionContainer(control2, (value, _prevValue, type) => {
+                if (isPressedState(this.shiftConnection.lastValue)) {
+                    this.__notify(type, value);
+                }
+            });
+
+            this.shiftConnection = new ControlConnectionContainer(shift, (value, prevValue) => {
+                const shiftPressed = isPressedState(value);
+                const shiftWasPressed = isPressedState(prevValue);
+                if (shiftWasPressed === shiftPressed) {
+                    // No relevant change to the shift button
+                    return;
+                }
+
+                const activeConnection = shiftPressed ? this.control2Connection : this.control1Connection;
+                const bufferedValue = activeConnection?.buffered?.lastValue;
+                const unbufferedValue = activeConnection?.unbuffered?.lastValue;
+
+                this.notify('unbuffered', unbufferedValue);
+                this.notify('buffered', bufferedValue);
+            });
         }
 
         toString() {
@@ -437,7 +534,7 @@ var overlays = (function () {
          * @override
          */
         get currentControl() {
-            if (this.shift?.get()) {
+            if (isPressedState(this.shift?.getValue())) {
                 return this.control2;
             } else {
                 return this.control1;
@@ -445,110 +542,23 @@ var overlays = (function () {
         }
 
         /**
-         * Returns whether the specified control value corresponds to a "pressed" state.
-         *
-         * @param {number} value
-         * @returns {boolean}
-         */
-        __isShiftPressed(value) {
-            return value > 0;
-        }
-
-        /**
          * @param {'buffered' | 'unbuffered'} type
          */
         __connect(type) {
-            /** @param {controls.Control<T, R> | undefined} */
-            function setupConnection(control) {
-                return [
-                    control?.getValue(),
-                    control?.onChange(value => {
-                        const bufferedValue = this.lastValue1 = value;
-                        if (this.__isShiftPressed(this.lastShift)) {
-                            // Ignore - Other control is active
-                        } else {
-                            this.__connections?.forEach(conn => conn.callback(bufferedValue));
-                        }
-                    }),
-                ];
-            }
-
-            if (type === 'buffered') {
-                [this.lastValue1, this.control1BufferedConnection] = setupConnection(this.control1);
-                [this.lastValue2, this.control2BufferedConnection] = setupConnection(this.control2);
-            } else if (type === 'unbuffered') {
-                this.lastValue1Unbuffered = this.control1?.getValue();
-                this.control1UnbufferedConnection = this.control1?.onChangeUnbuffered(value => {
-                    const unbufferedValue = this.lastValue1Unbuffered = value;
-                    if (this.__isShiftPressed(this.lastShift)) {
-                        // Ignore - Other control is active
-                    } else {
-                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
-                    }
-                });
-
-                this.lastValue2Unbuffered = this.control2?.getValue();
-                this.control2UnbufferedConnection = this.control2?.onChangeUnbuffered(value => {
-                    const unbufferedValue = this.lastValue2Unbuffered = value;
-                    if (this.__isShiftPressed(this.lastShift)) {
-                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
-                    } else {
-                        // Ignore - Other control is active
-                    }
-                });
-            }
-
-            if (this.shiftConnection === undefined) {
-                this.lastShift = this.shift?.getValue();
-                this.shiftConnection = this.shift?.onChange(value => {
-                    const shiftPressed = this.__isShiftPressed(value);
-                    const hasShiftChanged = this.__isShiftPressed(this.lastShift) !== shiftPressed;
-                    this.lastShift = value;
-                    if (!hasShiftChanged) {
-                        // No relevant change to the shift button
-                        return;
-                    }
-
-                    const bufferedValue = shiftPressed ? this.lastValue2 : this.lastValue1;
-                    const unbufferedValue = shiftPressed ? this.lastValue2Unbuffered : this.lastValue1Unbuffered;
-
-                    this.__connections?.forEach(conn => conn.callback(bufferedValue));
-                    this.__connectionsUnbuffered?.forEach(conn => conn.callback(unbufferedValue));
-                });
-            }
+            this.control1Connection.connect(type);
+            this.control2Connection.connect(type);
+            this.shiftConnection.connect('buffered');
         }
 
         /**
          * @param {'buffered' | 'unbuffered'} type
          */
         __disconnect(type) {
-            if (type === 'buffered') {
-                this.control1BufferedConnection?.disconnect();
-                this.control1BufferedConnection = undefined;
-
-                this.control2BufferedConnection?.disconnect();
-                this.control2BufferedConnection = undefined;
-
-                this.lastValue1 = undefined;
-                this.lastValue2 = undefined;
-            } else if (type === 'unbuffered') {
-                this.control1UnbufferedConnection?.disconnect();
-                this.control1UnbufferedConnection = undefined;
-
-                this.control2UnbufferedConnection?.disconnect();
-                this.control2UnbufferedConnection = undefined;
-
-                this.lastValue1Unbuffered = undefined;
-                this.lastValue2Unbuffered = undefined;
-            }
-
-            if (this.control1BufferedConnection === undefined
-                && this.control1UnbufferedConnection === undefined
-                && this.control2BufferedConnection === undefined
-                && this.control2UnbufferedConnection === undefined) {
-                this.shiftConnection?.disconnect();
-                this.shiftConnection = undefined;
-                this.lastShift = undefined;
+            this.control1Connection.disconnect(type);
+            this.control2Connection.disconnect(type);
+            if (!this.control1Connection.hasConnections
+                && !this.control2Connection.hasConnections) {
+                this.shiftConnection?.disconnect('buffered');
             }
         }
     }
