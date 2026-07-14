@@ -992,21 +992,81 @@ var controls = (function () {
     /** @type {typeof InteractionType.press | typeof InteractionType.parametrizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
     Action.prototype.interactionType = undefined;
 
+    class TriggerAction extends Action {
+        /**
+         * Construct a new reference to the specified Mixxx engine control.
+         *
+         * @overload
+         * @param {string} group Group of the control e.g. '[Channel1]'
+         * @param {string} name Name of the control e.g. 'play_indicator'
+         * @param {number | number[] | 'on' | 'off' | 'toggle'} valueToSet The value to set the underlying control to on the rising resp. falling edge.
+         * @param {boolean} [fallingEdge=false] Whether to trigger this action on a rising (`false`) or falling edge (`true`).
+         */
+        /**
+         * Construct a new virtual control with its own, unique backing storage.
+         * The control name is only used for debugging purposes.
+         *
+         * @overload
+         * @param {typeof VIRTUAL_GROUP} group The marker string '[Virtual]'.
+         * @param {string} name Name of the virtual control e.g. 'shift_button'.
+         * @param {number | number[] | 'on' | 'off' | 'toggle'} valueToSet The value to set the underlying control to on the rising resp. falling edge.
+         * @param {boolean} [fallingEdge=false] Whether to trigger this action on a rising (`false`) or falling edge (`true`).
+         */
+        /**
+         * Construct a new control that shares the backing storage with the specified original control.
+         *
+         * @overload
+         * @param {typeof COPY_GROUP} group The marker string '[Copy]'.
+         * @param {Control} original Original control whose backing storage should be used.
+         * @param {number | number[] | 'on' | 'off' | 'toggle'} valueToSet The value to set the underlying control to on the rising resp. falling edge.
+         * @param {boolean} [fallingEdge=false] Whether to trigger this action on a rising (`false`) or falling edge (`true`).
+         */
+        /**
+         * @param {string} group Group of the control.
+         * @param {string | Control} nameOrControl Name of the control, or the original control to copy.
+         * @param {number | number[] | 'on' | 'off' | 'toggle'} valueToSet The value to set the underlying control to on the rising resp. falling edge.
+         * @param {boolean} [fallingEdge=false] Whether to trigger this action on a rising (`false`) or falling edge (`true`).
+         */
+        constructor(group, nameOrControl, valueToSet, fallingEdge) {
+            super(group, nameOrControl);
+
+            if (typeof valueToSet === 'number') {
+                /** @type {number | number[]} */
+                this.valueToSet = valueToSet;
+            } else if (Array.isArray(valueToSet)) {
+                this.valueToSet = valueToSet;
+            } else if (valueToSet === 'on') {
+                this.valueToSet = 1;
+            } else if (valueToSet === 'off') {
+                this.valueToSet = 0;
+            } else if (valueToSet === 'toggle') {
+                this.valueToSet = [0, 1]; // Special value to indicate toggle behavior
+            } else {
+                throw new Error(`Invalid valueToSet: ${valueToSet}`);
+            }
+
+            this.fallingEdge = fallingEdge ?? false;
+        }
+
+        now() {
+        }
+    }
+
     class ToggleAction extends Action {
         get on() {
-            return CallableAction(() => this.value.set(1));
+            return new TriggerAction(COPY_GROUP, this, 1);
         }
 
         get enable() {
-            return CallableAction(() => this.value.set(1));
+            return new TriggerAction(COPY_GROUP, this, 1);
         }
 
         get off() {
-            return CallableAction(() => this.value.set(0));
+            return new TriggerAction(COPY_GROUP, this, 0);
         }
 
         get disable() {
-            return CallableAction(() => this.value.set(0));
+            return new TriggerAction(COPY_GROUP, this, 0);
         }
 
         now() {
@@ -1106,19 +1166,19 @@ var controls = (function () {
         }
 
         get on() {
-            return CallableAction(() => this.value.set(1));
+            return new TriggerAction(COPY_GROUP, this, 1);
         }
 
         get enable() {
-            return CallableAction(() => this.value.set(1));
+            return new TriggerAction(COPY_GROUP, this, 1);
         }
 
         get off() {
-            return CallableAction(() => this.value.set(0));
+            return new TriggerAction(COPY_GROUP, this, 0);
         }
 
         get disable() {
-            return CallableAction(() => this.value.set(0));
+            return new TriggerAction(COPY_GROUP, this, 0);
         }
 
         get toggle() {
