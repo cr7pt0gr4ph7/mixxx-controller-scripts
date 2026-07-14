@@ -2405,20 +2405,11 @@ var controls = (function () {
     // Play controls
     /////////////////////////////////////////////////////////////////
 
-    /**
-     * The 'play' Mixxx engine control behaves like toggle control (meaning 0 = stopped and 1 = playing),
-     * but when scripting, `deck.play.now()` should behave like a `TriggerAction` instead, i.e. just start playing.
-     */
-    class PlayControl extends ToggleControl {
-        now() {
-            this.setValue(1);
-        }
-    }
-
     const playControls = SubGroup(group => ({
         fastForward: new HoldAction(group, 'fwd'),
         fastRewind: new HoldAction(group, 'back'),
-        play: new PlayControl(group, 'play'),
+        play: new TriggerAction(new ToggleControl(group, 'play'), 1),
+        playStatus: new ToggleControl(group, 'play'),
         playStutter: new ToggleControl(group, 'play_stutter'),
         repeat: new ToggleControl(group, 'repeat'),
         stop: new ToggleAction(group, 'stop'),
