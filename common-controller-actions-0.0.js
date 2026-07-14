@@ -835,11 +835,13 @@ var controls = (function () {
 
     class InvertedToggleIndicator extends ToggleIndicator {
         /**
-         * @param {ToggleIndicator} underlyingIndicator
+         * @param {ToggleIndicator} underlyingControl
          */
-        constructor(underlyingIndicator) {
-            super(underlyingIndicator.group, underlyingIndicator.name);
-            this.underlyingControl = underlyingIndicator;
+        constructor(underlyingControl) {
+            super(undefined, undefined);
+            this.group = underlyingControl.group;
+            this.name = underlyingControl.name;
+            this.underlyingControl = underlyingControl;
         }
 
         toString() {
@@ -1220,7 +1222,9 @@ var controls = (function () {
          * @param {ToggleControl} underlyingControl
          */
         constructor(underlyingControl) {
-            super(underlyingControl.group, underlyingControl.name);
+            super(undefined, undefined);
+            this.group = underlyingControl.group;
+            this.name = underlyingControl.name;
             this.underlyingControl = underlyingControl;
         }
 
