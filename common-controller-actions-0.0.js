@@ -58,6 +58,49 @@ var controls = (function () {
         }
     }
 
+    /**
+     * @template {{__call: Function}} T
+     * @typedef {T & T["__call"]} AsCallable
+     */
+
+    /**
+     * @template {{__call: Function}} T
+     * @param {T} obj
+     * @returns {AsCallable<T>}
+     */
+    function AsCallable(obj) {
+        return /** @type {any} */(obj);
+    }
+
+    /**
+     * @template {new (...args: any) => any} T
+     * @typedef {T extends (new (...args: infer P) => infer R) ? R extends {__call: Function} ? (new (...args: P) => R & R["__call"]) : never : never} AsCallableConstructor
+     */
+
+    /**
+     * @template {abstract new (...args: any) => any} T
+     * @param {T} ctor
+     * @returns {AsCallableConstructor<T>}
+     */
+    function AsCallableConstructor(ctor) {
+        return /** @type {any} */(ctor);
+    }
+
+    /**
+     * Utility class that makes ordinary objects that derive from it callable.
+     */
+    class Callable {
+        constructor() {
+            if (/** @type {any} */(this).__call !== undefined) {
+                const fn = function () {
+                    return /** @type {Function} */(this.__call).call(fn, arguments);
+                };
+                Object.setPrototypeOf(fn, Object.getPrototypeOf(this));
+                return /** @type {any} */(fn);
+            }
+        }
+    }
+
     /////////////////////////////////////////////////////////////////
     // Symbols
     /////////////////////////////////////////////////////////////////
@@ -415,7 +458,7 @@ var controls = (function () {
      * @template {number} [T=any]
      * @template [R=any]
      */
-    class Control {
+    class Control extends Callable {
         /**
          * Construct a new reference to the specified Mixxx engine control.
          *
@@ -423,6 +466,8 @@ var controls = (function () {
          * @param {string} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
+            super();
+
             if (group !== undefined) {
                 /**
                  * Group of the control e.g. '[Channel1]'.
@@ -972,7 +1017,8 @@ var controls = (function () {
     /** @type {typeof InteractionType.press | typeof InteractionType.parametrizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
     Action.prototype.interactionType = undefined;
 
-    class TriggerAction extends Action {
+    /** @typedef {InstanceType<typeof TriggerAction>} TriggerAction */
+    const TriggerAction = AsCallableConstructor(class TriggerAction extends Action {
         /**
          * @param {Control} underlyingControl
          * @param {number | [number, number] | 'on' | 'off' | 'toggle'} valueToSet The value to set the underlying control to on the rising resp. falling edge.
@@ -984,8 +1030,10 @@ var controls = (function () {
             this.name = underlyingControl.name;
             this.underlyingControl = underlyingControl;
 
+            /** @type {number | [number, number]} */
+            this.valueToSet;
+
             if (typeof valueToSet === 'number') {
-                /** @type {number | [number, number]} */
                 this.valueToSet = valueToSet;
             } else if (Array.isArray(valueToSet)) {
                 this.valueToSet = valueToSet;
@@ -1046,6 +1094,23 @@ var controls = (function () {
             return this.setValue(/** @type {0 | 1} */(newValue));
         }
 
+        //
+        // Call Signature
+        //
+
+        __call() {
+            this.setValue(1);
+            this.setValue(0);
+        }
+
+        now() {
+            this.setValue(1);
+            this.setValue(0);
+        }
+
+        //
+        // Transformations
+        //
 
         /**
          * Trigger on a rising resp. falling edge.
@@ -1091,9 +1156,9 @@ var controls = (function () {
         whenReleased() {
             return this.when('released');
         }
-    }
+    });
 
-    class ToggleAction extends Action {
+    const ToggleAction_ = class ToggleAction extends Action {
         get on() {
             return new TriggerAction(this, 1);
         }
@@ -1122,18 +1187,25 @@ var controls = (function () {
             return new TriggerAction(this, valueToSet);
         }
 
+        __call() {
+            this.now();
+        }
+
         now() {
             this.value.set(1);
             this.value.set(0);
         }
     }
 
-    ToggleAction.prototype.interactionType = InteractionType.press;
-    ToggleAction.prototype.valueType = ValueType.boolean;
-    ToggleAction.prototype.possibleValues = /** @type {const} */({
+    ToggleAction_.prototype.interactionType = InteractionType.press;
+    ToggleAction_.prototype.valueType = ValueType.boolean;
+    ToggleAction_.prototype.possibleValues = /** @type {const} */({
         off: 0,
         on: 1,
     });
+
+    /** @typedef {InstanceType<typeof ToggleAction>} ToggleAction */
+    const ToggleAction = AsCallableConstructor(ToggleAction_);
 
     class HoldAction extends Action {
     }
@@ -1236,6 +1308,10 @@ var controls = (function () {
 
         get toggle() {
             return CallableAction(() => this.value.set(this.value.get() > 0 ? 0 : 1));
+        }
+
+        __call() {
+            return this.now();
         }
 
         now() {
