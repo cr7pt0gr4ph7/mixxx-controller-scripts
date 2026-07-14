@@ -513,17 +513,36 @@ var controls = (function () {
         /**
          * Register a callback to be invoked when the control's value changes.
          *
+         * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
+         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
+         */
+        __onChange(type, callback) {
+            if (this.virtual) {
+                // There is no difference between buffered and unbuffered
+                // for virtual controls, as they are always set on the
+                // JS engine thread anyway.
+                return this.onChange(callback);
+            } else if (type === 'buffered')           {
+                return engine.makeConnection(this.group, this.name, callback);
+            } else if (type === 'unbuffered') {
+                return engine.makeUnbufferedConnection(this.group, this.name, callback);
+            } else {
+                throw new Error(`Invalid callback type: ${type}`);
+            }
+        }
+
+        /**
+         * Register a callback to be invoked when the control's value changes.
+         *
          * This connection has a First-in-First-out (FIFO) buffer - i.e. all value
          * change events are processed in serial order, and no events are lost.
          *
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
          */
         onChange(callback) {
-            if (this.virtual) {
-                return this.__virtual.onChange(callback)
-            } else {
-                return engine.makeConnection(this.group, this.name, callback);
-            }
+            return this.__onChange('buffered', callback);
         }
 
         /**
@@ -535,16 +554,10 @@ var controls = (function () {
          * Use this for fast-changing controls where only the latest value matters (e.g. track play position).
          *
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
          */
         onChangeUnbuffered(callback) {
-            if (this.virtual) {
-                // There is no difference between buffered and unbuffered
-                // for virtual controls, as they are always set on the
-                // JS engine thread anyway.
-                return this.onChange(callback);
-            } else {
-                return engine.makeUnbufferedConnection(this.group, this.name, callback);
-            }
+            return this.__onChange('unbuffered', callback);
         }
 
         //////////////////////////
