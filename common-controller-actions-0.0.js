@@ -523,7 +523,7 @@ var controls = (function () {
                 // for virtual controls, as they are always set on the
                 // JS engine thread anyway.
                 return this.__virtual.onChange(callback);
-            } else if (type === 'buffered')           {
+            } else if (type === 'buffered') {
                 return engine.makeConnection(this.group, this.name, callback);
             } else if (type === 'unbuffered') {
                 return engine.makeUnbufferedConnection(this.group, this.name, callback);
@@ -1003,7 +1003,7 @@ var controls = (function () {
         __onChange(type, callback) {
             return this.underlyingControl.__onChange(type, (value) => {
                 const valueOn = typeof this.valueToSet === 'number' ? this.valueToSet : this.valueToSet[1];
-                const myValue = value ==  valueOn ? 1 : 0;
+                const myValue = value == valueOn ? 1 : 0;
                 return callback(myValue);
             });
         }
@@ -1011,7 +1011,7 @@ var controls = (function () {
         /** @returns {0 | 1} */
         getValue() {
             const valueOn = typeof this.valueToSet === 'number' ? this.valueToSet : this.valueToSet[1];
-            return this.underlyingControl.getValue() ==  valueOn ? 1 : 0;
+            return this.underlyingControl.getValue() == valueOn ? 1 : 0;
         }
 
         /** @param {0 | 1} newValue */

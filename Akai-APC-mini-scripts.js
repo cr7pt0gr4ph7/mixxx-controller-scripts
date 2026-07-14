@@ -233,9 +233,6 @@ AkaiAPCMini = {};
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
     input(channel, control, value, status) {
         super.input(channel, control, value, status);
-        if (this.options.output) {
-            this.output(value);
-        }
     }
 };
 
@@ -305,12 +302,12 @@ AkaiAPCMini.Deck = class Deck {
         this.loopButton = myDeck.loop.activate;
         this.loopHalveButton = new overlays.Shift(
             myDeck.loop.size.halve,
-            myDeck.loop.anchor.inverted(),
+            myDeck.loop.anchor.off.whenPressed(),
             AkaiAPCMini.shiftControl,
         );
         this.loopDoubleButton = new overlays.Shift(
             myDeck.loop.size.double,
-            myDeck.loop.anchor,
+            myDeck.loop.anchor.on.whenPressed(),
             AkaiAPCMini.shiftControl,
         );
         this.beatLoopButtons = ["8", "4", "2", "1"].map(loopSize => myDeck.beatloop(loopSize).activate);
