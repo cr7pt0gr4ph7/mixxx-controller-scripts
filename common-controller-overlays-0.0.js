@@ -355,6 +355,10 @@ var overlays = (function () {
         }
     }
 
+    /**
+     * @template {number} [T=any]
+     * @template [R=any]
+     */
     class Shift extends Wrap {
         /**
          * @param {controls.Control<T, R>} control1
@@ -415,26 +419,24 @@ var overlays = (function () {
          * @param {'buffered' | 'unbuffered'} type
          */
         __connect(type) {
-            if (type === 'buffered') {
-                this.lastValue1 = this.control1?.getValue();
-                this.control1BufferedConnection = this.control1?.onChange(value => {
-                    const bufferedValue = this.lastValue1 = value;
-                    if (this.__isShiftPressed(this.lastShift)) {
-                        // Ignore - Other control is active
-                    } else {
-                        this.__connections?.forEach(conn => conn.callback(bufferedValue));
-                    }
-                });
+            /** @param {controls.Control<T, R> | undefined} */
+            function setupConnection(control) {
+                return [
+                    control?.getValue(),
+                    control?.onChange(value => {
+                        const bufferedValue = this.lastValue1 = value;
+                        if (this.__isShiftPressed(this.lastShift)) {
+                            // Ignore - Other control is active
+                        } else {
+                            this.__connections?.forEach(conn => conn.callback(bufferedValue));
+                        }
+                    }),
+                ];
+            }
 
-                this.lastValue2 = this.control2?.getValue();
-                this.control2BufferedConnection = this.control2?.onChange(value => {
-                    const bufferedValue = this.lastValue2 = value;
-                    if (this.__isShiftPressed(this.lastShift)) {
-                        this.__connections?.forEach(conn => conn.callback(bufferedValue));
-                    } else {
-                        // Ignore - Other control is active
-                    }
-                });
+            if (type === 'buffered') {
+                [this.lastValue1, this.control1BufferedConnection] = setupConnection(this.control1);
+                [this.lastValue2, this.control2BufferedConnection] = setupConnection(this.control2);
             } else if (type === 'unbuffered') {
                 this.lastValue1Unbuffered = this.control1?.getValue();
                 this.control1UnbufferedConnection = this.control1?.onChangeUnbuffered(value => {
