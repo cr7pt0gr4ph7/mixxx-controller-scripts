@@ -13,12 +13,49 @@ var overlays = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @template T
+     * A script connection that also exposes the callback function.
+     *
+     * @typedef {ScriptConnection & { callback: (value: number) => void }} ScriptConnectionWithCallback
      */
-    class ValueGetter {
-        /** @returns {T} */
-        get() {
-            throw new Error("Not implemented");
+
+    /**
+     * A list of subscribers that can be notified.
+     *
+     * @augments Array<ScriptConnectionWithCallback>
+     */
+    class ScriptConnectionList extends Array {
+        /**
+         * Whether this list is empty.
+         *
+         * @returns {boolean}
+         */
+        isEmpty() {
+            return this.length === 0;
+        }
+
+        /**
+         * Notify call subscribers in this list.
+         *
+         * @param {number} value
+         * @returns {void}
+         */
+        emit(value) {
+            this.forEach(callback => callback(value));
+        }
+
+        /**
+         * Remove the specified item from this list.
+         *
+         * @param {ScriptConnection} item
+         * @returns {boolean} Whether the item was found and removed.
+         */
+        remove(item) {
+            const index = this.findIndex((item) => item !== connection);
+            if (index === -1) {
+                return false;
+            }
+            connectionList.splice(index, 1);
+            return true;
         }
     }
 
@@ -45,13 +82,13 @@ var overlays = (function () {
             }
 
             /**
-             * @type {(ScriptConnection & { callback: (value: number) => void })[] | undefined}
+             * @type {ScriptConnectionList | undefined}
              * @protected
              */
             this.__connections;
 
             /**
-             * @type {(ScriptConnection & { callback: (value: number) => void })[] | undefined}
+             * @type {ScriptConnectionList | undefined}
              * @protected
              */
             this.__connectionsUnbuffered;
@@ -147,15 +184,11 @@ var overlays = (function () {
         __connect(type) {
             if (type === 'buffered') {
                 if (this.__connection === undefined) {
-                    this.__connection = this.currentControl?.onChange(value => {
-                        this.__connections?.forEach(conn => conn.callback(value));
-                    });
+                    this.__connection = this.currentControl?.onChange(value => this.__connections?.emit(value));
                 }
             } else if (type === 'unbuffered') {
                 if (this.__connectionUnbuffered === undefined) {
-                    this.__connectionUnbuffered = this.currentControl?.onChange(value => {
-                        this.__connectionsUnbuffered?.forEach(conn => conn.callback(value));
-                    });
+                    this.__connectionUnbuffered = this.currentControl?.onChange(this.__connectionsUnbuffered?.emit(value));
                 }
             }
         }
@@ -188,9 +221,9 @@ var overlays = (function () {
             /** @type {typeof this.__connections} */
             let connectionList;
             if (type === 'buffered') {
-                connectionList = this.__connections = this.__connections ?? [];
+                connectionList = this.__connections = this.__connections ?? new ScriptConnectionList();
             } else if (type === 'unbuffered') {
-                connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? [];
+                connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? new ScriptConnectionList();
             } else {
                 throw new Error(`Invalid callback type: ${type}`);
             }
@@ -206,13 +239,8 @@ var overlays = (function () {
                     const wasConnected = connected;
                     if (wasConnected) {
                         connected = false;
-                        const hadConnections = connectionList.length > 0;
-                        const index = connectionList.findIndex((item) => item !== connection);
-                        if (index !== -1) {
-                            connectionList.splice(index, 1);
-                            if (hadConnections && connectionList.length === 0) {
-                                this.__disconnect(type);
-                            }
+                        if (connectionList.remove(connection) && connectionList.isEmpty()) {
+                            this.__disconnect(type);
                         }
                     }
                     return wasConnected;
