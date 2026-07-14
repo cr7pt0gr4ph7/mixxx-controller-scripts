@@ -9,7 +9,7 @@
 
 var overlays = (function () {
     /////////////////////////////////////////////////////////////////
-    // Base Classes
+    // Connection Utilities
     /////////////////////////////////////////////////////////////////
 
     /**
@@ -59,6 +59,65 @@ var overlays = (function () {
         }
     }
 
+    class ManagedScriptConnectionList extends ScriptConnectionList {
+        /**
+         * @param {{connect: () => void; disconnect: () => void; valueForTrigger: () => number}} options
+         */
+        constructor(options) {
+            super();
+            this.connect = options.connect;
+            this.disconnect = options.disconnect;
+            this.valueForTrigger = options.valueForTrigger;
+        }
+
+        /**
+         * Add the specified callback to this connection list.
+         *
+         * @param {(value: number) => void} callback
+         * @param {string | undefined} [id=undefined]
+         * @returns {ScriptConnectionWithCallback}
+         */
+        add(callback, id) {
+            id = id ?? `<virtual-${Math.random()}>`
+            let connected = true;
+
+            const connection = {
+                callback: callback,
+
+                /** @returns {boolean} */
+                disconnect: () => {
+                    const wasConnected = connected;
+                    if (wasConnected) {
+                        connected = false;
+                        if (this.remove(connection) && this.isEmpty()) {
+                            this.disconnect?.();
+                        }
+                    }
+                    return wasConnected;
+                },
+
+                /** @returns {void} */
+                trigger: () => callback(this.valueForTrigger()),
+
+                /** @type {string} */
+                get id() { return id; },
+
+                /** @type {boolean} */
+                get isConnected() { return connected; },
+            }
+
+            this.push(connection);
+            if (this.length === 1) {
+                this.connect?.();
+            }
+            return connection;
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
+    // Base Classes
+    /////////////////////////////////////////////////////////////////
+
     /**
      * Wraps an underlying control.
      *
@@ -85,25 +144,25 @@ var overlays = (function () {
              * @type {ScriptConnectionList | undefined}
              * @protected
              */
-            this.__connections;
+            this.__buffered_connections;
 
             /**
              * @type {ScriptConnectionList | undefined}
              * @protected
              */
-            this.__connectionsUnbuffered;
+            this.__unbuffered_connections;
 
             /**
              * @type {ScriptConnection | undefined}
              * @private
              */
-            this.__connection;
+            this.__buffered_base_connection;
 
             /**
              * @type {ScriptConnection | undefined}
              * @private
              */
-            this.__connectionUnbuffered;
+            this.__unbuffered_base_connection;
         }
 
         toString() {
@@ -182,14 +241,10 @@ var overlays = (function () {
          * @protected
          */
         __connect(type) {
-            if (type === 'buffered') {
-                if (this.__connection === undefined) {
-                    this.__connection = this.currentControl?.onChange(value => this.__connections?.emit(value));
-                }
-            } else if (type === 'unbuffered') {
-                if (this.__connectionUnbuffered === undefined) {
-                    this.__connectionUnbuffered = this.currentControl?.onChange(this.__connectionsUnbuffered?.emit(value));
-                }
+            if (this[`__${type}_base_connection`] === undefined) {
+                this[`__${type}_base_connection`] = this.currentControl?.onChange(value => {
+                    this[`__${type}_connections`]?.emit(value)
+                });
             }
         }
 
@@ -200,13 +255,8 @@ var overlays = (function () {
          * @protected
          */
         __disconnect(type) {
-            if (type === 'buffered') {
-                this.__connection?.disconnect();
-                this.__connection = undefined;
-            } else if (type === 'unbuffered') {
-                this.__connectionUnbuffered?.disconnect();
-                this.__connectionUnbuffered = undefined;
-            }
+            this[`__${type}_base_connection`]?.disconnect();
+            this[`__${type}_base_connection`] = undefined;
         }
 
 
@@ -218,53 +268,14 @@ var overlays = (function () {
          * @returns {ScriptConnection}
          */
         __onChange(type, callback) {
-            /** @type {typeof this.__connections} */
-            let connectionList;
-            if (type === 'buffered') {
-                connectionList = this.__connections = this.__connections ?? new ScriptConnectionList();
-            } else if (type === 'unbuffered') {
-                connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? new ScriptConnectionList();
-            } else {
-                throw new Error(`Invalid callback type: ${type}`);
-            }
+            /** @type {ManagedScriptConnectionList} */
+            const connectionList = this[`__${type}_connections`] = this[`__${type}_connections`] ?? new ManagedScriptConnectionList({
+                connect: () => this.__connect(type),
+                disconnect: () => this.__disconnect(type),
+                valueForTrigger: () => this.getValue(),
+            });
 
-            const id = `<virtual-${type}-${Math.random()}>`
-            let connected = false;
-
-            const connection = {
-                callback: callback,
-
-                /** @returns {boolean} */
-                disconnect: () => {
-                    const wasConnected = connected;
-                    if (wasConnected) {
-                        connected = false;
-                        if (connectionList.remove(connection) && connectionList.isEmpty()) {
-                            this.__disconnect(type);
-                        }
-                    }
-                    return wasConnected;
-                },
-
-                /** @returns {void} */
-                trigger: () => {
-                    // TODO: Review what should be passed to the callback (representation, value or parameter)
-                    callback(this.getValue());
-                },
-
-                /** @type {string} */
-                get id() {
-                    return id;
-                },
-
-                /** @type {boolean} */
-                get isConnected() { return connected; },
-            }
-            connectionList.push(connection);
-            if (connectionList.length === 1) {
-                this.__connect(type);
-            }
-            return connection;
+            return connectionList.add(callback);;
         }
 
         //////////////////////////
