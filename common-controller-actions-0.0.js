@@ -522,7 +522,7 @@ var controls = (function () {
                 // There is no difference between buffered and unbuffered
                 // for virtual controls, as they are always set on the
                 // JS engine thread anyway.
-                return this.onChange(callback);
+                return this.__virtual.onChange(callback);
             } else if (type === 'buffered')           {
                 return engine.makeConnection(this.group, this.name, callback);
             } else if (type === 'unbuffered') {
