@@ -331,6 +331,7 @@ var controls = (function () {
      * Backend implementation for virtual controls.
      */
     class VirtualControlImpl {
+        /** @param {number} [value=0] Initial value of the control. */
         constructor(value) {
             /**
              * Current value if this is a virtual control.
@@ -422,21 +423,34 @@ var controls = (function () {
          * @param {string} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
-            /**
-             * Group of the control e.g. '[Channel1]'.
-             *
-             * @type {string}
-             */
             if (group !== undefined) {
+                /**
+                 * Group of the control e.g. '[Channel1]'.
+                 *
+                 * @type {string}
+                 */
                 this.group = group;
+
+                /**
+                 * True if this control does not correspond to an actual Mixxx engine control.
+                 *
+                 * @type {boolean}
+                 * @readonly
+                 */
+                this.virtual = this.group == VIRTUAL_GROUP;
+
+                if (this.virtual) {
+                    this.__virtual = new VirtualControlImpl();
+                }
             }
 
-            /**
-             * Name of the control e.g. 'play_indicator'
-             *
-             * @type {string}
-             */
+
             if (name !== undefined) {
+                /**
+                 * Name of the control e.g. 'play_indicator'
+                 *
+                 * @type {string}
+                 */
                 this.name = name;
             }
 
@@ -467,20 +481,6 @@ var controls = (function () {
              * @type {Record<string, T> | undefined}
              */
             this.possibleValues;
-
-            /**
-             * True if this control does not correspond to an actual Mixxx engine control.
-             *
-             * @type {boolean}
-             * @readonly
-             */
-            if (group !== undefined) {
-                this.virtual = this.group == VIRTUAL_GROUP;
-
-                if (this.virtual) {
-                    this.__virtual = new VirtualControlImpl();
-                }
-            }
         }
 
         toString() {
