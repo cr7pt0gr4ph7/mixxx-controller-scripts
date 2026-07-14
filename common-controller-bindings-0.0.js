@@ -244,7 +244,8 @@ var bindable = (function () {
      * Interface for GUI controls that we can bind to.
      *
      * @typedef {{onChange(callback: (value: number) => void): void; getParameter(): number; setParameter(newValue: number): void}} GuiControlCore
-     * @typedef {GuiControlCore & {input?: GuiControlCore | "ignore" | undefined; output?: GuiControlCore | "ignore" | undefined}} GuiControl
+     * @typedef {{input: GuiControlCore | "ignore" | undefined; output: GuiControlCore | "ignore" | undefined}} InputOutputSpec
+     * @typedef {(GuiControlCore & Partial<InputOutputSpec>) | InputOutputSpec} GuiControl
      */
 
     /**
