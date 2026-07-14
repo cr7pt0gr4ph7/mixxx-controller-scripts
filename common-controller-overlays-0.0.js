@@ -183,7 +183,6 @@ var overlays = (function () {
          * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
-         * @protected
          */
         __onChange(type, callback) {
             /** @type {typeof this.__connections} */
@@ -193,7 +192,7 @@ var overlays = (function () {
             } else if (type === 'unbuffered') {
                 connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? [];
             } else {
-                throw new Error(`Invalid connection type: ${type}`);
+                throw new Error(`Invalid callback type: ${type}`);
             }
 
             const id = `<virtual-${type}-${Math.random()}>`
@@ -238,34 +237,6 @@ var overlays = (function () {
                 this.__connect(type);
             }
             return connection;
-        }
-
-        /**
-         * Register a callback to be invoked when the control's value changes.
-         *
-         * This connection has a First-in-First-out (FIFO) buffer - i.e. all value
-         * change events are processed in serial order, and no events are lost.
-         *
-         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
-         * @returns {ScriptConnection}
-         */
-        onChange(callback) {
-            return this.__onChange('buffered', callback);
-        }
-
-        /**
-         * Register a callback to be invoked when the control's value changes.
-         *
-         * This connection is unbuffered - i.e. when value change events occur faster than the
-         * mapping can process them, only the last value set for the control is processed.
-         *
-         * Use this for fast-changing controls where only the latest value matters (e.g. track play position).
-         *
-         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
-         * @returns {ScriptConnection}
-         */
-        onChangeUnbuffered(callback) {
-            return this.__onChange('unbuffered', callback);
         }
 
         //////////////////////////
@@ -383,16 +354,6 @@ var overlays = (function () {
             return this.currentControl?.setParameter(newValue);
         }
     }
-
-    // class Buffered extends Wrap {
-    //     /**
-    //      * @param {controls.Control<T, R>} [underlyingControl=undefined]
-    //      */
-    //     constructor(underlyingControl) {
-    //         super(underlyingControl);
-    //         this.lastValue = undefined;
-    //     }
-    // }
 
     class Shift extends Wrap {
         /**
