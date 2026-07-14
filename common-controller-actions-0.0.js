@@ -582,16 +582,37 @@ var controls = (function () {
         }
 
         /**
-         * Register a callback to be invoked when the control's value changes.
+         * Register a callback to be invoked when the control's value changes,
+         * using the specified callback mode (buffered vs. unbuffered).
+         *
+         * @overload
+         * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
+         * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
+         */
+        /**
+         * Register a callback to be invoked when the control's value changes, using the buffered callback mode.
          *
          * This connection has a First-in-First-out (FIFO) buffer - i.e. all value
          * change events are processed in serial order, and no events are lost.
          *
+         * @overload
          * @param {(parameterValue: T) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
          */
-        onChange(callback) {
-            return this.__onChange('buffered', callback);
+        /**
+         * @param {'buffered' | 'unbuffered' | ((parameterValue: T) => void)} arg1
+         * @param {((parameterValue: T) => void) | undefined} [arg2]
+         * @returns {ScriptConnection}
+         */
+        onChange(arg1, arg2) {
+            if (typeof arg1 === 'string') {
+                return this.__onChange(arg1, arg2);
+            } else if (arg2 === undefined) {
+                return this.__onChange('buffered', arg1);
+            } else {
+                throw new Error(`Invalid invocation of onChange: arg1=${arg1}, arg2=${arg2}`);
+            }
         }
 
         /**
