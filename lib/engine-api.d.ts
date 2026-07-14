@@ -336,7 +336,7 @@ declare namespace engine {
 
     /**
      * Converts a string into another charset.
-     * 
+     *
      * @param value The string to encode
      * @param targetCharset The charset to encode the string into.
      * @returns The converted String as an array of bytes. Will return an empty buffer on conversion error or unavailable charset.
