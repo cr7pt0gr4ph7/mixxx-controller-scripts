@@ -432,10 +432,37 @@ var controls = (function () {
          * @param {string} name Name of the virtual control e.g. 'shift_button'.
          */
         /**
-         * @param {string} group
-         * @param {string} name
+         * Construct a new control that shares the backing storage with the specified original control.
+         *
+         * @overload
+         * @param {typeof COPY_GROUP} group The marker string '[Copy]'.
+         * @param {Control} original Original control whose backing storage should be used.
          */
-        constructor(group, name) {
+        /**
+         * @overload
+         * @param {string} group
+         * @param {string | Control} nameOrControl
+         * @hideconstructor
+         * @protected
+         */
+        /**
+         * @param {string} group
+         * @param {string | Control} nameOrControl
+         */
+        constructor(group, nameOrControl) {
+            // Alternative constructor overload to use the
+            // backing storage of an existing control instance.
+            if (group === COPY_GROUP) {
+                const original = /** @type {Control} */(nameOrControl);
+                this.virtual = original.virtual;
+                if (this.virtual) {
+                    this.__virtual = original.__virtual;
+                }
+                this.group = original.group;
+                this.name = original.name;
+                return;
+            }
+
             if (group !== undefined) {
                 /**
                  * Group of the control e.g. '[Channel1]'.
@@ -458,13 +485,13 @@ var controls = (function () {
             }
 
 
-            if (name !== undefined) {
+            if (nameOrControl !== undefined) {
                 /**
                  * Name of the control e.g. 'play_indicator'
                  *
                  * @type {string}
                  */
-                this.name = name;
+                this.name = /** @type {string} */(nameOrControl);
             }
 
             /**
