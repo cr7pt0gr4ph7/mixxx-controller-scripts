@@ -417,10 +417,23 @@ var controls = (function () {
      */
     class Control {
         /**
-         * Constructs a new reference to the specified control.
+         * Construct a new reference to the specified Mixxx engine control.
          *
+         * @overload
          * @param {string} group Group of the control e.g. '[Channel1]'
          * @param {string} name Name of the control e.g. 'play_indicator'
+         */
+        /**
+         * Construct a new virtual control with its own, unique backing storage.
+         * The control name is only used for debugging purposes.
+         *
+         * @overload
+         * @param {typeof VIRTUAL_GROUP} group The marker string '[Virtual]'.
+         * @param {string} name Name of the virtual control e.g. 'shift_button'.
+         */
+        /**
+         * @param {string} group
+         * @param {string} name
          */
         constructor(group, name) {
             if (group !== undefined) {
