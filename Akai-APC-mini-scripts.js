@@ -298,11 +298,8 @@ AkaiAPCMini.Deck = class Deck {
             this.hotcueButtons[i] = new controls.ToggleControl(controls.VIRTUAL, `Deck${number}.Hotcue${i + 1}`);
         }
 
-        /** @type {bindable.Target} */
         this.playButton = myDeck.controls.playStatus;
         this.loopButton = myDeck.loop.activate;
-
-        /** @type {bindable.Target} */
         this.loopHalveButton = {
             input: new overlays.Shift(
                 myDeck.loop.size.halve,

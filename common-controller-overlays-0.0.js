@@ -547,9 +547,75 @@ var overlays = (function () {
         }
     }
 
+    class Selector extends Wrap {
+          /**
+     * @template {number} [T=any]
+     * @template [R=any]
+     */
+    class Shift extends Wrap {
+        /**
+         * @param {controls.Control<T, R>[]} controls
+         * @param {controls.Control<any, any>} selector
+         */
+        constructor(controls, selector) {
+            super(undefined);
+
+            /** @type {controls.Control<T, R>[]} */
+            this.controls = controls;
+
+            /** @type {controls.Control<any, any>} */
+            this.selector = selector;
+
+            // Workaround: The Qt JS engine seemingly does not bind the "this" identifier within
+            // arrow functions inside a class constructor, so we force an explicit binding instead.
+            const self = this;
+
+            this.controlConnections = this.controls.map((control, index) => new ControlConnection(control, (value) => {
+                if (self.selectorConnection.lastValue === index) {
+                    self.__emit(value);
+                }
+            }));
+
+            this.selectorConnection = new ControlConnection(this.selector, (value, prevValue) => {
+                if (value === prevValue) {
+                    // No relevant change to the shift button
+                    return;
+                }
+
+                const activeConnection = this.controlConnections[value];
+                self.__emit(activeConnection?.lastValue);
+            });
+        }
+
+        toString() {
+            return `Selector[controls=${this.controls}, selector=${this.selector}]`;
+        }
+
+        /**
+         * Gets the currently active control.
+         *
+         * @type {controls.Control<T, R> | undefined}
+         * @override
+         */
+        get currentControl() {
+            return this.controls[this.selector.getValue()]
+        }
+
+        __connect() {
+            this.controlConnections?.forEach(c => c.connect());
+            this.selectorConnection.connect();
+        }
+
+        __disconnect() {
+            this.controlConnections?.forEach(c => c.disconnect());
+            this.selectorConnection.connect();
+        }
+    }
+
     return {
         Wrap: Wrap,
         Shift: Shift,
+        Selector: Selector,
     };
 })();
 
@@ -557,4 +623,5 @@ var overlays = (function () {
 /**
  * @typedef {InstanceType<typeof overlays.Wrap} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Shift} overlays.Shift
+ * @typedef {InstanceType<typeof overlays.Selector} overlays.Selector
  */
