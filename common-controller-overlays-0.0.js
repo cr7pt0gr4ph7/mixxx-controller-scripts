@@ -40,7 +40,7 @@ var overlays = (function () {
          * @returns {void}
          */
         emit(value) {
-            this.forEach(callback => callback(value));
+            this.forEach(item => item.callback(value));
         }
 
         /**
@@ -144,25 +144,13 @@ var overlays = (function () {
              * @type {ScriptConnectionList | undefined}
              * @protected
              */
-            this.__buffered_connections;
-
-            /**
-             * @type {ScriptConnectionList | undefined}
-             * @protected
-             */
-            this.__unbuffered_connections;
+            this.ourConnections;
 
             /**
              * @type {ScriptConnection | undefined}
              * @private
              */
-            this.__buffered_base_connection;
-
-            /**
-             * @type {ScriptConnection | undefined}
-             * @private
-             */
-            this.__unbuffered_base_connection;
+            this.baseConnection;
         }
 
         toString() {
@@ -235,55 +223,65 @@ var overlays = (function () {
         }
 
         /**
-         * Invoked when the first connection of the specified type is made.
+         * Whether subscriptions to this control use unbuffered connections
+         * instead of the usual FIFO queues.
          *
-         * @param {'buffered' | 'unbuffered'} type
+         * @type {boolean}
+         */
+        get unbuffered() {
+            return this.currentControl?.unbuffered;
+        };
+
+        /**
+         * Invoked when the first connection is made.
+         *
+         * @returns {void}
          * @protected
          */
-        __connect(type) {
-            if (this[`__${type}_base_connection`] === undefined) {
-                this[`__${type}_base_connection`] = this.currentControl?.onChange(value => {
-                    this[`__${type}_connections`]?.emit(value)
+        __connect() {
+            if (this.baseConnection === undefined) {
+                this.baseConnection = this.currentControl?.onChange(value => {
+                    this.ourConnections?.emit(value)
                 });
             }
         }
 
         /**
-         * Invoked when the last connection of the specified type is disconnected.
+         * Invoked when the last connection is disconnected.
          *
-         * @param {'buffered' | 'unbuffered'} type
+         * @returns {void}
          * @protected
          */
-        __disconnect(type) {
-            this[`__${type}_base_connection`]?.disconnect();
-            this[`__${type}_base_connection`] = undefined;
+        __disconnect() {
+            this.baseConnection?.disconnect();
+            this.baseConnection = undefined;
         }
 
 
         /**
          * Register a callback to be invoked when the control's value changes.
          *
-         * @param {'buffered' | 'unbuffered'} type Callback mode (FIFO vs. unbuffered)
          * @param {(value: T) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
+         * @override
          */
-        __onChange(type, callback) {
+        onChange(callback) {
             /** @type {ManagedScriptConnectionList} */
-            const connectionList = this[`__${type}_connections`] = this[`__${type}_connections`] ?? new ManagedScriptConnectionList({
-                connect: () => this.__connect(type),
-                disconnect: () => this.__disconnect(type),
-                valueForTrigger: () => this.getValue(),
-            });
-
-            return connectionList.add(callback);;
+            if (this.ourConnections === undefined) {
+                this.ourConnections = new ManagedScriptConnectionList({
+                    connect: this.__connect.bind(this),
+                    disconnect: this.__disconnect.bind(this),
+                    valueForTrigger: this.getValue.bind(this),
+                });
+            }
+            return this.ourConnections.add(callback);;
         }
 
         /**
-         * @param {'buffered' | 'unbuffered'} type
          * @param {T} value
          */
-        __notify(type, value) {
-            return this[`__${type}_connections`]?.notify(value);
+        __emit(value) {
+            return this.ourConnections?.emit(value);
         }
 
         //////////////////////////
@@ -408,62 +406,57 @@ var overlays = (function () {
      */
     class ControlConnection {
         /**
-         * @param {'buffered' | 'unbuffered'} type
          * @param {controls.Control<T, R> | undefined} control
-         * @param {(value: T, prevValue: T | undefined, type: string) => void} callback
-         */
-        constructor(type, control, callback) {
-            /** @type {T} */
-            this.lastValue = control?.getValue();
-
-            /** @type {ScriptConnection} */
-            this.connection = control?.onChange(type, value => {
-                const prevValue = this.lastValue;
-                this.lastValue = value;
-                callback(value, prevValue, type);
-            });
-        }
-
-        disconnect() {
-            this.connection?.disconnect();
-            this.connection = undefined;
-        }
-    }
-
-    /**
-     * @template {number} [T=any]
-     * @template [R=any]
-     */
-    class ControlConnectionContainer {
-        /**
-         * @param {controls.Control<T, R>} control
-         * @param {(value: T, prevValue: T | undefined, type: 'buffered' | 'unbuffered') => void} callback
+         * @param {(value: T, prevValue: T | undefined) => void} callback
          */
         constructor(control, callback) {
             /** @type {controls.Control<T, R>} */
             this.control = control;
 
-            /** @type {(value: number, prevValue: number, type: 'buffered' | 'unbuffered') => void} */
+            /** @type {(value: number, prevValue: number) => void} */
             this.callback = callback;
 
-            /** @type {ControlConnection | undefined} */
-            this.buffered;
+            /** @type {T | undefined} */
+            this.lastValue;
 
-            /** @type {ControlConnection | undefined} */
-            this.unbuffered;
+            /** @type {ScriptConnection | undefined} */
+            this.connection;
         }
 
-        /** @param {'buffered' | 'unbuffered'} type */
-        connect(type) {
-            if (this[type] === undefined) {
-                this[type] = new ControlConnection(type, this.control, this.callback);
+        /**
+         * Connect to the source control. Does nothing if already connected.
+         *
+         * @returns {void}
+         */
+        connect() {
+            if (this.connection === undefined) {
+                this.lastValue = this.control?.getValue();
+                this.connection = this.control?.onChange(value => {
+                    const prevValue = this.lastValue;
+                    this.lastValue = value;
+                    this.callback(value, prevValue);
+                });
             }
         }
 
-        /** @param {'buffered' | 'unbuffered'} type */
-        disconnect(type) {
-            this[type]?.disconnect();
-            this[type] = undefined;
+        /**
+         * Disconnect from the source control. Does nothing if already disconnected.
+         *
+         * @returns {void}
+         */
+        disconnect() {
+            this.connection?.disconnect();
+            this.connection = undefined;
+            this.lastValue = undefined;
+        }
+
+        /**
+         * Whether we are currently connected to the source control.
+         *
+         * @type {boolean}
+         */
+        get isConnected() {
+            return this.connection !== undefined;
         }
     }
 
@@ -494,19 +487,23 @@ var overlays = (function () {
             this.control2 = control2;
             this.shift = shift;
 
-            this.control1Connection = new ControlConnectionContainer(control1, (value, _prevValue, type) => {
-                if (!isPressedState(this.shiftConnection.lastValue)) {
-                    this.__notify(type, value);
+            // Workaround: The Qt JS engine seemingly does not bind the "this" identifier within
+            // arrow functions inside a class constructor, so we force an explicit binding instead.
+            const self = this;
+
+            this.control1Connection = new ControlConnection(control1, (value) => {
+                if (!isPressedState(self.shiftConnection.lastValue)) {
+                    self.__emit(value);
                 }
             });
 
-            this.control2Connection = new ControlConnectionContainer(control2, (value, _prevValue, type) => {
-                if (isPressedState(this.shiftConnection.lastValue)) {
-                    this.__notify(type, value);
+            this.control2Connection = new ControlConnection(control2, (value) => {
+                if (isPressedState(self.shiftConnection.lastValue)) {
+                    self.__emit(value);
                 }
             });
 
-            this.shiftConnection = new ControlConnectionContainer(shift, (value, prevValue) => {
+            this.shiftConnection = new ControlConnection(shift, (value, prevValue) => {
                 const shiftPressed = isPressedState(value);
                 const shiftWasPressed = isPressedState(prevValue);
                 if (shiftWasPressed === shiftPressed) {
@@ -514,12 +511,8 @@ var overlays = (function () {
                     return;
                 }
 
-                const activeConnection = shiftPressed ? this.control2Connection : this.control1Connection;
-                const bufferedValue = activeConnection?.buffered?.lastValue;
-                const unbufferedValue = activeConnection?.unbuffered?.lastValue;
-
-                this.notify('unbuffered', unbufferedValue);
-                this.notify('buffered', bufferedValue);
+                const activeConnection = shiftPressed ? self.control2Connection : self.control1Connection;
+                self.__emit(activeConnection?.lastValue);
             });
         }
 
@@ -541,25 +534,16 @@ var overlays = (function () {
             }
         }
 
-        /**
-         * @param {'buffered' | 'unbuffered'} type
-         */
-        __connect(type) {
-            this.control1Connection.connect(type);
-            this.control2Connection.connect(type);
-            this.shiftConnection.connect('buffered');
+        __connect() {
+            this.control1Connection.connect();
+            this.control2Connection.connect();
+            this.shiftConnection.connect();
         }
 
-        /**
-         * @param {'buffered' | 'unbuffered'} type
-         */
-        __disconnect(type) {
-            this.control1Connection.disconnect(type);
-            this.control2Connection.disconnect(type);
-            if (!this.control1Connection.hasConnections
-                && !this.control2Connection.hasConnections) {
-                this.shiftConnection?.disconnect('buffered');
-            }
+        __disconnect() {
+            this.control1Connection.disconnect();
+            this.control2Connection.disconnect();
+            this.shiftConnection.connect();
         }
     }
 
