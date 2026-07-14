@@ -2605,8 +2605,8 @@ var controls = (function () {
             this.indicators = indicatorControls(group);
             this.controls = playControls(group);
             this.rateControls = rateControls(group);
-
             this.track = loadControls(group);
+
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
             this.beatjump = beatjumpControls(group);
@@ -2619,6 +2619,7 @@ var controls = (function () {
                 outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
                 hotcue: IndexedGroup(num => new Hotcue(group, num)),
             });
+
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
         }
