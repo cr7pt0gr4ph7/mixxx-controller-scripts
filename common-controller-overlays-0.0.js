@@ -547,12 +547,11 @@ var overlays = (function () {
         }
     }
 
-    class Selector extends Wrap {
-          /**
+    /**
      * @template {number} [T=any]
      * @template [R=any]
      */
-    class Shift extends Wrap {
+    class Selector extends Wrap {
         /**
          * @param {controls.Control<T, R>[]} controls
          * @param {controls.Control<any, any>} selector
