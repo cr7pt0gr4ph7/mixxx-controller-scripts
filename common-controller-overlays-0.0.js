@@ -141,7 +141,7 @@ var overlays = (function () {
         /**
          * Invoked when the first connection of the specified type is made.
          *
-         * @param {'buffered' | 'unbuffered' | 'any'} type
+         * @param {'buffered' | 'unbuffered'} type
          * @protected
          */
         __connect(type) {
@@ -163,7 +163,7 @@ var overlays = (function () {
         /**
          * Invoked when the last connection of the specified type is disconnected.
          *
-         * @param {'buffered' | 'unbuffered' | 'any'} type
+         * @param {'buffered' | 'unbuffered'} type
          * @protected
          */
         __disconnect(type) {
@@ -187,16 +187,10 @@ var overlays = (function () {
         __onChange(type, callback) {
             /** @type {typeof this.__connections} */
             let connectionList;
-
-            /** @type {typeof this.__connections} */
-            let otherConnectionList;
-
             if (type === 'buffered') {
                 connectionList = this.__connections = this.__connections ?? [];
-                otherConnectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? [];
             } else if (type === 'unbuffered') {
                 connectionList = this.__connectionsUnbuffered = this.__connectionsUnbuffered ?? [];
-                otherConnectionList = this.__connections = this.__connections ?? [];
             } else {
                 throw new Error(`Invalid callback type: ${type}`);
             }
@@ -217,13 +211,7 @@ var overlays = (function () {
                         if (index !== -1) {
                             connectionList.splice(index, 1);
                             if (hadConnections && connectionList.length === 0) {
-                                // This was the last connection of this type...
                                 this.__disconnect(type);
-
-                                if (otherConnectionList.length === 0) {
-                                    // ...and it also was the last connection of any kind
-                                    this.__disconnect('any');
-                                }
                             }
                         }
                     }
@@ -246,12 +234,6 @@ var overlays = (function () {
             }
             connectionList.push(connection);
             if (connectionList.length === 1) {
-                if (otherConnectionList.length === 0) {
-                    // This is the first connection of any kind
-                    this.__connect('any');
-                }
-
-                // This is the first connection of this type
                 this.__connect(type);
             }
             return connection;
