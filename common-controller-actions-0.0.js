@@ -97,6 +97,8 @@ var controls = (function () {
                 };
                 // Remove Function fields that would cause us problems later
                 delete /** @type {any} */(fn).name;
+                delete /** @type {any} */(fn).displayName;
+                delete /** @type {any} */(fn).length;
                 Object.setPrototypeOf(fn, Object.getPrototypeOf(this));
                 return /** @type {any} */(fn);
             }
