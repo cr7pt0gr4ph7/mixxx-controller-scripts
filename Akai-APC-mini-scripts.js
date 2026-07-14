@@ -300,16 +300,22 @@ AkaiAPCMini.Deck = class Deck {
 
         this.playButton = myDeck.controls.playStatus;
         this.loopButton = myDeck.loop.activate;
-        this.loopHalveButton = new overlays.Shift(
-            myDeck.loop.size.halve,
-            myDeck.loop.anchor.off.whenPressed(),
-            AkaiAPCMini.shiftControl,
-        );
-        this.loopDoubleButton = new overlays.Shift(
-            myDeck.loop.size.double,
-            myDeck.loop.anchor.on.whenPressed(),
-            AkaiAPCMini.shiftControl,
-        );
+        this.loopHalveButton = {
+            input: new overlays.Shift(
+                myDeck.loop.size.halve,
+                myDeck.loop.anchor.off.whenPressed(),
+                AkaiAPCMini.shiftControl,
+            ),
+            output: myDeck.loop.anchor.off,
+        };
+        this.loopDoubleButton = {
+            input: new overlays.Shift(
+                myDeck.loop.size.double,
+                myDeck.loop.anchor.on.whenPressed(),
+                AkaiAPCMini.shiftControl,
+            ),
+            output: myDeck.loop.anchor.on
+        };
         this.beatLoopButtons = ["8", "4", "2", "1"].map(loopSize => myDeck.beatloop(loopSize).activate);
     }
 

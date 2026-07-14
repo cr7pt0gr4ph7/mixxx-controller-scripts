@@ -2,9 +2,7 @@
 // Type Hints
 /////////////////////////////////////////////////////////////////////
 /// <reference path='lib/console-api.d.ts' />
-/// <reference path='lib/engine-api.d.ts' />
 /// <reference path='lib/midi-controller-api.d.ts' />
-/// <reference path='common-controller-actions-0.0.js' />
 
 var bindable = (function () {
     /**
@@ -54,7 +52,6 @@ var bindable = (function () {
          */
         number: 'number',
     });
-
 
     /**
      * Represents how a control behaves once the user stops interacting with it.
@@ -244,6 +241,13 @@ var bindable = (function () {
     }
 
     /**
+     * Interface for GUI controls that we can bind to.
+     *
+     * @typedef {{onChange(callback: (value: number) => void): void; getParameter(): number; setParameter(newValue: number): void}} GuiControlCore
+     * @typedef {GuiControlCore & {input?: GuiControlCore | "ignore" | undefined; output?: GuiControlCore | "ignore" | undefined}} GuiControl
+     */
+
+    /**
      * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
      */
     class Control {
@@ -256,7 +260,7 @@ var bindable = (function () {
             /** @type {ScriptConnection | undefined} */
             this.guiConnection = undefined;
 
-            /** @type {controls.Control | undefined} */
+            /** @type {GuiControl | undefined} */
             this.guiControl = undefined;
 
             /** @type {MidiInputHandlerController | undefined} */
@@ -284,7 +288,7 @@ var bindable = (function () {
         /**
          * Bind this MIDI control to the specified GUI control.
          *
-         * @param {controls.Control} control
+         * @param {GuiControl} control
          * @returns {void}
          */
         bind(control) {
@@ -304,11 +308,12 @@ var bindable = (function () {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
-            if (this.options.output) {
+            const outputControl = control?.output ?? control;
+            if (this.options.output && outputControl && outputControl !== "ignore") {
                 // Use indirection via lambda instead of Function.bind to allow
                 // easy redefinition of this.output and/or this.input without
                 // having to care about the execution order.
-                this.guiConnection = control.onChange(
+                this.guiConnection = outputControl.onChange(
                     (parameterValue, group, control) => this.output(parameterValue, group, control)
                 );
             }
@@ -322,8 +327,6 @@ var bindable = (function () {
                     (channel, control, value, status) => this.input(channel, control, value, status)
                 );
             }
-
-            // TODO: Automatically update the GUI/MIDI control on connect? If yes: In which direction?
         }
 
         /**
@@ -350,7 +353,7 @@ var bindable = (function () {
         /**
          * Rebind this MIDI control to the specified GUI control.
          *
-         * @param {controls.Control | undefined} control
+         * @param {GuiControl | undefined} control
          * @returns {void}
          */
         rebind(control) {
@@ -373,25 +376,30 @@ var bindable = (function () {
             const behavior = this.getBehavior();
             const scaledValue = this.inValueScale(value);
 
+            let inputControl = this.guiControl?.input ?? this.guiControl;
+            if (inputControl === "ignore") {
+                return;
+            }
+
             if (behavior === 'normal') {
-                this.guiControl?.setParameter(scaledValue);
+                inputControl?.setParameter(scaledValue);
             } else if (behavior === 'triggerOnPress') {
                 if (scaledValue > 0) {
-                    this.guiControl?.setParameter(scaledValue);
-                    this.guiControl?.setParameter(0.0);
+                    inputControl?.setParameter(scaledValue);
+                    inputControl?.setParameter(0.0);
                 }
             } else if (behavior === 'triggerOnRelease') {
                 if (scaledValue <= 0) {
-                    this.guiControl?.setParameter(1.0);
-                    this.guiControl?.setParameter(0.0);
+                    inputControl?.setParameter(1.0);
+                    inputControl?.setParameter(0.0);
                 }
             } else if (behavior === 'toggleOnPress') {
-                if (scaledValue > 0 && this.guiControl) {
-                    this.guiControl.setParameter(this.guiControl.getParameter() > 0 ? 0 : 1);
+                if (scaledValue > 0 && inputControl) {
+                    inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
                 }
             } else if (behavior === 'toggleOnRelease') {
-                if (scaledValue <= 0 && this.guiControl) {
-                    this.guiControl.setParameter(this.guiControl.getParameter() > 0 ? 0 : 1);
+                if (scaledValue <= 0 && inputControl) {
+                    inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
                 }
             } else {
                 throw new Error(`Unsupported control behavior: ${behavior}`);
