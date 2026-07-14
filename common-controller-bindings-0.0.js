@@ -243,9 +243,7 @@ var bindable = (function () {
     /**
      * Interface for GUI controls that we can bind to.
      *
-     * @typedef {{onChange(callback: (value: number) => void): void; getParameter(): number; setParameter(newValue: number): void}} GuiControlCore
-     * @typedef {{input: GuiControlCore | "ignore" | undefined; output: GuiControlCore | "ignore" | undefined}} InputOutputSpec
-     * @typedef {(GuiControlCore & Partial<InputOutputSpec>) | InputOutputSpec} GuiControl
+     * @typedef {bindable.Target} GuiControl
      */
 
     /**
@@ -809,6 +807,18 @@ var bindable = (function () {
     };
 })();
 
+/**
+ * @template T
+ * @typedef {T extends Function ? T : { [K in keyof T]: T[K] }} __Resolve
+ */
+/**
+ * Interface for GUI controls that we can bind to.
+ *
+ * @typedef {{onChange(callback: (value: number) => void): void; getParameter(): number; setParameter(newValue: number): void}} __GuiControlCore
+ * @typedef {{input: __GuiControlCore | "ignore" | undefined; output: __GuiControlCore | "ignore" | undefined}} __InputOutputSpec
+ * @typedef {(__GuiControlCore & Partial<__InputOutputSpec>) | __InputOutputSpec} __GuiControl
+ * @typedef {__Resolve<__GuiControl>} bindable.Target
+ */
 /**
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
  * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
