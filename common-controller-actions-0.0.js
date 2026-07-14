@@ -646,6 +646,9 @@ var controls = (function () {
          */
         setValue(newValue) {
             if (this.virtual) {
+                if (controls.debug.virtualControls) {
+                    console.debug(`[Virtual Control] ${this.name} set to ${newValue} via setValue`);
+                }
                 this.__virtual.setValue(newValue);
             } else {
                 engine.setValue(this.group, this.name, newValue);
@@ -685,6 +688,9 @@ var controls = (function () {
          */
         setParameter(newValue) {
             if (this.virtual) {
+                if (controls.debug.virtualControls) {
+                    console.debug(`[Virtual Control] ${this.name} set to ${newValue} via setParameter`);
+                }
                 this.__virtual.setValue(newValue);
             } else {
                 engine.setParameter(this.group, this.name, newValue);
@@ -2840,6 +2846,16 @@ var controls = (function () {
     const root = new RootControls();
 
     return {
+        // Debug flags
+        debug: {
+            /**
+             * Enable or disable additional debug logging for virtual controls.
+             *
+             * @type {boolean}
+             */
+            virtualControls: true,
+        },
+
         // Virtual Controls
         /**
          * Use this as the group for virtual controls that aren't actually backed
