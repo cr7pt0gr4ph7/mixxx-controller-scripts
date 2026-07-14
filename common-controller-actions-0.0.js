@@ -95,6 +95,8 @@ var controls = (function () {
                 const fn = function () {
                     return /** @type {Function} */(this.__call).call(fn, arguments);
                 };
+                // Remove Function fields that would cause us problems later
+                delete /** @type {any} */(fn).name;
                 Object.setPrototypeOf(fn, Object.getPrototypeOf(this));
                 return /** @type {any} */(fn);
             }
@@ -495,7 +497,7 @@ var controls = (function () {
                  *
                  * @type {string}
                  */
-                this.name = /** @type {string} */(name);
+                this.name = name;
             }
 
             /**
@@ -2419,7 +2421,7 @@ var controls = (function () {
 
     const indicatorControls = SubGroup(group => ({
         /**
-         * Provides information to be bound with the a Play/Pause button, e.g blinking when play is possible
+         * Provides information to be bound with the Play/Pause button, e.g blinking when play is possible
          *
          * @since New in version 2.0.0.
          */
