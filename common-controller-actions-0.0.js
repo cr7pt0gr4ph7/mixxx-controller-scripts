@@ -419,50 +419,10 @@ var controls = (function () {
         /**
          * Construct a new reference to the specified Mixxx engine control.
          *
-         * @overload
          * @param {string} group Group of the control e.g. '[Channel1]'
          * @param {string} name Name of the control e.g. 'play_indicator'
          */
-        /**
-         * Construct a new virtual control with its own, unique backing storage.
-         * The control name is only used for debugging purposes.
-         *
-         * @overload
-         * @param {typeof VIRTUAL_GROUP} group The marker string '[Virtual]'.
-         * @param {string} name Name of the virtual control e.g. 'shift_button'.
-         */
-        /**
-         * Construct a new control that shares the backing storage with the specified original control.
-         *
-         * @overload
-         * @param {typeof COPY_GROUP} group The marker string '[Copy]'.
-         * @param {Control} original Original control whose backing storage should be used.
-         */
-        /**
-         * @overload
-         * @param {string} group
-         * @param {string | Control} nameOrControl
-         * @hideconstructor
-         * @protected
-         */
-        /**
-         * @param {string} group
-         * @param {string | Control} nameOrControl
-         */
-        constructor(group, nameOrControl) {
-            // Alternative constructor overload to use the
-            // backing storage of an existing control instance.
-            if (group === COPY_GROUP) {
-                const original = /** @type {Control} */(nameOrControl);
-                this.virtual = original.virtual;
-                if (this.virtual) {
-                    this.__virtual = original.__virtual;
-                }
-                this.group = original.group;
-                this.name = original.name;
-                return;
-            }
-
+        constructor(group, name) {
             if (group !== undefined) {
                 /**
                  * Group of the control e.g. '[Channel1]'.
@@ -484,14 +444,13 @@ var controls = (function () {
                 }
             }
 
-
-            if (nameOrControl !== undefined) {
+            if (name !== undefined) {
                 /**
                  * Name of the control e.g. 'play_indicator'
                  *
                  * @type {string}
                  */
-                this.name = /** @type {string} */(nameOrControl);
+                this.name = /** @type {string} */(name);
             }
 
             /**
