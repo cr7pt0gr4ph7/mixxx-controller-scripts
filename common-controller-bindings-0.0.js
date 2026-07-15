@@ -283,11 +283,11 @@ var bindable = (function () {
 
         /**
          * @param {Partial<ControlOptions>} options
-         * @param {{merge: boolean}} [mergeOptions=undefined]
+         * @param {{inherit: boolean}} [mergeOptions=undefined]
          */
         static setDefaultOptions(options, mergeOptions) {
             /** @type {(typeof Control)["prototype"]} */
-            if (mergeOptions?.merge !== false) {
+            if (mergeOptions?.inherit !== false) {
                 const basePrototype = Object.getPrototypeOf(this.prototype);
 
                 /** @type {Partial<ControlOptions>} */
