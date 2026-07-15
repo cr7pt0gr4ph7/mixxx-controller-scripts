@@ -120,6 +120,10 @@ var bindable = (function () {
 
     class ControlOptions {
         constructor() {
+            /////////////////////////////
+            // MIDI Connection Options //
+            /////////////////////////////
+
             /**
              * The MIDI channel number.
              *
@@ -156,6 +160,10 @@ var bindable = (function () {
              */
             this.autoConnect = false;
 
+            ///////////////////////
+            // Debugging Options //
+            ///////////////////////
+
             /**
              * Human readable alias for the physical control on the MIDI controller
              * that this MIDI channel corresponds to. Only used for debugging.
@@ -163,6 +171,10 @@ var bindable = (function () {
              * @type {string | undefined}
              */
             this.alias = undefined;
+
+            //////////////////////
+            // Behavior Options //
+            //////////////////////
 
             /**
              * What happens when the user stops interacting with the physical control:
@@ -307,13 +319,14 @@ var bindable = (function () {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
+            /** @type {__GuiControl} */
             const outputControl = control?.output ?? control;
             if (this.options.output && outputControl && outputControl !== "ignore") {
                 // Use indirection via lambda instead of Function.bind to allow
                 // easy redefinition of this.output and/or this.input without
                 // having to care about the execution order.
                 this.guiConnection = outputControl.onChange(
-                    (parameterValue, group, control) => this.output(parameterValue, group, control)
+                    (value) => this.output(value)
                 );
             }
 
@@ -814,10 +827,25 @@ var bindable = (function () {
 /**
  * Interface for GUI controls that we can bind to.
  *
- * @typedef {{onChange(callback: (value: number) => void): void; getParameter(): number; setParameter(newValue: number): void}} __GuiControlCore
- * @typedef {{input: __GuiControlCore | "ignore" | undefined; output: __GuiControlCore | "ignore" | undefined}} __InputOutputSpec
- * @typedef {(__GuiControlCore & Partial<__InputOutputSpec>) | __InputOutputSpec} __GuiControl
- * @typedef {__Resolve<__GuiControl>} bindable.Target
+ * @typedef {{
+ *      onChange(callback: (value: number) => void): void;
+ *      parameterForValue(value: number): number;
+ *      getValue(): number;
+ *      setValue(newValue: number): void;
+ *      getParameter(): number;
+ *      setParameter(newValue: number): void;
+ * }} __GuiControl
+ *
+ * @typedef {{
+ *      color?: number | undefined;
+ *      input: __GuiControl | "ignore" | undefined;
+ *      output: __GuiControl | "ignore" | undefined;
+ * }} __InputOutputSpec
+ *
+ * @typedef {__Resolve<
+ *      (__GuiControl & Partial<__InputOutputSpec>)
+ *      | __InputOutputSpec
+ * >} bindable.Target
  */
 /**
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
