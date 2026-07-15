@@ -666,6 +666,7 @@ var overlays = (function () {
          * @param {Binding[] | undefined} [bindings=undefined]
          */
         constructor(bindings) {
+            super();
             /** @type {Binding[]} */
             this.bindings = bindings ?? [];
             this.bind = this.bind.bind(this);
@@ -762,6 +763,7 @@ var overlays = (function () {
          * @param {Layer[]} layers
          */
         constructor(selector, layers) {
+            super();
             this.selector = selector;
             this.layers = layers;
         }
