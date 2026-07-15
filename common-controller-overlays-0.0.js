@@ -636,19 +636,10 @@ var overlays = (function () {
         }
     }
 
-    /**
-     * @implements {ProxyHandler<any>}
-     */
-    class LayerHandler {
-        /**
-         * @param {Binding[] | undefined} [bindings=undefined]
-         */
-        constructor(bindings) {
+    class LayerBase {
+        constructor() {
             /** @type {Binding[]} */
-            this.bindings = bindings ?? [];
-            this.bind = this.bind.bind(this);
-            this.unbind = this.unbind.bind(this);
-            this.rebind = this.rebind.bind(this);
+            this.bindings;
         }
 
         /** Bind all bindings in this layer. */
@@ -664,6 +655,22 @@ var overlays = (function () {
         /** Rebind all bindings in this layer. */
         rebind() {
             this.bindings.forEach(({ midiControl, guiControl }) => midiControl.rebind(guiControl));
+        }
+    }
+
+    /**
+     * @implements {ProxyHandler<any>}
+     */
+    class LayerHandler extends LayerBase {
+        /**
+         * @param {Binding[] | undefined} [bindings=undefined]
+         */
+        constructor(bindings) {
+            /** @type {Binding[]} */
+            this.bindings = bindings ?? [];
+            this.bind = this.bind.bind(this);
+            this.unbind = this.unbind.bind(this);
+            this.rebind = this.rebind.bind(this);
         }
 
         /**
@@ -742,15 +749,60 @@ var overlays = (function () {
     }
 
     /**
+     * @typedef {InstanceType<typeof Layer>} Layer
+     */
+    /**
      * @type {new <T>(base: T) => Omit<LayerHandler, "get"> & T}
      */
     const Layer = LayerCtor;
+
+    class LayerSelector extends LayerBase {
+        /**
+         * @param {controls.Control} selector
+         * @param {Layer[]} layers
+         */
+        constructor(selector, layers) {
+            this.selector = selector;
+            this.layers = layers;
+        }
+
+        /** @type {Binding[]} */
+        get bindings() {
+            /** @type {Map<bindable.Control, {index: number, control: controls.Control}[]>} */
+            const bindingMap = new Map();
+
+            let layerIndex = 0;
+            for (let layer of this.layers) {
+                for (let binding of layer.bindings) {
+                    let list = bindingMap.get(binding.midiControl);
+                    if (list === undefined) {
+                        list = [];
+                        bindingMap.set(binding.midiControl, list)
+                    }
+                    list.push({ index: layerIndex, control: binding.guiControl });
+                }
+            }
+
+            /** @type {Binding[]} */
+            const result = [];
+            for (let [midiControl, guiControlsByIndex] of bindingMap.entries()) {
+                let controls = [];
+                for (let { index, guiControl } of guiControlsByIndex) {
+                    controls.length = Math.max(guiControlsByIndex.length, index);
+                    controls[index] = guiControl;
+                }
+                result.push(new Binding(midiControl, new Selector(controls, selector)));
+            }
+            return result;
+        }
+    }
 
     return {
         Wrap: Wrap,
         Shift: Shift,
         Selector: Selector,
         Layer: Layer,
+        LayerSelector: LayerSelector,
     };
 })();
 
