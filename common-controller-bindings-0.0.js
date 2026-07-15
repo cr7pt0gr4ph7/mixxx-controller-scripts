@@ -281,6 +281,24 @@ var bindable = (function () {
             this.defaultOptions;
         }
 
+        /**
+         * @param {Partial<ControlOptions>} options
+         * @param {{merge: boolean}} [mergeOptions=undefined]
+         */
+        static setDefaultOptions(options, mergeOptions) {
+            /** @type {(typeof Control)["prototype"]} */
+            if (mergeOptions?.merge !== false) {
+                const basePrototype = Object.getPrototypeOf(this.prototype);
+
+                /** @type {Partial<ControlOptions>} */
+                const baseOptions = basePrototype.defaultOptions;
+
+                this.prototype.defaultOptions = ControlOptions.merge(baseOptions, options);
+            } else {
+                this.prototype.defaultOptions = options;
+            }
+        }
+
         toString() {
             // TODO: Print 0-based or 1-based channel index?
             const tag = this.options.alias;
@@ -509,17 +527,10 @@ var bindable = (function () {
     class Switch extends Control {
     }
 
-    /** @type {Partial<ControlOptions>} */
-    Toggle.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
-
-    /** @type {Partial<ControlOptions>} */
-    Switch.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
-
-    /** @type {Partial<ControlOptions>} */
-    Pad.prototype.defaultOptions = { status: 0x90, dir: 'in+out', releaseBehavior: 'reset' };
-
-    /** @type {Partial<ControlOptions>} */
-    Button.prototype.defaultOptions = { status: 0x90, dir: 'in+out', releaseBehavior: 'reset' };
+    Toggle.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
+    Switch.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
+    Pad.setDefaultOptions({ status: 0x90, dir: 'in+out', releaseBehavior: 'reset' });
+    Button.setDefaultOptions({ status: 0x90, dir: 'in+out', releaseBehavior: 'reset' });
 
     ////////////////////
     // Knobs & Faders //
