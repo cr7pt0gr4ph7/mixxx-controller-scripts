@@ -624,14 +624,9 @@ var bindable = (function () {
     // Motorized knobs and faders should use dir: 'in+out'.
     //
 
-    /** @type {Partial<ControlOptions>} */
-    Knob.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
-
-    /** @type {Partial<ControlOptions>} */
-    Fader.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'keep' };
-
-    /** @type {Partial<ControlOptions>} */
-    BendWheel.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'return' };
+    Knob.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
+    Fader.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
+    BendWheel.setDefaultOptions({ dir: 'in', releaseBehavior: 'return' });
 
     //////////////
     // Encoders //
@@ -647,11 +642,8 @@ var bindable = (function () {
     // Encoders usually can't show feedback to the user.
     //
 
-    /** @type {Partial<ControlOptions>} */
-    Encoder.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'ignore' };
-
-    /** @type {Partial<ControlOptions>} */
-    SizedEncoder.prototype.defaultOptions = { dir: 'in', releaseBehavior: 'ignore' };
+    Encoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
+    SizedEncoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
@@ -845,9 +837,9 @@ var bindable = (function () {
     ControlGrid.prototype.forEachComponentContainer = ControlGroup.prototype.forEachComponentContainer;
 
     return {
-            /**
-             * Set one or more flags to enable additional debug logging.
-             */
+        /**
+         * Set one or more flags to enable additional debug logging.
+         */
         debug: {
             /**
              * Set to true to enable additional debug logging for bindings. Defaults to false.
