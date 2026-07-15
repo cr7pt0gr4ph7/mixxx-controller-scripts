@@ -853,7 +853,6 @@ var controls = (function () {
         /**
          * @param {number} value
          * @returns {boolean}
-         * @protected
          */
         toRepr(value) {
             return value > 0;
@@ -862,7 +861,6 @@ var controls = (function () {
         /**
          * @param {boolean | 0 | 1} value
          * @returns {0 | 1}
-         * @protected
          */
         fromRepr(value) {
             if (typeof value === "number") {
@@ -1360,7 +1358,6 @@ var controls = (function () {
         /**
          * @param {number} value
          * @returns {boolean}
-         * @protected
          */
         toRepr(value) {
             return value > 0;
@@ -1369,7 +1366,6 @@ var controls = (function () {
         /**
          * @param {boolean | 0 | 1} value
          * @returns {0 | 1}
-         * @protected
          */
         fromRepr(value) {
             if (typeof value === "number") {
