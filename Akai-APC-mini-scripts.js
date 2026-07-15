@@ -12,9 +12,10 @@ const NUM_FADERS = 9;
 const NUM_GRID_ROWS = 8;
 const NUM_GRID_COLS = 8;
 
-bindable.debug = true;
+bindable.debug.bindings = true;
+bindable.debug.midi = true;
 
-const RGB_LED_BEHAVIOR = {
+const RGB_LED_BEHAVIOR = /** @type {const} */({
     Solid: {
         "10%": 0x90,
         "25%": 0x91,
@@ -37,7 +38,7 @@ const RGB_LED_BEHAVIOR = {
         "1/4": 0x9E,
         "1/2": 0x9F
     },
-};
+});
 
 const SINGLE_LED_BEHAVIOR = {
     Off: 0x00,
@@ -58,125 +59,124 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x190000: 7,
     0xFFBD6C: 8,
     0xFF5400: 9,
-    0x591D00: 0,
-    0x271B00: 1,
-    0xFFFF4C: 2,
-    0xFFFF00: 3,
-    0x595900: 4,
-    0x191900: 5,
-    0x88FF4C: 6,
-    0x54FF00: 7,
-    0x1D5900: 8,
-    0x142B00: 9,
-    0x4CFF4C: 0,
-    0x00FF00: 1,
-    0x005900: 2,
-    0x001900: 3,
-    0x4CFF5E: 4,
-    0x00FF19: 5,
-    0x00590D: 6,
-    0x001902: 7,
-    0x4CFF88: 8,
-    0x00FF55: 9,
-    0x00591D: 0,
-    0x001F12: 1,
-    0x4CFFB7: 2,
-    0x00FF99: 3,
-    0x005935: 4,
-    0x001912: 5,
-    0x4CC3FF: 6,
-    0x00A9FF: 7,
-    0x004152: 8,
-    0x001019: 9,
-    0x4C88FF: 0,
-    0x0055FF: 1,
-    0x001D59: 2,
-    0x000819: 3,
-    0x4C4CFF: 4,
-    0x0000FF: 5,
-    0x000059: 6,
-    0x000019: 7,
-    0x874CFF: 8,
-    0x5400FF: 9,
-    0x190064: 0,
-    0x0F0030: 1,
-    0xFF4CFF: 2,
-    0xFF00FF: 3,
-    0x590059: 4,
-    0x190019: 5,
-    0xFF4C87: 6,
-    0xFF0054: 7,
-    0x59001D: 8,
-    0x220013: 9,
-    0xFF1500: 0,
-    0x993500: 1,
-    0x795100: 2,
-    0x436400: 3,
-    0x033900: 4,
-    0x005735: 5,
-    0x00547F: 6,
-    0x0000FF: 7,
-    0x00454F: 8,
-    0x2500CC: 9,
-    0x7F7F7F: 0,
-    0x202020: 1,
-    0xFF0000: 2,
-    0xBDFF2D: 3,
-    0xAFED06: 4,
-    0x64FF09: 5,
-    0x108B00: 6,
-    0x00FF87: 7,
-    0x00A9FF: 8,
-    0x002AFF: 9,
-    0x3F00FF: 0,
-    0x7A00FF: 1,
-    0xB21A7D: 2,
-    0x402100: 3,
-    0xFF4A00: 4,
-    0x88E106: 5,
-    0x72FF15: 6,
-    0x00FF00: 7,
-    0x3BFF26: 8,
-    0x59FF71: 9,
-    0x38FFCC: 0,
-    0x5B8AFF: 1,
-    0x3151C6: 2,
-    0x877FE9: 3,
-    0xD31DFF: 4,
-    0xFF005D: 5,
-    0xFF7F00: 6,
-    0xB9B000: 7,
-    0x90FF00: 8,
-    0x835D07: 9,
-    0x392b00: 0,
-    0x144C10: 1,
-    0x0D5038: 2,
-    0x15152A: 3,
-    0x16205A: 4,
-    0x693C1C: 5,
-    0xA8000A: 6,
-    0xDE513D: 7,
-    0xD86A1C: 8,
-    0xFFE126: 9,
-    0x9EE12F: 0,
-    0x67B50F: 1,
-    0x1E1E30: 2,
-    0xDCFF6B: 3,
-    0x80FFBD: 4,
-
-    0x9A99FF: 5,
-    0x8E66FF: 6,
-    0x404040: 7,
-    0x757575: 8,
-    0xE0FFFF: 9,
-    0xA00000: 0,
-    0x350000: 1,
-    0x1AD000: 2,
-    0x074200: 3,
-    0xB9B000: 4,
-    0x3F3100: 5,
-    0xB35F00: 6,
-    0x4B1502: 7
+    0x591D00: 10,
+    0x271B00: 11,
+    0xFFFF4C: 12,
+    0xFFFF00: 13,
+    0x595900: 14,
+    0x191900: 15,
+    0x88FF4C: 16,
+    0x54FF00: 17,
+    0x1D5900: 18,
+    0x142B00: 19,
+    0x4CFF4C: 20,
+    0x00FF00: 21,
+    0x005900: 22,
+    0x001900: 23,
+    0x4CFF5E: 24,
+    0x00FF19: 25,
+    0x00590D: 26,
+    0x001902: 27,
+    0x4CFF88: 28,
+    0x00FF55: 29,
+    0x00591D: 30,
+    0x001F12: 31,
+    0x4CFFB7: 32,
+    0x00FF99: 33,
+    0x005935: 34,
+    0x001912: 35,
+    0x4CC3FF: 36,
+    0x00A9FF: 37,
+    0x004152: 38,
+    0x001019: 39,
+    0x4C88FF: 40,
+    0x0055FF: 41,
+    0x001D59: 42,
+    0x000819: 43,
+    0x4C4CFF: 44,
+    0x0000FF: 45,
+    0x000059: 46,
+    0x000019: 47,
+    0x874CFF: 48,
+    0x5400FF: 49,
+    0x190064: 50,
+    0x0F0030: 51,
+    0xFF4CFF: 52,
+    0xFF00FF: 53,
+    0x590059: 54,
+    0x190019: 55,
+    0xFF4C87: 56,
+    0xFF0054: 57,
+    0x59001D: 58,
+    0x220013: 59,
+    0xFF1500: 60,
+    0x993500: 61,
+    0x795100: 62,
+    0x436400: 63,
+    0x033900: 64,
+    0x005735: 65,
+    0x00547F: 66,
+    0x0000FF: 67,
+    0x00454F: 68,
+    0x2500CC: 69,
+    0x7F7F7F: 70,
+    0x202020: 71,
+    0xFF0000: 72,
+    0xBDFF2D: 73,
+    0xAFED06: 74,
+    0x64FF09: 75,
+    0x108B00: 76,
+    0x00FF87: 77,
+    0x00A9FF: 78,
+    0x002AFF: 79,
+    0x3F00FF: 80,
+    0x7A00FF: 81,
+    0xB21A7D: 82,
+    0x402100: 83,
+    0xFF4A00: 84,
+    0x88E106: 85,
+    0x72FF15: 86,
+    0x00FF00: 87,
+    0x3BFF26: 88,
+    0x59FF71: 89,
+    0x38FFCC: 90,
+    0x5B8AFF: 91,
+    0x3151C6: 92,
+    0x877FE9: 93,
+    0xD31DFF: 94,
+    0xFF005D: 95,
+    0xFF7F00: 96,
+    0xB9B000: 97,
+    0x90FF00: 98,
+    0x835D07: 99,
+    0x392b00: 100,
+    0x144C10: 101,
+    0x0D5038: 102,
+    0x15152A: 103,
+    0x16205A: 104,
+    0x693C1C: 105,
+    0xA8000A: 106,
+    0xDE513D: 107,
+    0xD86A1C: 108,
+    0xFFE126: 109,
+    0x9EE12F: 110,
+    0x67B50F: 111,
+    0x1E1E30: 112,
+    0xDCFF6B: 113,
+    0x80FFBD: 114,
+    0x9A99FF: 115,
+    0x8E66FF: 116,
+    0x404040: 117,
+    0x757575: 118,
+    0xE0FFFF: 119,
+    0xA00000: 120,
+    0x350000: 121,
+    0x1AD000: 122,
+    0x074200: 123,
+    0xB9B000: 124,
+    0x3F3100: 125,
+    0xB35F00: 126,
+    0x4B1502: 127,
 });
 
 const HOTCUE_COLOR_MAPPER = new ColorMapper({
@@ -226,6 +226,10 @@ const sliceOrPad = function (array, count) {
 
 AkaiAPCMini = {};
 
+AkaiAPCMini.options = {
+    randomColors: false,
+};
+
 //
 // Generic components
 //
@@ -238,14 +242,20 @@ AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
 
 AkaiAPCMini.RGBButton = class RGBButton extends AkaiAPCMini.PadButton {
     output(value) {
-        // TODO: This is just here for demo purposes and can probably be removed
-        if (value > 0) {
+        const scaled = this.outValueScale(value);
+        if (!AkaiAPCMini.randomColors) {
+            midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, scaled);
+        } else if (value > 0) {
             midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 1 + Math.floor(Math.random() * 126));
         } else {
             midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 0);
         }
     }
 };
+
+AkaiAPCMini.RGBButton.setDefaultOptions({
+    colorMapper: RGB_COLOR_MAPPER,
+});
 
 AkaiAPCMini.SingleLEDButton = class SingleLEDButton extends AkaiAPCMini.PadButton {
     output(value) {
@@ -290,15 +300,18 @@ AkaiAPCMini.Deck = class Deck {
 
         this.hotcueButtons = [];
         for (let i = 0; i < 32; i++) {
-            // this.hotcueButtons[i] = new AkaiAPCMini.HotcueButton({
-            //     group,
-            //     number: i + 1,
-            //     colorMapper: HOTCUE_COLOR_MAPPER
-            // });
-            this.hotcueButtons[i] = new controls.ToggleControl(controls.VIRTUAL, `Deck${number}.Hotcue${i + 1}`);
+            const hotcue = myDeck.cues.hotcue(i + 1);
+            this.hotcueButtons[i] = {
+                input: hotcue.activate,
+                output: hotcue.status,
+            };
         }
 
-        this.playButton = myDeck.controls.playStatus;
+        this.playButton = {
+            color: { on: 0x00FF00, off: 0x008800 },
+            input: myDeck.controls.playStatus,
+            output: myDeck.indicators.play,
+        };
         this.loopButton = myDeck.loop.activate;
         this.loopHalveButton = {
             input: new overlays.Shift(

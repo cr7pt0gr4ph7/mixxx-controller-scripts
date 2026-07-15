@@ -172,6 +172,17 @@ var bindable = (function () {
              */
             this.alias = undefined;
 
+            /////////////////////
+            // Mapping Options //
+            /////////////////////
+
+            /**
+             * Represents the mapping from RGB colors to device specific color codes.
+             *
+             * @type {ColorMapper | undefined}
+             */
+            this.colorMapper = undefined;
+
             //////////////////////
             // Behavior Options //
             //////////////////////
@@ -231,6 +242,7 @@ var bindable = (function () {
                 control: options.control ?? 0,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
+                colorMapper: options.colorMapper ?? undefined,
                 releaseBehavior: options.releaseBehavior ?? undefined,
                 dir: dir,
                 output: options.output ?? (dir === 'out' || dir === 'in+out'),
@@ -333,7 +345,7 @@ var bindable = (function () {
                 );
             }
 
-            if (bindable.debug) {
+            if (bindable.debug.bindings) {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
@@ -475,6 +487,33 @@ var bindable = (function () {
          * @returns {number}
          */
         outValueScale(value) {
+            const colorMapper = this.options.colorMapper;
+            const colorInfo = this.guiControl?.color;
+            if (colorMapper !== undefined && colorInfo !== undefined) {
+                let color;
+                if (typeof colorInfo === 'object'
+                    && (colorInfo.on !== undefined
+                        || colorInfo.off !== undefined)) {
+                    color = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
+                } else {
+                    color = (value > 0) ? colorInfo : 0;
+                }
+
+                if (typeof color === 'number') {
+                    return colorMapper.getValueForNearestColor(color)
+                } else if (typeof color === 'object'
+                    && (typeof color.r === 'number'
+                        || typeof color.g === 'number'
+                        || typeof color.b === 'number')) {
+                    const r = (color.r ?? 0) & 0xFF;
+                    const g = (color.g ?? 0) & 0xFF;
+                    const b = (color.b ?? 0) & 0xFF;
+                    const rgbColor = (r << 16) | (g << 8) | b;
+                    return colorMapper.getValueForNearestColor(rgbColor);
+                } else {
+                    throw new Error(`Invalid color: ${color}`)
+                }
+            }
             return value;
         }
 
@@ -805,12 +844,24 @@ var bindable = (function () {
     ControlGrid.prototype.forEachComponentContainer = ControlGroup.prototype.forEachComponentContainer;
 
     return {
-        /**
-         * Set to true to enable additional debug logging. Defaults to false.
-         *
-         * @type {boolean}
-         */
-        debug: false,
+            /**
+             * Set one or more flags to enable additional debug logging.
+             */
+        debug: {
+            /**
+             * Set to true to enable additional debug logging for bindings. Defaults to false.
+             *
+             * @type {boolean}
+             */
+            bindings: false,
+
+            /**
+             * Set to true to enable additional debug logging for MIDI messages. Defaults to false.
+             *
+             * @type {boolean}
+             */
+            midi: false,
+        },
 
         Control: Control,
         ControlGroup: ControlGroup,
