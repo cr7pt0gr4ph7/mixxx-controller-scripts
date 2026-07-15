@@ -455,7 +455,8 @@ var bindable = (function () {
          */
         getBehavior() {
             const releaseBehavior = this.options.releaseBehavior;
-            const interactionType = this.guiControl?.interactionType;
+            const inputControl = this.guiControl?.input ?? this.guiControl;
+            const interactionType = inputControl?.interactionType;
 
             if (releaseBehavior === 'reset' && interactionType === "toggle") {
                 return 'toggleOnPress';
