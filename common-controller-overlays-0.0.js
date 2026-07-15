@@ -382,6 +382,16 @@ var overlays = (function () {
         }
 
         /**
+         * Normalizes a specified value using the range of this given control, to the range of 0..1
+         *
+         * @param {number} value The value to normalize.
+         * @returns {number} Normalized value in the range `[0.0, 1.0]`
+         */
+        parameterForValue(value) {
+            return this.currentControl?.parameterForValue(value) ?? value;
+        }
+
+        /**
          * Get the control's value normalized to a range of `0`..`1`.
          *
          * @returns {number} Value of the control normalized to the range of `0`..`1`

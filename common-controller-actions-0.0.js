@@ -723,6 +723,20 @@ var controls = (function () {
         }
 
         /**
+         * Normalizes a specified value using the range of this given control, to the range of 0..1
+         *
+         * @param {number} value The value to normalize.
+         * @returns {number} Normalized value in the range `[0.0, 1.0]`
+         */
+        parameterForValue(value) {
+            if (this.virtual) {
+                return value;
+            } else {
+                return engine.getParameterForValue(this.group, this.name, value);
+            }
+        }
+
+        /**
          * Get the control's value normalized to a range of `0`..`1`.
          *
          * @returns {number} Value of the control normalized to the range of `0`..`1`
@@ -908,6 +922,14 @@ var controls = (function () {
         /** @param {number} newValue */
         setParameter(newValue) {
             return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return value;
         }
     }
 
@@ -1102,6 +1124,14 @@ var controls = (function () {
         /** @param {number} newValue */
         setParameter(newValue) {
             return this.setValue(/** @type {0 | 1} */(newValue));
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return value;
         }
 
         //
@@ -1396,6 +1426,14 @@ var controls = (function () {
         /** @param {number} newValue */
         setParameter(newValue) {
             return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return value;
         }
     }
 
