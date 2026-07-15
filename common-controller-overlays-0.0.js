@@ -797,19 +797,60 @@ var overlays = (function () {
         }
     }
 
+    class LayerSwitcher {
+        /**
+         * @param {controls.Control} selector
+         * @param {Layer[]} layers
+         */
+        constructor(selector, layers) {
+            this.selector = selector;
+            this.layers = layers;
+
+            /** @type {Layer | undefined} */
+            this.activeLayer;
+
+            /** @type {ScriptConnection | undefined} */
+            this.selectorConnection;
+        }
+
+        bind() {
+            if (this.selectorConnection === undefined) {
+                this.selectorConnection = this.selector.onChange(value => {
+                    this.activeLayer?.unbind();
+                    this.activeLayer = this.layers[value];
+                    this.activeLayer?.bind();
+                });
+                this.selectorConnection.trigger();
+            }
+        }
+
+        rebind() {
+            this.bind();
+        }
+
+        unbind() {
+            this.selectorConnection?.disconnect();
+            this.selectorConnection = undefined;
+            this.activeLayer?.unbind();
+            this.activeLayer = undefined;
+        }
+    }
+
     return {
         Wrap: Wrap,
         Shift: Shift,
         Selector: Selector,
         Layer: Layer,
         LayerSelector: LayerSelector,
+        LayerSwitcher: LayerSwitcher,
     };
 })();
-
 
 /**
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
  * @typedef {InstanceType<typeof overlays.Layer>} overlays.Layer
+ * @typedef {InstanceType<typeof overlays.LayerSelector>} overlays.LayerSelector
+ * @typedef {InstanceType<typeof overlays.LayerSwitcher>} overlays.LayerSwitcher
  */
