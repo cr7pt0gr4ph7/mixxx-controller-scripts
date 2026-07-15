@@ -411,15 +411,18 @@ for (let i = 0; i < NUM_FADERS; i++) {
     AkaiAPCMini.fader[i] = new bindable.Fader({ status: 0xB0, channel: 0, control: 48 + i, alias: `Fader${i + 1}`, dir: 'in' });
 }
 
-AkaiAPCMini.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);
-AkaiAPCMini.fader[1].bind(controls.effectRack(1).effectUnit(1).effect(2).meta);
-AkaiAPCMini.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(3).meta);
-AkaiAPCMini.fader[3].bind(controls.effectRack(1).effectUnit(1).mix);
-AkaiAPCMini.fader[4].bind(controls.effectRack(1).effectUnit(2).effect(1).meta);
-AkaiAPCMini.fader[5].bind(controls.effectRack(1).effectUnit(2).effect(2).meta);
-AkaiAPCMini.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(3).meta);
-AkaiAPCMini.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
-AkaiAPCMini.fader[8].bind(controls.mixer.crossfader);
+const mainFaders = new overlays.Layer(AkaiAPCMini);
+mainFaders.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).meta);
+mainFaders.fader[1].bind(controls.effectRack(1).effectUnit(1).effect(2).meta);
+mainFaders.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(3).meta);
+mainFaders.fader[3].bind(controls.effectRack(1).effectUnit(1).mix);
+mainFaders.fader[4].bind(controls.effectRack(1).effectUnit(2).effect(1).meta);
+mainFaders.fader[5].bind(controls.effectRack(1).effectUnit(2).effect(2).meta);
+mainFaders.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(3).meta);
+mainFaders.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
+mainFaders.fader[8].bind(controls.mixer.crossfader);
+mainFaders.rebind();
+
 
 //
 // Mapping of generic controls to specific functions

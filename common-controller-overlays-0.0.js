@@ -621,25 +621,47 @@ var overlays = (function () {
         }
     }
 
-    // TODO: Use proxy instead of statically storing the controls?
-    /**
-     * @template T
-     * @implements {ProxyHandler<T>}
-     */
-    class LayerHandler {
-        constructor() {
-            /** @type {{midiControl: bindable.Control, guiControl: controls.Control}[]} */
-            this.bindings = [];
+    class Binding {
+        /**
+         * @param {bindable.Control} midiControl
+         * @param {controls.Control} guiControl
+         */
+        constructor(midiControl, guiControl) {
+            this.midiControl = midiControl;
+            this.guiControl = guiControl;
         }
 
+        toString() {
+            return `${this.midiControl} => ${this.guiControl}`;
+        }
+    }
+
+    /**
+     * @implements {ProxyHandler<any>}
+     */
+    class LayerHandler {
+        /**
+         * @param {Binding[] | undefined} [bindings=undefined]
+         */
+        constructor(bindings) {
+            /** @type {Binding[]} */
+            this.bindings = bindings ?? [];
+            this.bind = this.bind.bind(this);
+            this.unbind = this.unbind.bind(this);
+            this.rebind = this.rebind.bind(this);
+        }
+
+        /** Bind all bindings in this layer. */
         bind() {
             this.bindings.forEach(({ midiControl, guiControl }) => midiControl.bind(guiControl));
         }
 
+        /** Unbind all bindings in this layer. */
         unbind() {
             this.bindings.forEach(({ midiControl }) => midiControl.unbind());
         }
 
+        /** Rebind all bindings in this layer. */
         rebind() {
             this.bindings.forEach(({ midiControl, guiControl }) => midiControl.rebind(guiControl));
         }
@@ -656,31 +678,71 @@ var overlays = (function () {
             }
 
             const midiControl = Reflect.get(target, propertyKey, target);
-            return {
-                bind: (control) => {
-                    this.bindings.push({ midiControl: midiControl, guiControl: control });
-                },
-                rebind: (control) => {
-                    this.bindings.push({ midiControl: midiControl, guiControl: control });
-                },
-                unbind: () => {
-                    throw new Error("Unbinding is not supported for children of overlays.Layer.");
-                },
-            };
+            return new Proxy(midiControl, new LayerItemHandler(midiControl, this.bindings));
+        }
+    }
+
+    /**
+     * @implements {ProxyHandler<any>}
+     */
+    class LayerItemHandler {
+        /**
+         * @param {bindable.Control} midiControl;
+         * @param {Binding[] | undefined} [bindings=undefined]
+         */
+        constructor(midiControl, bindings) {
+            /** @type {bindable.Control} */
+            this.midiControl = midiControl;
+
+            /** @type {Binding[]} */
+            this.bindings = bindings ?? [];
+
+            this.bind = this.bind.bind(this);
+            this.unbind = this.unbind.bind(this);
+            this.rebind = this.rebind.bind(this);
+        }
+
+        bind(control) {
+            this.bindings.push(new Binding(this.midiControl, control));
+        }
+
+        rebind(control) {
+            this.bindings.push(new Binding(this.midiControl, control));
+        }
+
+        unbind() {
+            throw new Error("Unbinding is not supported for children of overlays.Layer.");
+        }
+
+        /**
+         * @param {T} target
+         * @param {string | symbol} propertyKey
+         * @param {any} _receiver
+         * @returns {any}
+         */
+        get(target, propertyKey, _receiver) {
+            if (propertyKey === "bind" || propertyKey === "unbind" || propertyKey === "rebind" || propertyKey === "bindings") {
+                return Reflect.get(this, propertyKey, this);
+            }
+
+            const midiControl = Reflect.get(target, propertyKey, target);
+            const handler = new LayerItemHandler(midiControl, this.bindings);
+            return new Proxy(midiControl, handler);
         }
     }
 
     /**
      * @template T
      * @param {T} base
-     * @returns {Omit<"get", LayerHandler> & T}
+     * @returns {Omit<LayerHandler, "get"> & T}
      */
     function LayerCtor(base) {
-        return /** @type {any} */(new Proxy())
+        const handler = new LayerHandler();
+        return /** @type {any} */(new Proxy(base, handler));
     }
 
     /**
-     * @type {new <T>(base: T) => Omit<"get", LayerHandler> & T}
+     * @type {new <T>(base: T) => Omit<LayerHandler, "get"> & T}
      */
     const Layer = LayerCtor;
 
