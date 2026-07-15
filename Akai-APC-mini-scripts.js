@@ -302,6 +302,7 @@ AkaiAPCMini.Deck = class Deck {
         for (let i = 0; i < 32; i++) {
             const hotcue = myDeck.cues.hotcue(i + 1);
             this.hotcueButtons[i] = {
+                color: hotcue.color,
                 input: hotcue.activate,
                 output: hotcue.status,
             };
@@ -454,7 +455,7 @@ AkaiAPCMini.init = function () {
         AkaiAPCMini.Decks[i] = new AkaiAPCMini.Deck(i + 1);
     }
 
-    AkaiAPCMini.setLayout("controls");
+    AkaiAPCMini.setLayout("hotcues");
 
     // for (let i = 0; i < 64; i++) {
     //     midi.sendShortMsg(0x96, i, i);

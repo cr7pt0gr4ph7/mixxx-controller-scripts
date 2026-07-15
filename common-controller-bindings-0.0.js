@@ -491,15 +491,27 @@ var bindable = (function () {
             const colorMapper = this.options.colorMapper;
             const colorInfo = this.guiControl?.color;
             if (colorMapper !== undefined && colorInfo !== undefined) {
-                let color;
+                // Allow <color> or { on: <color>, off: <color> }
+                /** @type {HexColor | RGBColor | { getParameter(): number }} */
+                let colorOrControl;
                 if (typeof colorInfo === 'object'
                     && (colorInfo.on !== undefined
                         || colorInfo.off !== undefined)) {
-                    color = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
+                    colorOrControl = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
                 } else {
-                    color = (value > 0) ? colorInfo : 0;
+                    colorOrControl = (value > 0) ? colorInfo : 0;
                 }
 
+                // Allow <color> or controls.Control
+                /** @type {HexColor | RGBColor | { getParameter(): number }} */
+                let color;
+                if (colorOrControl?.getParameter !== undefined) {
+                    color = colorOrControl.getParameter();
+                } else {
+                    color = colorOrControl;
+                }
+
+                // Allow 0xRRGGBB or { r: 0xRR, g: 0xGG, b: 0xBB }
                 if (typeof color === 'number') {
                     return colorMapper.getValueForNearestColor(color)
                 } else if (typeof color === 'object'
@@ -879,20 +891,25 @@ var bindable = (function () {
  * @template T
  * @typedef {T extends Function ? T : { [K in keyof T]: T[K] }} __Resolve
  */
+/** @typedef {{ r: number; g: number; b: number }} RGBColor */
+/** @typedef {number} HexColor */
 /**
  * Interface for GUI controls that we can bind to.
  *
  * @typedef {{
  *      onChange(callback: (value: number) => void): void;
  *      parameterForValue(value: number): number;
- *      getValue(): number;
- *      setValue(newValue: number): void;
  *      getParameter(): number;
  *      setParameter(newValue: number): void;
  * }} __GuiControl
  *
+ * @typedef {HexColor | RGBColor | __GuiControl} __ColorOrControl
+ *
  * @typedef {{
- *      color?: number | undefined;
+ *      color?: __ColorOrControl | undefined | {
+ *          on?: __ColorOrControl | undefined;
+ *          off?: __ColorOrControl | undefined;
+ *      };
  *      input: __GuiControl | "ignore" | undefined;
  *      output: __GuiControl | "ignore" | undefined;
  * }} __InputOutputSpec
