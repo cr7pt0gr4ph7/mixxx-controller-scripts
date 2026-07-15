@@ -35,6 +35,20 @@ var controls = (function () {
      * @typedef {AddOptionalProperties<Union, keyof UnionToIntersection<Union>>} Merge
      */
 
+    /**
+     * Alternative syntax for `keyof T`.
+     *
+     * @template T
+     * @typedef {keyof T} Keys
+     */
+
+    /**
+     * Alternative syntax for `T[keyof T]`.
+     *
+     * @template T
+     * @typedef {T[keyof T]} Values
+     */
+
     /////////////////////////////////////////////////////////////////
     // Utilities
     /////////////////////////////////////////////////////////////////
@@ -526,7 +540,7 @@ var controls = (function () {
             /**
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
-             * @type {Record<string, T> | undefined}
+             * @type {Readonly<Record<string, T>> | undefined}
              */
             this.possibleValues;
 
@@ -793,9 +807,9 @@ var controls = (function () {
      * An indicator with a discrete set of possible values.
      *
      * @template {Record<string, number>} const ValueMap
-     * @template {number} [T=ValueMap[keyof ValueMap]]
-     * @template [R=keyof ValueMap & string]
-     * @augments Indicator<T, R>
+     * @template {number} [T=any]
+     * @template [R=any]
+     * @augments Control<T, R>
      */
     class BaseDiscreteIndicator extends Indicator {
         /**
@@ -805,7 +819,7 @@ var controls = (function () {
          */
         constructor(group, name, values) {
             super(group, name);
-            this.possibleValues = /** @type {any} */(values);
+            this.possibleValues = /** @type {Record<String, T>} */(/** @type {any} */(values));
         }
     }
 
@@ -816,18 +830,52 @@ var controls = (function () {
      * An indicator with a discrete set of possible values.
      *
      * @template {Record<string, number>} const ValueMap
-     * @augments BaseDiscreteIndicator<ValueMap>
+     * @augments BaseDiscreteIndicator<ValueMap, Values<ValueMap>, (Keys<ValueMap> & string) | number>
      */
     class DiscreteIndicator extends BaseDiscreteIndicator {
+        /**
+         * @param {number} value
+         * @returns {(keyof ValueMap & string) | number}
+         */
+        toRepr(value) {
+            if (this.possibleValues !== undefined) {
+                for (const key in this.possibleValues) {
+                    if (value === this.possibleValues[key]) {
+                        return key;
+                    }
+                }
+            }
+            return `${value}`
+        }
+
+        /**
+         * @param {number | string} value
+         * @returns {number & ValueMap[string]}
+         */
+        fromRepr(value) {
+            if (typeof value === "number") {
+                return /** @type {ValueMap[string]} */(value);
+            } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
+                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
+            } else {
+                return /** @type {any} */(value);
+            }
+        }
     }
 
     /** @type {typeof ValueType.enum} */
     DiscreteIndicator.prototype.valueType = ValueType.enum;
 
+    /** @typedef {{off:0,on:1}} OnOff */
+    const toggleValues = /** @type {const} */({
+        off: 0,
+        on: 1,
+    });
+
     /**
      * An indicator with two possible values (0=off or 1=on).
      *
-     * @augments BaseDiscreteIndicator<{off: 0, on: 1}, 0 | 1, boolean>
+     * @augments BaseDiscreteIndicator<typeof toggleValues, 0 | 1, boolean>
      */
     class ToggleIndicator extends BaseDiscreteIndicator {
         /**
@@ -835,10 +883,7 @@ var controls = (function () {
          * @param {string} name
          */
         constructor(group, name) {
-            super(group, name, {
-                off: 0,
-                on: 1,
-            });
+            super(group, name, toggleValues);
         }
 
         /**
@@ -1447,55 +1492,26 @@ var controls = (function () {
     /**
      * A control with a discrete set of possible values.
      *
-     * @template {Record<string, number>} const ValueMap
-     * @augments Control<ValueMap[string] & number, number | string>
+     * @template {Readonly<Record<string, number>>} const ValueMap
+     * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
      */
     class DiscreteControl extends Control {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueMap & Record<string, ValueMap[string]>} values
+         * @param {ValueMap} values
          */
         constructor(group, name, values) {
             super(group, name);
 
             if (typeof values !== "undefined") {
-                this.possibleValues = values;
-            }
-        }
-
-        /**
-         * @param {number} value
-         * @returns {number | string}
-         */
-        toRepr(value) {
-            if (this.possibleValues !== undefined) {
-                for (const key in this.possibleValues) {
-                    if (value === this.possibleValues[key]) {
-                        return key;
-                    }
-                }
-            }
-            return `${value}`
-        }
-
-        /**
-         * @param {number | string} value
-         * @returns {number & ValueMap[string]}
-         */
-        fromRepr(value) {
-            if (typeof value === "number") {
-                return /** @type {ValueMap[string]} */(value);
-            } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
-                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
-            } else {
-                return /** @type {any} */(value);
+                this.possibleValues = /** @type {Readonly<Record<string, Values<ValueMap>>>} */(/** @type {any} */(values));
             }
         }
     }
 
-    BaseDiscreteIndicator.prototype.toRepr = DiscreteControl.prototype.toRepr;
-    BaseDiscreteIndicator.prototype.fromRepr = DiscreteControl.prototype.fromRepr;
+    DiscreteControl.prototype.toRepr = DiscreteIndicator.prototype.toRepr;
+    DiscreteControl.prototype.fromRepr = DiscreteIndicator.prototype.fromRepr;
 
     /**
      * An indicator with a discrete set of possible values that can be cycled through.
@@ -1610,11 +1626,7 @@ var controls = (function () {
         }
     }
 
-    OrientationControl.prototype.possibleValues = {
-        left: 0,
-        center: 1,
-        right: 2,
-    };
+    OrientationControl.prototype.possibleValues = orientationValues;
 
     class OrientationControlGroup extends OrientationControl {
         /**
@@ -2073,6 +2085,19 @@ var controls = (function () {
         toggle: 6,
     });
 
+    const parameterLinkValues = /** @type {const} */({
+        /** Not controlled by the meta knob. */
+        none: 0,
+        /** Controlled by the meta knob as it is. */
+        linked: 1,
+        /** Controlled by the left side of the meta knob. */
+        linkedLeft: 2,
+        /** Controlled by the right side of the meta knob. */
+        linkedRight: 3,
+        /** Controlled by both sides of the meta knob. */
+        linkedLeftRight: 4,
+    });
+
     class EffectButtonParameter extends ControlGroup {
         /**
          * @param {string} group
@@ -2112,18 +2137,7 @@ var controls = (function () {
             /** How this parameter is linked to the meta knob. */
             this.link = Group({
                 inverted: new ToggleIndicator(group, `parameter${number}_link_inverse`),
-                type: new DiscreteIndicator(group, `parameter${number}_link_type`, {
-                    /** Not controlled by the meta knob. */
-                    none: 0,
-                    /** Controlled by the meta knob as it is. */
-                    linked: 1,
-                    /** Controlled by the left side of the meta knob. */
-                    linkedLeft: 2,
-                    /** Controlled by the right side of the meta knob. */
-                    linkedRight: 3,
-                    /** Controlled by both sides of the meta knob. */
-                    linkedLeftRight: 4,
-                }),
+                type: new DiscreteIndicator(group, `parameter${number}_link_type`, parameterLinkValues),
             });
         }
     }
