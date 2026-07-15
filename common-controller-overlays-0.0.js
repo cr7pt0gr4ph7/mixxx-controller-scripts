@@ -621,10 +621,74 @@ var overlays = (function () {
         }
     }
 
+    // TODO: Use proxy instead of statically storing the controls?
+    /**
+     * @template T
+     * @implements {ProxyHandler<T>}
+     */
+    class LayerHandler {
+        constructor() {
+            /** @type {{midiControl: bindable.Control, guiControl: controls.Control}[]} */
+            this.bindings = [];
+        }
+
+        bind() {
+            this.bindings.forEach(({ midiControl, guiControl }) => midiControl.bind(guiControl));
+        }
+
+        unbind() {
+            this.bindings.forEach(({ midiControl }) => midiControl.unbind());
+        }
+
+        rebind() {
+            this.bindings.forEach(({ midiControl, guiControl }) => midiControl.rebind(guiControl));
+        }
+
+        /**
+         * @param {T} target
+         * @param {string | symbol} propertyKey
+         * @param {any} _receiver
+         * @returns {any}
+         */
+        get(target, propertyKey, _receiver) {
+            if (propertyKey === "bind" || propertyKey === "unbind" || propertyKey === "rebind" || propertyKey === "bindings") {
+                return Reflect.get(this, propertyKey, this);
+            }
+
+            const midiControl = Reflect.get(target, propertyKey, target);
+            return {
+                bind: (control) => {
+                    this.bindings.push({ midiControl: midiControl, guiControl: control });
+                },
+                rebind: (control) => {
+                    this.bindings.push({ midiControl: midiControl, guiControl: control });
+                },
+                unbind: () => {
+                    throw new Error("Unbinding is not supported for children of overlays.Layer.");
+                },
+            };
+        }
+    }
+
+    /**
+     * @template T
+     * @param {T} base
+     * @returns {Omit<"get", LayerHandler> & T}
+     */
+    function LayerCtor(base) {
+        return /** @type {any} */(new Proxy())
+    }
+
+    /**
+     * @type {new <T>(base: T) => Omit<"get", LayerHandler> & T}
+     */
+    const Layer = LayerCtor;
+
     return {
         Wrap: Wrap,
         Shift: Shift,
         Selector: Selector,
+        Layer: Layer,
     };
 })();
 
@@ -633,4 +697,5 @@ var overlays = (function () {
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
+ * @typedef {InstanceType<typeof overlays.Layer>} overlays.Layer
  */
