@@ -303,7 +303,11 @@ AkaiAPCMini.Deck = class Deck {
             const hotcue = myDeck.cues.hotcue(i + 1);
             this.hotcueButtons[i] = {
                 color: hotcue.color,
-                input: hotcue.activate,
+                input: new overlays.Shift(
+                    hotcue.activate,
+                    hotcue.clear,
+                    AkaiAPCMini.shiftControl,
+                ),
                 output: hotcue.status,
             };
         }
