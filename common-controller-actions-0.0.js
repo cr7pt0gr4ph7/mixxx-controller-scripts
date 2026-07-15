@@ -650,7 +650,6 @@ var controls = (function () {
         /**
          * @param {T} value
          * @returns {R}
-         * @protected
          */
         toRepr(value) {
             return /** @type {any} */(value)
@@ -659,7 +658,6 @@ var controls = (function () {
         /**
          * @param {T | R} value
          * @returns {T}
-         * @protected
          */
         fromRepr(value) {
             return /** @type {any} */(value)
@@ -1473,7 +1471,6 @@ var controls = (function () {
         /**
          * @param {number} value
          * @returns {number | string}
-         * @protected
          */
         toRepr(value) {
             if (this.possibleValues !== undefined) {
@@ -1489,7 +1486,6 @@ var controls = (function () {
         /**
          * @param {number | string} value
          * @returns {number & ValueMap[string]}
-         * @protected
          */
         fromRepr(value) {
             if (typeof value === "number") {
@@ -1501,6 +1497,9 @@ var controls = (function () {
             }
         }
     }
+
+    BaseDiscreteIndicator.prototype.toRepr = DiscreteControl.prototype.toRepr;
+    BaseDiscreteIndicator.prototype.fromRepr = DiscreteControl.prototype.fromRepr;
 
     /**
      * An indicator with a discrete set of possible values that can be cycled through.
