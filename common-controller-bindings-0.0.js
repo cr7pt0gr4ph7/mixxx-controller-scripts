@@ -228,6 +228,7 @@ var bindable = (function () {
 
         /**
          * @param {Partial<ControlOptions>} options
+         * @returns {ControlOptions}
          */
         static from(options) {
             // Compute the status byte from the provided information,

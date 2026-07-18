@@ -119,6 +119,43 @@ var overlays = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
+     * Always returns a constant value.
+     *
+     * @template {number} [T=number]
+     */
+    class Constant extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {T} value
+         * @param {number | undefined} [parameterValue]
+         */
+        constructor(group, name, value, parameterValue) {
+            super(undefined, undefined);
+            this.group = group;
+            this.name = name;
+            this.constantValue = value;
+            this.constantParameterValue = parameterValue ?? value;
+        }
+
+        getValue() {
+            return this.constantValue;
+        }
+
+        /** @param {number} _newValue */
+        setValue(_newValue) {
+        }
+
+        getParameter() {
+            return this.constantParameterValue;
+        }
+
+        /** @param {number} _newValue */
+        setParameter(_newValue) {
+        }
+    }
+
+    /**
      * Wraps an underlying control.
      *
      * @template {number} [T=any]
@@ -339,6 +376,7 @@ var overlays = (function () {
         // Float Value Accessor //
         //////////////////////////
 
+        /** @inheritdoc */
         get value() {
             return {
                 /** @type {OmitThisParameter<controls.Control["getValue"]>} */
@@ -839,6 +877,7 @@ var overlays = (function () {
     }
 
     return {
+        Constant: Constant,
         Wrap: Wrap,
         Shift: Shift,
         Selector: Selector,

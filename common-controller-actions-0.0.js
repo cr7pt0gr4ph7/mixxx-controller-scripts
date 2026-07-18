@@ -442,7 +442,7 @@ var controls = (function () {
     };
 
     const BeatSize = {
-        PowerOfTwo: class PowerOfTwo {},
+        PowerOfTwo: class PowerOfTwo { },
         Any: ValueType.float,
     };
 
@@ -633,7 +633,7 @@ var controls = (function () {
         }
 
         /**
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | undefined | null} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | MetaVariable | undefined | null} [unitOrType=undefined]
          * @protected
          */
         __setUnitOrType(unitOrType) {
