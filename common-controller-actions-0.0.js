@@ -300,6 +300,21 @@ var controls = (function () {
             /** @readonly */
             this.symbol = Symbol(name);
         }
+
+        /**
+         * @param {{
+         *      alias: string;
+         *      type?: string;
+         *      unit?: string;
+         *      min?: any;
+         *      max?: any;
+         *      possibleValues?: any;
+         * }} options
+         * @returns {MetaVariable}
+         */
+        static create(options) {
+            return Object.assign(new MetaVariable(options.alias), options);
+        }
     }
 
     /**
@@ -359,18 +374,67 @@ var controls = (function () {
     // Data Types
     /////////////////////////////////////////////////////////////////
 
-    const Deck_ = { Number: Object.assign(new MetaVariable("Deck.Number"), { type: ValueType.integer, unit: Unit.index }) };
-    const PreviewDeck_ = { Number: Object.assign(new MetaVariable("PreviewDeck.Number"), { type: ValueType.integer, unit: Unit.index }) };
-    const Sampler_ = { Number: Object.assign(new MetaVariable("Sampler.Number"), { type: ValueType.integer, unit: Unit.index }) };
+    const Deck_ = {
+        Number: MetaVariable.create({
+            alias: "<DECK>",
+            type: ValueType.integer,
+            unit: Unit.index,
+            min: 1,
+            max: () => root.app.num.numDecks,
+        }),
+    };
+
+    const PreviewDeck_ = {
+        Number: MetaVariable.create({
+            alias: "<PREVIEW_DECK>",
+            type: ValueType.integer,
+            unit: Unit.index,
+            min: 1,
+            max: () => root.app.num.numPreviewDecks,
+        }),
+    };
+
+    const Sampler_ = {
+        Number: MetaVariable.create({
+            alias: "<SAMPLER>",
+            type: ValueType.integer,
+            unit: Unit.index,
+            min: 1,
+            max: () => root.app.num.numSamplers,
+        }),
+    };
+
+    const Microphone_ = {
+        Number: MetaVariable.create({
+            alias: "<MICROPHONE>",
+            type: ValueType.integer,
+            unit: Unit.index,
+            min: 1,
+            max: () => root.app.num.numMicrophones,
+        }),
+    };
+
+    const Auxiliary_ = {
+        Number: MetaVariable.create({
+            alias: "<AUXILIARY>",
+            type: ValueType.integer,
+            unit: Unit.index,
+            min: 1,
+            max: () => root.app.num.numAuxiliaries,
+        }),
+    };
 
     const Column = {
-        Number: ValueType.integer,
+        Number: MetaVariable.create({
+            alias: "<COLUMN>",
+            type: ValueType.integer,
+        }),
     };
 
     const BeatSize = {
-        PowerOfTwo: class PowerOfTwo { },
+        PowerOfTwo: class PowerOfTwo {},
         Any: ValueType.float,
-    }
+    };
 
     /** @satisfies {Record<string, {type: ValueType, unit: Unit}>} */
     const Time = {
@@ -2437,6 +2501,8 @@ var controls = (function () {
         }
     }
 
+    Auxiliary.Number = Auxiliary_.Number;
+
     /////////////////////////////////////////////////////////////////
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
@@ -2464,6 +2530,8 @@ var controls = (function () {
             });
         }
     }
+
+    Microphone.Number = Microphone_.Number;
 
     /////////////////////////////////////////////////////////////////
     // Deck controls ////////////////////////////////////////////////
