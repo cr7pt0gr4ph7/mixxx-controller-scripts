@@ -480,8 +480,8 @@ var controls = (function () {
         /**
          * Construct a new reference to the specified Mixxx engine control.
          *
-         * @param {string} group Group of the control e.g. '[Channel1]'
-         * @param {string} name Name of the control e.g. 'play_indicator'
+         * @param {string | undefined} group Group of the control e.g. '[Channel1]'
+         * @param {string | undefined} name Name of the control e.g. 'play_indicator'
          */
         constructor(group, name) {
             super();
@@ -632,6 +632,12 @@ var controls = (function () {
         // Typed Value Accessor //
         //////////////////////////
 
+        /**
+         * Get an accessor object for {@link get}/{@link set}.
+         *
+         * @see {@link get}
+         * @see {@link set}
+         */
         get typedValue() {
             return {
                 /** @type {OmitThisParameter<Control["get"]>} */
@@ -656,6 +662,7 @@ var controls = (function () {
          *
          * @param {T | R} newValue Value to be set (within it's range according Mixxx Controls manual page:
          *                         https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {void}
          */
         set(newValue) {
             this.setValue(/** @type {any} */(this.fromRepr(newValue)));
@@ -681,6 +688,12 @@ var controls = (function () {
         // Float Value Accessor //
         //////////////////////////
 
+        /**
+         * Get an accessor object for {@link getValue}/{@link setValue}.
+         *
+         * @see {@link getValue}
+         * @see {@link setValue}
+         */
         get value() {
             return {
                 /** @type {OmitThisParameter<Control["getValue"]>} */
@@ -709,6 +722,7 @@ var controls = (function () {
          *
          * @param {T} newValue Value to be set (within it's range according Mixxx Controls manual page:
          *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {void}
          */
         setValue(newValue) {
             if (this.virtual) {
@@ -725,6 +739,12 @@ var controls = (function () {
         // Normalized Value Accessor //
         ///////////////////////////////
 
+        /**
+         * Get an accessor object for {@link getParameter}/{@link setParameter}.
+         *
+         * @see {@link getParameter}
+         * @see {@link setParameter}
+         */
         get parameter() {
             return {
                 /** @type {OmitThisParameter<Control["getParameter"]>} */
@@ -765,6 +785,7 @@ var controls = (function () {
          * Set the control's value with a normalized range of `0`..`1`.
          *
          * @param {number} newValue Value to be set, normalized to a range of `0`..`1`
+         * @returns {void}
          */
         setParameter(newValue) {
             if (this.virtual) {
@@ -809,7 +830,7 @@ var controls = (function () {
      * @template {Record<string, number>} const ValueMap
      * @template {number} [T=any]
      * @template [R=any]
-     * @augments Control<T, R>
+     * @augments Indicator<T, R>
      */
     class BaseDiscreteIndicator extends Indicator {
         /**
@@ -866,7 +887,6 @@ var controls = (function () {
     /** @type {typeof ValueType.enum} */
     DiscreteIndicator.prototype.valueType = ValueType.enum;
 
-    /** @typedef {{off:0,on:1}} OnOff */
     const toggleValues = /** @type {const} */({
         off: 0,
         on: 1,
@@ -974,7 +994,11 @@ var controls = (function () {
         }
     }
 
-
+    /**
+     * A readonly {@link Control} that represents a float or integer number.
+     *
+     * Base class for {@link IntegerIndicator} and {@link FloatIndicator}.
+     */
     class NumericIndicator extends Indicator {
         /**
          * @param {string} group
@@ -992,6 +1016,11 @@ var controls = (function () {
         }
     }
 
+    /**
+     * A readonly {@link Control} that returns integers.
+     *
+     * @see {@link CountIndicator}
+     */
     class IntegerIndicator extends NumericIndicator {
         /**
          * @param {string} group
@@ -1010,6 +1039,9 @@ var controls = (function () {
     IntegerIndicator.prototype.min = 0;
     IntegerIndicator.prototype.max = +Infinity;
 
+    /**
+     * A readonly {@link Control} that represents a count of something.
+     */
     class CountIndicator extends IntegerIndicator {
     }
 
@@ -1031,6 +1063,12 @@ var controls = (function () {
     FloatIndicator.prototype.min = 0;
     FloatIndicator.prototype.max = +Infinity;
 
+    /**
+     * A {@link FloatIndicator} (and thus, a readonly {@link Control}) that represents
+     * a percentage value between 0% (= 0.0) and 100% (= 1.0), inclusive.
+     *
+     * @see {@link PercentageControlGroup}
+    */
     class PercentageIndicator extends FloatIndicator {
         /**
          * @param {string} group
@@ -1530,6 +1568,15 @@ var controls = (function () {
         }
     }
 
+    /**
+     * A read-write {@link Control} that represents a float or integer number.
+     *
+     * Base class for {@link IntegerControl} and {@link FloatControl}.
+     *
+     * @see {@link NumericIndicator} for the read-only variant corresponding to {@link NumericControl}
+     * @see {@link IntegerControl} and its subtypes for representing integer controls
+     * @see {@link FloatControl} and its subtypes for representing floating point controls
+     */
     class NumericControl extends Control {
         /**
          * @param {string} group
