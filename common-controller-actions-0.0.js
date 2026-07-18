@@ -873,6 +873,7 @@ var controls = (function () {
         }
     }
 
+    Control.prototype[sym.isControl] = /** @type {const} */(true);
     Control.prototype.interactionType = undefined;
     Control.prototype.valueType = undefined;
     Control.prototype.valueUnit = undefined;
@@ -1195,6 +1196,10 @@ var controls = (function () {
 
     /**
      * Actions are controls that can be manipulated.
+     *
+     * @template {number} [T=any]
+     * @template [R=any]
+     * @augments Control<T, R>
      */
     class Action extends Control {
     }
@@ -1239,6 +1244,11 @@ var controls = (function () {
             return `Trigger[${this.underlyingControl}]`;
         }
 
+        /**
+         * @param {(value: 0 | 1) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
+         * @override
+         */
         onChange(callback) {
             return this.underlyingControl.onChange((value) => {
                 const valueOn = typeof this.valueToSet === 'number' ? this.valueToSet : this.valueToSet[1];
@@ -1292,8 +1302,7 @@ var controls = (function () {
         //
 
         __call() {
-            this.setValue(1);
-            this.setValue(0);
+            this.now();
         }
 
         now() {
@@ -1655,7 +1664,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | MetaVariable} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1905,18 +1914,19 @@ var controls = (function () {
     /**
      * @template {number | string | symbol} Index
      * @template {ControlGroup} Group
-     * @typedef {((index: Index | MetaVariable) => Group) & { template: Group;}} TemplatedControlGroup
+     * @typedef {((index: Index | MetaVariable) => Group) & { template: Group;}} Template
      */
 
     /**
-     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
-     * @template {number | string} [IndexType = number]
-     * @param {(index: IndexType) => T} factory
-     * @returns {TemplatedControlGroup<IndexType, T>}
+     * @template {Control<any, any> | ControlGroup | Function} T
+     * @template {Record<string, T>} Controls
+     * @template {number | string} [Index = number]
+     * @param {(index: Index) => Controls} factory
+     * @returns {Template<Index, ControlGroup & Controls>}
     */
     function GroupTemplate(parameter, factory) {
         const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
-        const wrappedFactory = /** @type {TemplatedControlGroup<IndexType, ControlGroup & T>} */(function (index) {
+        const wrappedFactory = /** @type {Template<Index, ControlGroup & T>} */(function (index) {
             if (index instanceof MetaVariable) {
                 return /** @type {any} */(new MetaObject(newGroup, [index]));
             }
@@ -1940,7 +1950,7 @@ var controls = (function () {
      * @template {Record<string, Control | ControlGroup | Function>} T
      * @template {number | string} [IndexType = number]
      * @param {(group: string, index: IndexType) => T} factory
-     * @returns {(group: string) => TemplatedControlGroup<IndexType, T>}
+     * @returns {(group: string) => Template<IndexType, T>}
     */
     function SubGroupTemplate(parameter, factory) {
         return group => GroupTemplate(parameter, index => factory(group, index));
@@ -1951,20 +1961,20 @@ var controls = (function () {
      * @overload
      * @param {(num: number) => T} factory
      * @param {false} [isConstructor=false]
-     * @returns {TemplatedControlGroup<number, T>}
+     * @returns {Template<number, T>}
      */
     /**
      * @template {ControlGroup} T
      * @overload
      * @param {new (num: number) => T} factory
      * @param {true} isConstructor
-     * @returns {TemplatedControlGroup<number, T>}
+     * @returns {Template<number, T>}
      */
     /**
      * @template {ControlGroup} T
      * @param {(new (num: number) => T) | ((num: number) => T)} factory
      * @param {boolean} [isConstructor=false]
-     * @returns {TemplatedControlGroup<number, T>}
+     * @returns {Template<number, T>}
      */
     function IndexedGroup(factory, isConstructor = false) {
         const wrappedFactory = function (num) {
@@ -3270,6 +3280,10 @@ var controls = (function () {
     };
 })();
 
+////////////////////
+// Meta variables //
+////////////////////
+
 /**
  * @typedef {InstanceType<typeof controls.MetaVariable>} controls.MetaVariable
  */
@@ -3277,11 +3291,29 @@ var controls = (function () {
  * @template T
  * @typedef {{[Key in keyof T]: controls.MetaObject<T[Key]>} & {[controls.sym.resolve]: ((vars: Map<controls.MetaVariable, number>) => T)}} controls.MetaObject
  */
+
+////////////////////////
+// Control base class //
+////////////////////////
+
 /**
  * @template {number} [T=any]
  * @template [R=any]
  * @typedef {InstanceType<typeof controls.Control<T, R>>} controls.Control
  */
+
+////////////////////
+// Control groups //
+////////////////////
+
+/**
+ * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
+ */
+
+///////////////////
+// Control types //
+///////////////////
+
 /**
  * @template {Record<string, number>} ValueMap
  * @typedef {InstanceType<typeof controls.DiscreteControl>} controls.DiscreteControl
@@ -3332,7 +3364,6 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.SignedFloatAction>} controls.SignedFloatAction
  * @typedef {InstanceType<typeof controls.SignedBeatSizeAction>} controls.SignedBeatSizeAction
  * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
- * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
  * @typedef {InstanceType<typeof controls.Auxiliary>} controls.Auxiliary
  * @typedef {InstanceType<typeof controls.Microphone>} controls.Microphone
