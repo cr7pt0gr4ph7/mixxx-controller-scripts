@@ -130,12 +130,16 @@ var controls = (function () {
     const SYM_NAME = Symbol.for("controls.sym.name");
     const SYM_PARENT = Symbol.for("controls.sym.parent");
     const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
+    const SYM_IS_CONTROL = Symbol.for("controls.sym.isControl");
+    const SYM_IS_CONTROL_GROUP = Symbol.for("controls.sym.isControlGroup");
 
     const sym = /** @type {const} */({
         group: SYM_GROUP,
         name: SYM_NAME,
         parent: SYM_PARENT,
         resolve: SYM_RESOLVE,
+        isControl: SYM_IS_CONTROL,
+        isControlGroup: SYM_IS_CONTROL_GROUP,
     });
 
     /////////////////////////////////////////////////////////////////
@@ -299,13 +303,19 @@ var controls = (function () {
         constructor(name) {
             /** @readonly */
             this.symbol = Symbol(name);
+
+            /** @type {ValueType | undefined} */
+            this.type;
+
+            /** @type {Unit | undefined} */
+            this.unit;
         }
 
         /**
          * @param {{
          *      alias: string;
-         *      type?: string;
-         *      unit?: string;
+         *      type?: ValueType;
+         *      unit?: Unit;
          *      min?: any;
          *      max?: any;
          *      possibleValues?: any;
@@ -1777,6 +1787,9 @@ var controls = (function () {
     // Control Groups
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * @template [T=Control<any, any> | ControlGroup<any>]
+     */
     class ControlGroup {
         /**
          * @param {string} [name]
@@ -1784,7 +1797,74 @@ var controls = (function () {
         constructor(name) {
             /** @type {any} */(this)[sym.name] = name;
         }
+
+        /**
+         * Visit each {@link Component} contained within this {@link ControlGroup}.
+         *
+         * @param {(obj: T extends Control<any, any> ? T : never) => void} operation The callback function to apply to each Control.
+         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         */
+        forEachControl(operation, recursive) {
+            if (typeof operation !== "function") {
+                console.warn("ERROR: (controls.ControlGroup).forEachControl requires a function argument");
+                return;
+            }
+            recursive = recursive ?? false;
+
+            const applyOperationTo = (/** @type {any} */ obj) => {
+                if (obj instanceof Control) {
+                    operation.call(this, obj);
+                } else if (recursive && obj instanceof ControlGroup) {
+                    obj.forEachControl(operation);
+                } else if (Array.isArray(obj)) {
+                    obj.forEach(applyOperationTo);
+                }
+            };
+
+            for (const memberName in this) {
+                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
+                    applyOperationTo(this[memberName]);
+                }
+            }
+        }
+
+        /**
+         * Visits each {@link ControlGroup} contained within this {@link ControlGroup}.
+         *
+         * @param {(obj: T extends ControlGroup<any> ? T : never) => void} operation The callback function to apply to each ComponentContainer.
+         * @param {boolean} [recursive=false] Whether to recurse into child ComponentContainers.
+         * @returns
+         */
+        forEachControlGroup(operation, recursive) {
+            if (typeof operation !== "function") {
+                console.warn("ERROR: (controls.ControlGroup).forEachControlGroup requires a function argument");
+                return;
+            }
+            if (recursive === undefined) {
+                recursive = true;
+            }
+
+            const applyOperationTo = (/** @type {any} */ obj) => {
+                if (obj[sym.isControlGroup]) {
+                    operation.call(this, obj);
+
+                    if (recursive) {
+                        obj.forEachControlGroup(operation);
+                    }
+                } else if (Array.isArray(obj)) {
+                    obj.forEach(applyOperationTo);
+                }
+            };
+
+            for (const memberName in this) {
+                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
+                    applyOperationTo(this[memberName]);
+                }
+            }
+        }
     }
+
+    ControlGroup.prototype[sym.isControlGroup] = /** @type {const} */(true);
 
     /**
      * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
