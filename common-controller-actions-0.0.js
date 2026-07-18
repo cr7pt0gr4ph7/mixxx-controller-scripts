@@ -2101,6 +2101,48 @@ var controls = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
+    // Traversal ////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * @template [T=any]
+     */
+    class ControlPath {
+        /**
+         * @param {T} target
+         * @param {string | number | undefined} key
+         * @param {ControlPath | undefined} parent
+         */
+        constructor(target, key, parent) {
+            /**
+             * `assert((p.parent === undefined) === (p.key === undefined))`
+             *
+             * `assert(p.parent.target[p.key] == p.target)`
+             *
+             * @type {string | number | undefined}
+             */
+            this.key = key;
+
+            /**
+             * The {@link ControlPath} representing the parent object of {@link target}.
+             *
+             * @type {ControlPath}
+             */
+            this.parent = parent;
+
+            /**
+             * The target object represented by this {@link ControlPath}.
+             *
+             * @type {T}
+             */
+            this.target = target;
+        }
+
+        /**
+         * Return a string representation of this {@link ControlPath}.
+         *
+
+    /////////////////////////////////////////////////////////////////
     // Mixxx controls ///////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
