@@ -1877,7 +1877,22 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @template [T=Control<any, any> | ControlGroup<any>]
+     * @typedef {Control<any, any> | ControlGroup | Template<any, any>} ControlGroup.Item
+     */
+    /**
+     * @template T
+     * @typedef {T extends ControlGroup.Item ? T : never} ControlGroup.ItemOnly
+     */
+    /**
+     * @template {Record<string, any>} T
+     * @typedef {ControlGroup.ItemOnly<T[string]>} ControlGroup.ItemType
+     */
+    /**
+     * @template {Record<string, ControlGroup.Item | Function>} T
+     * @typedef {ControlGroup<ControlGroup.ItemType<T>> & T} ControlGroup.From
+     */
+    /**
+     * @template [ItemType=Control<any, any> | ControlGroup<any> | Template<any, any>]
      */
     class ControlGroup {
         /**
@@ -1888,67 +1903,11 @@ var controls = (function () {
         }
 
         /**
-         * Visit each {@link Component} contained within this {@link ControlGroup}.
-         *
-         * @param {(obj: T extends Control<any, any> ? T : never) => void} operation The callback function to apply to each Control.
-         * @param {boolean} [recursive=false] Whether to recurse into child ControlGroups.
+         * @returns {IterableIterator<{ key: string | number, item: ItemType }>}
          */
-        forEachControl(operation, recursive) {
-            if (typeof operation !== "function") {
-                console.warn("ERROR: (controls.ControlGroup).forEachControl requires a function argument");
-                return;
-            }
-            recursive = recursive ?? false;
-
-            const applyOperationTo = (/** @type {any} */ obj) => {
-                if (obj instanceof Control) {
-                    operation.call(this, obj);
-                } else if (recursive && obj instanceof ControlGroup) {
-                    obj.forEachControl(operation);
-                } else if (Array.isArray(obj)) {
-                    obj.forEach(applyOperationTo);
-                }
-            };
-
-            for (const memberName in this) {
-                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
-                    applyOperationTo(this[memberName]);
-                }
-            }
-        }
-
-        /**
-         * Visits each {@link ControlGroup} contained within this {@link ControlGroup}.
-         *
-         * @param {(obj: T extends ControlGroup<any> ? T : never) => void} operation The callback function to apply to each ComponentContainer.
-         * @param {boolean} [recursive=false] Whether to recurse into child ComponentContainers.
-         * @returns
-         */
-        forEachControlGroup(operation, recursive) {
-            if (typeof operation !== "function") {
-                console.warn("ERROR: (controls.ControlGroup).forEachControlGroup requires a function argument");
-                return;
-            }
-            if (recursive === undefined) {
-                recursive = true;
-            }
-
-            const applyOperationTo = (/** @type {any} */ obj) => {
-                if (obj[sym.isControlGroup]) {
-                    operation.call(this, obj);
-
-                    if (recursive) {
-                        obj.forEachControlGroup(operation);
-                    }
-                } else if (Array.isArray(obj)) {
-                    obj.forEach(applyOperationTo);
-                }
-            };
-
-            for (const memberName in this) {
-                if (ControlGroup.prototype.hasOwnProperty.call(this, memberName)) {
-                    applyOperationTo(this[memberName]);
-                }
+        *getChildren() {
+            for (let key in this) {
+                yield { key: key, item: /** @type {ItemType} */(/** @type {any} */(this[key])) };
             }
         }
     }
@@ -1956,23 +1915,24 @@ var controls = (function () {
     ControlGroup.prototype[sym.isControlGroup] = /** @type {const} */(true);
 
     /**
-     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
-     * @param {T} controls
-     * @returns {ControlGroup & T}
+     * @template {Record<string, ControlGroup.Item | Function>} Controls
+     * @param {Controls} controls
+     * @returns {ControlGroup.From<Controls>}
     */
     function Group(controls) {
-        const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
+        const newGroup = /** @type {ControlGroup.From<Controls>} */(new ControlGroup());
         for (const key in controls) {
             const control = controls[key];
             if (control instanceof Function) {
                 Object.defineProperty(newGroup, key, {
                     value: control,
+                    enumerable: false,
                 });
             } else {
-                newGroup[key] = control;
+                newGroup[key] = /** @type {any} */(control);
                 if (control instanceof Control || control instanceof ControlGroup) {
                     control[sym.name] = key;
-                    control[sym.parent] = newGroup;;
+                    control[sym.parent] = newGroup;
                 }
             }
         }
@@ -1983,9 +1943,9 @@ var controls = (function () {
 
 
     /**
-     * @template {Record<string, Control<any, any> | ControlGroup | Function>} T
-     * @param {(group: string) => T} factory
-     * @returns {(group: string) => ControlGroup & T}
+     * @template {Record<string, ControlGroup.Item | Function>} Controls
+     * @param {(group: string) => Controls} factory
+     * @returns {(group: string) => ControlGroup<ControlGroup.ItemType<Controls>> & Controls}
      */
     function SubGroup(factory) {
         return group => Group(factory(group));
@@ -1993,20 +1953,24 @@ var controls = (function () {
 
     /**
      * @template {number | string | symbol} Index
-     * @template {ControlGroup} Group
+     * @template {ControlGroup<any>} Group
      * @typedef {((index: Index | MetaVariable) => Group) & { template: Group;}} Template
      */
+    const Template_ = class Template extends Function {
+    };
+    Template_.prototype[sym.isTemplate] = true;
+    const Template = Template_;
 
     /**
-     * @template {Control<any, any> | ControlGroup | Function} T
-     * @template {Record<string, T>} Controls
+     * @template {Record<string, ControlGroup.Item | Function>} Controls
      * @template {number | string} [Index = number]
      * @param {(index: Index) => Controls} factory
-     * @returns {Template<Index, ControlGroup & Controls>}
+     * @returns {Template<Index, ControlGroup.From<Controls>>}
     */
     function GroupTemplate(parameter, factory) {
-        const newGroup = /** @type {ControlGroup & T} */(new ControlGroup());
-        const wrappedFactory = /** @type {Template<Index, ControlGroup & T>} */(function (index) {
+        /** @typedef {ControlGroup.From<Controls>} Group */
+        const newGroup = /** @type {Group} */(new ControlGroup());
+        const wrappedFactory = /** @type {Template<Index, Group>} */(function (index) {
             if (index instanceof MetaVariable) {
                 return /** @type {any} */(new MetaObject(newGroup, [index]));
             }
@@ -2017,7 +1981,7 @@ var controls = (function () {
             }
             return newGroup;
         });
-        wrappedFactory[sym.isTemplate] = true;
+        Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.template = newGroup;
         const templateControls = factory(parameter);
         for (const key in templateControls) {
@@ -2028,13 +1992,13 @@ var controls = (function () {
     }
 
     /**
-     * @template {Record<string, Control | ControlGroup | Function>} T
+     * @template {Record<string, ControlGroup.Item | Function>} Controls
      * @template {number | string} [IndexType = number]
-     * @param {(group: string, index: IndexType) => T} factory
-     * @returns {(group: string) => Template<IndexType, T>}
+     * @param {(group: string, index: IndexType) => Controls} factory
+     * @returns {(group: string) => Template<IndexType, ControlGroup.From<Controls>>}
     */
     function SubGroupTemplate(parameter, factory) {
-        return group => GroupTemplate(parameter, index => factory(group, index));
+        return group => GroupTemplate(parameter, (/** @type {IndexType} */ index) => factory(group, index));
     }
 
     /**
@@ -2062,7 +2026,7 @@ var controls = (function () {
             // @ts-expect-error
             return isConstructor ? new factory(num) : factory(num);
         };
-        wrappedFactory[sym.isTemplate] = true;
+        Object.setPrototypeOf(wrappedFactory, Template.prototype);
         // @ts-expect-error
         wrappedFactory.template = wrappedFactory(factory.Number);
         // @ts-expecxt-error
@@ -3435,6 +3399,7 @@ var controls = (function () {
         // Control Groups
         ControlGroup: ControlGroup,
         Group: Group,
+        Template: Template,
 
         // Specific controls
         all: root,
