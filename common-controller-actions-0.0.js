@@ -128,7 +128,6 @@ var controls = (function () {
 
     const SYM_GROUP = Symbol.for("controls.sym.group");
     const SYM_NAME = Symbol.for("controls.sym.name");
-    const SYM_PARENT = Symbol.for("controls.sym.parent");
     const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
     const SYM_IS_CONTROL = Symbol.for("controls.sym.isControl");
     const SYM_IS_CONTROL_GROUP = Symbol.for("controls.sym.isControlGroup");
@@ -137,7 +136,6 @@ var controls = (function () {
     const sym = /** @type {const} */({
         group: SYM_GROUP,
         name: SYM_NAME,
-        parent: SYM_PARENT,
         resolve: SYM_RESOLVE,
         isControl: SYM_IS_CONTROL,
         isControlGroup: SYM_IS_CONTROL_GROUP,
@@ -266,37 +264,337 @@ var controls = (function () {
      */
     const ShortUnit = Object.assign({}, Unit, ShorthandToUnit);
 
+    /**
+     * @typedef {{
+     *      name?: string;
+     *      alias?: string;
+     *      type?: ValueType;
+     *      unit?: Unit;
+     *      min?: number | (() => number | Control<any, any>);
+     *      max?: number | (() => number | Control<any, any>);
+     *      possibleValues?: any;
+     * }} ParameterTypeMetadata.Options
+     */
+    class ParameterTypeMetadata {
+        /** @param {ParameterTypeMetadata.Options} options */
+        constructor(options) {
+            /** @type {string | undefined} */
+            this.name = options.name ?? undefined;
+
+            /** @type {string | undefined} */
+            this.alias = options.alias ?? undefined;
+
+            /** @type {ValueType | undefined} */
+            this.type = options.type ?? undefined;
+
+            /** @type {Unit | undefined} */
+            this.unit = options.unit ?? undefined;
+
+            const min = options.min;
+            if (typeof min === 'function') {
+                Object.defineProperty(this, "min", {
+                    get: () => {
+                        const v = min();
+                        if (v === undefined || typeof v === 'number') {
+                            return v;
+                        }
+                        return v.getValue();
+                    },
+                    enumerable: true,
+                });
+            } else {
+                /** @type {number | undefined} */
+                this.min = min ?? undefined;;
+            }
+
+            const max = options.max;
+            if (typeof max === 'function') {
+                Object.defineProperty(this, "max", {
+                    get: () => {
+                        const v = max();
+                        if (v === undefined || typeof v === 'number') {
+                            return v;
+                        }
+                        return v.getValue();
+                    },
+                    enumerable: true,
+                });
+            } else {
+                /** @type {number | undefined} */
+                this.max = max ?? undefined;
+
+            }
+        }
+
+        /**
+         * @param {Partial<ParameterTypeMetadata.Options> | undefined} option1
+         * @param {Partial<ParameterTypeMetadata.Options> | undefined} option2
+         * @returns {Partial<ParameterTypeMetadata.Options>}
+         */
+        static merge(option1, option2) {
+            if (option1 && option2) {
+                return Object.assign({}, option1, option2);
+            } else {
+                return option1 ?? option2;
+            }
+        }
+    }
+
+    /**
+     * Extract the parameter type of {@link ParameterType.from} from the provided parameter type specification.
+
+    * @template {{ resolve(): ParameterType }} T
+     * @typedef {Parameters<ReturnType<T["resolve"]>["from"]>[0]} ParameterType.From
+     */
+
+    /**
+     * Extract the result type of {@link ParameterType.from} from the provided parameter type specification.
+     *
+     * @template {{ resolve(): ParameterType }} T
+     * @typedef {ReturnType<ReturnType<T["resolve"]>["from"]>} ParameterType.To
+     */
+
+    /**
+     * @template [From=any]
+     * @template [To=any]
+     */
+    class ParameterType {
+        constructor() {
+            /** @type {ParameterTypeMetadata} */
+            this.meta;
+        }
+
+        /**
+         * @param {From} value
+         * @returns {To}
+         */
+        from(value) {
+            throw new Error("Not implemented");
+        }
+
+        /**
+         * @template From
+         * @template To
+         * @param {new () => ParameterType<From, To>} this
+         * @param {From} value
+         * @returns {To}
+         */
+        static from(this, value) {
+            return this.prototype.from(value);
+        }
+
+
+        /**
+         * @template From
+         * @template To
+         * @param {new () => ParameterType<From, To>} this
+         * @returns {ParameterType<From, To>}
+         */
+        static resolve(this) {
+            return this.prototype;
+        }
+
+        /**
+         * @template This
+         * @param {This} this
+         * @returns {This}
+         */
+        resolve(this) {
+            return this;
+        }
+
+        /**
+         * @param {ParameterTypeMetadata | ParameterTypeMetadata.Options} options
+         * @returns {void}
+         *
+         */
+        static setMetadata(options) {
+            this.prototype.meta = options instanceof ParameterTypeMetadata
+                ? options
+                : new ParameterTypeMetadata(options);
+
+            if (options.name !== undefined) {
+                Object.defineProperty(this, "name", {
+                    value: options.name,
+                    writable: false,
+                    enumerable: false,
+                    configurable: true,
+                });
+            }
+        }
+    }
+
+    /**
+     * @augments ParameterType<0 | 1 | 'on' | 'off' | boolean, boolean>
+     */
+    ParameterType.Boolean = class BooleanParameterType extends ParameterType {
+        /**
+         * @param {0 | 1 | 'on' | 'off' | boolean} value
+         * @returns {boolean}
+         */
+        from(value) {
+            if (typeof value === 'number') {
+                return value > 0;
+            } else if (typeof value === 'boolean') {
+                return value;
+            } else if (value === 'on') {
+                return true;
+            } else if (value === 'off') {
+                return false;
+            } else {
+                throw new Error(`Invalid value passed to ParameterType.Boolean.from: ${value}`)
+            }
+        }
+    };
+
+    /**
+     * @augments ParameterType<number, number>
+     */
+    ParameterType.Integer = class IntegerParameterType extends ParameterType {
+        /**
+         * @param {number} value
+         * @returns {value}
+         */
+        from(value) { return value; }
+    };
+
+    /**
+     * @augments ParameterType<number, number>
+     */
+    ParameterType.Float = class FloatParameterType extends ParameterType {
+        /**
+         * @param {number} value
+         * @returns {value}
+         */
+        from(value) { return value; }
+    };
+
+    ParameterType.Boolean.setMetadata({ name: "ParameterType.Boolean", type: ValueType.boolean });
+    ParameterType.Integer.setMetadata({ name: "ParameterType.Integer", type: ValueType.integer });
+    ParameterType.Float.setMetadata({ name: "ParameterType.Float", type: ValueType.float });
+
+    const Deck_ = { Number: class Deck_Number extends ParameterType.Integer { } };
+    const PreviewDeck_ = { Number: class PreviewDeck_Number extends ParameterType.Integer { } };
+    const Sampler_ = { Number: class Sampler_Number extends ParameterType.Integer { } };
+    const Microphone_ = { Number: class Microphone_Number extends ParameterType.Integer { } };
+    const Auxiliary_ = { Number: class Auxiliary_Number extends ParameterType.Integer { } };
+    const Column = { Number: class ColumnNumber extends ParameterType.Integer { } };
+
+    Deck_.Number.setMetadata({
+        name: "Deck.Number",
+        alias: "<DECK>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numDecks,
+    });
+
+    PreviewDeck_.Number.setMetadata({
+        name: "PreviewDeck.Number",
+        alias: "<PREVIEW_DECK>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numPreviewDecks,
+    });
+
+    Sampler_.Number.setMetadata({
+        name: "Sampler.Number",
+        alias: "<SAMPLER>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numSamplers,
+    });
+
+    Microphone_.Number.setMetadata({
+        name: "Microphone.Number",
+        alias: "<MICROPHONE>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numMicrophones,
+    });
+
+    Auxiliary_.Number.setMetadata({
+        name: "Auxiliary.Number",
+        alias: "<AUXILIARY>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numAuxiliaries,
+    });
+
+    Column.Number.setMetadata({
+        name: "Column.Number",
+        alias: "<COLUMN>",
+        type: ValueType.integer,
+        unit: Unit.index,
+    });
+
+
+    const Time = {
+        Beats: class Beats extends ParameterType.Float { },
+        Seconds: class Seconds extends ParameterType.Float { },
+        Milliseconds: class Milliseconds extends ParameterType.Float { },
+        Frames: class Frames extends ParameterType.Float { },
+        Samplerate: class Samplerate extends ParameterType.Integer { },
+    };
+
+    Time.Beats.setMetadata({ name: "Time.Beats", type: "float", unit: "beats" });
+    Time.Seconds.setMetadata({ name: "Time.Seconds", type: "float", unit: "seconds" });
+    Time.Milliseconds.setMetadata({ name: "Time.Milliseconds", type: "float", unit: "milliseconds" });
+    Time.Frames.setMetadata({ name: "Time.Frames", type: "float", unit: "milliseconds" });
+    Time.Samplerate.setMetadata({ name: "Time.Samplerate", type: "integer", unit: "hertz" });
+
+    const BEAT_SIZES = /** @type {const} */({
+        "1/32": "0.03125",
+        "1/16": "0.0625",
+        "1/8": "0.125",
+        "1/4": "0.25",
+        "1/2": "0.5",
+        "1": "1",
+        "2": "2",
+        "4": "4",
+        "8": "8",
+        "16": "16",
+        "32": "32",
+        "64": "64",
+        "128": "128",
+        "256": "256",
+        "512": "512",
+    });
+
+    class BeatSize {
+        /**
+         * @param {string} fraction
+         * @param {string} decimal
+         */
+        constructor(fraction, decimal) {
+            this.fraction = fraction;
+            this.decimal = decimal;
+            this.size = Number.parseFloat(decimal);
+        }
+
+        /**
+         * @param {keyof BEAT_SIZES} value
+         * @returns {BeatSize}
+         */
+        static from(value) {
+            return new BeatSize(value, BEAT_SIZES[value]);
+        }
+    }
+
+    /**
+     * @augments ParameterType<keyof BEAT_SIZES, BeatSize>
+     */
+    BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType { };
+    BeatSize.PowerOfTwo.prototype.from = BeatSize.from;
+    BeatSize.Any = Time.Beats;
+
     /////////////////////////////////////////////////////////////////
     // Meta variables
     /////////////////////////////////////////////////////////////////
-
-    const Meta = {
-        str(strings) {
-            const insertions = Array.from(arguments).slice(1);
-            let result = strings[0];
-            for (let i = 1; i < strings.length; i++) {
-                result += `${insertions[i - 1]}`;
-                result += strings[i];
-            }
-            return result;
-        },
-
-        /**
-         * Defer a calculation until the meta variable has been resolved.
-         *
-         * @template {string | number | MetaVariable} Value
-         * @template Result
-         * @param {Value} value
-         * @param {(value: Value) => Result} fn
-         * @returns {Result}
-         */
-        use(value, fn) {
-            if (value instanceof MetaVariable) {
-                // TODO: Defer resolution
-            }
-            return fn(value);
-        }
-    };
 
     class MetaVariable {
         /**
@@ -305,104 +603,91 @@ var controls = (function () {
         constructor(name) {
             /** @readonly */
             this.symbol = Symbol(name);
-
-            /** @type {ValueType | undefined} */
-            this.type;
-
-            /** @type {Unit | undefined} */
-            this.unit;
-        }
-
-        /**
-         * @param {{
-         *      alias: string;
-         *      type?: ValueType;
-         *      unit?: Unit;
-         *      min?: any;
-         *      max?: any;
-         *      possibleValues?: any;
-         * }} options
-         * @returns {MetaVariable}
-         */
-        static create(options) {
-            return Object.assign(new MetaVariable(options.alias), options);
         }
     }
 
-    /////////////////////////////////////////////////////////////////
-    // Data Types
-    /////////////////////////////////////////////////////////////////
+    /**
+     * @implements {ProxyHandler<Control>}
+     */
+    class MetaObjectHandler {
+        /**
+         *
+         * @param {MetaVariable[]} [variables]
+         */
+        constructor(variables) {
+            this.variables = variables ?? [];
+        }
 
-    const Deck_ = {
-        Number: MetaVariable.create({
-            alias: "<DECK>",
-            type: ValueType.integer,
-            unit: Unit.index,
-            min: 1,
-            max: () => root.app.num.numDecks,
-        }),
-    };
+        /**
+         * @param {Control} target
+         * @param {string | symbol} propertyKey
+         * @param {MetaObject} receiver
+         * @returns {any}
+         */
+        get(target, propertyKey, receiver) {
+            if (propertyKey === sym.resolve) {
+                // TODO: Templating logic
+                return undefined;
+            }
 
-    const PreviewDeck_ = {
-        Number: MetaVariable.create({
-            alias: "<PREVIEW_DECK>",
-            type: ValueType.integer,
-            unit: Unit.index,
-            min: 1,
-            max: () => root.app.num.numPreviewDecks,
-        }),
-    };
+            const value = Reflect.get(target, propertyKey, receiver);
+            // if (value instanceof TemplatedControlGroup) {
+            //     // TODO: Templating logic
+            //     return value;
+            // }
+            return value;
+        }
+    }
 
-    const Sampler_ = {
-        Number: MetaVariable.create({
-            alias: "<SAMPLER>",
-            type: ValueType.integer,
-            unit: Unit.index,
-            min: 1,
-            max: () => root.app.num.numSamplers,
-        }),
-    };
+    /**
+     * @template T
+     * @param {T} target
+     * @param {MetaVariable[]} [variables]
+     */
+    function MetaObjectCtor(target, variables = undefined) {
+        return new Proxy(/** @type {any} */(target), new MetaObjectHandler(variables));
+    }
 
-    const Microphone_ = {
-        Number: MetaVariable.create({
-            alias: "<MICROPHONE>",
-            type: ValueType.integer,
-            unit: Unit.index,
-            min: 1,
-            max: () => root.app.num.numMicrophones,
-        }),
-    };
+    /** @type {new <T>(target: T, variables?: MetaVariable[]) => MetaObject<T>} */
+    const MetaObject = /** @type {any} */(MetaObjectCtor);
 
-    const Auxiliary_ = {
-        Number: MetaVariable.create({
-            alias: "<AUXILIARY>",
-            type: ValueType.integer,
-            unit: Unit.index,
-            min: 1,
-            max: () => root.app.num.numAuxiliaries,
-        }),
-    };
+    /**
+     * @template [T=any]
+     * @typedef {{[Key in keyof T]: MetaObject<T[Key]>} & {[sym.resolve]: ((vars: Map<MetaVariable, number>) => T)}} MetaObject
+     */
 
-    const Column = {
-        Number: MetaVariable.create({
-            alias: "<COLUMN>",
-            type: ValueType.integer,
-        }),
-    };
+    class Meta {
+        static str(strings) {
+            const insertions = Array.from(arguments).slice(1);
+            for (let arg of insertions) {
+                if (arg instanceof MetaVariable) {
+                    // TODO: Defer resolution
+                }
+            }
+            let result = strings[0];
+            for (let i = 1; i < strings.length; i++) {
+                result += `${insertions[i - 1]}`;
+                result += strings[i];
+            }
+            return result;
+        }
 
-    const BeatSize = {
-        PowerOfTwo: class PowerOfTwo { },
-        Any: ValueType.float,
-    };
-
-    /** @satisfies {Record<string, {type: ValueType, unit: Unit}>} */
-    const Time = {
-        Beats: { type: "float", unit: "beats" },
-        Seconds: { type: "float", unit: "seconds" },
-        Milliseconds: { type: "float", unit: "milliseconds" },
-        Frames: { type: "float", unit: "milliseconds" },
-        Samplerate: { type: "integer", unit: "hertz" },
-    };
+        /**
+         * Defer a calculation until the meta variable has been resolved.
+         *
+         * @template {string | number | ParameterTypeMetadata} Value
+         * @template Result
+         * @param {Value} value
+         * @param {(value: Value) => Result} fn
+         * @returns {Result}
+         */
+        static use(value, fn) {
+            if (value instanceof MetaVariable) {
+                // TODO: Defer resolution
+            }
+            return fn(value);
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Base Control Classes
@@ -660,18 +945,22 @@ var controls = (function () {
         }
 
         /**
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | MetaVariable | undefined | null} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata | undefined | null} [unitOrType=undefined]
          * @protected
          */
         __setUnitOrType(unitOrType) {
             if (unitOrType === undefined || unitOrType === null) {
                 return;
-            } else if (typeof unitOrType === "object") {
-                if (unitOrType.type) {
-                    this.valueType = unitOrType.type;
+            } else if (unitOrType["resolve"] !== undefined || unitOrType instanceof ParameterTypeMetadata) {
+                let parameterType = unitOrType instanceof ParameterTypeMetadata
+                    ? unitOrType
+                    : /** @type {ParameterType} */(unitOrType).resolve().meta;
+
+                if (parameterType.type) {
+                    this.valueType = parameterType.type;
                 }
-                if (unitOrType.unit) {
-                    this.valueUnit = unitOrType.unit;
+                if (parameterType.unit) {
+                    this.valueUnit = parameterType.unit;
                 }
             } else if (typeof unitOrType === "string" && unitOrType in ValueType) {
                 this.valueType = /** @type {ValueType} */(unitOrType);
@@ -1127,7 +1416,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { resolve(): ParameterType<any, any> }} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1151,7 +1440,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1450,7 +1739,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit }} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
          */
         constructor(group, name, unitOrType) {
             super(group, name);
@@ -1691,7 +1980,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { type: ValueType, unit: Unit } | MetaVariable} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1879,7 +2168,6 @@ var controls = (function () {
                 newGroup[key] = /** @type {any} */(control);
                 if (control instanceof Control || control instanceof ControlGroup) {
                     control[sym.name] = key;
-                    control[sym.parent] = newGroup;
                 }
             }
         }
@@ -1899,9 +2187,9 @@ var controls = (function () {
     }
 
     /**
-     * @template {number | string | symbol} Index
+     * @template Index
      * @template {ControlGroup<any>} Group
-     * @typedef {((index: Index | MetaVariable) => Group) & { template: Group;}} Template
+     * @typedef {((index: Index | MetaVariable) => Group) & { parameter: ParameterType<Index, any>; template: Group; }} Template
      */
     const Template_ = class Template extends Function {
     };
@@ -1910,49 +2198,52 @@ var controls = (function () {
 
     /**
      * @template {Record<string, ControlGroup.Item | Function>} Controls
-     * @template {number | string} [Index = number]
-     * @param {(index: Index) => Controls} factory
-     * @returns {Template<Index, ControlGroup.From<Controls>>}
+     * @template {{resolve(): ParameterType}} Parameter
+     * @param {Parameter} parameter
+     * @param {(index: ParameterType.From<Parameter>) => Controls} factory
+     * @returns {Template<ParameterType.To<Parameter>, ControlGroup.From<Controls>>}
     */
     function GroupTemplate(parameter, factory) {
         /** @typedef {ControlGroup.From<Controls>} Group */
         const newGroup = /** @type {Group} */(new ControlGroup());
-        const wrappedFactory = /** @type {Template<Index, Group>} */(function (index) {
+        const wrappedFactory = /** @type {Template<ParameterType.From<Parameter>, Group>} */(function (index) {
             if (index instanceof MetaVariable) {
-                return /** @type {any} */(new MetaObject(newGroup, [index]));
+                return new MetaObject(newGroup, [index]);
             }
             const controls = factory(index);
             for (const key in controls) {
                 controls[key][sym.name] = key;
-                controls[key][sym.parent] = newGroup;
             }
             return newGroup;
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
+        wrappedFactory.parameter = parameter.resolve();
         wrappedFactory.template = newGroup;
-        const templateControls = factory(parameter);
+        const templateControls = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         for (const key in templateControls) {
             templateControls[key][sym.name] = key;
-            templateControls[key][sym.parent] = newGroup;
         }
         return wrappedFactory;
     }
 
     /**
      * @template {Record<string, ControlGroup.Item | Function>} Controls
-     * @template {number | string} [IndexType = number]
-     * @param {(group: string, index: IndexType) => Controls} factory
-     * @returns {(group: string) => Template<IndexType, ControlGroup.From<Controls>>}
+     * @template {{ resolve(): ParameterType }} Parameter
+     * @param {Parameter} parameter
+     * @param {(group: string, index: ParameterType.To<Parameter>) => Controls} factory
+     * @returns {(group: string) => Template<ParameterType.From<Parameter>, ControlGroup.From<Controls>>}
     */
     function SubGroupTemplate(parameter, factory) {
-        return group => GroupTemplate(parameter, (/** @type {IndexType} */ index) => factory(group, index));
+        /** @typedef {Parameters<ReturnType<Parameter["resolve"]>["from"]>[0]} Index */
+        return group => GroupTemplate(parameter, (/** @type {Index} */ index) => factory(group, index));
     }
 
     /**
      * @template {ControlGroup} T
      * @overload
      * @param {(num: number) => T} factory
-     * @param {false} [isConstructor=false]
+     * @param {false} isConstructor
+     * @param {{ resolve(): ParameterType<number, number> }} parameter
      * @returns {Template<number, T>}
      */
     /**
@@ -1960,23 +2251,24 @@ var controls = (function () {
      * @overload
      * @param {new (num: number) => T} factory
      * @param {true} isConstructor
+     * @param {{ resolve(): ParameterType<number, number> }} [parameter=undefined]
      * @returns {Template<number, T>}
      */
     /**
      * @template {ControlGroup} T
      * @param {(new (num: number) => T) | ((num: number) => T)} factory
      * @param {boolean} [isConstructor=false]
+     * @param {{ resolve(): ParameterType<number, number> }} [parameter=undefined]
      * @returns {Template<number, T>}
      */
-    function IndexedGroup(factory, isConstructor = false) {
-        const wrappedFactory = function (num) {
+    function IndexedGroup(factory, isConstructor = false, parameter = undefined) {
+        const wrappedFactory = /** @type {Template<number, T>} */(function (num) {
             // @ts-expect-error
             return isConstructor ? new factory(num) : factory(num);
-        };
+        });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
-        // @ts-expect-error
-        wrappedFactory.template = wrappedFactory(factory.Number);
-        // @ts-expecxt-error
+        wrappedFactory.parameter = parameter?.resolve() ?? /** @type {any} */(factory).Number;
+        wrappedFactory.template = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         return wrappedFactory;
     }
 
@@ -2447,10 +2739,10 @@ var controls = (function () {
             this.meta = new PercentControlGroup(group, 'meta');
             this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
             this.buttonParameterCount = new CountIndicator(group, 'num_button_parameters');
-            this.buttonParameter = IndexedGroup(num => new EffectButtonParameter(group, num));
+            this.buttonParameter = IndexedGroup(num => new EffectButtonParameter(group, num), false, ParameterType.Integer);
             this.maxParameterCount = new CountIndicator(group, 'num_parameterslots');
             this.parameterCount = new CountIndicator(group, 'num_parameters');
-            this.parameter = IndexedGroup(num => new EffectParameter(group, num));
+            this.parameter = IndexedGroup(num => new EffectParameter(group, num), false, ParameterType.Integer);
         }
     }
     /////////////////////////////////////////////////////////////////
@@ -2507,7 +2799,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)));
+            this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)), false, ParameterType.Integer);
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -3296,7 +3588,9 @@ var controls = (function () {
         VIRTUAL: VIRTUAL_GROUP,
 
         // Meta Objects
+        ParameterTypeMetadata: ParameterTypeMetadata,
         MetaVariable: MetaVariable,
+        MetaObject: MetaObject,
         sym: sym,
 
         // Controls
