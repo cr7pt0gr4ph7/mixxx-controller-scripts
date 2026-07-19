@@ -95,3 +95,28 @@ buttonParam1.value.set(!buttonParam1.value.get());
 
 // Log the type of button parameter 1
 console.log(`Button Parameter 1 Type: ${buttonParam1.type.get()}`);
+
+/////////////////////////////////////////////////////////////////////
+// Example control tree traversal
+/////////////////////////////////////////////////////////////////////
+
+function visit(target) {
+    if (target instanceof controls.Control) {
+        return { $type: target.constructor.name, group: target.group, name: target.name };
+    } else if (target instanceof controls.ControlGroup) {
+        const result = {};
+        for (let key in target) {
+            let child = visit(target[key]);
+            if (child !== undefined) {
+                result[key] = child;
+            }
+        }
+        return result;
+    } else if (target instanceof controls.Template) {
+        return { $type: "Template", $template: visit(target) };
+    } else {
+        return undefined;
+    }
+}
+
+const structure = visit(controls.all);
