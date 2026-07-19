@@ -3675,8 +3675,14 @@ var controls = (function () {
          */
         VIRTUAL: VIRTUAL_GROUP,
 
-        // Meta Objects
+        // Metadata types
+        InteractionType: InteractionType,
+        ValueType: ValueType,
+        ParameterType: ParameterType,
         ParameterTypeMetadata: ParameterTypeMetadata,
+        Time: Time,
+
+        // Meta Objects
         MetaVariable: MetaVariable,
         MetaObject: MetaObject,
         sym: sym,
@@ -3751,6 +3757,25 @@ var controls = (function () {
         Sampler: Sampler,
     };
 })();
+
+////////////////////
+// Metadata types //
+////////////////////
+
+/**
+ * @typedef {keyof typeof controls.InteractionType} controls.InteractionType
+ * @typedef {keyof typeof controls.ValueType} controls.ValueType
+ * @typedef {keyof typeof controls.Unit} controls.Unit
+ * @typedef {keyof typeof controls.ShortUnit} controls.ShortUnit
+ */
+/**
+ * @template [From=any]
+ * @template [To=any]
+ * @typedef {InstanceType<typeof controls.ParameterType<From, To>>} controls.ParameterType
+ */
+/**
+ * @typedef {InstanceType<typeof controls.ParameterTypeMetadata>} controls.ParameterTypeMetadata
+ */
 
 ////////////////////
 // Meta variables //
