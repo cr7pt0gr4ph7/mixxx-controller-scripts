@@ -132,6 +132,7 @@ var controls = (function () {
     const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
     const SYM_IS_CONTROL = Symbol.for("controls.sym.isControl");
     const SYM_IS_CONTROL_GROUP = Symbol.for("controls.sym.isControlGroup");
+    const SYM_IS_TEMPLATE = Symbol.for("controls.sym.isTemplate");
 
     const sym = /** @type {const} */({
         group: SYM_GROUP,
@@ -140,6 +141,7 @@ var controls = (function () {
         resolve: SYM_RESOLVE,
         isControl: SYM_IS_CONTROL,
         isControlGroup: SYM_IS_CONTROL_GROUP,
+        isTemplate: SYM_IS_TEMPLATE,
     });
 
     /////////////////////////////////////////////////////////////////
@@ -2015,6 +2017,7 @@ var controls = (function () {
             }
             return newGroup;
         });
+        wrappedFactory[sym.isTemplate] = true;
         wrappedFactory.template = newGroup;
         const templateControls = factory(parameter);
         for (const key in templateControls) {
@@ -2059,6 +2062,7 @@ var controls = (function () {
             // @ts-expect-error
             return isConstructor ? new factory(num) : factory(num);
         };
+        wrappedFactory[sym.isTemplate] = true;
         // @ts-expect-error
         wrappedFactory.template = wrappedFactory(factory.Number);
         // @ts-expecxt-error
