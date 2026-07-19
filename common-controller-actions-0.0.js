@@ -2114,10 +2114,16 @@ var controls = (function () {
     class ControlPath {
         /**
          * @param {T} target
-         * @param {string | number | undefined} key
-         * @param {ControlPath | undefined} parent
+         * @param {string | number | null |  undefined} [key=undefined]
+         * @param {ControlPath | undefined} [parent=undefined]
          */
         constructor(target, key, parent) {
+            parent = parent ?? undefined; // Convert null to undefined
+
+            if ((key === undefined) !== (parent === undefined)) {
+                throw new Error("Either both of or none of key and parent must be specified.");
+            }
+
             /**
              * `assert((p.parent === undefined) === (p.key === undefined))`
              *
@@ -2145,6 +2151,55 @@ var controls = (function () {
         /**
          * Return a string representation of this {@link ControlPath}.
          *
+         * @returns {string}
+         */
+        toString() {
+            if (this.parent !== undefined) {
+                let path = this.parent.toString();
+                if (this.parent.target[sym.isTemplate]) {
+                    path += "(";
+                    path += (this.key === null ? "null" : this.key.toString());
+                    path += ")";
+                } else {
+
+                }
+                return path;
+            } else {
+                return this.key?.toString() ?? "";
+            }
+        }
+
+        /**
+         * The path from the root to this object.
+         *
+         * @type {(string | number)[]}
+         */
+        get path() {
+            const result = Array.from(this.parent?.path ?? []);
+            if (this.key !== undefined) {
+                result.push(this.key);
+            }
+            return result;
+        }
+
+        /**
+         * @template {T extends ((...args: any) => any) ? Parameters<T>[0] : keyof T & (number | string)} Key
+         * @param {Key} key
+         * @returns {ControlPath<T extends ((...args: any) => any) ? ReturnType<T> : T[Key]>}
+         */
+        get(key) {
+            if (this.target[sym.isTemplate] === true) {
+                const template = /** @type {Template<any, any>} */(this.target);
+                return template(key);
+            } else if (this.target[sym.isControlGroup] === true) {
+                const result = this.target[key];
+                // TODO: Check whether result is a Control/ControlGroup/Template?
+                return /** @type {any} */(result);
+            } else {
+                throw new Error("Not a Template or ControlGroup");
+            }
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Mixxx controls ///////////////////////////////////////////////
