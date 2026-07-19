@@ -329,59 +329,6 @@ var controls = (function () {
         }
     }
 
-    /**
-     * @implements {ProxyHandler<Control>}
-     */
-    class MetaObjectHandler {
-        /**
-         *
-         * @param {MetaVariable[]} [variables]
-         */
-        constructor(variables) {
-            this.variables = variables ?? [];
-        }
-
-        /**
-         * @param {Control} target
-         * @param {string | symbol} propertyKey
-         * @param {MetaObject_} receiver
-         * @returns {any}
-         */
-        get(target, propertyKey, receiver) {
-            if (propertyKey === sym.resolve) {
-                // TODO: Templating logic
-                return undefined;
-            }
-
-            const value = Reflect.get(target, propertyKey, receiver);
-            // if (value instanceof TemplatedControlGroup) {
-            //     // TODO: Templating logic
-            //     return value;
-            // }
-            return value;
-        }
-    }
-
-    class MetaObject_ /*extends Proxy*/ {
-        /**
-         * @param {any} target
-         * @param {MetaVariable[]} [variables]
-         */
-        constructor(target, variables) {
-            // super(target, new MetaObjectHandler(variables));
-        }
-    }
-
-    /**
-     * @template T
-     * @typedef {{[Key in keyof T]: MetaObject<T[Key]>} & {[sym.resolve]: ((vars: Map<MetaVariable, number>) => T)}} MetaObject
-     */
-
-    /**
-     * @type {new <T>(target: T, variables?: MetaVariable[]) => MetaObject<T>}
-     */
-    const MetaObject = /** @type {any} */(MetaObject_);
-
     /////////////////////////////////////////////////////////////////
     // Data Types
     /////////////////////////////////////////////////////////////////
@@ -3350,7 +3297,6 @@ var controls = (function () {
 
         // Meta Objects
         MetaVariable: MetaVariable,
-        MetaObject: MetaObject,
         sym: sym,
 
         // Controls
@@ -3430,10 +3376,6 @@ var controls = (function () {
 
 /**
  * @typedef {InstanceType<typeof controls.MetaVariable>} controls.MetaVariable
- */
-/**
- * @template T
- * @typedef {{[Key in keyof T]: controls.MetaObject<T[Key]>} & {[controls.sym.resolve]: ((vars: Map<controls.MetaVariable, number>) => T)}} controls.MetaObject
  */
 
 ////////////////////////
