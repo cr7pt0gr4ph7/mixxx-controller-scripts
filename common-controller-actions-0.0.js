@@ -478,7 +478,8 @@ var controls = (function () {
     const Sampler_ = { Number: class Sampler_Number extends ParameterType.Integer { } };
     const Microphone_ = { Number: class Microphone_Number extends ParameterType.Integer { } };
     const Auxiliary_ = { Number: class Auxiliary_Number extends ParameterType.Integer { } };
-    const Column = { Number: class ColumnNumber extends ParameterType.Integer { } };
+    const Hotcue_ = { Number: class Hotcue_Number extends ParameterType.Integer { } };
+    const Column = { Number: class Column_Number extends ParameterType.Integer { } };
 
     Deck_.Number.setMetadata({
         name: "Deck.Number",
@@ -525,6 +526,15 @@ var controls = (function () {
         max: () => root.app.num.numAuxiliaries,
     });
 
+    Hotcue_.Number.setMetadata({
+        name: "Hotcue.Number",
+        alias: "<HOTCUE>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numMaxHotcues
+    })
+
     Column.Number.setMetadata({
         name: "Column.Number",
         alias: "<COLUMN>",
@@ -532,6 +542,55 @@ var controls = (function () {
         unit: Unit.index,
     });
 
+    const EffectRack_ = { Number: class EffectRack_Number extends ParameterType.Integer { } };
+    const EffectUnit_ = { Number: class EffectUnit_Number extends ParameterType.Integer { } };
+    const EffectSlot_ = { Number: class EffectSlot_Number extends ParameterType.Integer { } };
+    const EffectParameter_ = { Number: class EffectParameter_Number extends ParameterType.Integer { } };
+    const EffectButtonParameter_ = { Number: class EffectButtonParameter_Number extends ParameterType.Integer { } };
+
+    EffectRack_.Number.setMetadata({
+        name: "EffectRack.Number",
+        alias: "<EFFECT_RACK>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numEffectRacks,
+    });
+
+    EffectUnit_.Number.setMetadata({
+        name: "EffectUnit.Number",
+        alias: "<EFFECT_UNIT>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: () => root.app.num.numEffectUnitsPerRack,
+    });
+
+    EffectSlot_.Number.setMetadata({
+        name: "EffectSlot.Number",
+        alias: "<EFFECT_SLOT>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+    });
+
+    EffectParameter_.Number.setMetadata({
+        name: "EffectParameter.Number",
+        alias: "<EFFECT_PARAMETER>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: 16,
+    });
+
+    EffectButtonParameter_.Number.setMetadata({
+        name: "EffectButtonParameter.Number",
+        alias: "<EFFECT_BUTTON_PARAMETER>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
+        max: 16,
+    });
 
     const Time = {
         Beats: class Beats extends ParameterType.Float { },
@@ -2480,6 +2539,17 @@ var controls = (function () {
                 }),
             });
 
+            /**
+             * @param {string} name
+             * @param {number} value
+             * @returns {CountIndicator}
+             */
+            function newFixedIndicator(name, value) {
+                const result = new CountIndicator(VIRTUAL_GROUP, "num_effect_racks");
+                result.setValue(value);
+                return result;
+            }
+
             this.num = Group({
                 numAuxiliaries: new CountIndicator(APP_GROUP, 'num_auxiliaries'),
                 numDecks: new CountIndicator(APP_GROUP, 'num_decks'),
@@ -2487,9 +2557,17 @@ var controls = (function () {
                 numSamplers: new CountIndicator(APP_GROUP, 'num_samplers'),
                 numMicrophones: new CountIndicator(APP_GROUP, 'num_microphones'),
                 numEffectTypes: new CountIndicator(MASTER_GROUP, 'num_effectsavailable'),
-                // numEffectRacks => Currently fixed at 2
-                // numEffectUnitsPerRack => Currently fixed at 3
+
+                // The following settings logically belong here but are currently
+                // not exposed as engine controls, so we simulate them using virtual
+                // controls instead to allow for flexibility in the future.
+                numMaxHotcues: newFixedIndicator("num_max_hotcues", 37), // TODO: Detect max hotcue count at runtime by checking which controls are present?
+                numEffectRacks: newFixedIndicator("num_effect_racks", 2),
+                numEffectUnitsPerRack: newFixedIndicator("num_effect_units_per_rack", 3),
+
                 // numEffectSlotsPerUnit => See effectRack(...).effectUnit(...).numEffectSlots
+                // numEffectParameterSlotsPerEffect => See effectRack(...).effectUnit(...).effect(...).maxParameterCount
+                // numEffectButtonParameterSlotsPerEffect => See effectRack(...).effectUnit(...).maxButtonParameterCount
             });
         }
     }
@@ -2739,12 +2817,13 @@ var controls = (function () {
             this.meta = new PercentControlGroup(group, 'meta');
             this.maxButtonParameterCount = new CountIndicator(group, 'num_button_parameterslots');
             this.buttonParameterCount = new CountIndicator(group, 'num_button_parameters');
-            this.buttonParameter = IndexedGroup(num => new EffectButtonParameter(group, num), false, ParameterType.Integer);
+            this.buttonParameter = IndexedGroup(num => new EffectButtonParameter(group, num), false, EffectButtonParameter.Number);
             this.maxParameterCount = new CountIndicator(group, 'num_parameterslots');
             this.parameterCount = new CountIndicator(group, 'num_parameters');
-            this.parameter = IndexedGroup(num => new EffectParameter(group, num), false, ParameterType.Integer);
+            this.parameter = IndexedGroup(num => new EffectParameter(group, num), false, EffectParameter.Number);
         }
     }
+
     /////////////////////////////////////////////////////////////////
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
@@ -2799,7 +2878,7 @@ var controls = (function () {
 
             /** Read only. The number of effect slots available in this effect unit. */
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
-            this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)), false, ParameterType.Integer);
+            this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)), false, EffectSlot.Number);
 
             this.focusedEffect = new SelectorControl(group, 'focused_effect');
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
@@ -2815,12 +2894,19 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     class EffectRack extends ControlGroup {
+        /** @param {number} rackNumber */
         constructor(rackNumber) {
             super('effectRack');
 
-            this.effectUnit = unitNumber => new EffectUnit(Meta.str`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`);
+            this.effectUnit = IndexedGroup(unitNumber => new EffectUnit(Meta.str`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`), false, EffectUnit.Number);
         }
     }
+
+    EffectButtonParameter.Number = EffectButtonParameter_.Number;
+    EffectParameter.Number = EffectParameter_.Number;
+    EffectSlot.Number = EffectSlot_.Number;
+    EffectUnit.Number = EffectUnit_.Number;
+    EffectRack.Number = EffectRack_.Number;
 
     /////////////////////////////////////////////////////////////////
     // Main / Booth / Headphone output controls /////////////////////
@@ -3453,6 +3539,8 @@ var controls = (function () {
         }
     }
 
+    Hotcue.Number = Hotcue_.Number;
+
     /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
@@ -3480,7 +3568,7 @@ var controls = (function () {
                 mainCue: new MainCueControls(group),
                 intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
                 outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
-                hotcue: IndexedGroup(num => new Hotcue(group, num)),
+                hotcue: IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
             });
 
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
