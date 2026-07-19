@@ -341,17 +341,25 @@ var controls = (function () {
     }
 
     /**
-     * Extract the parameter type of {@link ParameterType.from} from the provided parameter type specification.
+     * @typedef {ParameterType | ((new () => ParameterType) & { resolve<From, To>(this: new () => ParameterType<From, To>): ParameterType })} ParameterTypeSpec
+     */
 
-    * @template {{ resolve(): ParameterType }} T
-     * @typedef {Parameters<ReturnType<T["resolve"]>["from"]>[0]} ParameterType.From
+    /**
+     * @template {ParameterTypeSpec} T
+     * @typedef {T extends new () => infer R ? R : T} ParameterType.Resolve
+     */
+
+    /**
+     * Extract the parameter type of {@link ParameterType.from} from the provided parameter type specification.
+     * @template {ParameterTypeSpec} T
+     * @typedef {Parameters<ParameterType.Resolve<T>["from"]>[0]} ParameterType.From
      */
 
     /**
      * Extract the result type of {@link ParameterType.from} from the provided parameter type specification.
      *
-     * @template {{ resolve(): ParameterType }} T
-     * @typedef {ReturnType<ReturnType<T["resolve"]>["from"]>} ParameterType.To
+     * @template {ParameterTypeSpec} T
+     * @typedef {ReturnType<ParameterType.Resolve<T>["from"]>} ParameterType.To
      */
 
     /**
@@ -382,7 +390,6 @@ var controls = (function () {
         static from(this, value) {
             return this.prototype.from(value);
         }
-
 
         /**
          * @template From
@@ -2257,7 +2264,7 @@ var controls = (function () {
 
     /**
      * @template {Record<string, ControlGroup.Item | Function>} Controls
-     * @template {{resolve(): ParameterType}} Parameter
+     * @template {ParameterTypeSpec} Parameter
      * @param {Parameter} parameter
      * @param {(index: ParameterType.From<Parameter>) => Controls} factory
      * @returns {Template<ParameterType.To<Parameter>, ControlGroup.From<Controls>>}
@@ -3681,8 +3688,10 @@ var controls = (function () {
         ParameterType: ParameterType,
         ParameterTypeMetadata: ParameterTypeMetadata,
         Time: Time,
+        BeatSize: BeatSize,
 
         // Meta Objects
+        Meta: Meta,
         MetaVariable: MetaVariable,
         MetaObject: MetaObject,
         sym: sym,
@@ -3733,6 +3742,7 @@ var controls = (function () {
         // Control Groups
         ControlGroup: ControlGroup,
         Group: Group,
+        SubGroupTemplate: SubGroupTemplate,
         Template: Template,
 
         // Specific controls
