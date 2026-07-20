@@ -404,6 +404,17 @@ var controls = (function () {
         }
 
         /**
+         * @template From
+         * @template To
+         * @param {ParameterTypeSpec<From, To> | any | undefined} spec
+         * @returns {ParameterType<From, To> | undefined}
+         */
+        static tryResolve(spec) {
+            return spec instanceof ParameterType ? spec :
+                spec instanceof Function ? spec.prototype : undefined;
+        }
+
+        /**
          * @param {ParameterTypeMetadata | ParameterTypeMetadata.Options} options
          * @returns {void}
          *
@@ -479,7 +490,6 @@ var controls = (function () {
     const Microphone_ = { Number: class Microphone_Number extends ParameterType.Integer { } };
     const Auxiliary_ = { Number: class Auxiliary_Number extends ParameterType.Integer { } };
     const Hotcue_ = { Number: class Hotcue_Number extends ParameterType.Integer { } };
-    const Column = { Number: class Column_Number extends ParameterType.Integer { } };
 
     Deck_.Number.setMetadata({
         name: "Deck.Number",
@@ -533,13 +543,6 @@ var controls = (function () {
         unit: Unit.index,
         min: 1,
         max: () => root.app.num.numMaxHotcues
-    })
-
-    Column.Number.setMetadata({
-        name: "Column.Number",
-        alias: "<COLUMN>",
-        type: ValueType.integer,
-        unit: Unit.index,
     });
 
     const EffectRack_ = { Number: class EffectRack_Number extends ParameterType.Integer { } };
@@ -650,6 +653,101 @@ var controls = (function () {
     BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType { };
     BeatSize.PowerOfTwo.prototype.from = BeatSize.from;
     BeatSize.Any = Time.Beats;
+
+    const SORT_COLUMNS = /** @type {const} */({
+        invalid: 0,
+        artist: 1,
+        title: 2,
+        album: 3,
+        album_artist: 4,
+        year: 5,
+        genre: 6,
+        composer: 7,
+        grouping: 8,
+        track_number: 9,
+        file_type: 10,
+        native_location: 11,
+        comment: 12,
+        duration: 13,
+        bitrate: 14,
+        bpm: 15,
+        replay_gain: 16,
+        datetime_added: 17,
+        times_played: 18,
+        rating: 19,
+        key: 20,
+        preview: 21,
+        cover_art: 22,
+        position: 23,
+        playlist_id: 24,
+        location: 25,
+        file_name: 26,
+        file_modified_time: 27,
+        file_creation_time: 28,
+        sample_rate: 29,
+        track_color: 30,
+        last_played: 31,
+    });
+
+    class SortColumn {
+        /**
+         * @param {string} name Unique name of this library table column.
+         * @param {number} number Unique index of this library table column.
+         */
+        constructor(name, number) {
+            /**
+             * The unique name of this library table column.
+             *
+             * @type {Keys<typeof SORT_COLUMNS> | string}
+             * @see {@link SORT_COLUMNS}
+             */
+            this.name = name;
+
+            /**
+             * The unique number of this library table column.
+             *
+             * @type {number}
+             * @see {@link SORT_COLUMNS}
+             */
+            this.number = number;
+        }
+
+        /**
+         * Returns a string representation of this object.
+         *
+         * @returns {string}
+         */
+        toString() {
+            return `Column[%{this.name}=${this.number}]`;
+        }
+    }
+
+    SortColumn.Number = class Column_Number extends ParameterType.Integer {
+        /**
+         * @param {keyof SORT_COLUMNS | number} value
+         * @returns {number}
+         */
+        from(value) {
+            if (value === undefined || value === null) {
+                return /** @type {undefined | null} */(value);
+            } else if (typeof value === 'number') {
+                return value;
+            } else if (typeof value === 'string') {
+                const result = SORT_COLUMNS[value];
+                if (result !== undefined) {
+                    return result;
+                }
+            }
+            throw new Error(`Invalid sort column: ${value}`)
+        }
+    };
+
+    SortColumn.Number.setMetadata({
+        name: "Column.Number",
+        alias: "<COLUMN>",
+        type: ValueType.integer,
+        unit: Unit.index,
+    });
 
     /////////////////////////////////////////////////////////////////
     // Meta variables
@@ -2052,12 +2150,15 @@ var controls = (function () {
      * @see {@link NumericIndicator} for the read-only variant corresponding to {@link NumericControl}
      * @see {@link IntegerControl} and its subtypes for representing integer controls
      * @see {@link FloatControl} and its subtypes for representing floating point controls
+     *
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments Control<number, number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)>
      */
     class NumericControl extends Control {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata} [unitOrType=undefined]
+         * @param {Parameter} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -2066,18 +2167,61 @@ var controls = (function () {
             this.__setUnitOrType(unitOrType);
             this.min = min;
             this.max = max;
+            /** @type {Parameter} */
+            this.p = unitOrType;
+            /** @type {ParameterType<Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : number, number> | undefined} */
+            this.parameterType = /** @type {any} */(ParameterType.tryResolve(unitOrType));
         }
+
+        /**
+         * @param {number} value
+         * @returns {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)}
+         */
+        toRepr(value) {
+            return value;
+        }
+
+        /**
+         * @param {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)} value
+         * @returns {number}
+         */
+        fromRepr(value) {
+            if (typeof value === 'number') {
+                return value;
+            } else if (this.parameterType !== undefined) {
+                return this.parameterType.from(value);
+            } else {
+                return /** @type {any} */(value);
+            }
+        }
+
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments NumericControl<Parameter>
+     */
     class IntegerControl extends NumericControl {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments IntegerControl<Parameter>
+     */
     class SelectorControl extends IntegerControl {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments NumericControl<Parameter>
+     */
     class FloatControl extends NumericControl {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControl<Parameter>
+     */
     class TimeControl extends FloatControl {
     }
 
@@ -2792,7 +2936,7 @@ var controls = (function () {
 
     const tableSorting = Group({
         /** Read/Write. Column by which the library is currently sorted. */
-        sortedByColumn: new IntegerControl(LIBRARY_GROUP, 'sort_column', Column.Number),
+        sortedByColumn: new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number),
 
         /** Read/Write. Whether sorting is done in ascending or descending order. */
         direction: new DiscreteControl(LIBRARY_GROUP, 'sort_order', {
@@ -2807,7 +2951,7 @@ var controls = (function () {
          * Makes the specified column the primary sort column if it is not already.
          * Toggles between ascending and descending order when the specified column is already the primary sort column.
          */
-        toggleSorting: new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', Column.Number),
+        toggleSorting: new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', SortColumn.Number),
     });
 
     const focusedTableColumn = Group({
