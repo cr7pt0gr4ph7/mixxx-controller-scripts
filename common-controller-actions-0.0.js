@@ -3546,7 +3546,8 @@ var controls = (function () {
                  */
                 size: Group({
                     /**
-                     * Control. The current number of beats to jump forward/backward.
+                     * Control. The current number of beats (or seconds if
+                     * the track has no beat grid) to jump forward/backward.
                      *
                      * @since New in version 2.1.0.
                      */
@@ -3593,20 +3594,16 @@ var controls = (function () {
              */
             this.fixed = GroupTemplate(BeatSize.PowerOfTwo, (size) => ({
                 /**
-                 * Action. Jump forward by the specified number of beats.
-                 *
+                 * Action. Jump forward by the specified number of beats (or seconds if the track has no beat grid).
                  * If a loop is active, the loop is moved backward by X beats.
-                 * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
                  *
                  * @since New in version 2.0.0.
                  */
                 forward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_forward`),
 
                 /**
-                 * Action. Jump backward by the specified number of beats.
-                 *
+                 * Action. Jump backward by the specified number of beats (or seconds if the track has no beat grid).
                  * If a loop is active, the loop is moved backward by X beats.
-                 * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
                  *
                  * @since New in version 2.0.0.
                  */
@@ -3617,6 +3614,14 @@ var controls = (function () {
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}`),
+
+        /**
+         * Action. Activate a loop over the specified number of beats
+         * (or seconds if the track has no beat grid).
+         *
+         * Depending on the state of {@link LoopControls.anchor} the loop is created forwards
+         * or backwards from the current position.
+         */
         activate: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_activate`),
         toggle: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_toggle`),
 
