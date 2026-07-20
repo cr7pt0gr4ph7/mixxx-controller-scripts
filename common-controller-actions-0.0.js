@@ -341,7 +341,9 @@ var controls = (function () {
     }
 
     /**
-     * @typedef {ParameterType | ((new () => ParameterType) & { resolve<From, To>(this: new () => ParameterType<From, To>): ParameterType })} ParameterTypeSpec
+     * @template [From=any]
+     * @template [To=any]
+     * @typedef {ParameterType<From, To> | (new () => ParameterType<From, To>)} ParameterTypeSpec
      */
 
     /**
@@ -394,20 +396,11 @@ var controls = (function () {
         /**
          * @template From
          * @template To
-         * @param {new () => ParameterType<From, To>} this
+         * @param {ParameterTypeSpec<From, To>} spec
          * @returns {ParameterType<From, To>}
          */
-        static resolve(this) {
-            return this.prototype;
-        }
-
-        /**
-         * @template This
-         * @param {This} this
-         * @returns {This}
-         */
-        resolve(this) {
-            return this;
+        static resolve(spec) {
+            return spec instanceof ParameterType ? spec : spec.prototype;
         }
 
         /**
@@ -1011,7 +1004,7 @@ var controls = (function () {
         }
 
         /**
-         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata | undefined | null} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined | null} [unitOrType=undefined]
          * @protected
          */
         __setUnitOrType(unitOrType) {
@@ -1020,7 +1013,7 @@ var controls = (function () {
             } else if (unitOrType["resolve"] !== undefined || unitOrType instanceof ParameterTypeMetadata) {
                 let parameterType = unitOrType instanceof ParameterTypeMetadata
                     ? unitOrType
-                    : /** @type {ParameterType} */(unitOrType).resolve().meta;
+                    : ParameterType.resolve(/** @type {ParameterTypeSpec} */(unitOrType)).meta;
 
                 if (parameterType.type) {
                     this.valueType = parameterType.type;
@@ -1482,7 +1475,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { resolve(): ParameterType<any, any> }} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | ParameterTypeSpec} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1506,7 +1499,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -1805,7 +1798,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata} [unitOrType=undefined]
          */
         constructor(group, name, unitOrType) {
             super(group, name);
@@ -2046,7 +2039,7 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
-         * @param {ValueType | ShortUnit | { resolve(): ParameterType } | ParameterTypeMetadata} [unitOrType=undefined]
+         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
@@ -2283,7 +2276,7 @@ var controls = (function () {
             return newGroup;
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
-        wrappedFactory.parameter = parameter.resolve();
+        wrappedFactory.parameter = ParameterType.resolve(parameter);
         wrappedFactory.template = newGroup;
         const templateControls = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         for (const key in templateControls) {
@@ -2294,13 +2287,13 @@ var controls = (function () {
 
     /**
      * @template {Record<string, ControlGroup.Item | Function>} Controls
-     * @template {{ resolve(): ParameterType }} Parameter
+     * @template {ParameterTypeSpec} Parameter
      * @param {Parameter} parameter
      * @param {(group: string, index: ParameterType.To<Parameter>) => Controls} factory
      * @returns {(group: string) => Template<ParameterType.From<Parameter>, ControlGroup.From<Controls>>}
     */
     function SubGroupTemplate(parameter, factory) {
-        /** @typedef {Parameters<ReturnType<Parameter["resolve"]>["from"]>[0]} Index */
+        /** @typedef {ParameterType.To<Parameter>} Index */
         return group => GroupTemplate(parameter, (/** @type {Index} */ index) => factory(group, index));
     }
 
@@ -2309,7 +2302,7 @@ var controls = (function () {
      * @overload
      * @param {(num: number) => T} factory
      * @param {false} isConstructor
-     * @param {{ resolve(): ParameterType<number, number> }} parameter
+     * @param {ParameterTypeSpec<number, number>} parameter
      * @returns {Template<number, T>}
      */
     /**
@@ -2317,14 +2310,14 @@ var controls = (function () {
      * @overload
      * @param {new (num: number) => T} factory
      * @param {true} isConstructor
-     * @param {{ resolve(): ParameterType<number, number> }} [parameter=undefined]
+     * @param {ParameterTypeSpec<number, number>} [parameter=undefined]
      * @returns {Template<number, T>}
      */
     /**
      * @template {ControlGroup} T
      * @param {(new (num: number) => T) | ((num: number) => T)} factory
      * @param {boolean} [isConstructor=false]
-     * @param {{ resolve(): ParameterType<number, number> }} [parameter=undefined]
+     * @param {ParameterTypeSpec<number, number>} [parameter=undefined]
      * @returns {Template<number, T>}
      */
     function IndexedGroup(factory, isConstructor = false, parameter = undefined) {
@@ -2333,7 +2326,7 @@ var controls = (function () {
             return isConstructor ? new factory(num) : factory(num);
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
-        wrappedFactory.parameter = parameter?.resolve() ?? /** @type {any} */(factory).Number;
+        wrappedFactory.parameter = ParameterType.resolve(parameter) ?? /** @type {any} */(factory).Number;
         wrappedFactory.template = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         return wrappedFactory;
     }
