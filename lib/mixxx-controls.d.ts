@@ -2514,19 +2514,6 @@ declare namespace MixxxControls {
          * @since New in version 2.3.0.
          */
         | 'AutoHotcueColors'
-
-        /**
-         * Represents the current state of the remaining time duration display of the loaded track.
-         *
-         * @groups [Controls]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |currently showing elapsed time, sets to remaining time|
-         * |1  |currently showing remaining time , sets to elapsed time|
-         * |2  |currently showing both (that means we are showing remaining, set to elapsed|
-         * @feedback None
-         */
         | 'ShowDurationRemaining'
 
         /**

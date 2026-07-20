@@ -2664,11 +2664,16 @@ var controls = (function () {
             });
 
             this.appearance = Group({
-                durationDisplayMode: new DiscreteControl("[Controls]", "ShowDurationRemaining", {
+                /** Control. How the remaining/elpased play time of tracks should be displayed. */
+                durationDisplayMode: new CyclicControl("[Controls]", "ShowDurationRemaining", {
+                    /** Show time elapsed since the start of the track. */
                     elapsed: 0,
+                    /** Show time remaining until the end of the track. */
                     remaining: 1,
+                    /** Show both relapsed and remaining time. */
                     elapsedAndRemaining: 2,
                 }),
+                /** Control. How the keys of tracks should be displayed in the UI. */
                 keyNotation: new DiscreteControl("[Library]", "key_notation", {
                     invalid: 0,
                     custom: 1,
@@ -2679,6 +2684,7 @@ var controls = (function () {
                     lancelotAndTraditional: 6,
                     id3v2: 7,
                 }),
+                /** Control. How time durations should be displayed in the UI. */
                 timeFormat: new DiscreteControl("[Controls]", "TimeFormat", {
                     traditional: 0,
                     traditionalCoarse: 1,
