@@ -3583,7 +3583,7 @@ var controls = (function () {
         reloopAndStop: new ToggleAction(group, 'reloop_andstop'),
 
         size: Group({
-            current: new FloatControl(group, 'loop_size', Time.Beats),
+            current: new FloatControl(group, 'beatloop_size', Time.Beats),
             double: new ToggleAction(group, 'loop_double'),
             halve: new ToggleAction(group, 'loop_halve'),
             scale: new BeatSizeAction(group, 'loop_scale'),
