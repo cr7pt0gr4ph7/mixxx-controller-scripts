@@ -3313,18 +3313,10 @@ var controls = (function () {
             super('selection');
 
             this.addToAutoDJQueue = ActionGroup({
-                /**
-                 * Action. Add the currently selected tracks to the top of the Auto DJ queue.
-                 *
-                 * @since New in version 2.0.0.
-                 */
+                /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
 
-                /**
-                 * Action. Add the currently selected tracks to the bottom of the Auto DJ queue.
-                 *
-                 * @since New in version 2.0.0.
-                 */
+                /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
                 bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
 
                 /** Action. Replace the Auto DJ queue with the currently selected tracks. */
@@ -4869,6 +4861,10 @@ var controls = (function () {
         Deck: Deck,
         PreviewDeck: PreviewDeck,
         Sampler: Sampler,
+        ExternalOutput: ExternalOutput,
+        MainOutput: MainOutput,
+        BoothOutput: BoothOutput,
+        HeadphoneOutput: HeadphoneOutput,
     };
 })();
 
@@ -4979,4 +4975,8 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.Deck>} controls.Deck
  * @typedef {InstanceType<typeof controls.PreviewDeck>} controls.PreviewDeck
  * @typedef {InstanceType<typeof controls.Sampler>} controls.Sampler
+ * @typedef {InstanceType<typeof controls.ExternalOutput>} controls.ExternalOutput
+ * @typedef {InstanceType<typeof controls.MainOutput>} controls.MainOutput
+ * @typedef {InstanceType<typeof controls.BoothOutput>} controls.BoothOutput
+ * @typedef {InstanceType<typeof controls.HeadphoneOutput>} controls.HeadphoneOutput
  */
