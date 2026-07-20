@@ -1993,13 +1993,98 @@ var controls = (function () {
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
      * @augments SignedIntegerAction<Parameter>
      */
-    class EncoderAction extends SignedIntegerAction { }
+    class EncoderAction extends SignedIntegerAction {
+        /**
+         * Invert the behavior of this encoder control.
+         *
+         * @returns {EncoderAction<Parameter>}
+         */
+        inverted() {
+            return new InvertedEncoderAction(this);
+        }
+    }
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
-     * @augments SignedIntegerAction<Parameter>
+     * @augments EncoderAction<Parameter>
      */
-    class SizedEncoderAction extends SignedIntegerAction { }
+    class SizedEncoderAction extends EncoderAction { }
+
+    /**
+     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
+     * @augments EncoderAction<Parameter>
+     */
+    class InvertedEncoderAction extends EncoderAction {
+        /**
+         * @param {EncoderAction<Parameter>} underlyingControl
+         */
+        constructor(underlyingControl) {
+            super(undefined, undefined);
+            this.group = underlyingControl.group;
+            this.name = underlyingControl.name;
+            this.interactionType = underlyingControl.interactionType;
+            this.valueType = underlyingControl.valueType;
+            this.valueUnit = underlyingControl.valueUnit;
+            this.underlyingControl = underlyingControl;
+        }
+
+        toString() {
+            return `Inverted[${this.underlyingControl}]`;
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)}
+         */
+        toRepr(value) {
+            return this.underlyingControl.toRepr(value);
+        }
+
+        /**
+         * @param {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)} value
+         * @returns {number}
+         */
+        fromRepr(value) {
+            return this.underlyingControl.fromRepr(value);
+        }
+
+        /**
+         * Invert the behavior of this encoder control.
+         *
+         * @returns {EncoderAction<Parameter>}
+         */
+        inverted() {
+            return this.underlyingControl;
+        }
+
+        /** @returns {number} */
+        getValue() {
+            return -this.underlyingControl.getValue();
+        }
+
+        /** @param {number} newValue */
+        setValue(newValue) {
+            return this.underlyingControl.setValue(-newValue);
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            return -this.underlyingControl.getParameter();
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            return this.underlyingControl.setParameter(-newValue);
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return this.underlyingControl.parameterForValue(value);
+        }
+    }
 
     IntegerAction.prototype.parameterType = ParameterType.resolve(ParameterType.Integer);
     IntegerAction.prototype.valueType = ValueType.integer;
@@ -2011,6 +2096,7 @@ var controls = (function () {
     SignedIntegerAction.prototype.min = -Infinity;
     SignedIntegerAction.prototype.max = +Infinity;
 
+    /** @type {typeof InteractionType.encoder | typeof InteractionType.sizedEncoder} */
     EncoderAction.prototype.interactionType = InteractionType.encoder;
 
     SizedEncoderAction.prototype.interactionType = InteractionType.sizedEncoder;
@@ -3226,7 +3312,7 @@ var controls = (function () {
         constructor() {
             super('selection');
 
-            this.addToQueue = ActionGroup({
+            this.addToAutoDJQueue = ActionGroup({
                 /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
 
