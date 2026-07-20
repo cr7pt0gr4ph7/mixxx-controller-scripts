@@ -1699,7 +1699,7 @@ var controls = (function () {
     class Action extends Control {
     }
 
-    /** @type {typeof InteractionType.press | typeof InteractionType.parameterizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
+    /** @type {typeof InteractionType.press | typeof InteractionType.parameterizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | typeof InteractionType.sizedEncoder | undefined} */
     Action.prototype.interactionType = undefined;
 
     /** @typedef {InstanceType<typeof TriggerAction>} TriggerAction */
