@@ -3332,46 +3332,90 @@ var controls = (function () {
     // Play controls
     /////////////////////////////////////////////////////////////////
 
-    const playControls = SubGroup(group => ({
-        /**
-         * Control. Toggles playing or pausing the track.
-         *
-         * The value is set to 1 when the track is playing or when previewing
-         * from cue points, and when the play command is adopted and track will
-         * be played after loading.
-         *
-         * This control is usually bound to the play/pause button on DJ controllers.
-         * See `controls.deck(...).play()` instead when you want to programmmatically
-         * trigger playback of the track.
-         */
-        playStatus: new ToggleControl(group, 'play'),
+    /**
+     * Per-deck controls for controlling the playback by starting or
+     * stopping playback, fast forwarding, rewinding, playing in reverse....
+     */
+    class PlaybackControls extends ControlGroup {
+        /** @param {string} group  */
+        constructor(group) {
+            super();
 
-        /** Action. Start playing the track when pressed. */
-        play: new TriggerAction(new ToggleControl(group, 'play'), 1),
+            /**
+             * Control. Toggles playing or pausing the track.
+             *
+             * The value is set to 1 when the track is playing or when previewing
+             * from cue points, and when the play command is adopted and track will
+             * be played after loading.
+             *
+             * This control is usually bound to the play/pause button on DJ controllers.
+             * See `controls.deck(...).play()` instead when you want to programmmatically
+             * trigger playback of the track.
+             */
+            this.playStatus = new ToggleControl(group, 'play');
 
-        /** Action. A play button without pause. Pushing while playing starts play at the cue point again (Stutter).
-         *  @since New in version 2.0.0. */
-        playStutter: new ToggleAction(group, 'play_stutter'),
+            /**
+             * Action. Start playing the track when pressed.
+             */
+            this.play = new TriggerAction(new ToggleControl(group, 'play'), 1);
 
-        /** Action. Pauses playback of this deck. */
-        stop: new ToggleAction(group, 'stop'),
+            /**
+             * Action. A play button without pause.
+             *
+             * Pushing while playing starts play at the cue point again (Stutter).
+             *
+             * @since New in version 2.0.0.
+             */
+            this.playStutter = new ToggleAction(group, 'play_stutter');
 
-        /** Action. Fast forward through the track while held down. */
-        fastForward: new HoldAction(group, 'fwd'),
+            /**
+             * Action. Pauses playback of this deck.
+             */
+            this.stop = new ToggleAction(group, 'stop');
 
-        /** Action. Fast rewind through the track while held down. */
-        fastRewind: new HoldAction(group, 'back'),
+            /**
+             * Action. Jump to the start of the track.
+             */
+            this.gotoStart = new ToggleAction(group, 'start');
 
-        /** Control. Toggle repeat-mode for this deck. */
-        repeat: new ToggleControl(group, 'repeat'),
+            /**
+             * Action. Start playback from the beginning of the deck.
+             */
+            this.gotoStartAndPlay = new ToggleAction(group, 'start_play');
 
-        /** Action. Toggles playing the track backwards while held. */
-        reverse: new HoldAction(group, 'reverse'),
+            /**
+             * Action. Seek to the start of the track and then stop.
+             */
+            this.gotoStartAndStop = new ToggleAction(group, 'start_stop');
 
-        /** Action. Enables reverse and slip mode while held (Censor).
-         *  @since New in version 2.0.0. */
-        reverseRoll: new HoldAction(group, 'reverseroll'),
-    }));
+            /**
+             * Control. Toggle repeat-mode for this deck.
+             */
+            this.repeat = new ToggleControl(group, 'repeat');
+
+            /**
+             * Action. Fast forward through the track while held down.
+             */
+            this.fastForward = new HoldAction(group, 'fwd');
+
+            /**
+             * Action. Fast rewind through the track while held down.
+             */
+            this.fastRewind = new HoldAction(group, 'back');
+
+            /**
+             * Action. Toggles playing the track backwards while held.
+             */
+            this.reverse = new HoldAction(group, 'reverse');
+
+            /**
+             * Action. Enables reverse and slip mode while held (Censor).
+             *
+             * @since New in version 2.0.0.
+             */
+            this.reverseRoll = new HoldAction(group, 'reverseroll');
+        }
+    }
 
     const indicatorControls = SubGroup(group => ({
         /**
@@ -3796,7 +3840,7 @@ var controls = (function () {
             super(type);
 
             this.indicators = indicatorControls(group);
-            this.controls = playControls(group);
+            this.controls = new PlaybackControls(group);
             this.rateControls = rateControls(group);
             this.track = loadControls(group);
 
