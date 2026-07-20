@@ -1592,15 +1592,6 @@ declare namespace MixxxControls {
          * @since New in version 1.8.0.
          */
         | 'loop_enabled'
-
-        /**
-         * The player loop-out position in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Loop-out marker shows on waveform.
-         * @since New in version 1.8.0.
-         */
         | 'loop_end_position'
 
         /**
@@ -1613,83 +1604,12 @@ declare namespace MixxxControls {
          * @since New in version 1.10.0.
          */
         | 'loop_halve'
-
-        /**
-         * If loop is disabled, sets the player loop in position to the current play position. If loop is enabled, press and hold to move loop in position to the current play position. If quantize is enabled, beatloop_size will be updated to reflect the new loop size.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop-in marker changes on waveform.
-         * @since New in version 1.8.0.
-         */
         | 'loop_in'
-
-        /**
-         * Seek to the loop in point.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Waveform position jumps
-         * @since New in version 2.1.0.
-         */
         | 'loop_in_goto'
-
-        /**
-         * Move loop forward by X beats (positive) or backward by X beats (negative).
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range real number
-         * @feedback Loop moves forward or backward by X beats.
-         * @since New in version 2.0.0.
-         */
         | 'loop_move'
-
-        /**
-         * Loop moves by X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop moves backward by X beats.
-         * @since New in version 2.0.0.
-         */
         | `loop_move_${number}_backward`
-
-        /**
-         * Moves the loop in and out points forward by X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop moves forward by X beats.
-         * @since New in version 2.0.0.
-         */
         | `loop_move_${number}_forward`
-
-        /**
-         * If loop is disabled, sets the player loop out position to the current play position. If loop is enabled, press and hold to move loop out position to the current play position. If quantize is enabled, beatloop_size will be updated to reflect the new loop size.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop-out marker changes on waveform.
-         * @since New in version 1.8.0.
-         */
         | 'loop_out'
-
-        /**
-         * Seek to the loop out point.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Waveform position jumps
-         * @since New in version 2.1.0.
-         */
         | 'loop_out_goto'
 
         /**
@@ -1715,15 +1635,6 @@ declare namespace MixxxControls {
          * @since New in version 1.10.0.
          */
         | 'loop_scale'
-
-        /**
-         * The player loop-in position in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Loop-in marker changes on waveform.
-         * @since New in version 1.8.0.
-         */
         | 'loop_start_position'
 
         /**
@@ -1830,35 +1741,8 @@ declare namespace MixxxControls {
          * @since New in version 2.0.0.
          */
         | 'passthrough'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Clip light
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicator, [PreviewDeckN],PeakIndicator and [SamplerN],PeakIndicator controls.
-         */
         | 'peak_indicator'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Clip light (left)
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicatorL, [PreviewDeckN],PeakIndicatorL and [SamplerN],PeakIndicatorL controls.
-         */
         | 'peak_indicator_left'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Clip light (right)
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicatorR, [PreviewDeckN],PeakIndicatorR and [SamplerN],PeakIndicatorR controls.
-         */
         | 'peak_indicator_right'
 
         /**
@@ -2074,25 +1958,7 @@ declare namespace MixxxControls {
          * @kind pot meter control
          */
         | `rateSearch${PotMeterSuffix}`
-
-        /**
-         * Activate current loop, jump to its loop in point, and stop playback.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop range in waveform activates or deactivates and play position moves to loop in point.
-         * @since New in version 2.1.0.
-         */
         | 'reloop_andstop'
-
-        /**
-         * Toggles the current loop on or off. If the loop is ahead of the current play position, the track will keep playing normally until it reaches the loop.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop range in waveform activates or deactivates.
-         * @since New in version 2.1.0.
-         */
         | 'reloop_toggle'
         | 'repeat'
 

@@ -72,4 +72,25 @@ controls.deck(1).beat.closestBeat.dump();
 controls.deck(1).beat.nextBeat.dump();
 controls.deck(1).beat.prevBeat.dump();
 
-controls.deck(1).beatGrid.alignTo.otherDeck()
+controls.deck(1).beatGrid;
+controls.deck(1).beatjump;
+controls.deck(1).beatloop;
+controls.deck(1).beatlooproll("1").reverse.activate();
+controls.deck(1).loop.activate();
+controls.deck(1).loop.exit();
+controls.deck(1).loop.clear();
+controls.deck(1).loop.active.dump();
+controls.deck(1).loop.anchor.dump();
+controls.deck(1).loop.anchor.set("start");
+controls.deck(1).loop.anchor.set("end");
+controls.deck(1).loop.start.position.dump();
+controls.deck(1).loop.start.set();
+controls.deck(1).loop.start.clear();
+controls.deck(1).loop.start.goto();
+controls.deck(1).loop.end.position.dump();
+controls.deck(1).loop.end.set();
+controls.deck(1).loop.end.clear();
+controls.deck(1).loop.end.goto();
+controls.deck(1).loop.move.fixed("1/16").forward();
+controls.deck(1).loop.move.by(1/16);
+controls.deck(1).loop.move.by.defer(1/16);

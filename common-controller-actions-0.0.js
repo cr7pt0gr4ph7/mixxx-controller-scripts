@@ -4364,81 +4364,128 @@ var controls = (function () {
     // Loop controls
     /////////////////////////////////////////////////////////////////
 
-    const loopControls = SubGroup(group => ({
-        /** Control. Whether we are currently looping. */
-        active: new ToggleControl(group, 'loop_enabled'),
+    class LoopControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('loop');
 
-        activate: new ToggleAction(group, 'beatloop_activate'),
+            /** Control. Whether we are currently looping. */
+            this.active = new ToggleControl(group, 'loop_enabled');
 
-        /** Action. Remove the stored loop (and disable it if it is active). */
-        clear: new ToggleAction(group, 'loop_remove'),
+            this.activate = new ToggleAction(group, 'beatloop_activate');
 
-        /** Action. Disable looping if a loop is currently active. */
-        exit: new ToggleAction(group, 'loop_exit'),
+            /** Action. Remove the stored loop (and disable it if it is active). */
+            this.clear = new ToggleAction(group, 'loop_remove');
 
-        /** Control. Define whether the loop is created and adjusted from its starting point or ending point. */
-        anchor: new ToggleControl(group, 'loop_anchor'/*, {
-            start: 0,
-            end: 1,
-        }*/),
+            /** Action. Disable looping if a loop is currently active. */
+            this.exit = new ToggleAction(group, 'loop_exit');
 
-        /**
-         * Action. Toggle loop on/off and jump to Loop In point if loop is behind play position.
-         *
-         * @since New in version 2.1.0
-         */
-        reloop: new ToggleAction(group, 'reloop_toggle'),
+            /** Control. Define whether the loop is created and adjusted from its starting point or ending point. */
+            this.anchor = new ToggleControl(group, 'loop_anchor'/*, ;
+                start: 0,
+                end: 1,
+            }*/);
 
-        /**
-         * Action. Enable loop, jump to Loop In point and stop playback.
-         *
-         * @since New in version 2.1.0
-         */
-        reloopAndStop: new ToggleAction(group, 'reloop_andstop'),
-
-        /**
-         * Control. The length of the loop in beats (or seconds if the track has no beat grid)
-         * that will get set on `beatloop_activate`/`beatlooproll_activate`.
-         *
-         * Changing this will resize an existing loop if the length
-         * of the loop matches `beatloop_size`.
-         *
-         * @since New in version 2.1.0.
-         */
-        size: new BeatSizeControlGroup(group, 'beatloop_size', {
-            double: new ToggleAction(group, 'loop_double'),
-            halve: new ToggleAction(group, 'loop_halve'),
-            scale: new FloatAction(group, 'loop_scale'),
-        }),
-
-        move: Group({
             /**
-             * Move loop forward by X beats (positive) or backward by X beats (negative).
-             * Seconds are used instead of beats if the loaded track has no beat grid.
+             * Action. Toggle loop on/off and jump to loop-in point if loop is behind play position.
              *
-             * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+             * @since New in version 2.1.0
              */
-            by: new SignedBeatSizeAction(group, 'loop_move'),
+            this.reloop = new ToggleAction(group, 'reloop_toggle');
 
-            fixed: GroupTemplate(BeatSize.PowerOfTwo, size => ({
+            /**
+             * Action. Enable loop, jump to loop-in point and stop playback.
+             *
+             * @since New in version 2.1.0
+             */
+            this.reloopAndStop = new ToggleAction(group, 'reloop_andstop');
+
+            /** Group. Get and adjust the loop-in point. */
+            this.start = Group({
+                /** Control. The player loop-in position in samples, or -1 if not set. */
+                position: new IntegerControl(group, 'loop_start_position', Time.Frames),
+
+                /** Action. Seek to the loop-in point. */
+                goto: new ToggleAction(group, 'loop_in_goto'),
+
                 /**
-                 * Move loop in and out points backward by X beats.
+                 * Action. Set the loop-in point.
+                 *
+                 * If loop is disabled, sets the loop-in position to the current play position.
+                 * If loop is enabled, press and hold to move loop-in position to the current play position.
+                 * If quantize is enabled, {@link LoopControls.size} will be updated to reflect the new loop size.
+                 */
+                set: new HoldAction(group, 'loop_in'),
+
+                /** Action. Clear the loop-in point. */
+                clear: new TriggerAction(new IntegerControl(group, 'loop_start_position', Time.Frames), -1),
+            });
+
+            /** Group. Get and adjust the loop-out point. */
+            this.end = Group({
+                /** Control. The player loop-out position in samples, or -1 if not set. */
+                position: new IntegerControl(group, 'loop_end_position', Time.Frames),
+
+                /** Action. Seek to the loop-out point. */
+                goto: new ToggleAction(group, 'loop_out_goto'),
+
+                /**
+                 * Action. Set the loop-out point.
+                 *
+                 * If loop is disabled, sets the loop-out position to the current play position.
+                 * If loop is enabled, press and hold to move loop-out position to the current play position.
+                 * If quantize is enabled, {@link LoopControls.size} will be updated to reflect the new loop size.
+                 */
+                set: new HoldAction(group, 'loop_out'),
+
+                /** Action. Clear the loop-in point. */
+                clear: new TriggerAction(new IntegerControl(group, 'loop_end_position', Time.Frames), -1),
+            });
+
+            /**
+             * Control. The length of the loop in beats (or seconds if the track has no beat grid)
+             * that will get set on `beatloop_activate`/`beatlooproll_activate`.
+             *
+             * Changing this will resize an existing loop if the length
+             * of the loop matches `beatloop_size`.
+             *
+             * @since New in version 2.1.0.
+             */
+            this.size = new BeatSizeControlGroup(group, 'beatloop_size', {
+                double: new ToggleAction(group, 'loop_double'),
+                halve: new ToggleAction(group, 'loop_halve'),
+                scale: new FloatAction(group, 'loop_scale'),
+            });
+
+            this.move = Group({
+                /**
+                 * Move loop forward by X beats (positive) or backward by X beats (negative).
                  * Seconds are used instead of beats if the loaded track has no beat grid.
                  *
                  * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
                  */
-                backward: new ToggleAction(group, `loop_move_${size.decimal}_backward`),
+                by: new SignedBeatSizeAction(group, 'loop_move'),
 
-                /**
-                 * Move loop in and out points forward by X beats.
-                 * Seconds are used instead of beats if the loaded track has no beat grid.
-                 *
-                 * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-                 */
-                forward: new ToggleAction(group, `loop_move_${size.decimal}_forward`),
-            })),
-        }),
-    }));
+                fixed: GroupTemplate(BeatSize.PowerOfTwo, size => ({
+                    /**
+                     * Move loop in and out points backward by X beats.
+                     * Seconds are used instead of beats if the loaded track has no beat grid.
+                     *
+                     * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+                     */
+                    backward: new ToggleAction(group, `loop_move_${size.decimal}_backward`),
+
+                    /**
+                     * Move loop in and out points forward by X beats.
+                     * Seconds are used instead of beats if the loaded track has no beat grid.
+                     *
+                     * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+                     */
+                    forward: new ToggleAction(group, `loop_move_${size.decimal}_forward`),
+                })),
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Intro / Outro controls
@@ -4692,7 +4739,7 @@ var controls = (function () {
             this.beatjump = new BeatJumpControls(group);
             this.beatloop = beatloopControls(group);
             this.beatlooproll = beatlooprollControls(group);
-            this.loop = loopControls(group);
+            this.loop = new LoopControls(group);
             this.cues = Group({
                 mainCue: new MainCueControls(group),
                 intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
