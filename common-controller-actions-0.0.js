@@ -173,6 +173,9 @@ var controls = (function () {
         /** Encoder knob `+/-1` */
         encoder: 'encoder',
 
+        /** Encoder knob `+/-N` */
+        sizedEncoder: 'sizedEncoder',
+
         //////////////
         // Controls //
         //////////////
@@ -1965,7 +1968,7 @@ var controls = (function () {
         }
     }
 
-    /** @type {typeof InteractionType.parameterizedPress | typeof InteractionType.encoder } */
+    /** @type {typeof InteractionType.parameterizedPress | typeof InteractionType.encoder | typeof InteractionType.sizedEncoder} */
     ParameterizedAction_.prototype.interactionType = InteractionType.parameterizedPress;
 
     /**
@@ -1992,6 +1995,12 @@ var controls = (function () {
      */
     class EncoderAction extends SignedIntegerAction { }
 
+    /**
+     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
+     * @augments SignedIntegerAction<Parameter>
+     */
+    class SizedEncoderAction extends SignedIntegerAction { }
+
     IntegerAction.prototype.parameterType = ParameterType.resolve(ParameterType.Integer);
     IntegerAction.prototype.valueType = ValueType.integer;
     IntegerAction.prototype.min = 0;
@@ -2003,6 +2012,8 @@ var controls = (function () {
     SignedIntegerAction.prototype.max = +Infinity;
 
     EncoderAction.prototype.interactionType = InteractionType.encoder;
+
+    SizedEncoderAction.prototype.interactionType = InteractionType.sizedEncoder;
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
@@ -4407,6 +4418,7 @@ var controls = (function () {
         SignedFloatAction: SignedFloatAction,
         SignedBeatSizeAction: SignedBeatSizeAction,
         EncoderAction: EncoderAction,
+        SizedEncoderAction: SizedEncoderAction,
 
         // Control Groups
         ControlGroup: ControlGroup,
@@ -4537,6 +4549,7 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.SignedFloatAction>} controls.SignedFloatAction
  * @typedef {InstanceType<typeof controls.SignedBeatSizeAction>} controls.SignedBeatSizeAction
  * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
+ * @typedef {InstanceType<typeof controls.SizedEncoderAction>} controls.SizedEncoderAction
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
  * @typedef {InstanceType<typeof controls.Auxiliary>} controls.Auxiliary
  * @typedef {InstanceType<typeof controls.Microphone>} controls.Microphone
