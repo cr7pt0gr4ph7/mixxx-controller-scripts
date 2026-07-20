@@ -2861,24 +2861,7 @@ declare namespace MixxxControls {
         | LibraryPlaylistControl;
 
     type LibraryPlaylistControl =
-        /**
-         * Add selected track(s) to Auto DJ Queue (bottom).
-         *
-         * @groups [Library], [Playlist]
-         * @range Binary
-         * @feedback Append track(s) to Auto DJ playlist
-         * @since New in version 2.0.0.
-         */
         | 'AutoDjAddBottom'
-
-        /**
-         * Add selected track(s) to Auto DJ Queue (top).
-         *
-         * @groups [Library], [Playlist]
-         * @range Binary
-         * @feedback Prepend track(s) to Auto DJ playlist
-         * @since New in version 2.0.0.
-         */
         | 'AutoDjAddTop';
 
     type MainControl =
@@ -2943,98 +2926,16 @@ declare namespace MixxxControls {
         | 'vu_meter_right';
 
     type MasterControl =
-        /**
-         * Adjusts the left/right channel balance on the Main output.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range -1.0..1.0
-         * @feedback Center Balance knob
-         * @kind pot meter control
-         */
         | `balance${PotMeterSuffix}`
-
-        /**
-         * Indicates whether a Booth output is configured in the Sound Hardware Preferences.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Booth gain knob shown or hidden
-         * @since New in version 2.1.0.
-         */
         | 'booth_enabled'
-
-        /**
-         * Adjusts the gain of the Booth output.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range 0.0…1.0…5.0
-         * @feedback Booth gain knob
-         * @since New in version 2.1.0.
-         * @kind pot meter control
-         */
         | `booth_gain${PotMeterSuffix}`
-
-        /**
-         * Adjusts the crossfader between players/decks (-1.0 is all the way left).
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range -1.0..1.0
-         * @feedback Crossfader slider
-         * @kind pot meter control
-         */
         | `crossfader${PotMeterSuffix}`
-
-        /**
-         * Moves the crossfader left by 1/10th.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Crossfader slider
-         */
         | 'crossfader_down'
-
-        /**
-         * Moves the crossfader left by 1/100th.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Crossfader slider
-         * @since New in version 1.10.0.
-         */
         | 'crossfader_down_small'
-
-        /**
-         * Moves the crossfader right by 1/10th.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Crossfader slider
-         */
         | 'crossfader_up'
-
-        /**
-         * Moves the crossfader right by 1/100th.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Crossfader slider
-         * @since New in version 1.10.0.
-         */
         | 'crossfader_up_small'
 
-        /**
-         * Microphone ducking strength
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range 0.0..1.0
-         * @feedback Strength knob
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
+
         | `duckStrength${PotMeterSuffix}`
 
         /**
@@ -3043,63 +2944,12 @@ declare namespace MixxxControls {
          * @groups [Master]
          * @range binary
          * @feedback None
-         * @since New in version 2.0.0.
          */
         | 'enabled'
-
-        /**
-         * Adjusts the gain for the main output as well as recording and broadcasting signal.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range 0.0..1.0..5.0
-         * @feedback Main volume knob
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
         | `gain${PotMeterSuffix}`
-
-        /**
-         * Indicator that the headphone mix is processed.
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback None
-         * @since New in version 2.0.0.
-         */
         | 'headEnabled'
-
-        /**
-         * Adjusts the headphone output gain.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range 0.0..1.0..5.0
-         * @feedback Headphone volume knob
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
         | `headGain${PotMeterSuffix}`
-
-        /**
-         * Adjusts the cue/main mix in the headphone output.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [Master]
-         * @range default
-         * @feedback Pre/Main knob
-         * @kind pot meter control
-         */
         | `headMix${PotMeterSuffix}`
-
-        /**
-         * Splits headphone stereo cueing into right (main mono) and left (PFL mono).
-         *
-         * @groups [Master]
-         * @range binary
-         * @feedback Split Cue button
-         * @since New in version 2.0.0.
-         */
         | 'headSplit'
 
         /**
@@ -3110,15 +2960,6 @@ declare namespace MixxxControls {
          * @feedback Latency slider in the prefs
          */
         | 'latency'
-
-        /**
-         * Toggle microphone ducking mode (OFF, AUTO, MANUAL)
-         *
-         * @groups [Master]
-         * @range FIXME
-         * @feedback Ducking mode button
-         * @since New in version 2.0.0.
-         */
         | 'talkoverDucking';
 
     type PlaylistControl =

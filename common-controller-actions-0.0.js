@@ -3313,10 +3313,18 @@ var controls = (function () {
             super('selection');
 
             this.addToAutoDJQueue = ActionGroup({
-                /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+                /**
+                 * Action. Add the currently selected tracks to the top of the Auto DJ queue.
+                 *
+                 * @since New in version 2.0.0.
+                 */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
 
-                /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+                /**
+                 * Action. Add the currently selected tracks to the bottom of the Auto DJ queue.
+                 *
+                 * @since New in version 2.0.0.
+                 */
                 bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
 
                 /** Action. Replace the Auto DJ queue with the currently selected tracks. */
@@ -3647,70 +3655,196 @@ var controls = (function () {
     // Main / Booth / Headphone output controls /////////////////////
     /////////////////////////////////////////////////////////////////
 
+    const MAIN_GROUP = "[Main]";
+    const MASTER_GROUP = "[Master]";
+
+    /**
+     * Common base class for {@link MainOutput}, {@link BoothOutput} and {@link HeadphoneOutput}.
+     */
+    class ExternalOutput extends ControlGroup {
+        /** @param {string} [name] */
+        constructor(name) {
+            super(name);
+
+            /**
+             * Read only. Whether this output has been associated with an output device.
+             *
+             * @type {ToggleIndicator}
+             */
+            this.configured;
+
+            /**
+             * Control. Adjust the gain for this output.
+             * This is a `ControlPotMeter` control.
+             *
+             * @range 0.0..1.0..5.0
+             * @type {FloatControlGroup}
+             */
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'gain');
+
+            /**
+             * Control. Adjust the delay for this output.
+             *
+             * @type {FloatControlGroup}
+             */
+            this.delay = new FloatControlGroup(MASTER_GROUP, 'delay');
+        }
+    }
+
     /**
      * The `[Main]` group contains controls for the main mix output meters and clipping indicators.
      *
      * Use {@link MixerControls.main|controls.mixer.main} to get an instance.
      */
-    const mainOutputControls = Group({
-        /** Read only. Whether the main output has been associated with an output device. */
-        configured: new ToggleIndicator('[Master]', 'enabled'),
+    class MainOutput extends ExternalOutput {
+        constructor() {
+            super('main');
 
-        balance: new FloatControlGroup('[Master]', 'balance'),
-        gain: new FloatControlGroup('[Master]', 'gain'),
-        delay: new FloatControlGroup('[Master]', 'delay'),
+            /**
+             * Read only. Whether the main output has been associated with an output device.
+             *
+             * @since New in version 2.0.0.
+             */
+            this.configured = new ToggleIndicator(MASTER_GROUP, 'enabled');
 
-        /** Read only. Peak level indicator for the main output. */
-        peakIndicator: Group({
-            both: new ToggleIndicator('[Main]', 'peak_indicator'),
-            left: new ToggleIndicator('[Main]', 'peak_indicator_left'),
-            right: new ToggleIndicator('[Main]', 'peak_indicator_right'),
-        }),
+            /**
+             * Control. Adjusts the left/right channel balance on the Main output.
+             * This is a `ControlPotMeter` control.
+             *
+             * @range -1.0..1.0
+             */
+            this.balance = new FloatControlGroup(MASTER_GROUP, 'balance');
 
-        /** Read only. Volume level indicator for the main output. */
-        vuMeter: Group({
-            both: new FloatIndicator('[Main]', 'vu_meter'),
-            left: new FloatIndicator('[Main]', 'vu_meter_left'),
-            right: new FloatIndicator('[Main]', 'vu_meter_right'),
-        }),
-    });
+            /**
+             * Control. Adjusts the gain for the main output as well as recording and broadcasting signal.
+             * This is a `ControlPotMeter` control.
+             *
+             * @range 0.0..1.0..5.0
+             * @since New in version 2.0.0.
+             */
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'gain');
 
-    const boothOutputControls = Group({
-        /** Read only. Whether the booth output has been associated with an output device. */
-        configured: new ToggleIndicator('[Master]', 'booth_enabled'),
-        gain: new FloatControlGroup('[Master]', 'booth_gain'),
-        delay: new FloatControlGroup('[Master]', 'boothDelay'),
-    });
+            /**
+             * Control. Adjust the main output delay.
+             */
+            this.delay = new FloatControlGroup(MASTER_GROUP, 'delay');
 
-    const headphoneOutputControls = Group({
-        /** Read only. Whether the headphone output has been associated with an output device. */
-        configured: new ToggleIndicator('[Master]', 'headEnabled'),
-        gain: new FloatControlGroup('[Master]', 'headGain'),
-        delay: new FloatControlGroup('[Master]', 'headDelay'),
-        headMix: new FloatControlGroup('[Master]', 'headMix'),
-        headSplit: new PowerWindowToggleControl('[Master]', 'headSplit'),
-    });
+            /** Read only. Peak level indicator for the main output. */
+            this.peakIndicator = Group({
+                both: new ToggleIndicator(MAIN_GROUP, 'peak_indicator'),
+                left: new ToggleIndicator(MAIN_GROUP, 'peak_indicator_left'),
+                right: new ToggleIndicator(MAIN_GROUP, 'peak_indicator_right'),
+            });
+
+            /** Read only. Volume level indicator for the main output. */
+            this.vuMeter = Group({
+                both: new FloatIndicator(MAIN_GROUP, 'vu_meter'),
+                left: new FloatIndicator(MAIN_GROUP, 'vu_meter_left'),
+                right: new FloatIndicator(MAIN_GROUP, 'vu_meter_right'),
+            });
+        }
+    }
+
+    /**
+     * Controls related to the booth output channel.
+     */
+    class BoothOutput extends ExternalOutput {
+        constructor() {
+            super('booth');
+
+            /**
+             * Read only. Whether the booth output has been associated with an output device.
+             *
+             * @since New in version 2.1.0.
+             */
+            this.configured = new ToggleIndicator(MASTER_GROUP, 'booth_enabled');
+
+            /**
+             * Control. Adjusts the gain of the Booth output.
+             * This is a `ControlPotMeter` control.
+             *
+             * @range 0.0…1.0…5.0
+             * @since New in version 2.1.0.
+             */
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'booth_gain');
+
+            /**
+             * Control. Adjust the booth output delay.
+             */
+            this.delay = new FloatControlGroup(MASTER_GROUP, 'boothDelay');
+        }
+    }
+
+    /**
+     * Controls related to the headphone output channel.
+     */
+    class HeadphoneOutput extends ExternalOutput {
+        constructor() {
+            super('headphone');
+
+            /**
+             * Read only. Whether the headphone output has been associated with an output device.
+             *
+             * @since New in version 2.0.0.
+             */
+            this.configured = new ToggleIndicator(MASTER_GROUP, 'headEnabled');
+
+            /**
+             * Control. Adjust the headphone output gain.
+             * This is a `ControlPotMeter` control.
+             *
+             * @range 0.0..1.0..5.0
+             * @since New in version 2.0.0.
+             */
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'headGain');
+
+            /**
+             * Control. Adjust the headphone output delay.
+             */
+            this.delay = new FloatControlGroup(MASTER_GROUP, 'headDelay');
+
+            /**
+             * Control. Adjust the cue/main mix in the headphone output.
+             * This is a `ControlPotMeter` control.
+             */
+            this.headMix = new FloatControlGroup(MASTER_GROUP, 'headMix');
+
+            /**
+             * Control. Split headphone stereo cueing into right (main mono) and left (PFL mono).
+             *
+             * @since New in version 2.0.0.
+             */
+            this.headSplit = new PowerWindowToggleControl(MASTER_GROUP, 'headSplit');
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Mixer controls ///////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
-    const mixerProfileControls = Group({
-        equalizer: Group({
-            highEQFrequency: new FloatControlGroup('[Mixer Profile]', 'HiEQFrequency'),
-            lowEQFrequency: new FloatControlGroup('[Mixer Profile]', 'LoEQFrequency'),
-        }),
 
-        crossfader: Group({
-            calibration: new FloatControlGroup('[Mixer Profile]', 'xFaderCalibration'),
-            curve: new FloatControlGroup('[Mixer Profile]', 'xFaderCurve'),
-            mode: new DiscreteControl('[Mixer Profile]', 'xFaderMode', {
-                additive: 0,
-                constantPower: 1,
-            }),
-            reverse: new ToggleControl('[Mixer Profile]', 'xFaderReverse'),
-        }),
-    });
+    class MixerProfileControls extends ControlGroup {
+        constructor() {
+            super('profile');
+
+            const MIXER_PROFILE_GROUP = "[Mixer Profile]";
+
+            this.equalizer = Group({
+                highEQFrequency: new FloatControlGroup(MIXER_PROFILE_GROUP, 'HiEQFrequency'),
+                lowEQFrequency: new FloatControlGroup(MIXER_PROFILE_GROUP, 'LoEQFrequency'),
+            });
+
+            this.crossfader = Group({
+                calibration: new FloatControlGroup(MIXER_PROFILE_GROUP, 'xFaderCalibration'),
+                curve: new FloatControlGroup(MIXER_PROFILE_GROUP, 'xFaderCurve'),
+                mode: new DiscreteControl(MIXER_PROFILE_GROUP, 'xFaderMode', {
+                    additive: 0,
+                    constantPower: 1,
+                }),
+                reverse: new ToggleControl(MIXER_PROFILE_GROUP, 'xFaderReverse'),
+            });
+        }
+    }
 
     /**
      * The `[Master]` group generally corresponds to controls that affect the mixing engine.
@@ -3722,20 +3856,44 @@ var controls = (function () {
         constructor() {
             super('mixer');
 
-            this.profile = mixerProfileControls;
-            this.main = mainOutputControls;
-            this.booth = boothOutputControls;
-            this.headphone = headphoneOutputControls;
-            this.crossfader = new FloatControl('[Master]', 'crossfader', ValueType.float, -1.0, 1.0);
+            /** Get the configuration controls for the mixer & equalizer profiles. */
+            this.profile = new MixerProfileControls();
 
-            this.duckStrength = new FloatControlGroup('[Master]', 'duckStrength');
-            this.duckMode = new CyclicControl('[Master]', 'talkoverDucking', {
+            /** Get the controls for the main output. */
+            this.main = new MainOutput();
+
+            /** Get the controls for the booth output. */
+            this.booth = new BoothOutput();
+
+            /** Get the controls for the headphone output. */
+            this.headphone = new HeadphoneOutput();
+
+            /**
+             * Control. Adjust the crossfader between players/decks (-1.0 is all the way left, +1.0 is all the way right).
+             * This is a `ControlPotMeter` control.
+             */
+            this.crossfader = new FloatControl(MASTER_GROUP, 'crossfader', ValueType.float, -1.0, 1.0);
+
+            /** Control. Microphone ducking strength. This is a `ControlPotMeter` control. */
+            this.duckStrength = new FloatControlGroup(MASTER_GROUP, 'duckStrength', ValueType.float, 0.0, 1.0);
+
+            /** Control. Toggle microphone ducking mode (OFF, AUTO, MANUAL). */
+            this.duckMode = new CyclicControl(MASTER_GROUP, 'talkoverDucking', {
+                /** Disable ducking, i.e. do not reduce music volume. */
                 off: 0,
+
+                /**
+                 * Automatic. Automatically reduce music volume when the volume of
+                 * the active microphones rises above a threshold.
+                 */
                 auto: 1,
+
+                /** Reduce music volume by a fixed amount set via {@link MixerControls.duckStrength}. */
                 manual: 2,
             });
-            this.microphoneLatencyCompensation = new FloatControlGroup('[Master]', 'microphoneLatencyCompensation');
-            this.talkoverMix = new ToggleAction('[Master]', 'talkover_mix'); // TODO: Check Mixxx source code
+
+            this.microphoneLatencyCompensation = new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation');
+            this.talkoverMix = new ToggleAction(MASTER_GROUP, 'talkover_mix'); // TODO: Check Mixxx source code
             // this.skinSettings = ?; // TODO: Check Mixxx source code
         }
 
