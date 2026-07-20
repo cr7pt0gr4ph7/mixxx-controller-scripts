@@ -3052,25 +3052,9 @@ var controls = (function () {
     // Table controls
     /////////////////////////////////////////////////////////////////
 
-    const focusedTableColumn = Group({
-        /**
-         * Action. Toggle the sort order of the currently focused column.
-         *
-         * Makes the currently focused column the primary sort column if it is not already.
-         * Toggles between ascending and descending order when the focused column is already the primary sort column.
-         *
-         * Equivalent to setting `[Library],sort_column_toggle` to 0.
-         *
-         * @since New in version 2.4.0.
-         */
-        toggleSorting: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
-    });
-
     class LibraryTableControls extends ControlGroup {
         constructor() {
             super('table');
-
-            this.focusedColumn = focusedTableColumn;
 
             /**
              * Read/Write. Whether sorting is done in ascending or descending order.
@@ -3098,6 +3082,20 @@ var controls = (function () {
              * @since New in version 2.3.0.
              */
             this.toggleSortBy = new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', SortColumn.Number);
+
+            this.focusedColumn = Group({
+                /**
+                 * Action. Toggle the sort order of the currently focused column.
+                 *
+                 * Makes the currently focused column the primary sort column if it is not already.
+                 * Toggles between ascending and descending order when the focused column is already the primary sort column.
+                 *
+                 * Equivalent to setting `[Library],sort_column_toggle` to 0.
+                 *
+                 * @since New in version 2.4.0.
+                 */
+                toggleSortBy: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
+            });
         }
     }
 

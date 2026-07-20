@@ -36,3 +36,4 @@ controls.library.table.sortDirection.set("ascending");
 controls.library.table.sortBy.set("artist");
 controls.library.table.toggleSortBy.now("artist");
 controls.library.table.toggleSortBy("artist");
+controls.library.table.focusedColumn.toggleSortBy()
