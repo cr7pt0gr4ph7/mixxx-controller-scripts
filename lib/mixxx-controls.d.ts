@@ -3662,7 +3662,13 @@ declare namespace MixxxControls {
          */
         | 'status';
 
-    type SkinControl = never;
+    type SkinControl =
+        | 'show_effectrack'
+        | 'show_library_coverart'
+        | 'show_maximized_library'
+        | 'show_samplers'
+        | 'show_stem_controls'
+        | 'show_vinylcontrol';
 
     type VinylControlControl =
         /**
@@ -3743,62 +3749,9 @@ declare namespace MixxxControls {
             [key: `[Sampler${number}]`]: ReadOnly.ReadOnlySamplerNControl;
         };
         type ReadOnlyAppControl =
-            /**
-             * A throttled timer that provides the time elapsed in seconds since Mixxx was started.
-             * This control is updated at a rate of 20 Hz (every 50 milliseconds). It is the preferred timer for scripting animations in controller mappings (like VU meters or spinning animations) as it provides a smooth visual result without the performance overhead of [App],gui_tick_full_period_s.
-             * Only available when using the legacy GUI (not the QML interface).
-             *
-             * @groups [App]
-             * @range 0.0 .. n
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             */
             | 'gui_tick_50ms_period_s'
-
-            /**
-             * A high-resolution timer that provides the elapsed time in seconds since Mixxx was started.
-             * This control is updated on every GUI tick, which corresponds to the waveform rendering frame rate. It is suitable for very smooth, high-framerate animations in scripts. However, for most use cases like VU meters, consider using [App],gui_tick_50ms_period_s to improve performance by reducing the script execution rate.
-             * Only available when using the legacy GUI (not the QML interface).
-             *
-             * @groups [App]
-             * @range 0.0 .. n
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             */
             | 'gui_tick_full_period_s'
-
-            /**
-             * Alternates between 0.0 and 1.0 every 250 milliseconds.
-             * This control may be used to implement a blinking LED in JavaScript and is
-             * guaranteed to light up at the same time as
-             * [ChannelN],cue_indicator and
-             * [ChannelN],play_indicator when these are blinking (depending
-             * on the currently chosen cue mode).
-             *
-             * @groups [App]
-             * @range binary
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             */
             | 'indicator_250ms'
-
-            /**
-             * Alternates between 0.0 and 1.0 every 500 milliseconds.
-             * This control may be used to implement a blinking LED in JavaScript and is
-             * guaranteed to light up at the same time as
-             * [ChannelN],cue_indicator and
-             * [ChannelN],play_indicator when these are blinking (depending
-             * on the currently chosen cue mode).
-             *
-             * @groups [App]
-             * @range binary
-             * @feedback None
-             * @since New in version 2.4.0.
-             * @readonly
-             */
             | 'indicator_500ms';
 
         type ReadOnlyAuxiliaryNChannelNMicrophoneNControl =
@@ -4764,7 +4717,7 @@ declare namespace MixxxControls {
         type MapGroup<TGroup, TMap> = 0 extends 1 & TGroup
             ? string // any check
             : TGroup extends keyof TMap
-              ? TMap[TGroup] // found in map
-              : Default; // fallback
+            ? TMap[TGroup] // found in map
+            : Default; // fallback
     }
 }

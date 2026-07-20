@@ -2578,15 +2578,60 @@ var controls = (function () {
             const MASTER_GROUP = '[Master]';
 
             this.indicators = Group({
-                /** Read only. Toggles between 0 and 1 every 250 milliseconds. */
+                /**
+                 * Read only. Toggles between 0 and 1 every 250 milliseconds.
+                 *
+                 * This control may be used to implement a blinking LED in JavaScript and is
+                 * guaranteed to light up at the same time as `[ChannelN],cue_indicator` and
+                 * `[ChannelN],play_indicator` when these are blinking (depending
+                 * on the currently chosen {@link MainCueControls.mode|cue mode}).
+                 *
+                 * @since New in version 2.4.0.
+                 */
                 '250ms': new ToggleIndicator(APP_GROUP, 'indicator_250ms'),
 
-                /** Read only. Toggles between 0 and 1 every 500 milliseconds. */
+                /**
+                 * Read only. Toggles between 0 and 1 every 500 milliseconds.
+                 *
+                 * This control may be used to implement a blinking LED in JavaScript and is
+                 * guaranteed to light up at the same time as `[ChannelN],cue_indicator` and
+                 * `[ChannelN],play_indicator` when these are blinking (depending
+                 * on the currently chosen {@link MainCueControls.mode|cue mode}).
+                 *
+                 * @since New in version 2.4.0.
+                 */
                 '500ms': new ToggleIndicator(APP_GROUP, 'indicator_500ms'),
             });
 
             this.guiTick = Group({
+                /**
+                 * Read only. A throttled timer that provides the time elapsed in seconds since Mixxx was started.
+                 *
+                 * Only available when using the legacy GUI (not the QML interface).
+                 *
+                 * This control is updated at a rate of 20 Hz (every 50 milliseconds).
+                 * It is the preferred timer for scripting animations in controller mappings
+                 * (like VU meters or spinning animations) as it provides a smooth visual result
+                 * without the performance overhead of `AppControls.guiTick.full`.
+                 *
+                 * @feedback None
+                 * @since New in version 2.4.0.
+                 */
                 '50ms': new TimeIndicator(APP_GROUP, 'gui_tick_50ms', Time.Seconds),
+
+                /**
+                 * Read only. A high-resolution timer that provides the elapsed time in seconds since Mixxx was started.
+                 *
+                 * Only available when using the legacy GUI (not the QML interface).
+                 *
+                 * This control is updated on every GUI tick, which corresponds to the waveform rendering
+                 * frame rate. It is suitable for very smooth, high-framerate animations in scripts.
+                 * However, for most use cases like VU meters, consider using `AppControls.guiTick["50ms"]`
+                 * to improve performance by reducing the script execution rate.
+                 *
+                 * @feedback None
+                 * @since New in version 2.4.0.
+                 */
                 'full': new TimeIndicator(APP_GROUP, 'gui_tick_full_period_s', Time.Seconds),
             });
 
