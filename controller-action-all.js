@@ -32,5 +32,5 @@ controls.app.playback.keylockEngine.dump();
 controls.app.playback.microphoneLatencyCompensation.dump();
 controls.app.playback.outputLatency.dump();
 controls.app.playback.sampleRate.dump();
-controls.library.table.sorting.sortedByColumn.set("artist");
-controls.library.table.sorting.direction.set("ascending");
+controls.library.table.sortDirection.set("ascending");
+controls.library.table.sortBy.set("artist");

@@ -2935,21 +2935,6 @@ var controls = (function () {
     // Table controls
     /////////////////////////////////////////////////////////////////
 
-    const tableSorting = Group({
-        /**
-         * Control. Column by which the library is currently sorted.
-         *
-         * @since New in version 2.3.0.
-         */
-        sortedByColumn: new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number),
-
-        /** Read/Write. Whether sorting is done in ascending or descending order. */
-        direction: new DiscreteControl(LIBRARY_GROUP, 'sort_order', {
-            ascending: 0,
-            descending: 1,
-        }),
-    });
-
     const tableColumn = Group({
         /**
          * Action. Toggle the sort order of the specified column.
@@ -2982,7 +2967,23 @@ var controls = (function () {
 
             this.column = tableColumn;
             this.focusedColumn = focusedTableColumn;
-            this.sorting = tableSorting;
+
+            /**
+             * Control. Column by which the library is currently sorted.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.sortBy = new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number);
+
+            /**
+             * Read/Write. Whether sorting is done in ascending or descending order.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.sortDirection = new DiscreteControl(LIBRARY_GROUP, 'sort_order', {
+                ascending: 0,
+                descending: 1,
+            });
         }
     }
 

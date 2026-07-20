@@ -67,7 +67,7 @@ function testSamplerActions(sampler) {
 // Example Usage of beat sizes
 /////////////////////////////////////////////////////////////////////
 
-controls.deck(1).beatjump("1/32").forward();
+controls.deck(1).beatjump.fixed("1/32").forward();
 
 /////////////////////////////////////////////////////////////////////
 // Example Usage of effect parameters
