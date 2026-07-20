@@ -3721,7 +3721,11 @@ var controls = (function () {
              */
             this.delay = new FloatControlGroup(MASTER_GROUP, 'delay');
 
-            /** Read only. Peak level indicator for the main output. */
+            /**
+             * Read only. Peak level indicator for the main output.
+             *
+             * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicator, [PreviewDeckN],PeakIndicator and [SamplerN],PeakIndicator controls.
+             */
             this.peakIndicator = Group({
                 both: new ToggleIndicator(MAIN_GROUP, 'peak_indicator'),
                 left: new ToggleIndicator(MAIN_GROUP, 'peak_indicator_left'),
@@ -4189,7 +4193,7 @@ var controls = (function () {
         }),
 
         /** Read only. How far along the play position is between the previous and the next beat. */
-        distance: new PercentageIndicator(group, 'beat_distance'),
+        relativeDistance: new PercentageIndicator(group, 'beat_distance'),
 
         /** Read only. Frame position of the closest beat. */
         closestBeat: new FloatIndicator(group, 'beat_closest', Time.Frames),
@@ -4378,14 +4382,18 @@ var controls = (function () {
             end: 1,
         }*/),
 
-        // backward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_backward'),
-        // forward: new ToggleAction(group, 'loop_move_<BEATS:1/32-512>_forward'),
-        // exactly: new SignedBeatSizeAction(group, 'loop_move'),
-
-        /** Action. Toggle loop on/off and jump to Loop In point if loop is behind play position. */
+        /**
+         * Action. Toggle loop on/off and jump to Loop In point if loop is behind play position.
+         *
+         * @since New in version 2.1.0
+         */
         reloop: new ToggleAction(group, 'reloop_toggle'),
 
-        /** Action. Enable loop, jump to Loop In point and stop playback. */
+        /**
+         * Action. Enable loop, jump to Loop In point and stop playback.
+         *
+         * @since New in version 2.1.0
+         */
         reloopAndStop: new ToggleAction(group, 'reloop_andstop'),
 
         /**
@@ -4401,6 +4409,34 @@ var controls = (function () {
             double: new ToggleAction(group, 'loop_double'),
             halve: new ToggleAction(group, 'loop_halve'),
             scale: new FloatAction(group, 'loop_scale'),
+        }),
+
+        move: Group({
+            /**
+             * Move loop forward by X beats (positive) or backward by X beats (negative).
+             * Seconds are used instead of beats if the loaded track has no beat grid.
+             *
+             * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+             */
+            by: new SignedBeatSizeAction(group, 'loop_move'),
+
+            fixed: GroupTemplate(BeatSize.PowerOfTwo, size => ({
+                /**
+                 * Move loop in and out points backward by X beats.
+                 * Seconds are used instead of beats if the loaded track has no beat grid.
+                 *
+                 * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+                 */
+                backward: new ToggleAction(group, `loop_move_${size.decimal}_backward`),
+
+                /**
+                 * Move loop in and out points forward by X beats.
+                 * Seconds are used instead of beats if the loaded track has no beat grid.
+                 *
+                 * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
+                 */
+                forward: new ToggleAction(group, `loop_move_${size.decimal}_forward`),
+            })),
         }),
     }));
 

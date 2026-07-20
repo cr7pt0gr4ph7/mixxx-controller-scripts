@@ -59,3 +59,17 @@ controls.library.table.sortBy.set("artist");
 controls.library.table.toggleSortBy.now("artist");
 controls.library.table.toggleSortBy("artist");
 controls.library.table.focusedColumn.toggleSortBy()
+
+controls.deck(1).beat.active.dump();
+controls.deck(1).beat.beatSync.tempo();
+controls.deck(1).beat.beatSync.tempo.now();
+controls.deck(1).beat.beatSync.phase();
+controls.deck(1).beat.beatSync.phase.phase();
+controls.deck(1).beat.beatSync.tempoAndMaybePhase();
+controls.deck(1).beat.beatSync.tempoAndMaybePhase.now();
+controls.deck(1).beat.relativeDistance.dump();
+controls.deck(1).beat.closestBeat.dump();
+controls.deck(1).beat.nextBeat.dump();
+controls.deck(1).beat.prevBeat.dump();
+
+controls.deck(1).beatGrid.alignTo.otherDeck()
