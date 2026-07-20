@@ -107,7 +107,7 @@ var controls = (function () {
         constructor() {
             if (/** @type {any} */(this).__call !== undefined) {
                 const fn = function () {
-                    return /** @type {Function} */(this.__call).call(fn, arguments);
+                    return /** @type {Function} */(/** @type {any} */(fn).__call).call(fn, arguments);
                 };
                 // Remove Function fields that would cause us problems later
                 delete /** @type {any} */(fn).name;
@@ -1978,116 +1978,69 @@ var controls = (function () {
      * @template {ParameterTypeSpec} Parameter
      * @augments ParameterizedAction<Parameter>
      */
-    const IntegerAction_ = class IntegerAction extends ParameterizedAction {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {Parameter} parameter
-         */
-        constructor(group, name, parameter) {
-            super(group, name, parameter ?? /** @type {any} */(ParameterType.Integer))
-        }
-    }
-
-    IntegerAction_.prototype.valueType = ValueType.integer;
-    IntegerAction_.prototype.min = 0;
-    IntegerAction_.prototype.max = +Infinity;
-
-    /**
-     * @template {ParameterTypeSpec} Parameter
-     * @typedef {InstanceType<typeof IntegerAction<Parameter>>} IntegerAction
-     */
-    const IntegerAction = /** @type {new <Parameter extends ParameterTypeSpec>(group: string, name: string, parameter?: Parameter) => AsCallable<IntegerAction_<Parameter>>} */(/** @type {any} */(IntegerAction_));
+    class IntegerAction extends ParameterizedAction { }
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
      * @augments ParameterizedAction<Parameter>
      */
-    const SignedIntegerAction_ = class SignedIntegerAction extends ParameterizedAction {
-    }
-
-    SignedIntegerAction_.prototype.valueType = ValueType.integer;
-    SignedIntegerAction_.prototype.min = -Infinity;
-    SignedIntegerAction_.prototype.max = +Infinity;
-
-    /**
-     * @template {ParameterTypeSpec} Parameter
-     * @typedef {InstanceType<typeof SignedIntegerAction<Parameter>>} SignedIntegerAction
-     */
-    const SignedIntegerAction = /** @type {new <Parameter extends ParameterTypeSpec>(group: string, name: string, parameter?: Parameter) => AsCallable<SignedIntegerAction_<Parameter>>} */(/** @type {any} */(SignedIntegerAction_));
+    class SignedIntegerAction extends ParameterizedAction { }
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
      * @augments SignedIntegerAction<Parameter>
      */
-    const EncoderAction_ = class EncoderAction extends SignedIntegerAction {
-    }
+    class EncoderAction extends SignedIntegerAction { }
 
-    EncoderAction_.prototype.interactionType = InteractionType.encoder;
+    IntegerAction.prototype.parameterType = ParameterType.resolve(ParameterType.Integer);
+    IntegerAction.prototype.valueType = ValueType.integer;
+    IntegerAction.prototype.min = 0;
+    IntegerAction.prototype.max = +Infinity;
 
-    /**
-     * @template {ParameterTypeSpec} Parameter
-     * @typedef {InstanceType<typeof EncoderAction<Parameter>>} EncoderAction
-     */
-    const EncoderAction = /** @type {new <Parameter extends ParameterTypeSpec>(group: string, name: string, parameter?: Parameter) => AsCallable<EncoderAction_<Parameter>>} */(/** @type {any} */(EncoderAction_));
+    SignedIntegerAction.prototype.parameterType = ParameterType.resolve(ParameterType.Integer);
+    SignedIntegerAction.prototype.valueType = ValueType.integer;
+    SignedIntegerAction.prototype.min = -Infinity;
+    SignedIntegerAction.prototype.max = +Infinity;
 
-    /**
-     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
-     * @augments ParameterizedAction<Parameter>
-     */
-    const FloatAction_ = class FloatAction extends ParameterizedAction {
-    }
-
-    FloatAction_.prototype.valueType = ValueType.float;
-    FloatAction_.prototype.min = 0;
-    FloatAction_.prototype.max = +Infinity;
-
-    /**
-     * @template {ParameterTypeSpec} Parameter
-     * @typedef {InstanceType<typeof FloatAction<Parameter>>} FloatAction
-     */
-    const FloatAction = /** @type {new <Parameter extends ParameterTypeSpec>(group: string, name: string, parameter?: Parameter) => AsCallable<FloatAction_<Parameter>>} */(/** @type {any} */(FloatAction_));
+    EncoderAction.prototype.interactionType = InteractionType.encoder;
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
      * @augments ParameterizedAction<Parameter>
      */
-    const SignedFloatAction_ = class SignedFloatAction extends ParameterizedAction {
-    }
-
-    SignedFloatAction_.prototype.valueType = ValueType.float;
-    SignedFloatAction_.prototype.min = -Infinity;
-    SignedFloatAction_.prototype.max = +Infinity;
+    class FloatAction extends ParameterizedAction { }
 
     /**
-     * @template {ParameterTypeSpec} Parameter
-     * @typedef {InstanceType<typeof SignedFloatAction<Parameter>>} SignedFloatAction
+     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
+     * @augments ParameterizedAction<Parameter>
      */
-    const SignedFloatAction = /** @type {new <Parameter extends ParameterTypeSpec>(group: string, name: string, parameter?: Parameter) => AsCallable<SignedFloatAction_<Parameter>>} */(/** @type {any} */(SignedFloatAction_));
+    class SignedFloatAction extends ParameterizedAction { }
 
     /**
      * @augments FloatAction<typeof BeatSize.Any>
      */
-    const BeatSizeAction_ = class BeatSizeAction extends FloatAction {
-    }
-
-    BeatSizeAction_.prototype.valueUnit = Unit.beats;
-    BeatSizeAction_.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
-
-    /** @typedef {InstanceType<typeof BeatSizeAction>} BeatSizeAction */
-    const BeatSizeAction = AsCallableConstructor(BeatSizeAction_);
+    class BeatSizeAction extends FloatAction { }
 
     /**
      * @augments SignedFloatAction<typeof BeatSize.Any>
      */
-    const SignedBeatSizeAction_ = class SignedBeatSizeAction extends SignedFloatAction {
-    }
+    class SignedBeatSizeAction extends SignedFloatAction { }
 
-    SignedBeatSizeAction_.prototype.valueUnit = Unit.beats;
-    SignedBeatSizeAction_.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
+    FloatAction.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
+    FloatAction.prototype.valueType = ValueType.float;
+    FloatAction.prototype.min = 0;
+    FloatAction.prototype.max = +Infinity;
 
-    /** @typedef {InstanceType<typeof SignedBeatSizeAction>} SignedBeatSizeAction */
-    const SignedBeatSizeAction = AsCallableConstructor(SignedBeatSizeAction_);
+    SignedFloatAction.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
+    SignedFloatAction.prototype.valueType = ValueType.float;
+    SignedFloatAction.prototype.min = -Infinity;
+    SignedFloatAction.prototype.max = +Infinity;
+
+    BeatSizeAction.prototype.valueUnit = Unit.beats;
+    BeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
+
+    SignedBeatSizeAction.prototype.valueUnit = Unit.beats;
+    SignedBeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
