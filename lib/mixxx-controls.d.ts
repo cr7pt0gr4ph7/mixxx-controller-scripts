@@ -591,13 +591,6 @@ declare namespace MixxxControls {
         | 'vu_meter_right';
 
     type ChannelNPreviewDeckNSamplerNControl =
-        /**
-         * Fast rewind (REW)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback << button
-         */
         | 'back'
 
         /**
@@ -1215,14 +1208,6 @@ declare namespace MixxxControls {
          * @feedback Track jumps to end
          */
         | 'end'
-
-        /**
-         * Fast forward (FF)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback > button
-         */
         | 'fwd'
 
         /**
@@ -1996,25 +1981,7 @@ declare namespace MixxxControls {
          * @since New in version 2.0.0.
          */
         | 'pitch_up'
-
-        /**
-         * Toggles playing or pausing the track.
-         * The value is set to 1 when the track is playing or when previewing from cue points and when the play command is adopted and track will be played after loading.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Play/pause button
-         */
         | 'play'
-
-        /**
-         * A play button without pause. Pushing while playing, starts play at cue point again (Stutter).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Play/Stutter button
-         * @since New in version 2.0.0.
-         */
         | 'play_stutter'
 
         /**
@@ -2188,15 +2155,6 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'reloop_toggle'
-
-        /**
-         * Enable repeat-mode for the specified deck
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback when track finishes, song loops to beginning
-         * @since New in version 1.9.0.
-         */
         | 'repeat'
 
         /**
@@ -2207,24 +2165,7 @@ declare namespace MixxxControls {
          * @since New in version 2.0.0.
          */
         | 'reset_key'
-
-        /**
-         * Toggles playing the track backwards
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback REV button
-         */
         | 'reverse'
-
-        /**
-         * Enables reverse and slip mode while held (Censor)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback REV button
-         * @since New in version 2.0.0.
-         */
         | 'reverseroll'
 
         /**
@@ -2443,15 +2384,6 @@ declare namespace MixxxControls {
          * @since New in version 1.10.0.
          */
         | 'start_stop'
-
-        /**
-         * Stops a player.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Pause Button. Deck pauses at the current position.
-         * @since New in version 1.10.0.
-         */
         | 'stop'
 
         /**

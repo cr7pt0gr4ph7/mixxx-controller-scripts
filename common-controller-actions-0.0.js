@@ -3333,14 +3333,43 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const playControls = SubGroup(group => ({
-        fastForward: new HoldAction(group, 'fwd'),
-        fastRewind: new HoldAction(group, 'back'),
-        play: new TriggerAction(new ToggleControl(group, 'play'), 1),
+        /**
+         * Control. Toggles playing or pausing the track.
+         *
+         * The value is set to 1 when the track is playing or when previewing
+         * from cue points, and when the play command is adopted and track will
+         * be played after loading.
+         *
+         * This control is usually bound to the play/pause button on DJ controllers.
+         * See `controls.deck(...).play()` instead when you want to programmmatically
+         * trigger playback of the track.
+         */
         playStatus: new ToggleControl(group, 'play'),
-        playStutter: new ToggleControl(group, 'play_stutter'),
-        repeat: new ToggleControl(group, 'repeat'),
+
+        /** Action. Start playing the track when pressed. */
+        play: new TriggerAction(new ToggleControl(group, 'play'), 1),
+
+        /** Action. A play button without pause. Pushing while playing starts play at the cue point again (Stutter).
+         *  @since New in version 2.0.0. */
+        playStutter: new ToggleAction(group, 'play_stutter'),
+
+        /** Action. Pauses playback of this deck. */
         stop: new ToggleAction(group, 'stop'),
+
+        /** Action. Fast forward through the track while held down. */
+        fastForward: new HoldAction(group, 'fwd'),
+
+        /** Action. Fast rewind through the track while held down. */
+        fastRewind: new HoldAction(group, 'back'),
+
+        /** Control. Toggle repeat-mode for this deck. */
+        repeat: new ToggleControl(group, 'repeat'),
+
+        /** Action. Toggles playing the track backwards while held. */
         reverse: new HoldAction(group, 'reverse'),
+
+        /** Action. Enables reverse and slip mode while held (Censor).
+         *  @since New in version 2.0.0. */
         reverseRoll: new HoldAction(group, 'reverseroll'),
     }));
 
