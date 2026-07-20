@@ -655,7 +655,8 @@ var controls = (function () {
     BeatSize.Any = Time.Beats;
 
     const SORT_COLUMNS = /** @type {const} */({
-        invalid: 0,
+        /** Virtual column that maps to the currently focused column. */
+        focused: 0,
         artist: 1,
         title: 2,
         album: 3,
@@ -2935,7 +2936,11 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const tableSorting = Group({
-        /** Read/Write. Column by which the library is currently sorted. */
+        /**
+         * Control. Column by which the library is currently sorted.
+         *
+         * @since New in version 2.3.0.
+         */
         sortedByColumn: new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number),
 
         /** Read/Write. Whether sorting is done in ascending or descending order. */
@@ -2948,8 +2953,11 @@ var controls = (function () {
     const tableColumn = Group({
         /**
          * Action. Toggle the sort order of the specified column.
+         *
          * Makes the specified column the primary sort column if it is not already.
          * Toggles between ascending and descending order when the specified column is already the primary sort column.
+         *
+         * @since New in version 2.3.0.
          */
         toggleSorting: new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', SortColumn.Number),
     });
@@ -2957,8 +2965,13 @@ var controls = (function () {
     const focusedTableColumn = Group({
         /**
          * Action. Toggle the sort order of the currently focused column.
+         *
          * Makes the currently focused column the primary sort column if it is not already.
          * Toggles between ascending and descending order when the focused column is already the primary sort column.
+         *
+         * Equivalent to setting `[Library],sort_column_toggle` to 0.
+         *
+         * @since New in version 2.4.0.
          */
         toggleSorting: new ToggleAction(LIBRARY_GROUP, 'sort_focused_column'),
     });

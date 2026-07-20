@@ -2999,80 +2999,9 @@ declare namespace MixxxControls {
          * @since New in version 2.4.0.
          */
         | 'show_track_menu'
-
-        /**
-         * Indicates the sorting column the track table
-         *
-         * @groups [Library]
-         * @range
-         * |Value|Description|Library|Playlist|Crate|Browse|
-         * |---|---|---|---|---|---|
-         * |1  |Artist|X  |X  |X  |X  |
-         * |2  |Title|X  |X  |X  |X  |
-         * |3  |Album|X  |X  |X  |X  |
-         * |4  |Albumartist|X  |X  |X  |X  |
-         * |5  |Year|X  |X  |X  |X  |
-         * |6  |Genre|X  |X  |X  |X  |
-         * |7  |Composer|X  |X  |X  |X  |
-         * |8  |Grouping|X  |X  |X  |X  |
-         * |9  |Tracknumber|X  |X  |X  |X  |
-         * |10 |Filetype|X  |X  |X  |X  |
-         * |11 |Native Location|X  |X  |X  |X  |
-         * |12 |Comment|X  |X  |X  |X  |
-         * |13 |Duration|X  |X  |X  |X  |
-         * |14 |Bitrate|X  |X  |X  |X  |
-         * |15 |BPM|X  |X  |X  |X  |
-         * |16 |ReplayGain|X  |X  |X  |X  |
-         * |17 |Datetime Added|X  |X  |X  |X  |
-         * |18 |Times Played|X  |X  |X  |X  |
-         * |19 |Rating|X  |X  |X  |X  |
-         * |20 |Key|X  |X  |X  |X  |
-         * |21 |Preview|X  |X  |X  |X  |
-         * |22 |Coverart|X  |X  |X  |   |
-         * |23 |Position|   |X  |   |   |
-         * |24 |Playlist ID|   |X  |   |   |
-         * |25 |Location|   |X  |   |   |
-         * |26 |Filename|   |   |   |X  |
-         * |27 |File Modified Time|   |   |   |X  |
-         * |28 |File Creation Time|   |   |   |X  |
-         * |29 |Sample Rate|   |   |   |   |
-         * |30 |Track Color|X  |X  |X  |   |
-         * |31 |Last Played|X  |X  |X  |   |
-         * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
-         */
         | 'sort_column'
-
-        /**
-         * Equivalent to clicking on column headers. A new value sets [Library],sort_column to that value and [Library],sort_order to 0, setting the same value again will toggle [Library],sort_order.
-         *
-         * @groups [Library]
-         * @range Same as for [Library],sort_column or value 0 for sorting according the current column with the cursor on it
-         * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
-         */
         | 'sort_column_toggle'
-
-        /**
-         * Sort the column of the table cell that is currently focused, which is equivalent to
-         * setting [Library],sort_column_toggle to 0. Though unlike that, it can
-         * be mapped to pushbuttons directly.
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.4.0.
-         */
         | 'sort_focused_column'
-
-        /**
-         * Indicate the sort order of the track tables.
-         *
-         * @groups [Library]
-         * @range Binary (0 for ascending, 1 for descending)
-         * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
-         */
         | 'sort_order'
 
         /**
