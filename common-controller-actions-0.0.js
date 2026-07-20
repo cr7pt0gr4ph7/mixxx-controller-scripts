@@ -1946,6 +1946,17 @@ var controls = (function () {
         }
 
         /**
+         * Returns a {@link TriggerAction} that invokes this {@link ParameterizedAction}
+         * with the specified parameter when triggered.
+         *
+         * @param {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)} value
+         * @returns {TriggerAction}
+         */
+        defer(value) {
+            return new TriggerAction(this, value);
+        }
+
+        /**
          * @param {number} value
          * @returns {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)}
          */
