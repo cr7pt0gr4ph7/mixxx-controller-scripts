@@ -2479,11 +2479,93 @@ var controls = (function () {
     // script files.
 
     /////////////////////////////////////////////////////////////////
+    // Skin controls ////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /** @see {@link SkinControls} */
+    const SKIN_GROUP = "[Skin]";
+
+    /**
+     * The [Skin] group contains controls that are used to selective show and hide parts of the graphical user interface of Mixxx to suit your needs.
+     *
+     * Use {@link RootControls.skin|controls.skin} to get an instance.
+     */
+    class SkinControls extends ControlGroup {
+        constructor() {
+            super("skin");
+
+            /**
+             * Toggle the display of the effect rack in the user interface.
+             *
+             * @feedback Effect rack is shown/hidden.
+             * @since New in version 2.4.0: Replaces the deprecated [EffectRack1],show control.
+             */
+            this.showEffectRack = new ToggleControl(SKIN_GROUP, "show_effectrack");
+
+            /**
+             * Toggle the display of cover art in the library section of the user interface.
+             *
+             * @feedback Cover art in the library is shown/hidden.
+             * @since New in version 2.4.0: Replaces the deprecated [Library],show_coverart control.
+             */
+            this.showLibraryCoverArt = new ToggleControl(SKIN_GROUP, "show_library_coverart");
+
+            /**
+             * Toggle maximized view of library section of the user interface.
+             *
+             * @feedback The library section of the user interface is enlarged/shrunk.
+             * @since New in version 2.4.0: Replaces the deprecated [Master],maximize_library control.
+             */
+            this.showMaximizedLibrary = new ToggleControl(SKIN_GROUP, "show_maximized_library");
+
+            /**
+             * Toggle the display of sampler banks in the user interface.
+             *
+             * @feedback Sampler banks are shown/hidden.
+             * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
+             */
+            this.showSamplers = new ToggleControl(SKIN_GROUP, "show_samplers");
+
+            /**
+             * Toggle the STEM control section.
+             *
+             * @feedback STEM control section is shown/hidden.
+             * @since New in version 2.6.0.
+             */
+            this.showStemControls = new ToggleControl(SKIN_GROUP, "show_stem_controls");
+
+            /**
+             * Toggle the vinyl control section in the user interface.
+             *
+             * @feedback Vinyl controls are shown/hidden.
+             * @since New in version 2.4.0: Replaces the deprecated [VinylControl],show_vinylcontrol control.
+             */
+            this.showVinylControl = new ToggleControl(SKIN_GROUP, "show_vinylcontrol");
+        }
+
+        /**
+         * Get additional skin-specific controls.
+         *
+         * @template {"toggle"} [Type="toggle"]
+         * @param {string} name
+         * @param {Type} [type="toggle"]
+         * @returns {{toggle: ToggleControl}[Type]}
+         */
+        get(name, type) {
+            if (type === "toggle" || type === undefined) {
+                return new ToggleControl(SKIN_GROUP, name);
+            } else {
+                throw new Error(`Invalid type value: ${type}`);
+            }
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // App controls /////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     /**
-     * The [App] group contains controls that do not belong to a specific channel, the mixer or the effects engine.
+     * The `[App]` group contains controls that do not belong to a specific channel, the mixer or the effects engine.
      *
      * Use {@link RootControls.app|controls.app} to get an instance.
      */
@@ -2591,7 +2673,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * The [AutoDJ] controls allow interacting with AutoDJ.
+     * The `[AutoDJ]` controls allow interacting with AutoDJ.
      *
      * Use {@link RootControls.autoDJ|controls.autoDJ} to get an instance
      */
@@ -2685,6 +2767,14 @@ var controls = (function () {
         }
     }
 
+    /**
+     * The controls in the `[Library]` group can be used to navigate the library.
+     *
+     * Note that `[Library],MoveUp` and other `Move` and `Scroll` controls emulate keypresses
+     * and therefore require the Mixxx window to be focused.
+     *
+     * Use {@link RootControls.library|controls.library} to get an instance.
+     */
     class LibraryControls extends ControlGroup {
         constructor() {
             super('library');
@@ -2945,6 +3035,11 @@ var controls = (function () {
     // Main / Booth / Headphone output controls /////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * The `[Main]` group contains controls for the main mix output meters and clipping indicators.
+     *
+     * Use {@link MixerControls.main|controls.mixer.main} to get an instance.
+     */
     const mainOutputControls = Group({
         /** Read only. Whether the main output has been associated with an output device. */
         configured: new ToggleIndicator('[Master]', 'enabled'),
@@ -3005,6 +3100,12 @@ var controls = (function () {
         }),
     });
 
+    /**
+     * The `[Master]` group generally corresponds to controls that affect the mixing engine.
+     * This will bear some similarity to what you will find on a DJ mixer (e.g. crossfader controls, headphone cueing controls, etc.).
+     *
+     * Use {@link RootControls.mixer|controls.mixer} to get an instance.
+     */
     class MixerControls extends ControlGroup {
         constructor() {
             super('mixer');
@@ -3032,6 +3133,14 @@ var controls = (function () {
     // Auxiliary input controls /////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * Common base class for {@link Auxiliary} and {@link Microphone} channels.
+     *
+     * Use {@link RootControls.auxiliary|controls.auxiliary(i)} or {@link RootControls.microphone|controls.microphone(i)} to get an instance.
+     *
+     * @see {@link Auxiliary}
+     * @see {@link Microphone}
+     */
     class ExternalInput extends ControlGroup {
         /**
          * @param {string} group
@@ -3103,6 +3212,11 @@ var controls = (function () {
     // Microphone input controls ////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * The [MicrophoneN] group contains controls for microphone input channels, including talkover and monitoring.
+     *
+     * Use {@link RootControls.microphone|controls.microphone(i)} to get an instance.
+     */
     class Microphone extends ExternalInput {
         /**
          * @param {number} number
@@ -3701,6 +3815,7 @@ var controls = (function () {
             super('ROOT');
 
             this.app = appControls;
+            this.skin = new SkinControls();
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
@@ -3802,6 +3917,7 @@ var controls = (function () {
         // Specific controls
         all: root,
         app: root.app,
+        skin: root.skin,
         autoDJ: root.autoDJ,
         library: root.library,
         mixer: root.mixer,

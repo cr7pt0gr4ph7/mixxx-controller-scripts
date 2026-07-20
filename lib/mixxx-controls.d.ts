@@ -38,25 +38,9 @@ declare namespace MixxxControls {
          */
         | `[EqualizerRack1_[Channel${number}]_Effect1]`
 
-        /**
-         * The controls in the [Library] group can be used to navigate the library.
-         * Note that [Library],MoveUp and other Move and Scroll controls emulate keypresses and therefore require the Mixxx window to be focused.
-         */
         | '[Library]'
-
-        /**
-         * The [Main] group contains controls for the main mix output meters and clipping indicators.
-         */
         | '[Main]'
-
-        /**
-         * The [Master] group generally corresponds to controls that affect the mixing engine. This will bear some similarity to what you will find on a DJ mixer (e.g. crossfader controls, headphone cueing controls, etc.).
-         */
         | '[Master]'
-
-        /**
-         * The [MicrophoneN] group contains controls for microphone input channels, including talkover and monitoring.
-         */
         | `[Microphone${number}]`
 
         /**
@@ -116,9 +100,7 @@ declare namespace MixxxControls {
          */
         | '[Shoutcast]'
 
-        /**
-         * The [Skin] group contains controls that are used to selective show and hide parts of the graphical user interface of Mixxx to suit your needs.
-         */
+
         | '[Skin]'
 
         /**
@@ -3680,66 +3662,7 @@ declare namespace MixxxControls {
          */
         | 'status';
 
-    type SkinControl =
-        /**
-         * Toggle the display of the effect rack in the user interface.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback Effect rack is shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [EffectRack1],show control.
-         */
-        | 'show_effectrack'
-
-        /**
-         * Toggle the display of cover art in the library section of the user interface.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback Cover art in the library is shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [Library],show_coverart control.
-         */
-        | 'show_library_coverart'
-
-        /**
-         * Toggle maximized view of library section of the user interface.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback The library section of the user interface is enlarged/shrunk.
-         * @since New in version 2.4.0: Replaces the deprecated [Master],maximize_library control.
-         */
-        | 'show_maximized_library'
-
-        /**
-         * Toggle the display of sampler banks in the user interface.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback Sampler banks are shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
-         */
-        | 'show_samplers'
-
-        /**
-         * Toggle the STEM control section.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback STEM control section is shown/hidden.
-         * @since New in version 2.6.0.
-         */
-        | 'show_stem_controls'
-
-        /**
-         * Toggle the vinyl control section in the user interface.
-         *
-         * @groups [Skin]
-         * @range binary
-         * @feedback Vinyl controls are shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [VinylControl],show_vinylcontrol control.
-         */
-        | 'show_vinylcontrol';
+    type SkinControl = never;
 
     type VinylControlControl =
         /**
