@@ -160,7 +160,7 @@ var controls = (function () {
         press: 'press',
 
         /** Setting to a non-zero values does something. */
-        parametrizedPress: 'parametrizedPress',
+        parameterizedPress: 'parameterizedPress',
 
         /**
          * Hold style (i.e. hold to enable temporarily, release to disable).
@@ -1696,7 +1696,7 @@ var controls = (function () {
     class Action extends Control {
     }
 
-    /** @type {typeof InteractionType.press | typeof InteractionType.parametrizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
+    /** @type {typeof InteractionType.press | typeof InteractionType.parameterizedPress | typeof InteractionType.hold | typeof InteractionType.encoder | undefined} */
     Action.prototype.interactionType = undefined;
 
     /** @typedef {InstanceType<typeof TriggerAction>} TriggerAction */
@@ -1923,8 +1923,8 @@ var controls = (function () {
         }
     }
 
-    /** @type {typeof InteractionType.parametrizedPress | typeof InteractionType.encoder } */
-    ParameterizedAction.prototype.interactionType = InteractionType.parametrizedPress;
+    /** @type {typeof InteractionType.parameterizedPress | typeof InteractionType.encoder } */
+    ParameterizedAction.prototype.interactionType = InteractionType.parameterizedPress;
 
     class IntegerAction extends ParameterizedAction {
     }
