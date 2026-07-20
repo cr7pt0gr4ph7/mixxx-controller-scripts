@@ -2239,10 +2239,16 @@ var controls = (function () {
         constructor(group, name, unitOrType, min, max) {
             super(group, name);
             this.__setUnitOrType(unitOrType);
-            this.min = min;
-            this.max = max;
-            /** @type {ParameterType<Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : number, number> | undefined} */
-            this.parameterType = /** @type {any} */(ParameterType.tryResolve(unitOrType));
+
+            // Allow the properties below to be set via the prototype
+            // by passing in undefined for each property that should
+            // be inherited from the prototype.
+            if (min !== undefined) { this.min = min; }
+            if (max !== undefined) { this.max = max; }
+            if (unitOrType !== undefined) {
+                /** @type {ParameterType<Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : number, number> | undefined} */
+                this.parameterType = /** @type {any} */(ParameterType.tryResolve(unitOrType));
+            }
         }
 
         /**
@@ -2397,6 +2403,52 @@ var controls = (function () {
         /** Action. Assign to right side of crossfader. */
         get setToRight() {
             return new ToggleAction(this.group, this.name + '_right');
+        }
+    }
+
+    /**
+     * @augments FloatControl<typeof BeatSize.Any>
+     */
+    class BeatSizeControlGroup extends FloatControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {Partial<Pick<BeatSizeControlGroup, "double" | "halve" | "scale">>} options
+         */
+        constructor(group, name, options) {
+            super(group, name);
+
+            /** @type {ToggleAction} */
+            this.double = options.double ?? (() => {
+                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_double`);
+                action.onChange(value => {
+                    if (value > 0) {
+                        this.setValue(this.getValue() * 2);
+                    }
+                });
+                return action;
+            })();
+
+            /** @type {ToggleAction} */
+            this.halve = options.halve ?? (() => {
+                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_halve`);
+                action.onChange(value => {
+                    if (value > 0) {
+                        this.setValue(this.getValue() * 2);
+                    }
+                });
+                return action;
+            })();
+
+            /** @type {FloatAction} */
+            this.scale = options.scale ?? (() => {
+                const action = new FloatAction(VIRTUAL_GROUP, `${name}_scale`);
+                action.onChange(value => {
+                    this.setValue(this.getValue() * value);
+                });
+                return action;
+            })();
+
         }
     }
 
@@ -3786,20 +3838,12 @@ var controls = (function () {
              */
             this.default = ActionGroup({
                 /**
-                 * Set the number of beats to jump with `beatjump_forward`/`beatjump_backward`.
-                 * If the loaded track has no beat grid, the value is treated as seconds instead of beats.
+                 * Control. The current number of beats (or seconds if
+                 * the track has no beat grid) to jump forward/backward.
                  *
                  * @since New in version 2.1.0.
                  */
-                size: Group({
-                    /**
-                     * Control. The current number of beats (or seconds if
-                     * the track has no beat grid) to jump forward/backward.
-                     *
-                     * @since New in version 2.1.0.
-                     */
-                    current: new FloatControl(group, 'beatjump_size', Time.Beats),
-
+                size: new BeatSizeControlGroup(group, 'beatjump_size', {
                     /**
                      * Action. Double the value of `beatjump_size`.
                      *
@@ -3919,11 +3963,19 @@ var controls = (function () {
         /** Action. Enable loop, jump to Loop In point and stop playback. */
         reloopAndStop: new ToggleAction(group, 'reloop_andstop'),
 
-        size: Group({
-            current: new FloatControl(group, 'beatloop_size', Time.Beats),
+        /**
+         * Control. The length of the loop in beats (or seconds if the track has no beat grid)
+         * that will get set on `beatloop_activate`/`beatlooproll_activate`.
+         *
+         * Changing this will resize an existing loop if the length
+         * of the loop matches `beatloop_size`.
+         *
+         * @since New in version 2.1.0.
+         */
+        size: new BeatSizeControlGroup(group, 'beatloop_size', {
             double: new ToggleAction(group, 'loop_double'),
             halve: new ToggleAction(group, 'loop_halve'),
-            scale: new BeatSizeAction(group, 'loop_scale'),
+            scale: new FloatAction(group, 'loop_scale'),
         }),
     }));
 
