@@ -2195,7 +2195,6 @@ var controls = (function () {
                 return /** @type {any} */(value);
             }
         }
-
     }
 
     /**
@@ -2935,18 +2934,6 @@ var controls = (function () {
     // Table controls
     /////////////////////////////////////////////////////////////////
 
-    const tableColumn = Group({
-        /**
-         * Action. Toggle the sort order of the specified column.
-         *
-         * Makes the specified column the primary sort column if it is not already.
-         * Toggles between ascending and descending order when the specified column is already the primary sort column.
-         *
-         * @since New in version 2.3.0.
-         */
-        toggleSorting: new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', SortColumn.Number),
-    });
-
     const focusedTableColumn = Group({
         /**
          * Action. Toggle the sort order of the currently focused column.
@@ -2965,15 +2952,7 @@ var controls = (function () {
         constructor() {
             super('table');
 
-            this.column = tableColumn;
             this.focusedColumn = focusedTableColumn;
-
-            /**
-             * Control. Column by which the library is currently sorted.
-             *
-             * @since New in version 2.3.0.
-             */
-            this.sortBy = new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number);
 
             /**
              * Read/Write. Whether sorting is done in ascending or descending order.
@@ -2984,6 +2963,23 @@ var controls = (function () {
                 ascending: 0,
                 descending: 1,
             });
+
+            /**
+             * Control. Column by which the library is currently sorted.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.sortBy = new IntegerControl(LIBRARY_GROUP, 'sort_column', SortColumn.Number);
+
+            /**
+             * Action. Toggle the sort order of the specified column.
+             *
+             * Makes the specified column the primary sort column if it is not already.
+             * Toggles between ascending and descending order when the specified column is already the primary sort column.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.toggleSortBy = new IntegerAction(LIBRARY_GROUP, 'sort_column_toggle', SortColumn.Number);
         }
     }
 
