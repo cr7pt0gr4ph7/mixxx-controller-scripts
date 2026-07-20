@@ -3517,18 +3517,103 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = SubGroup(group => ({
-        /** Action. Jump forward or backward by the specified number of beats. */
-        by: new IntegerAction(group, "beatjump", BeatSize.Any),
+    /**
+     * Controls for jumping forward or backward by some number of beats.
+     */
+    class BeatJumpControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super();
 
-        fixed: GroupTemplate(BeatSize.PowerOfTwo, (size) => ({
-            /** Action. Jump backward by the specified number of beats. */
-            backward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_backward`),
+            /**
+             * Action. Jump forward (positive) or backward (negative) by the specified number of beats.
+             *
+             * If the loaded track has no beat grid then seconds are used instead of beats.
+             *
+             * @since New in version 2.0.0.
+             */
+            this.by = new SignedBeatSizeAction(group, 'beatjump', BeatSize.Any);
 
-            /** Action. Jump forward by the specified number of beats. */
-            forward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_forward`),
-        })),
-    }));
+            /**
+             * Action Group. Jump forward or backward by a configurable number of beats.
+             */
+            this.default = ActionGroup({
+                /**
+                 * Set the number of beats to jump with `beatjump_forward`/`beatjump_backward`.
+                 * If the loaded track has no beat grid, the value is treated as seconds instead of beats.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                size: Group({
+                    /**
+                     * Control. The current number of beats to jump forward/backward.
+                     *
+                     * @since New in version 2.1.0.
+                     */
+                    current: new FloatControl(group, 'beatjump_size', Time.Beats),
+
+                    /**
+                     * Action. Double the value of `beatjump_size`.
+                     *
+                     * @since New in version 2.4.0.
+                     */
+                    double: new ToggleAction(group, 'beatjump_size_double'),
+
+                    /**
+                     * Action. Halve the value of `beatjump_size`.
+                     *
+                     * @since New in version 2.4.0.
+                     */
+                    halve: new ToggleAction(group, 'beatjump_size_halve'),
+                }),
+
+                /**
+                 * Jump forward by `beatjump_size`.
+                 *
+                 * If a loop is active, the loop is moved forward by X beats.
+                 * If the loaded track has no beat grid, seconds are used instead of beats.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                forward: new ToggleAction(group, 'beatjump_forward'),
+
+                /**
+                 * Jump backward by `beatjump_size`.
+                 *
+                 * If a loop is active, the loop is moved backward by X beats.
+                 * If the loaded track has no beat grid, seconds are used instead of beats.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                backward: new ToggleAction(group, 'beatjump_backward'),
+            });
+
+            /**
+             * Action Group. Jump forward or backward by a fixed number of beats.
+             */
+            this.fixed = GroupTemplate(BeatSize.PowerOfTwo, (size) => ({
+                /**
+                 * Action. Jump forward by the specified number of beats.
+                 *
+                 * If a loop is active, the loop is moved backward by X beats.
+                 * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
+                 *
+                 * @since New in version 2.0.0.
+                 */
+                forward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_forward`),
+
+                /**
+                 * Action. Jump backward by the specified number of beats.
+                 *
+                 * If a loop is active, the loop is moved backward by X beats.
+                 * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
+                 *
+                 * @since New in version 2.0.0.
+                 */
+                backward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_backward`),
+            }));
+        }
+    }
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}`),
@@ -3839,7 +3924,7 @@ var controls = (function () {
 
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
-            this.beatjump = beatjumpControls(group);
+            this.beatjump = new BeatJumpControls(group);
             this.beatloop = beatloopControls(group);
             this.beatlooproll = beatlooprollControls(group);
             this.loop = loopControls(group);

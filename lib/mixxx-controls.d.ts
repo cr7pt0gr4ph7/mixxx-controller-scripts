@@ -610,72 +610,11 @@ declare namespace MixxxControls {
          * @feedback None
          */
         | 'beat_distance'
-
-        /**
-         * Jump forward (positive) or backward (negative) by N beats. If a loop is active, the loop is moved by X beats.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range any real number within the range, see [ChannelN],beatloop_X_activate
-         * @feedback Player jumps forward or backward by X beats.
-         * @since New in version 2.0.0.
-         */
         | 'beatjump'
-
-        /**
-         * Jump backward by beatjump_size.
-         * If a loop is active, the loop is moved backward by X beats.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player jumps backward by beatjump_size.
-         * @since New in version 2.1.0.
-         */
         | 'beatjump_backward'
-
-        /**
-         * Jump forward by beatjump_size.
-         * If a loop is active, the loop is moved forward by X beats.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player jumps forward by beatjump_size.
-         * @since New in version 2.1.0.
-         */
         | 'beatjump_forward'
-
-        /**
-         * Set the number of beats to jump with beatjump_forward
-         * /beatjump_backward.
-         * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive real number
-         * @feedback Beatjump size spinbox
-         * @since New in version 2.1.0.
-         */
         | 'beatjump_size'
-
-        /**
-         * Double the value of beatjump_size.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatjump size spinbox
-         * @since New in version 2.4.0.
-         */
         | 'beatjump_size_double'
-
-        /**
-         * Halve the value of beatjump_size.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatjump size spinbox
-         * @since New in version 2.4.0.
-         */
         | 'beatjump_size_halve'
 
         /**
@@ -2355,35 +2294,7 @@ declare namespace MixxxControls {
          * @since New in version 2.3.0.
          */
         | 'stars_up'
-
-        /**
-         * Jump to start of track
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Track jumps to start
-         */
         | 'start'
-
-        /**
-         * Start playback from the beginning of the deck.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Deck plays from beginning
-         * @since New in version 1.10.0.
-         */
-        | 'start_play'
-
-        /**
-         * Seeks a player to the start and then stops it.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Deck stops at the beginning.
-         * @since New in version 1.10.0.
-         */
-        | 'start_stop'
         | 'stop'
 
         /**
