@@ -34,3 +34,5 @@ controls.app.playback.outputLatency.dump();
 controls.app.playback.sampleRate.dump();
 controls.library.table.sortDirection.set("ascending");
 controls.library.table.sortBy.set("artist");
+controls.library.table.toggleSortBy.now("artist");
+controls.library.table.toggleSortBy("artist");
