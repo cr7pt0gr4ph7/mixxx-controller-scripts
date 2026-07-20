@@ -2752,67 +2752,10 @@ declare namespace MixxxControls {
         | 'prev_effect';
 
     type LibraryControl =
-        /**
-         * Clear the search.
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Searchbox query is cleared
-         * @since New in version 2.4.0.
-         */
         | 'clear_search'
-
-        /**
-         * Read this control to know which library widget is currently focused, or write in order to focus a specific library widget.
-         * This control can be used in controller scripts to trigger context-specific actions. For example, if the
-         * tracks table has focus, pressing a button loads the selected track to a specific deck, while the same
-         * button would clear the search if the search bar is focused.
-         * Note: This control is useful only if a Mixxx window has keyboard focus, otherwise it always returns 0.
-         *
-         * @groups [Library]
-         * @range
-         * |Value|writeable|Widget|
-         * |---|---|---|
-         * |0  |   |none|
-         * |1  |X  |Search bar|
-         * |2  |X  |Tree view|
-         * |3  |X  |Tracks table or root views of library features|
-         * |4  |   |Context menu (menus of library widgets or other editable widgets, or main menu bar)|
-         * |5  |   |Dialog (any confirmation or error popup, preferences, track properties or cover art window)|
-         * |6  |   |Unknown (widgets that don’t fit into any of the above categories)|
-         * @feedback Currently focused widget changes
-         * @since New in version 2.4.0.
-         */
         | 'focused_widget'
-
-        /**
-         * Decrease the size of the library font
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Library view
-         * @since New in version 2.0.0.
-         */
         | 'font_size_decrement'
-
-        /**
-         * Increase the size of the library font. If the row height is smaller than the font-size the larger of the two is used.
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Library view
-         * @since New in version 2.0.0.
-         */
         | 'font_size_increment'
-
-        /**
-         * Increase or decrease the size of the library font
-         *
-         * @groups [Library]
-         * @range Relative
-         * @feedback Library view
-         * @since New in version 2.0.0.
-         */
         | 'font_size_knob'
 
         /**

@@ -2971,6 +2971,31 @@ var controls = (function () {
                     kiloSeconds: 4,
                     hectoSeconds: 5,
                 }),
+                /** Group. Control the size of the library font. */
+                fontSize: Group({
+                    /**
+                     * Increase the size of the library font.
+                     *
+                     * If the row height is smaller than the font size, the larger of the two is used.
+                     *
+                     * @since New in version 2.0.0.
+                     */
+                    increment: new ToggleAction(LIBRARY_GROUP, 'font_size_increment'),
+
+                    /**
+                     * Decrease the size of the library font.
+                     *
+                     * @since New in version 2.0.0.
+                     */
+                    decrement: new ToggleAction(LIBRARY_GROUP, 'font_size_decrement'),
+
+                    /**
+                     * Increase or decrease the size of the library font.
+                     *
+                     * @since New in version 2.0.0.
+                     */
+                    change: new SizedEncoderAction(LIBRARY_GROUP, 'font_size_knob'),
+                }),
             });
 
             /**
@@ -3063,21 +3088,35 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const LIBRARY_GROUP = '[Library]';
-
-
+    /**
+     * Controls that switch focus between the different GUI panes.
+     */
     class LibraryFocusControls extends ControlGroup {
         constructor() {
             super();
 
-            /** Control. Which widget in the Mixxx UI is currently focused. */
+            /**
+             * Control. Which widget in the Mixxx UI is currently focused.
+             *
+             * @since New in version 2.4.0.
+             */
             this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
                 none: 0,
+                /** Search bar. */
                 search: 1,
+                /** Tree view. */
                 panel: 2,
+                /** Tracks table or root views of library features. */
                 table: 3,
+                /** Context menu (menus of library widgets or other editable widgets, or main menu bar). */
                 popup: 4,
+                /** Dialog (any confirmation or error popup, preferences, track properties or cover art window). */
                 modal: 5,
-                decks: 6,
+                /**
+                 * Unknown (widgets that don’t fit into any of the above categories).
+                 * Includes the widgets inside the decks.
+                 */
+                unknown: 6,
             });
 
             /** Action Group. Move the focus between the different GUI panes/widgets. */
@@ -3113,6 +3152,26 @@ var controls = (function () {
         }
     }
 
+    /**
+     * Controls for the library search.
+     */
+    class LibrarySearchControls extends ControlGroup {
+        constructor() {
+            super('search');
+
+            /**
+             * Clear the current search query.
+             *
+             * @since New in version 2.4.0.
+             */
+            this.clear = new ToggleAction(LIBRARY_GROUP, 'clear_search');
+        }
+
+    }
+
+    /**
+     * Controls that configure the sorting order of the library table.
+     */
     class LibraryTableControls extends ControlGroup {
         constructor() {
             super('table');
@@ -3161,6 +3220,26 @@ var controls = (function () {
     }
 
     /**
+     * Controls that interact with the currently selected tracks in the library table.
+     */
+    class LibrarySelectionControls extends ControlGroup {
+        constructor() {
+            super('selection');
+
+            this.addToQueue = ActionGroup({
+                /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
+                top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
+
+                /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
+                bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
+
+                /** Action. Replace the Auto DJ queue with the currently selected tracks. */
+                replace: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddReplace'),
+            });
+        }
+    }
+
+    /**
      * The controls in the `[Library]` group can be used to navigate the library.
      *
      * Note that `[Library],MoveUp` and other `Move` and `Scroll` controls emulate keypresses
@@ -3175,22 +3254,14 @@ var controls = (function () {
             /** Controls that switch focus between the different GUI panes. */
             this.focus = new LibraryFocusControls();
 
+            /** Controls for the library search. */
+            this.search = new LibrarySearchControls();
+
             /** Controls that configure the sorting order of the library table. */
             this.table = new LibraryTableControls();
 
             /** Controls that interact with the currently selected tracks in the library table. */
-            this.selection = Group({
-                addToAutoDJQueue: ActionGroup({
-                    /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
-                    top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
-
-                    /** Action. Add the currently selected tracks to the bottom of the Auto DJ queue. */
-                    bottom: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddBottom'),
-
-                    /** Action. Replace the Auto DJ queue with the currently selected tracks. */
-                    replace: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddReplace'),
-                }),
-            });
+            this.selection = new LibrarySelectionControls();
         }
     }
 
