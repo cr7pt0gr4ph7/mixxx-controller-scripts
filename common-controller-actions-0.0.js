@@ -1003,6 +1003,10 @@ var controls = (function () {
             return `${tag}(${this.group},${this.name})`;
         }
 
+        ///////////////
+        // Utilities //
+        ///////////////
+
         /**
          * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined | null} [unitOrType=undefined]
          * @protected
@@ -1029,6 +1033,20 @@ var controls = (function () {
                 throw new Error(`Invalid unitOrType: ${unitOrType}`)
             }
         }
+
+        /**
+         * Dump the current value of this control to the console.
+         *
+         * @param {'debug' | 'info' | 'warn' | 'error'} [level]
+         * @returns {void}
+         */
+        dump(level) {
+            console[level ?? 'log'](`${this.group},${this.name} Typed=${this.get()} Value=${this.getValue()} Parameter=${this.getParameter()} (${this.constructor.name})`)
+        }
+
+        //////////////////////
+        // Change Callbacks //
+        //////////////////////
 
         /**
          * Register a callback to be invoked when the control's value changes.
