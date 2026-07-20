@@ -3,26 +3,9 @@
 
 declare namespace MixxxControls {
     type GroupName =
-        /**
-         * The [App] group contains controls that do not belong to a specific channel, the mixer or the effects engine.
-         */
         | '[App]'
-
-        /**
-         * The [AutoDJ] controls allow interacting with AutoDJ.
-         */
         | '[AutoDJ]'
-
-        /**
-         * The [AuxiliaryN] group contains controls for auxiliary input channels.
-         */
         | `[Auxiliary${number}]`
-
-        /**
-         * Each deck in Mixxx corresponds to a [ChannelN] group.
-         * Whenever you see [ChannelN], think “Deck N”.
-         * N can range from 1 to the number of active decks in Mixxx.
-         */
         | `[Channel${number}]`
 
         /**
@@ -36,19 +19,8 @@ declare namespace MixxxControls {
          */
         | '[Controls]'
 
-        /**
-         * The [EffectRack1] group contains global controls for the effects rack.
-         */
         | '[EffectRack1]'
-
-        /**
-         * The [EffectRack1_EffectUnitN] group contains controls for an individual effects unit.
-         */
         | `[EffectRack1_EffectUnit${number}]`
-
-        /**
-         * The [EffectRack1_EffectUnitN_EffectM] group contains controls for a single effect slot within an effects unit.
-         */
         | `[EffectRack1_EffectUnit${number}_Effect${number}]`
 
         /**

@@ -2266,8 +2266,8 @@ var controls = (function () {
      * @template {Record<string, ControlGroup.Item | Function>} Controls
      * @template {ParameterTypeSpec} Parameter
      * @param {Parameter} parameter
-     * @param {(index: ParameterType.From<Parameter>) => Controls} factory
-     * @returns {Template<ParameterType.To<Parameter>, ControlGroup.From<Controls>>}
+     * @param {(index: ParameterType.To<Parameter>) => Controls} factory
+     * @returns {Template<ParameterType.From<Parameter>, ControlGroup.From<Controls>>}
     */
     function GroupTemplate(parameter, factory) {
         /** @typedef {ControlGroup.From<Controls>} Group */
@@ -2482,6 +2482,11 @@ var controls = (function () {
     // App controls /////////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * The [App] group contains controls that do not belong to a specific channel, the mixer or the effects engine.
+     *
+     * Use {@link RootControls.app|controls.app} to get an instance.
+     */
     class AppControls extends ControlGroup {
         constructor() {
             super('app');
@@ -2585,6 +2590,11 @@ var controls = (function () {
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * The [AutoDJ] controls allow interacting with AutoDJ.
+     *
+     * Use {@link RootControls.autoDJ|controls.autoDJ} to get an instance
+     */
     class AutoDJControls extends ControlGroup {
         constructor() {
             super('autoDJ');
@@ -2810,6 +2820,11 @@ var controls = (function () {
         }
     }
 
+    /**
+     * The [EffectRack1_EffectUnitN_EffectM] group contains controls for a single effect slot within an effects unit.
+     *
+     * Use {@link EffectUnit.effect|controls.effectRack(i).effectUnit(j).effect(k)} to get an instance.
+     */
     class EffectSlot extends ControlGroup {
         /**
          * @param {string} group
@@ -2835,6 +2850,12 @@ var controls = (function () {
     // Effect Unit controls
     /////////////////////////////////////////////////////////////////
 
+
+    /**
+     * The [EffectRack1_EffectUnitN] group contains controls for an individual effects unit.
+     *
+     * Use {@link EffectRack.effectUnit|controls.effectRack(i).effectUnit(j)} to get an instance.
+     */
     class EffectUnit extends ControlGroup {
         /**
          * @param {string} group
@@ -2900,6 +2921,11 @@ var controls = (function () {
     // Effect Rack controls
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * The [EffectRackN] group contains global controls for the effects rack.
+     *
+     * Use {@link RootControls.effectRack|controls.effectRack(i)} to get an instance.
+     */
     class EffectRack extends ControlGroup {
         /** @param {number} rackNumber */
         constructor(rackNumber) {
@@ -3048,6 +3074,11 @@ var controls = (function () {
         }
     }
 
+    /**
+     * The [AuxiliaryN] group contains controls for auxiliary input channels.
+     *
+     * Use {@link RootControls.auxiliary|controls.auxiliary(1..4)} to get an instance.
+     */
     class Auxiliary extends ExternalInput {
         /**
          * @param {number} number
@@ -3172,6 +3203,16 @@ var controls = (function () {
          * in Preferences ‣ Waveforms ‣ End of track warning.
          */
         endOfTrack: new ToggleIndicator(group, 'end_of_track'),
+
+        /**
+         * Indicator. Indicates the blinking pattern of the CUE button
+         * (i.e. 1 if the button is illuminated, 0 otherwise),
+         * depending on the chosen cue mode (see {@link MainCueControls.mode}).
+         *
+         * @since New in version 2.0.0.
+         * @see {@link MainCueControls.indicator}
+         */
+        cue: new ToggleIndicator(group, 'cue_indicator'),
     }));
 
     /////////////////////////////////////////////////////////////////
@@ -3251,31 +3292,36 @@ var controls = (function () {
     // Beatjump / Beatloop / Beatroll controls
     /////////////////////////////////////////////////////////////////
 
-    const beatjumpControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
-        /** Action. Jump backward by the specified number of beats. */
-        backward: new ToggleAction(group, Meta.str`beatjump_${size}_backward`),
+    const beatjumpControls = SubGroup(group => ({
+        /** Action. Jump forward or backward by the specified number of beats. */
+        by: new IntegerAction(group, "beatjump", BeatSize.Any),
 
-        /** Action. Jump forward by the specified number of beats. */
-        forward: new ToggleAction(group, Meta.str`beatjump_${size}_forward`),
+        fixed: GroupTemplate(BeatSize.PowerOfTwo, (size) => ({
+            /** Action. Jump backward by the specified number of beats. */
+            backward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_backward`),
+
+            /** Action. Jump forward by the specified number of beats. */
+            forward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_forward`),
+        })),
     }));
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
-        enabled: new ToggleControl(group, Meta.str`beatloop_${size}`),
-        activate: new ToggleAction(group, Meta.str`beatloop_${size}_activate`),
-        toggle: new ToggleAction(group, Meta.str`beatloop_${size}_toggle`),
+        enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}`),
+        activate: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_activate`),
+        toggle: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_toggle`),
 
         reverse: Group({
-            enabled: new ToggleControl(group, Meta.str`beatloop_r${size}`),
-            activate: new ToggleAction(group, Meta.str`beatloop_r${size}_activate`),
-            toggle: new ToggleAction(group, Meta.str`beatloop_r${size}_toggle`),
+            enabled: new ToggleControl(group, Meta.str`beatloop_r${size.decimal}`),
+            activate: new ToggleAction(group, Meta.str`beatloop_r${size.decimal}_activate`),
+            toggle: new ToggleAction(group, Meta.str`beatloop_r${size.decimal}_toggle`),
         }),
     }));
 
     const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
-        activate: new ToggleAction(group, Meta.str`beatlooproll_${size}_activate`),
+        activate: new ToggleAction(group, Meta.str`beatlooproll_${size.decimal}_activate`),
 
         reverse: Group({
-            activate: new ToggleAction(group, Meta.str`beatlooproll_r${size}_activate`),
+            activate: new ToggleAction(group, Meta.str`beatlooproll_r${size.decimal}_activate`),
         }),
     }));
 
@@ -3478,6 +3524,7 @@ var controls = (function () {
              * depending on the chosen cue mode (see {@link MainCueControls.mode}).
              *
              * @since New in version 2.0.0.
+             * @see {@link indicatorControls.cue}
              */
             this.indicator = new ToggleIndicator(group, 'cue_indicator');
 
@@ -3583,6 +3630,13 @@ var controls = (function () {
         }
     }
 
+    /**
+     * Each deck in Mixxx corresponds to a [ChannelN] group.
+     * Whenever you see [ChannelN], think “Deck N”.
+     * N can range from 1 to the number of active decks in Mixxx.
+     *
+     * Use {@link RootControls.deck|controls.deck(i)} to get an instance.
+     */
     class Deck extends Player {
         /** @param {number} number */
         constructor(number) {
