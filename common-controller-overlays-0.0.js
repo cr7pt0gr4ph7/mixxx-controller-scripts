@@ -888,6 +888,7 @@ var overlays = (function () {
 })();
 
 /**
+ * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
