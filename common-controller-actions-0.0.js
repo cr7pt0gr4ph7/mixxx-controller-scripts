@@ -3325,6 +3325,78 @@ var controls = (function () {
         }
     }
 
+    const libraryScrollControls = Group({
+        /**
+         * Action. Equivalent to pressing the PageUp key on the keyboard
+         *
+         * @since New in version 2.1.0.
+         */
+        up: new ToggleAction(LIBRARY_GROUP, 'ScrollUp'),
+
+        /**
+         * Action. Equivalent to pressing the PageDown key on the keyboard
+         *
+         * @since New in version 2.1.0.
+         */
+        down: new ToggleAction(LIBRARY_GROUP, 'ScrollDown'),
+
+        /**
+         * Action. Scroll the specified number of pages up or down.
+         * Intended to be mapped to an encoder knob.
+         *
+         * @since New in version 2.1.0.
+         */
+        vertical: new SizedEncoderAction(LIBRARY_GROUP, 'ScrollVertical'),
+    });
+
+    const libraryMoveControls = Group({
+        /**
+         * Action. Equivalent to pressing the Left key on the keyboard
+         *
+         * @since New in version 2.1.0.
+         */
+        left: new ToggleAction(LIBRARY_GROUP, 'MoveLeft'),
+
+        /**
+         * Action. Equivalent to pressing the Right key on the keyboard
+         *
+         * @since New in version 2.1.0.
+         */
+        right: new ToggleAction(LIBRARY_GROUP, 'MoveRight'),
+
+        /**
+         * Action. Equivalent to pressing the Up key on the keyboard
+         *
+         * @since New in version 2.1.0.
+         */
+        up: new ToggleAction(LIBRARY_GROUP, 'MoveUp'),
+
+        /**
+         * Action. Equivalent to pressing the PageDown key on the keyboard
+         *
+         * @range Binary
+         * @feedback Currently selected item changes
+         * @since New in version 2.1.0.
+         */
+        down: new ToggleAction(LIBRARY_GROUP, 'ScrollDown'),
+
+        /**
+         * Action. Move the specified number of locations left or right.
+         * Intended to be mapped to an e-ncoder knob.
+         *
+         * @since New in version 2.1.0.
+         */
+        horizontal: new SizedEncoderAction(LIBRARY_GROUP, 'MoveHorizontal'),
+
+        /**
+         * Action. Move the specified number of locations up or down.
+         * Intended to be mapped to an encoder knob.
+         *
+         * @since New in version 2.1.0.
+         */
+        vertical: new SizedEncoderAction(LIBRARY_GROUP, 'MoveVertical'),
+    });
+
     /**
      * The controls in the `[Library]` group can be used to navigate the library.
      *
@@ -3348,6 +3420,12 @@ var controls = (function () {
 
             /** Controls that interact with the currently selected tracks in the library table. */
             this.selection = new LibrarySelectionControls();
+
+            /** Group. Scroll the table view. */
+            this.scroll = libraryScrollControls;
+
+            /** Group. Move focus between table cells. */
+            this.move = libraryMoveControls;
         }
     }
 

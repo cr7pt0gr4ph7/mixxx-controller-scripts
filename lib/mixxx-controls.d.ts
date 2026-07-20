@@ -2777,98 +2777,17 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'GoToItem'
-
-        /**
-         * Equivalent to pressing the Down key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveDown'
         | 'MoveFocus'
         | 'MoveFocusBackward'
         | 'MoveFocusForward'
-
-        /**
-         * Move the specified number of locations left or right. Intended to be mapped to an encoder knob.
-         *
-         * @groups [Library]
-         * @range Relative (positive values move right, negative values move left)
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveHorizontal'
-
-        /**
-         * Equivalent to pressing the Left key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveLeft'
-
-        /**
-         * Equivalent to pressing the Right key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveRight'
-
-        /**
-         * Equivalent to pressing the Up key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveUp'
-
-        /**
-         * Move the specified number of locations up or down. Intended to be mapped to an encoder knob.
-         *
-         * @groups [Library]
-         * @range Relative (positive values move down, negative values move up)
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveVertical'
-
-        /**
-         * Equivalent to pressing the PageDown key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'ScrollDown'
-
-        /**
-         * Equivalent to pressing the PageUp key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'ScrollUp'
-
-        /**
-         * Scroll the specified number of pages up or down. Intended to be mapped to an encoder knob.
-         *
-         * @groups [Library]
-         * @range Relative (positive values move down, negative values move up)
-         * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
-         */
         | 'ScrollVertical'
 
         /**
