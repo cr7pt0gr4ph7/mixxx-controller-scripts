@@ -2259,7 +2259,7 @@ var controls = (function () {
         }
     }
 
-    /** @type {InteractionType | undefined} */
+    /** @type {InteractionType} */
     ToggleControl.prototype.interactionType = InteractionType.toggle;
 
     class PowerWindowToggleControl extends ToggleControl {
@@ -2562,7 +2562,7 @@ var controls = (function () {
      */
     /**
      * @template {Record<string, any>} T
-     * @typedef {ControlGroup.ItemOnly<T[string]>} ControlGroup.ItemType
+     * @typedef {ControlGroup.ItemOnly<T[keyof T]>} ControlGroup.ItemType
      */
     /**
      * @template {Record<string, ControlGroup.Item | Function>} T
