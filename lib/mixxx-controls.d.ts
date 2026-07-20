@@ -2844,35 +2844,8 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'MoveDown'
-
-        /**
-         * Move focus the specified number of panes forward or backwards. Intended to be mapped to an encoder knob.
-         *
-         * @groups [Library]
-         * @range Relative (positive values move forward, negative values move backward)
-         * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveFocus'
-
-        /**
-         * Equivalent to pressing the Shift + Tab key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveFocusBackward'
-
-        /**
-         * Equivalent to pressing the Tab key on the keyboard
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
-         */
         | 'MoveFocusForward'
 
         /**

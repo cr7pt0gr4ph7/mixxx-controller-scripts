@@ -2656,9 +2656,9 @@ var controls = (function () {
             super();
 
             const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
-            this.backward = new Action(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
-            this.forward = new Action(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
-            this.move = new Action(group, o.move);
+            this.backward = new ToggleControl(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
+            this.forward = new ToggleControl(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
+            this.by = new SizedEncoderAction(group, o.move);
         }
     }
 
@@ -3064,9 +3064,54 @@ var controls = (function () {
 
     const LIBRARY_GROUP = '[Library]';
 
-    /////////////////////////////////////////////////////////////////
-    // Table controls
-    /////////////////////////////////////////////////////////////////
+
+    class LibraryFocusControls extends ControlGroup {
+        constructor() {
+            super();
+
+            /** Control. Which widget in the Mixxx UI is currently focused. */
+            this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
+                none: 0,
+                search: 1,
+                panel: 2,
+                table: 3,
+                popup: 4,
+                modal: 5,
+                decks: 6,
+            });
+
+            /** Action Group. Move the focus between the different GUI panes/widgets. */
+            this.move = new DirectionalActions(LIBRARY_GROUP, {
+                /**
+                 * Action. Focus the previous pane. Equivalent to pressing the Shift + Tab key on the keyboard.
+                 *
+                 * Note that this emulates a real keypress, and thus only works
+                 * if the Mixxx window is currently focused.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                backward: 'MoveFocusBackward',
+
+                /**
+                 * Action. Focus the next pane. Equivalent to pressing the Tab key on the keyboard.
+                 *
+                 * Note that this emulates a real keypress, and thus only works
+                 * if the Mixxx window is currently focused.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                forward: 'MoveFocusForward',
+
+                /**
+                 * Action. Move focus the specified number of panes forward or backwards.
+                 * Intended to be mapped to an encoder knob.
+                 *
+                 * @since New in version 2.1.0.
+                 */
+                move: 'MoveFocus',
+            });
+        }
+    }
 
     class LibraryTableControls extends ControlGroup {
         constructor() {
@@ -3127,24 +3172,8 @@ var controls = (function () {
         constructor() {
             super('library');
 
-            /** Read/Write. Which widget in the Mixxx UI is currently focused. */
-            this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
-                none: 0,
-                search: 1,
-                panel: 2,
-                table: 3,
-                popup: 4,
-                modal: 5,
-                decks: 6,
-            });
-
-            this.focus = Group({
-                move: new DirectionalActions(LIBRARY_GROUP, {
-                    backward: 'MoveFocusBackward',
-                    forward: 'MoveFocusForward',
-                    move: 'MoveFocus',
-                }),
-            });;
+            /** Controls that switch focus between the different GUI panes. */
+            this.focus = new LibraryFocusControls();
 
             /** Controls that configure the sorting order of the library table. */
             this.table = new LibraryTableControls();
