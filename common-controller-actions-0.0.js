@@ -4028,37 +4028,48 @@ var controls = (function () {
     // Track controls
     /////////////////////////////////////////////////////////////////
 
-    const loadControls = SubGroup(group => ({
-        /** Action. Eject the currently loaded track from the deck. */
-        eject: new ToggleAction(group, 'Eject'),
+    class LoadControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('track');
 
-        /** Action group. Clone the track & play state from another deck or sampler. */
-        cloneFrom: Group({
-            /** Action. Clone the track & play state from another deck. */
-            deck: new IntegerAction(group, 'CloneFromDeck', Deck_.Number),
+            /**
+             * Action. Eject the currently loaded track from the deck.
+             *
+             * Same as {@link PlaybackControls.eject}.
+             *
+             * @see {@link PlaybackControls.eject}
+             */
+            this.eject = new ToggleAction(group, 'Eject');
 
-            /** Action. Clone the track & play state from a sampler. */
-            sampler: new IntegerAction(group, 'CloneFromSampler', Sampler_.Number),
-        }),
+            /** Action group. Clone the track & play state from another deck or sampler. */
+            this.cloneFrom = ActionGroup({
+                /** Action. Clone the track & play state from another deck. */
+                deck: new IntegerAction(group, 'CloneFromDeck', Deck_.Number),
 
-        /** Action group. Load a track from the library, another deck, or a sampler. */
-        loadFrom: Group({
-            /** Action. Load the track currently selected in the library. */
-            library: new ToggleAction(group, 'LoadSelectedTrack'),
+                /** Action. Clone the track & play state from a sampler. */
+                sampler: new IntegerAction(group, 'CloneFromSampler', Sampler_.Number),
+            });
 
-            /** Action. Load the track currently loaded on another deck. */
-            deck: new IntegerAction(group, 'LoadTrackFromDeck', Deck_.Number),
+            /** Action group. Load a track from the library, another deck, or a sampler. */
+            this.loadFrom = ActionGroup({
+                /** Action. Load the track currently selected in the library. */
+                library: new ToggleAction(group, 'LoadSelectedTrack'),
 
-            /** Action. Load the track currently loaded on a sampler. */
-            sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler_.Number),
-        }),
+                /** Action. Load the track currently loaded on another deck. */
+                deck: new IntegerAction(group, 'LoadTrackFromDeck', Deck_.Number),
 
-        /** Action group. Load & immediately start playing a track. */
-        loadAndPlayFrom: Group({
-            /** Action. Load the track currently selected in the library, and start playing it immediately. */
-            library: new ToggleAction(group, 'LoadSelectedTrackAndPlay'),
-        }),
-    }));
+                /** Action. Load the track currently loaded on a sampler. */
+                sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler_.Number),
+            });
+
+            /** Action group. Load & immediately start playing a track. */
+            this.loadAndPlayFrom = ActionGroup({
+                /** Action. Load the track currently selected in the library, and start playing it immediately. */
+                library: new ToggleAction(group, 'LoadSelectedTrackAndPlay'),
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Play controls
@@ -4146,6 +4157,15 @@ var controls = (function () {
              * @since New in version 2.0.0.
              */
             this.reverseRoll = new HoldAction(group, 'reverseroll');
+
+            /**
+             * Action. Eject the currently loaded track from the deck.
+             *
+             * Same as {@link LoadControls.eject}.
+             *
+             * @see {@link LoadControls.eject}
+             */
+            this.eject = new ToggleAction(group, 'Eject');
         }
     }
 
@@ -4743,7 +4763,7 @@ var controls = (function () {
             this.indicators = indicatorControls(group);
             this.controls = new PlaybackControls(group);
             this.rateControls = rateControls(group);
-            this.track = loadControls(group);
+            this.track = new LoadControls(group);
 
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
