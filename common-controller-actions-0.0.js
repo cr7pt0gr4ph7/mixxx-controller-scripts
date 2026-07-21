@@ -242,6 +242,7 @@ var controls = (function () {
         count: 'count',
         index: 'index',
         hertz: 'hertz',
+        color: 'color',
     });
 
     const UnitToShorthand = /** @type {const} */({
@@ -752,6 +753,78 @@ var controls = (function () {
         type: ValueType.integer,
         unit: Unit.index,
     });
+
+    class Color {
+        /** @param {number | { r: number, g: number, b: number} | { red: number, green: number, blue: number }} color 3-Byte RGB color code */
+        constructor(color) {
+            if (color === -1 || color === undefined) {
+                this.colorCode = undefined;
+            } else if (typeof color === 'number') {
+                this.colorCode = color;
+            } else if ("r" in color) {
+                this.colorCode = ((color.r & 0xFF) << 16 | (color.g & 0xFF) << 8 | (color.b & 0xFF));
+            } else if ("red" in color) {
+                this.colorCode = ((color.red & 0xFF) << 16 | (color.green & 0xFF) << 8 | (color.blue & 0xFF));
+            } else {
+                throw new Error(`Invalid color specification: ${color}`);
+            }
+        }
+
+        toString() {
+            if (this.colorCode === undefined) {
+                return "-1";
+            } else {
+                return
+            }
+        }
+
+        toColorCode() {
+            return this.colorCode ?? -1;
+        }
+
+        toShorthandObject() {
+            if (this.colorCode === undefined) {
+                return undefined;
+            }
+
+            return {
+                r: (this.colorCode >> 16) & 0xFF,
+                g: (this.colorCode >> 8) & 0xFF,
+                b: this.colorCode & 0xFF,
+            };
+        }
+
+        toObject() {
+            return {
+                red: (this.colorCode >> 16) & 0xFF,
+                green: (this.colorCode >> 8) & 0xFF,
+                blue: this.colorCode & 0xFF,
+            };
+        }
+    }
+
+    /**
+     * Represents a 3-Byte RGB color code (or -1 for an invalid/unset color).
+     */
+    Color.RGBColorCode = class RGBColor extends ParameterType.Integer {
+        /**
+         * @param {number | { r: number, g: number, b: number} | { red: number, green: number, blue: number }} value
+         * @returns {number}
+         */
+        from(value) {
+            if (typeof value === 'number') {
+                return value;
+            }
+            return new Color(value).toColorCode();
+        }
+    };
+
+    Color.RGBColorCode.setMetadata({
+        name: "Color.RGBCode",
+        alias: "<COLOR>",
+        type: ValueType.integer,
+        unit: 'color',
+    })
 
     /////////////////////////////////////////////////////////////////
     // Meta variables
@@ -4725,10 +4798,31 @@ var controls = (function () {
             // Status //
             ////////////
 
+            /**
+             * Indicator. Whether this hotcue slot is set, active or empty.
+             *
+             * @since New in version 2.4.0: Replaces the deprecated [ChannelN],hotcue_X_enabled.
+             */
             this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {});
+
+            /**
+             * Indicator. The type of the hotcue in this slot (i.e. “Hotcue”, “Loop”, “Jump”, ...).
+             *
+             * @since New in version 2.4.0.
+             */
             this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, {});
-            this.color = new DiscreteControl(group, Meta.str`hotcue_${hotcue}_color`, {});
+
+            /**
+             * Control. The color of the hotcue, or -1 if the hotcue is not set.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.color = new IntegerControl(group, Meta.str`hotcue_${hotcue}_color`, Color.RGBColorCode);
+
+            /** Control. The start position of this hotcue in samples, or -1 if not set. */
             this.start = new NumericControl(group, Meta.str`hotcue_${hotcue}_position`, Time.Frames);
+
+            /** Control. The end position of this hotcue in samples, or -1 if not set. */
             this.end = new NumericControl(group, Meta.str`hotcue_${hotcue}_endposition`, Time.Frames);
 
             //////////////
@@ -4790,40 +4884,102 @@ var controls = (function () {
              * Action. Identical to {@link Hotcue.activate}, but always sets a saved loop, regardless of whether a loop is enabled or not.
              * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
              *
-             * If no loop is available, this sets and enables a beat loop of of {@link LoopControls.size} (i.e. `beatloop_size`).
+             * If no loop is available, this sets and enables a beat loop of {@link LoopControls.size} (i.e. `beatloop_size`).
              * Seconds are used instead of beats if the loaded track has no beat grid.
              *
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
              * @since New in version 2.4.0.
              */
             this.activateLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activateloop`);
+
             this.activatePreview = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
+
+            /**
+             * Action. Enables or disables a loop from the position of hotcue X.
+
+             * If X is a saved loop, that loop will be used, otherwise it will set a
+             * beatloop of {@link LoopControls.size} (i.e. `beatloop_size`) from the cue position.
+             * Seconds are used instead of beats when the loaded track has no beat grid.
+             *
+             * In case the hotcue is not set, this control will set a regular cue point at the
+             * current position and start a beatloop. This control can be used to map the primary
+             * action of the **“Cue Loop”** performance pad mode on Serato-style controllers.
+             *
+             * @see {@link Hotcue.gotoAndLoop}
+             * @since New in version 2.4.0.
+             */
+            this.cueloop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
 
             /////////
             // Set //
             /////////
 
+
+            /**
+             * Action. Set a hotcue of {@link Hotcue.type|type} **“Hotcue”** at the current play position.
+             * In case a loop is currently enabled (i.e. if `[ChannelN],loop_enabled` is set to 1),
+             * the loop will be saved as a hotcue of {@link Hotcue.type|type} **“Loop”** instead.
+             */
             this.set = new ToggleAction(group, Meta.str`hotcue_${hotcue}_set`);
             this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
+
+
+            /**
+             * Identical to hotcue_X_set, but this always saves a loop (i.e. hotcue_X_type “Loop”), regardless of whether a loop is enabled or not.
+             * If no loop is available, this sets and enables a beat loop of of beatloop_size.
+             * If the loaded track has no beat grid, seconds are used instead of beats.
+             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @since New in version 2.4.0.
+             */
             this.setLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setloop`);
 
             //////////
             // Goto //
             //////////
 
+            /** Action. Seek the player to the hotcue’s position. */
             this.goto = new ToggleAction(group, Meta.str`hotcue_${hotcue}_goto`);
+
+            /**
+             * Action. Seek the player to the hotcue’s position, enable looping and start playback.
+             *
+             * If the hotcue is a saved loop, the loop is enabled, otherwise a beatloop
+             * of {@link LoopControls.size} (i.e. `beatloop_size`) is set from the hotcue’s position.
+             * Uses seconds instead of beats when the loaded track has no beat grid.
+             *
+             * This control can be used to map the secondary action of the
+             * **“Cue Loop”** performance pad mode on Serato-style controllers.
+             *
+             * @see {@link Hotcue.cueloop}
+             * @since New in version 2.4.0.
+             */
             this.gotoAndLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandloop`);
+
+            /** Action. Seek the player to the hotcue’s position and start playback. */
             this.gotoAndPlay = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandplay`);
+
+            /** Action. Seek the player to the hotcue’s position and stop playback. */
             this.gotoAndStop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandstop`);
 
             ///////////
-            // Other //
+            // Clear //
             ///////////
 
             /** Action. Remove this hotcue. */
             this.clear = new ToggleAction(group, Meta.str`hotcue_${hotcue}_clear`);
 
-            this.cueloop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
+            //////////
+            // Swap //
+            //////////
+
+            /**
+             * Action. Swap the numbers of this hotcue with the specified, second hotcue.
+             *
+             * @since New in version 2.6.0.
+             */
+            this.swap = new IntegerAction(group, Meta.str`hotcue_${hotcue}_swap`, Hotcue.Number);
         }
     }
 

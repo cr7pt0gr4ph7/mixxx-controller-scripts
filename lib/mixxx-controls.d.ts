@@ -1182,138 +1182,18 @@ declare namespace MixxxControls {
         | `hotcue_${number}_activatecue`
         | `hotcue_${number}_activateloop`
         | `hotcue_${number}_clear`
-
-        /**
-         * Color of hotcue X or -1 if the hotcue is not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 3-Byte RGB color code (or -1)
-         * @feedback Color of Hotcue X button and waveform marker changes.
-         * @since New in version 2.3.0.
-         */
         | `hotcue_${number}_color`
-
-        /**
-         * Enables or disables a loop from the position of hotcue X.
-         * If X is a saved loop, that loop will be used, otherwise it will set a beatloop of beatloop_size from the cue position.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * In case the hotcue is not set, this control will set a regular cue point at the current position and start a beatloop.
-         * This control can be used to map the primary action of the “Cue Loop” performance pad mode on Serato-style controllers.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0.
-         */
         | `hotcue_${number}_cueloop`
-
-        /**
-         * If hotcue X is set, seeks the player to hotcue X’s position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position.
-         * @since New in version 1.8.0.
-         */
         | `hotcue_${number}_goto`
-
-        /**
-         * If hotcue X is set, seeks the player to hotcue X’s position, starts playback and looping.
-         * If the hotcue is a saved loop, the loop is enabled, otherwise a beatloop of beatloop_size is set from the hotcue’s position.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * This control can be used to map the secondary action of the “Cue Loop” performance pad mode on Serato-style controllers.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position and looping is enabled.
-         * @since New in version 2.4.0.
-         */
         | `hotcue_${number}_gotoandloop`
-
-        /**
-         * If hotcue X is set, seeks the player to hotcue X’s position and starts playback.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position.
-         * @since New in version 1.11.0.
-         */
         | `hotcue_${number}_gotoandplay`
-
-        /**
-         * If hotcue X is set, seeks the player to hotcue X’s position and stops.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position.
-         * @since New in version 1.8.0.
-         */
         | `hotcue_${number}_gotoandstop`
-
-        /**
-         * The position of hotcue X in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Hotcue X marker changes on waveform.
-         * @since New in version 1.8.0.
-         */
         | `hotcue_${number}_position`
-
-        /**
-         * Set a hotcue at the current play position and saves it as hotcue X of type “Hotcue”.
-         * In case a loop is currently enabled (i.e. if [ChannelN],loop_enabled is set to 1), the loop will be saved as hotcue X instead and hotcue_X_type will be set to “Loop”.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Hotcue X marker changes on waveform.
-         * @since New in version 1.8.0.
-         */
         | `hotcue_${number}_set`
-
-        /**
-         * Identical to hotcue_X_set, but this always sets a regular cue point (i.e. hotcue_X_type “Hotcue”), regardless of whether a loop is enabled or not.
-         * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0.
-         */
         | `hotcue_${number}_setcue`
-
-        /**
-         * Identical to hotcue_X_set, but this always saves a loop (i.e. hotcue_X_type “Loop”), regardless of whether a loop is enabled or not.
-         * If no loop is available, this sets and enables a beat loop of of beatloop_size.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0.
-         */
         | `hotcue_${number}_setloop`
-
-        /**
-         * Indicates if hotcue slot X is set, active or empty.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],hotcue_X_enabled.
-         */
         | `hotcue_${number}_status`
-
-        /**
-         * Swap numbers of two hotcues.
-         * Argument is the number (1-based index) of the second hotcue.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer, 1-37
-         * @feedback Hotcue labels in the waveforms are swapped, hotcue button colors are swapped.
-         * @since New in version 2.6.0.
-         */
         | `hotcue_${number}_swap`
-
-        /**
-         * Indicates the type of the hotcue in hotcue slot X.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @since New in version 2.4.0.
-         */
         | `hotcue_${number}_type`
 
         /**
