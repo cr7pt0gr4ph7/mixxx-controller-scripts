@@ -4721,27 +4721,108 @@ var controls = (function () {
         constructor(group, hotcue) {
             super('hotcue');
 
+            ////////////
+            // Status //
+            ////////////
+
             this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {});
             this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, {});
             this.color = new DiscreteControl(group, Meta.str`hotcue_${hotcue}_color`, {});
             this.start = new NumericControl(group, Meta.str`hotcue_${hotcue}_position`, Time.Frames);
             this.end = new NumericControl(group, Meta.str`hotcue_${hotcue}_endposition`, Time.Frames);
-            //
+
+            //////////////
+            // Activate //
+            //////////////
+
+            /**
+             * Action. "Activate" this hotcue slot, which has a different effect depending on the current state:
+             *
+             * If hotcue X is **not** set:
+             *
+             * - ...this sets a hotcue at the current play position and saves it as hotcue X of type **“Hotcue”**.
+             *
+             * - In case a loop is currently enabled (i.e. if `[ChannelN],loop_enabled` is set to 1),
+             *   the loop will be saved as hotcue X instead and `hotcue_X_type` will be set to **“Loop”**.
+             *
+             * If hotcue X is **set** and the deck is currently **playing**:
+             *
+             * - If hotcue X has been set as a regular cue point (i.e. `hotcue_X_Type`
+             *   is **“Hotcue”**), the player seeks to the saved play position.
+             *
+             * - If `hotcue_X_type` is **“Loop”**, looping will be enabled and the loop controls
+             *   (e.g. loop_start_position, loop_end_position and beatloop_size) will be set accordingly.
+             *
+             *   Just like reloop_toggle, the player seeks back to the loop start when the current play position
+             *   is behind the loop, and enabled without a seek when it is in front of or inside the loop.
+             *
+             *   This allows a loop catching behavior on one hand and a jump back when the loop has been exited
+             *   by just triggering this control.
+             *
+             * - `If hotcue_X_type` is **“Jump”**, the jump will be “armed” when set to 1, meaning that the deck will
+             *    perform the jump to the hotcue when the play position reaches the hotcue’s “from” position
+             *    (marked with a circular arrow on the waveform).
+             *
+             *    If the play position is after the saved jump positions (both “from” and “to”), it will bring
+             *    the playback to the “to” position.
+             *
+             * If hotcue X is **set** and the deck is currently **stopped**:
+             *
+             * - Setting the control to 1 when the track is currently not playing (i.e.
+             *   {@link PlaybackControls.playStatus} is set to 0) will start **hotcue previewing**.
+             *
+             *   After resetting the control to 0, playback will usually be stopped and the player
+             *   will seek to the hotcue position. If {@link PlaybackControls.playStatus} is set
+             *   to 1 while previewing is active, the playback will continue and no seek occurs.
+             */
             this.activate = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate`);
+
+            /**
+             * Action. Identical to {@link Hotcue.activate}, but always sets a regular cue point, regardless of whether a loop is enabled or not.
+             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             *
+             * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
+             * @since New in version 2.4.0.
+             */
             this.activateCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activatecue`);
+
+            /**
+             * Action. Identical to {@link Hotcue.activate}, but always sets a saved loop, regardless of whether a loop is enabled or not.
+             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             *
+             * If no loop is available, this sets and enables a beat loop of of {@link LoopControls.size} (i.e. `beatloop_size`).
+             * Seconds are used instead of beats if the loaded track has no beat grid.
+             *
+             * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
+             * @since New in version 2.4.0.
+             */
             this.activateLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activateloop`);
             this.activatePreview = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
-            //
+
+            /////////
+            // Set //
+            /////////
+
             this.set = new ToggleAction(group, Meta.str`hotcue_${hotcue}_set`);
             this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
             this.setLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setloop`);
-            //
+
+            //////////
+            // Goto //
+            //////////
+
             this.goto = new ToggleAction(group, Meta.str`hotcue_${hotcue}_goto`);
             this.gotoAndLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandloop`);
             this.gotoAndPlay = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandplay`);
             this.gotoAndStop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandstop`);
-            //
+
+            ///////////
+            // Other //
+            ///////////
+
+            /** Action. Remove this hotcue. */
             this.clear = new ToggleAction(group, Meta.str`hotcue_${hotcue}_clear`);
+
             this.cueloop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
         }
     }
