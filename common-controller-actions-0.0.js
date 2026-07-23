@@ -4099,6 +4099,67 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /////////////////////////////////////////////////////////////////
+    // Vinyl controls
+    /////////////////////////////////////////////////////////////////
+
+    class VinylControls extends ControlGroup {
+        constructor() {
+            super('vinylControls');
+
+            /**
+             * Connects the vinyl control input for vinyl control on that deck to the channel output. Allows to mix external media into DJ sets.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Passthrough label in the waveform overview and passthrough button
+             * @since New in version 2.0.0.
+             */
+            //? 'passthrough'
+
+
+            /**
+             * Determines how cue points are treated in vinyl control relative mode.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Meaning|
+             * |---|---|
+             * |0  |Cue points ignored|
+             * |1  |One Cue - If needle is dropped after the cue point, track will seek to that cue point|
+             * |2  |Hot Cue - Track will seek to nearest previous hotcue|
+             * @since New in version 1.10.0.
+             */
+            //? 'vinylcontrol_cueing'
+
+            /**
+             * Toggles whether a deck is being controlled by digital vinyl.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback When enabled, a vinyl indication should appear onscreen indicating green for enabled.
+             * @since New in version 1.10.0.
+             */
+            //? 'vinylcontrol_enabled'
+
+            /**
+             * Determines how vinyl control interprets needle information.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Meaning|
+             * |---|---|
+             * |0  |Absolute Mode (track position equals needle position and speed)|
+             * |1  |Relative Mode (track tempo equals needle speed regardless of needle position)|
+             * |2  |Constant Mode (track tempo equals last known-steady tempo regardless of needle input|
+             * See Control Mode for details.
+             * @feedback 3-way button indicates status
+             * @since New in version 1.10.0.
+             */
+            //? 'vinylcontrol_mode'
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Track controls
     /////////////////////////////////////////////////////////////////
 
@@ -4311,15 +4372,96 @@ var controls = (function () {
              */
             this.slip = new ToggleControl(group, 'slip_enabled');
 
+            //////////
+            // Sync //
+            //////////
+
+            /**
+             * Control. Whether this deck is a sync leader or sync follower,
+             * or not synced to the other decks at all.
+             */
+            this.syncMode = new DiscreteControl(group, 'sync_mode', {
+                /** Sync lock is disabled for the deck. */
+                disabled: 0,
+
+                /** Deck is a sync follower. */
+                follower: 1,
+
+                /** Deck is the sync leader. */
+                leader: 2,
+            });
+
+            /**
+             * Syncs the tempo and phase (depending on quantize) to that of the other track
+             * (if BPM is detected on both). Click and hold for at least one second to activate
+             * sync lock on this deck.
+             */
+            // TODO: PowerWindowToggleControl/Action?
+            this.syncEnabled = new ToggleControl(group, 'sync_enabled');
+
+            /**
+             * Control. Sets this deck as the sync leader.
+             */
+            this.syncLeader = new ToggleControl(group, 'sync_leader');
+
+            /////////
+            // Key //
+            /////////
+
             /**
              * Control. Current key of the track.
              */
             this.key = new DiscreteControl(group, 'key', {});
 
             /**
+             * Resets the key to the original track key.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @since New in version 2.0.0.
+             */
+            //? 'reset_key'
+
+
+            /**
+             * Match musical key.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @feedback Key value widget
+             * @since New in version 2.0.0.
+             */
+            //? 'sync_key'
+
+            /**
              * Control. Enable key-lock for this deck (rate changes only affect tempo, not key)
              */
             this.keyLock = new ToggleControl(group, 'keylock');
+
+            /**
+             * Current musical key after pitch shifting to display in the GUI using the notation selected in the preferences
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range ?
+             * @feedback Key value widget
+             * @since New in version 2.0.0.
+             */
+            //? 'visual_key'
+
+            /**
+             * The distance to the nearest key measured in cents
+             * This is a ControlPotMeter control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -0.5..0.5
+             * @feedback Key value widget
+             * @since New in version 2.0.0.
+             * @kind pot meter control
+             */
+            //? `visual_key_distance${PotMeterSuffix}`
+
+            ///////////
+            // Pitch //
+            ///////////
 
             /**
              * Control. The total adjustment to the track’s pitch, including changes from
@@ -4353,6 +4495,168 @@ var controls = (function () {
              * This is a `ControlPotMeter` control.
              */
             this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
+
+            ///////////
+            // Other //
+            ///////////
+
+            /**
+             * Affects relative playback speed and direction for short instances (additive & is automatically reset to 0).
+             * Use it in controller mappings to do pitch-bend with jog wheels. See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -3.0..3.0
+             * @feedback waveform
+             */
+            //? 'jog'
+
+            /**
+             * Reflects the average bpm around the current play position of the loaded file.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range positive value
+             * @feedback None
+             */
+            //? 'local_bpm'
+
+            /**
+             * BPM to display in the GUI (updated more slowly than the actual BPM).
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range ?
+             * @feedback BPM value widget
+             * @since New in version 2.0.0.
+             */
+            //? 'visual_bpm'
+
+            /**
+             * Speed control
+             * This is a ControlPotMeter control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -1.0..1.0
+             * @feedback Speed slider
+             * @kind pot meter control
+             */
+            //? `rate${PotMeterSuffix}`
+
+            /**
+             * Indicates orientation of speed slider.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -1 or 1
+             */
+            //? 'rate_dir'
+
+            /**
+             * Sets the speed one step lower (4 % default) lower
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Perm down button & Speed slider
+             */
+            //? 'rate_perm_down'
+
+            /**
+             * Sets the speed one small step lower (1 % default)
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Perm down button & Speed slider
+             */
+            //? 'rate_perm_down_small'
+
+            /**
+             * Sets the speed one step higher (4 % default)
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Perm up button & Speed slider
+             */
+            //? 'rate_perm_up'
+
+            /**
+             * Sets the speed one small step higher (1 % default)
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Perm up button & Speed slider
+             */
+            //? 'rate_perm_up_small'
+
+            /**
+             * Holds the speed one step lower while active
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Temp down button & Speed slider
+             */
+            //? 'rate_temp_down'
+
+            /**
+             * Holds the speed one small step lower while active
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Temp down button & Speed slider
+             */
+            //? 'rate_temp_down_small'
+
+            /**
+             * Holds the speed one step higher while active
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Temp up button & Speed slider
+             */
+            //? 'rate_temp_up'
+
+            /**
+             * Holds the speed one small step higher while active
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Temp up button & Speed slider
+             */
+            //? 'rate_temp_up_small'
+
+            /**
+             * Actual rate (used in visuals, not for control)
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             */
+            //? 'rateEngine'
+
+            /**
+             * Sets the range of the Speed slider (0.08 = 8%)
+             * This is a ControlPotMeter control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range 0.0..4.0
+             * @feedback none, until you move the Speed slider
+             * @kind pot meter control
+             */
+            //? `rateRange${PotMeterSuffix}`
+
+            /**
+             * Seeks forward (positive values) or backward (negative values) at a speed determined by the value
+             * This is a ControlPotMeter control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -300..300
+             * @feedback Deck seeks
+             * @kind pot meter control
+             */
+            //? `rateSearch${PotMeterSuffix}`
+
+            /**
+             * Affects relative playback speed and direction persistently (additive offset & must manually be undone).
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -3.0..3.0
+             * @feedback Waveform
+             */
+            //? 'wheel';
         }
     }
 
@@ -4556,7 +4860,11 @@ var controls = (function () {
             /** Action. Disable looping if a loop is currently active. */
             this.exit = new ToggleAction(group, 'loop_exit');
 
-            /** Control. Define whether the loop is created and adjusted from its starting point or ending point. */
+            /**
+             * Control. Define whether the loop is created and adjusted from its starting point or ending point.
+             *
+             * @since New in version 2.5.0.
+             */
             this.anchor = new ToggleControl(group, 'loop_anchor'/*, ;
                 start: 0,
                 end: 1,
@@ -5137,7 +5445,7 @@ var controls = (function () {
 
             this.indicators = indicatorControls(group);
             this.controls = new PlaybackControls(group);
-            this.rateControls = rateControls(group);
+            this.rateControls = new RateControls(group);
             this.track = new LoadControls(group);
 
             this.beat = beatControls(group);
@@ -5170,6 +5478,32 @@ var controls = (function () {
 
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
+
+            /**
+             * Set channel orientation for the crossfader.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range
+             * |Value|Meaning|
+             * |---|---|
+             * |0  |Left side of crossfader|
+             * |1  |Center (not affected by crossfader)|
+             * |2  |Right side of crossfader|
+             * @feedback None
+             * @since New in version 1.9.0.
+             */
+            //? 'orientation'
+
+            /**
+             * Adjusts the pre-fader gain of the track (to avoid clipping)
+             * This is a ControlPotMeter control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range 0.0..1.0..4.0
+             * @feedback GAIN knob
+             * @kind pot meter control
+             */
+            //? `pregain${PotMeterSuffix}`
         }
     }
 

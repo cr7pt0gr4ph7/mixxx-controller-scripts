@@ -102,6 +102,7 @@ controls.deck(1).cues.mainCue.point.dump();
 controls.deck(1).cues.mainCue.preview.set(1);
 controls.deck(1).cues.mainCue.preview.set(0);
 controls.deck(1).cues.mainCue.set();
+// controls.deck(1).cues.focusedHotcue.color();
 controls.deck(1).cues.hotcue(1).activate();
 controls.deck(1).cues.hotcue(1).activateCue();
 controls.deck(1).cues.hotcue(1).activateLoop();

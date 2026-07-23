@@ -1076,15 +1076,6 @@ declare namespace MixxxControls {
         | 'intro_start_clear'
         | 'intro_start_position'
         | 'intro_start_set'
-
-        /**
-         * Affects relative playback speed and direction for short instances (additive & is automatically reset to 0).
-         * Use it in controller mappings to do pitch-bend with jog wheels. See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -3.0..3.0
-         * @feedback waveform
-         */
         | 'jog'
 
         /**
@@ -1127,63 +1118,11 @@ declare namespace MixxxControls {
         | 'LoadTrackFromDeck'
         | 'LoadTrackFromPreviewDeck'
         | 'LoadTrackFromSampler'
-
-        /**
-         * Reflects the average bpm around the current play position of the loaded file.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive value
-         * @feedback None
-         */
         | 'local_bpm'
-
-        /**
-         * Adjusts whether loops created with [ChannelN],beatloop_X_activate,
-         * [ChannelN],beatloop_X_toggle or [ChannelN],beatloop_rX_activate
-         * span forward or backward from the current play position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|Direction|
-         * |---|---|
-         * |0  |forward|
-         * |1  |backward|
-         * @feedback Loop anchor button
-         * @since New in version 2.5.0.
-         */
         | 'loop_anchor'
-
-        /**
-         * Doubles beatloop_size. If beatloop_size equals the size of the loop, the loop is resized.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatloop size spinbox changes
-         * @since New in version 1.10.0.
-         */
         | 'loop_double'
-
-        /**
-         * Indicates whether or not a loop is enabled.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Loop in waveform is active.
-         * @since New in version 1.8.0.
-         */
         | 'loop_enabled'
         | 'loop_end_position'
-
-        /**
-         * Halves beatloop_size. If beatloop_size equals the size of the loop, the loop is resized.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatloop size spinbox changes
-         * @since New in version 1.10.0.
-         */
         | 'loop_halve'
         | 'loop_in'
         | 'loop_in_goto'
@@ -1192,45 +1131,9 @@ declare namespace MixxxControls {
         | `loop_move_${number}_forward`
         | 'loop_out'
         | 'loop_out_goto'
-
-        /**
-         * Clears the last active loop, i.e. deactivates and removes loop, detaches loop_in,
-         * loop_out, reloop_toggle and related
-         * controls. It does not affect saved loops.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Last active loop is disabled and removed from waveform and overview.
-         * @since New in version 2.4.0.
-         */
         | 'loop_remove'
-
-        /**
-         * Scale the loop length by the value scale is set to by moving the end marker.
-         * beatloop_size is not updated to reflect the change.
-         * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 0.0 - infinity
-         * @feedback Loop length is scaled by given amount on waveform.
-         * @since New in version 1.10.0.
-         */
         | 'loop_scale'
         | 'loop_start_position'
-
-        /**
-         * Set channel orientation for the crossfader.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Left side of crossfader|
-         * |1  |Center (not affected by crossfader)|
-         * |2  |Right side of crossfader|
-         * @feedback None
-         * @since New in version 1.9.0.
-         */
         | 'orientation'
         | 'outro_end_activate'
         | 'outro_end_clear'
@@ -1240,15 +1143,6 @@ declare namespace MixxxControls {
         | 'outro_start_clear'
         | 'outro_start_position'
         | 'outro_start_set'
-
-        /**
-         * Connects the vinyl control input for vinyl control on that deck to the channel output. Allows to mix external media into DJ sets.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Passthrough label in the waveform overview and passthrough button
-         * @since New in version 2.0.0.
-         */
         | 'passthrough'
         | 'peak_indicator'
         | 'peak_indicator_left'
@@ -1271,16 +1165,6 @@ declare namespace MixxxControls {
          * @kind pot meter control
          */
         | `playposition${PotMeterSuffix}`
-
-        /**
-         * Adjusts the pre-fader gain of the track (to avoid clipping)
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 0.0..1.0..4.0
-         * @feedback GAIN knob
-         * @kind pot meter control
-         */
         | `pregain${PotMeterSuffix}`
 
         /**
@@ -1292,137 +1176,22 @@ declare namespace MixxxControls {
          * @since New in version 1.10.0.
          */
         | 'quantize'
-
-        /**
-         * Speed control
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -1.0..1.0
-         * @feedback Speed slider
-         * @kind pot meter control
-         */
         | `rate${PotMeterSuffix}`
-
-        /**
-         * Indicates orientation of speed slider.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -1 or 1
-         */
         | 'rate_dir'
-
-        /**
-         * Sets the speed one step lower (4 % default) lower
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Perm down button & Speed slider
-         */
         | 'rate_perm_down'
-
-        /**
-         * Sets the speed one small step lower (1 % default)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Perm down button & Speed slider
-         */
         | 'rate_perm_down_small'
-
-        /**
-         * Sets the speed one step higher (4 % default)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Perm up button & Speed slider
-         */
         | 'rate_perm_up'
-
-        /**
-         * Sets the speed one small step higher (1 % default)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Perm up button & Speed slider
-         */
         | 'rate_perm_up_small'
-
-        /**
-         * Holds the speed one step lower while active
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Temp down button & Speed slider
-         */
         | 'rate_temp_down'
-
-        /**
-         * Holds the speed one small step lower while active
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Temp down button & Speed slider
-         */
         | 'rate_temp_down_small'
-
-        /**
-         * Holds the speed one step higher while active
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Temp up button & Speed slider
-         */
         | 'rate_temp_up'
-
-        /**
-         * Holds the speed one small step higher while active
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Temp up button & Speed slider
-         */
         | 'rate_temp_up_small'
-
-        /**
-         * Actual rate (used in visuals, not for control)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         */
         | 'rateEngine'
-
-        /**
-         * Sets the range of the Speed slider (0.08 = 8%)
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 0.0..4.0
-         * @feedback none, until you move the Speed slider
-         * @kind pot meter control
-         */
         | `rateRange${PotMeterSuffix}`
-
-        /**
-         * Seeks forward (positive values) or backward (negative values) at a speed determined by the value
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -300..300
-         * @feedback Deck seeks
-         * @kind pot meter control
-         */
         | `rateSearch${PotMeterSuffix}`
         | 'reloop_andstop'
         | 'reloop_toggle'
         | 'repeat'
-
-        /**
-         * Resets the key to the original track key.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @since New in version 2.0.0.
-         */
         | 'reset_key'
         | 'reverse'
         | 'reverseroll'
@@ -1512,15 +1281,6 @@ declare namespace MixxxControls {
          * @since New in version 2.3.0.
          */
         | 'shift_cues_later_small'
-
-        /**
-         * Toggles slip mode. When active, the playback continues muted in the background during a loop, scratch etc. Once disabled, the audible playback will resume where the track would have been.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Slip mode button
-         * @since New in version 1.11.0.
-         */
         | 'slip_enabled'
 
         /**
@@ -1616,58 +1376,10 @@ declare namespace MixxxControls {
         | 'stars_up'
         | 'start'
         | 'stop'
-
-        /**
-         * Syncs the tempo and phase (depending on quantize) to that of the other track (if BPM is detected on both). Click and hold for at least one second activates sync lock on that deck.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback If enabled, the Sync button stays lit and tempo slider snap to the appropriate value. Slider adjustments are linked on all decks that have sync lock enabled.
-         * @since New in version 2.0.0.
-         */
         | 'sync_enabled'
-
-        /**
-         * Match musical key.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @feedback Key value widget
-         * @since New in version 2.0.0.
-         */
         | 'sync_key'
-
-        /**
-         * Sets deck as leader clock.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback If enabled, the Sync button stays lit and tempo slider snap to the appropriate value. Slider adjustments are linked on all decks that have sync lock enabled.
-         * @since New in version 2.4.0.
-         */
         | 'sync_leader'
-
-        /**
-         * Sets deck as leader clock.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback If enabled, the Sync button stays lit and tempo slider snap to the appropriate value. Slider adjustments are linked on all decks that have sync lock enabled.
-         * @since New in version 2.0.0.
-         */
         | 'sync_master'
-
-        /**
-         * (No description)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Sync lock disabled for that deck|
-         * |1  |Deck is sync follower|
-         * |2  |Deck is sync leader|
-         * @since New in version 2.0.0.
-         */
         | 'sync_mode'
 
         /**
@@ -1702,77 +1414,11 @@ declare namespace MixxxControls {
          * @feedback ReplayGain value is updated in library, deck pregain is reset to 1.0.
          */
         | 'update_replaygain_from_pregain'
-
-        /**
-         * Determines how cue points are treated in vinyl control relative mode.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Cue points ignored|
-         * |1  |One Cue - If needle is dropped after the cue point, track will seek to that cue point|
-         * |2  |Hot Cue - Track will seek to nearest previous hotcue|
-         * @since New in version 1.10.0.
-         */
         | 'vinylcontrol_cueing'
-
-        /**
-         * Toggles whether a deck is being controlled by digital vinyl.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback When enabled, a vinyl indication should appear onscreen indicating green for enabled.
-         * @since New in version 1.10.0.
-         */
         | 'vinylcontrol_enabled'
-
-        /**
-         * Determines how vinyl control interprets needle information.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Absolute Mode (track position equals needle position and speed)|
-         * |1  |Relative Mode (track tempo equals needle speed regardless of needle position)|
-         * |2  |Constant Mode (track tempo equals last known-steady tempo regardless of needle input|
-         * See Control Mode for details.
-         * @feedback 3-way button indicates status
-         * @since New in version 1.10.0.
-         */
         | 'vinylcontrol_mode'
-
-        /**
-         * BPM to display in the GUI (updated more slowly than the actual BPM).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range ?
-         * @feedback BPM value widget
-         * @since New in version 2.0.0.
-         */
         | 'visual_bpm'
-
-        /**
-         * Current musical key after pitch shifting to display in the GUI using the notation selected in the preferences
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range ?
-         * @feedback Key value widget
-         * @since New in version 2.0.0.
-         */
         | 'visual_key'
-
-        /**
-         * The distance to the nearest key measured in cents
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -0.5..0.5
-         * @feedback Key value widget
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
         | `visual_key_distance${PotMeterSuffix}`
 
         /**
@@ -1814,14 +1460,6 @@ declare namespace MixxxControls {
          * @since New in version 1.11.0.
          */
         | 'waveform_zoom_up'
-
-        /**
-         * Affects relative playback speed and direction persistently (additive offset & must manually be undone).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -3.0..3.0
-         * @feedback Waveform
-         */
         | 'wheel';
 
     type ControlsControl =
