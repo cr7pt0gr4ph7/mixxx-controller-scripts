@@ -1068,85 +1068,13 @@ declare namespace MixxxControls {
         | `hotcue_${number}_status`
         | `hotcue_${number}_swap`
         | `hotcue_${number}_type`
-
-        /**
-         * If the intro end cue is set, seeks the player to the intro end position. If the intro end is not set, sets the intro end to the current play position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position. Intro end marker may change on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_end_activate'
-
-        /**
-         * If the intro end cue is set, clears its status.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Intro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_end_clear'
-
-        /**
-         * The position of the intro end in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Intro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_end_position'
-
-        /**
-         * Set intro end to the current play position. If intro end was previously set, it is moved to the new position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Intro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_end_set'
-
-        /**
-         * If the intro start cue is set, seeks the player to the intro start position. If the intro start is not set, sets the intro start to the current play position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position. Intro start marker may change on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_start_activate'
-
-        /**
-         * If the intro start cue is set, clears its status.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Intro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_start_clear'
-
-        /**
-         * The position of the intro start in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Intro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_start_position'
-
-        /**
-         * Set intro start to the current play position. If intro start was previously set, it is moved to the new position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Intro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'intro_start_set'
 
         /**
@@ -1358,85 +1286,13 @@ declare namespace MixxxControls {
          * @since New in version 1.9.0.
          */
         | 'orientation'
-
-        /**
-         * If the outro end cue is set, seeks the player to the outro end position. If the outro end is not set, sets the outro end to the current play position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position. Outro end marker may change on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_end_activate'
-
-        /**
-         * If the outro end cue is set, clears its status.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Outro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_end_clear'
-
-        /**
-         * The position of the outro end in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Outro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_end_position'
-
-        /**
-         * Set outro end to the current play position. If outro end was previously set, it is moved to the new position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Outro end marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_end_set'
-
-        /**
-         * If the outro start cue is set, seeks the player to the outro start position. If the outro start is not set, sets the outro start to the current play position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position. Outro start marker may change on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_start_activate'
-
-        /**
-         * If the outro start cue is set, clears its status.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Outro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_start_clear'
-
-        /**
-         * The position of the outro start in samples, -1 if not set.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive integer
-         * @feedback Outro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_start_position'
-
-        /**
-         * Set outro start to the current play position. If outro start was previously set, it is moved to the new position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Outro start marker changes on waveform.
-         * @since New in version 2.3.0.
-         */
         | 'outro_start_set'
 
         /**

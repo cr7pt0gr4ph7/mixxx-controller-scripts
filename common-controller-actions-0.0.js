@@ -4616,10 +4616,25 @@ var controls = (function () {
         constructor(group, name) {
             super();
 
+            /**
+             * Action. Unset this cue point.
+             */
             this.clear = new ToggleAction(group, Meta.str`${name}_clear`);
+
+            /**
+             * Indicator. Whether this cue point has been set.
+             */
             this.enabled = new ToggleIndicator(group, Meta.str`${name}_enabled`);
+
+            /**
+             * Action. Jump to this cue point.
+             */
             this.goto = new ToggleAction(group, Meta.str`${name}_goto`);
-            this.position = new TimeControl(group, Meta.str`${name}_position`);
+
+            /**
+             * Control. The position of this cue point in samples, or -1 if not set.
+             */
+            this.position = new TimeControl(group, Meta.str`${name}_position`, Time.Frames);
 
             /**
              * Action. Set cue point to the current play position.
@@ -4643,7 +4658,11 @@ var controls = (function () {
          */
         constructor(group, start, end) {
             super();
+
+            /** The start of this range. */
             this.start = new SimpleCuePointControls(group, start);
+
+            /** The end of this range. */
             this.end = new SimpleCuePointControls(group, end);
         }
     }
@@ -5069,8 +5088,23 @@ var controls = (function () {
             this.beatlooproll = beatlooprollControls(group);
             this.loop = new LoopControls(group);
             this.cues = Group({
+                /**
+                 * Group. The main cue point for the song.
+                 */
                 mainCue: new MainCueControls(group),
+
+                /**
+                 * Group. The position or range of the song's intro section.
+                 *
+                 * @since New in version 2.3.0.
+                 */
                 intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
+
+                /**
+                 * Group. The position or range of the song's outro section.
+                 *
+                 * @since New in version 2.3.0.
+                 */
                 outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
                 hotcue: IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
             });
