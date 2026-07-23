@@ -1121,65 +1121,11 @@ declare namespace MixxxControls {
          * @since New in version 2.0.0.
          */
         | 'key'
-
-        /**
-         * Enable key-lock for the specified deck (rate changes only affect tempo, not key)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback key-lock button activates
-         * @since New in version 1.9.0.
-         */
         | 'keylock'
-
-        /**
-         * Loads the currently highlighted track into the deck
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Track name & waveform change
-         */
         | 'LoadSelectedTrack'
-
-        /**
-         * Loads the currently highlighted track into the deck and starts playing.
-         * If the player is a preview deck and the selected track is already loaded, toggle play/pause.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Track name & waveform change & Play/pause button
-         * @since New in version 1.11.0.
-         */
         | 'LoadSelectedTrackAndPlay'
-
-        /**
-         * Load the track currently loaded to the given deck number.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer between 1 and [App],num_decks (inclusive)
-         * @feedback Track name & waveform change
-         * @since New in version 2.4.0.
-         */
         | 'LoadTrackFromDeck'
-
-        /**
-         * Load the track currently loaded to the given preview deck number.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer between 1 and [App],num_preview_decks (inclusive)
-         * @feedback Track name & waveform change
-         * @since New in version 2.6.0.
-         */
         | 'LoadTrackFromPreviewDeck'
-
-        /**
-         * Load the track currently loaded to the given sampler number.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer between 1 and [App],num_samplers (inclusive)
-         * @feedback Track name & waveform change
-         * @since New in version 2.4.0.
-         */
         | 'LoadTrackFromSampler'
 
         /**
@@ -1307,65 +1253,10 @@ declare namespace MixxxControls {
         | 'peak_indicator'
         | 'peak_indicator_left'
         | 'peak_indicator_right'
-
-        /**
-         * Toggles headphone cueing (PFL).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Headphone button
-         */
         | 'pfl'
-
-        /**
-         * The total adjustment to the track’s pitch, including changes from the rate slider
-         * if keylock is off as well as pitch_adjust.
-         * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
-         * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load and when
-         * “Keylock mode” is “Current key”.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -6.0..6.0 semitones
-         * @feedback Key display
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
         | `pitch${PotMeterSuffix}`
-
-        /**
-         * Adjusts the pitch in addition to the tempo slider pitch and keylock.
-         * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
-         * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load
-         * and when “Keylock mode” is “Original key”.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -3.0..3.0 semitones
-         * @feedback Key display
-         * @since New in version 2.0.0.
-         * @kind pot meter control
-         */
         | `pitch_adjust${PotMeterSuffix}`
-
-        /**
-         * Changes the track pitch down one half step, independent of the tempo.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Key display
-         * @since New in version 2.0.0.
-         */
         | 'pitch_down'
-
-        /**
-         * Changes the track pitch up one half step, independent of the tempo.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Key display
-         * @since New in version 2.0.0.
-         */
         | 'pitch_up'
         | 'play'
         | 'play_stutter'

@@ -243,6 +243,7 @@ var controls = (function () {
         index: 'index',
         hertz: 'hertz',
         color: 'color',
+        semitones: 'semitones',
     });
 
     const UnitToShorthand = /** @type {const} */({
@@ -4138,11 +4139,21 @@ var controls = (function () {
 
                 /** Action. Load the track currently loaded on a sampler. */
                 sampler: new IntegerAction(group, 'LoadTrackFromSampler', Sampler_.Number),
+
+                /**
+                 * Action. Load the track currently loaded to the given preview deck.
+                 *
+                 * @since New in version 2.6.0.
+                 */
+                previewDeck: new IntegerAction(group, 'LoadTrackFromPreviewDeck', PreviewDeck_.Number);
             });
 
             /** Action group. Load & immediately start playing a track. */
             this.loadAndPlayFrom = ActionGroup({
-                /** Action. Load the track currently selected in the library, and start playing it immediately. */
+                /**
+                 * Action. Load the track currently selected in the library, and start playing it immediately.
+                 * If the player is a preview deck and the selected track is already loaded, toggle play/pause.
+                 */
                 library: new ToggleAction(group, 'LoadSelectedTrackAndPlay'),
             });
         }
@@ -4289,13 +4300,61 @@ var controls = (function () {
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
-    const rateControls = SubGroup(group => ({
-        /**
-         * Control. When active, the playback continues muted in the background during a loop, reverse, scratch etc.
-         * Once disabled, the audible playback will resume where the track would have been.
-         */
-        slip: new ToggleControl(group, 'slip_enabled'),
-    }));
+    class RateControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('rate');
+
+            /**
+             * Control. When active, the playback continues muted in the background during a loop, reverse, scratch etc.
+             * Once disabled, the audible playback will resume where the track would have been.
+             */
+            this.slip = new ToggleControl(group, 'slip_enabled');
+
+            /**
+             * Control. Current key of the track.
+             */
+            this.key = new DiscreteControl(group, 'key', {});
+
+            /**
+             * Control. Enable key-lock for this deck (rate changes only affect tempo, not key)
+             */
+            this.keyLock = new ToggleControl(group, 'keylock');
+
+            /**
+             * Control. The total adjustment to the track’s pitch, including changes from
+             * the rate slider if {@link keyLock} is off as well as from {@link pitchAdjust}.
+             *
+             * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
+             * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load and when
+             * “Keylock mode” is “Current key”.
+             *
+             * This is a `ControlPotMeter` control.
+             */
+            this.pitch = new FloatControlGroup(group, 'pitch', Unit.semitones, -6.0, 6.0);
+
+            /**
+             * Action. Changes the track pitch up one half step, independent of the tempo.
+             */
+            this.pitchUp = new ToggleAction(group, 'pitch_up');
+
+            /**
+             * Action. Changes the track pitch down one half step, independent of the tempo.
+             */
+            this.pitchDown = new ToggleAction(group, 'pitch_down');
+
+            /**
+             * Control. Adjusts the pitch in addition to the tempo slider pitch and keylock.
+             *
+             * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
+             * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load
+             * and when “Keylock mode” is “Original key”.
+             *
+             * This is a `ControlPotMeter` control.
+             */
+            this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Beat grid controls
