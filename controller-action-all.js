@@ -147,3 +147,5 @@ controls.deck(1).track.loadFrom.library();
 controls.deck(1).track.loadFrom.deck(2);
 controls.deck(1).track.loadFrom.sampler(3);
 controls.deck(1).track.loadAndPlayFrom.library();
+controls.deck(1).track.bpm.dump();
+controls.deck(1).track.key.dump();

@@ -146,6 +146,10 @@ var controls = (function () {
     // Metadata types
     /////////////////////////////////////////////////////////////////
 
+    ///////////////////////
+    // Interaction Types //
+    ///////////////////////
+
     /**
      * Represents how a given control is usually interacted with.
      *
@@ -214,6 +218,10 @@ var controls = (function () {
         indicator: 'indicator',
     });
 
+    /////////////////
+    // Value Types //
+    /////////////////
+
     /**
      * Represents the base set of permissible values for a control.
      *
@@ -226,6 +234,10 @@ var controls = (function () {
         integer: 'integer',
         enum: 'enum',
     });
+
+    ///////////////////////
+    // Measurement Units //
+    ///////////////////////
 
     /**
      * Measurement unit of a control value.
@@ -268,6 +280,10 @@ var controls = (function () {
      * @typedef {keyof typeof ShortUnit} ShortUnit
      */
     const ShortUnit = Object.assign({}, Unit, ShorthandToUnit);
+
+    /////////////////////
+    // Parameter Types //
+    /////////////////////
 
     /**
      * @typedef {{
@@ -440,6 +456,10 @@ var controls = (function () {
         }
     }
 
+    ///////////////////////////////
+    // Primitive Parameter Types //
+    ///////////////////////////////
+
     /**
      * @augments ParameterType<0 | 1 | 'on' | 'off' | boolean, boolean>
      */
@@ -488,6 +508,10 @@ var controls = (function () {
     ParameterType.Boolean.setMetadata({ name: "ParameterType.Boolean", type: ValueType.boolean });
     ParameterType.Integer.setMetadata({ name: "ParameterType.Integer", type: ValueType.integer });
     ParameterType.Float.setMetadata({ name: "ParameterType.Float", type: ValueType.float });
+
+    ////////////////////////////////////////////
+    // Deck / External Input / Hotcue Numbers //
+    ////////////////////////////////////////////
 
     const Deck_ = { Number: class Deck_Number extends ParameterType.Integer { } };
     const PreviewDeck_ = { Number: class PreviewDeck_Number extends ParameterType.Integer { } };
@@ -550,6 +574,10 @@ var controls = (function () {
         max: () => root.app.num.numMaxHotcues
     });
 
+    /////////////////////////////////////
+    // Effect Unit & Parameter Numbers //
+    /////////////////////////////////////
+
     const EffectRack_ = { Number: class EffectRack_Number extends ParameterType.Integer { } };
     const EffectUnit_ = { Number: class EffectUnit_Number extends ParameterType.Integer { } };
     const EffectSlot_ = { Number: class EffectSlot_Number extends ParameterType.Integer { } };
@@ -600,6 +628,10 @@ var controls = (function () {
         max: 16,
     });
 
+    ////////////////
+    // Time Units //
+    ////////////////
+
     const Time = {
         Beats: class Beats extends ParameterType.Float { },
         Seconds: class Seconds extends ParameterType.Float { },
@@ -613,6 +645,17 @@ var controls = (function () {
     Time.Milliseconds.setMetadata({ name: "Time.Milliseconds", type: "float", unit: "milliseconds" });
     Time.Frames.setMetadata({ name: "Time.Frames", type: "float", unit: "milliseconds" });
     Time.Samplerate.setMetadata({ name: "Time.Samplerate", type: "integer", unit: "hertz" });
+
+    //////////////////
+    // Musical Keys //
+    //////////////////
+
+    /** @typedef {Values<typeof KeyNotation>} KeyNotation */
+    const KeyNotation = /** @type {const} */({
+        OpenKey: 'openKey',
+        Lancelot: 'lancelot',
+        Traditional: 'traditional',
+    });
 
     const KEY_NOTATIONS = /** @type {const} */([
         { index: 1, openKey: "1d", lancelot: "8b", traditional: "C" },
@@ -664,16 +707,62 @@ var controls = (function () {
         }
 
         /**
+         * @overload
          * @param {number} index
          * @returns {MusicalKey | undefined}
          */
-        static from(index) {
-            if (index === undefined) {
+        /**
+         * @overload
+         * @param {typeof KeyNotation.OpenKey} notation
+         * @param {(typeof KEY_NOTATIONS)[number][typeof KeyNotation.OpenKey] | string} key
+         * @returns {MusicalKey | undefined}
+         */
+        /**
+         * @overload
+         * @param {typeof KeyNotation.Lancelot} notation
+         * @param {(typeof KEY_NOTATIONS)[number][typeof KeyNotation.Lancelot] | string} key
+         * @returns {MusicalKey | undefined}
+         */
+        /**
+         * @overload
+         * @param {typeof KeyNotation.Traditional} notation
+         * @param {(typeof KEY_NOTATIONS)[number][typeof KeyNotation.Traditional] | string} key
+         * @returns {MusicalKey | undefined}
+         */
+        /**
+         * @param {number | KeyNotation} indexOrNotation
+         * @param {string} [key]
+         * @returns {MusicalKey | undefined}
+         */
+        static from(indexOrNotation, key) {
+            if (indexOrNotation === undefined && key === undefined) {
                 return undefined;
             }
-            return new MusicalKey(index);
+            if (typeof indexOrNotation === 'number') {
+                if (key !== undefined) {
+                    throw new Error(`Invalid argument combination for MusicalKey.from: (${indexOrNotation}, ${key})`);
+                }
+                return new MusicalKey(indexOrNotation);
+            }
+            if (typeof key === 'string' &&
+                (indexOrNotation === KeyNotation.OpenKey
+                    || indexOrNotation === KeyNotation.Lancelot
+                    || indexOrNotation === KeyNotation.Traditional)) {
+                const normalizedKey = key.toLowerCase();
+                for (let info of KEY_NOTATIONS) {
+                    if (info[indexOrNotation] === normalizedKey) {
+                        return new MusicalKey(info.index);
+                    }
+                }
+                throw new Error(`Cannot parse as ${indexOrNotation} notation: ${key}`);
+            }
+            throw new Error(`Invalid argument combination for MusicalKey.from: (${indexOrNotation}, ${key})`);
         }
     }
+
+    ////////////////
+    // Beat Sizes //
+    ////////////////
 
     const BEAT_SIZES = /** @type {const} */({
         "1/32": "0.03125",
@@ -719,6 +808,10 @@ var controls = (function () {
     BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType { };
     BeatSize.PowerOfTwo.prototype.from = BeatSize.from;
     BeatSize.Any = Time.Beats;
+
+    ///////////////////
+    // Table Columns //
+    ///////////////////
 
     const SORT_COLUMNS = /** @type {const} */({
         /** Virtual column that maps to the currently focused column. */
@@ -815,6 +908,10 @@ var controls = (function () {
         type: ValueType.integer,
         unit: Unit.index,
     });
+
+    ////////////
+    // Colors //
+    ////////////
 
     class Color {
         /** @param {number | { r: number, g: number, b: number} | { red: number, green: number, blue: number }} color 3-Byte RGB color code */
@@ -1700,6 +1797,34 @@ var controls = (function () {
     }
 
     /**
+     * An indicator that represents a musical key.
+     *
+     * @augments Indicator<number, MusicalKey>
+     */
+    class KeyIndicator extends Indicator {
+        /**
+         * @returns {MusicalKey}
+         * @override
+         */
+        get() {
+            return MusicalKey.from(this.getValue());
+        }
+
+        /**
+         * @param {number | MusicalKey} newValue
+         * @returns {void}
+         * @override
+         */
+        set(newValue) {
+            if (typeof newValue === 'number') {
+                this.setValue(newValue);
+            } else {
+                this.setValue(newValue.index);
+            }
+        }
+    }
+
+    /**
      * A readonly {@link Control} that represents a float or integer number.
      *
      * Base class for {@link IntegerIndicator} and {@link FloatIndicator}.
@@ -2443,7 +2568,7 @@ var controls = (function () {
     DiscreteControl.prototype.fromRepr = DiscreteIndicator.prototype.fromRepr;
 
     /**
-     * An indicator with a discrete set of possible values that can be cycled through.
+     * A control with a discrete set of possible values that can be cycled through.
      *
      * @template {Record<string, number>} const ValueMap
      * @augments DiscreteControl<ValueMap>
@@ -2456,6 +2581,34 @@ var controls = (function () {
          */
         constructor(group, name, values) {
             super(group, name, values);
+        }
+    }
+
+    /**
+     * A control that represents a musical key.
+     *
+     * @augments Control<number, MusicalKey>
+     */
+    class KeyControl extends Control {
+        /**
+         * @returns {MusicalKey}
+         * @override
+         */
+        get() {
+            return MusicalKey.from(this.getValue());
+        }
+
+        /**
+         * @param {number | MusicalKey} newValue
+         * @returns {void}
+         * @override
+         */
+        set(newValue) {
+            if (typeof newValue === 'number') {
+                this.setValue(newValue);
+            } else {
+                this.setValue(newValue.index);
+            }
         }
     }
 
@@ -4287,20 +4440,22 @@ var controls = (function () {
             // Information //
             /////////////////
 
-            /** Indicator. The detected BPM of the loaded track. */
+            /**
+             * Indicator. The detected BPM of the loaded track.
+             *
+             * This may differ from {@link RateControls.bpm}, as the latter
+             * takes into account tempo adjustments made using {@link RateControls.rate}.
+             */
+            this.bpm = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
 
-            | 'file_bpm'
-
-                /**
-                 * The detected key of the loaded track.
-                 *
-                 * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-                 * @range ?
-                 * @feedback None
-                 * @since New in version 2.0.0.
-                 * @readonly
-                 */
-                | 'file_key'
+            /**
+             * Indicator. The detected key of the loaded track.
+             *
+             * This may differ from {@link RateControls.key}, as the latter
+             * takes into account pitch adjustments made using {@link RateControl.pitch}
+             * and {@link RateControl.key}
+             */
+            this.key = new KeyIndicator(group, 'file_key');
         }
     }
 
@@ -4495,7 +4650,7 @@ var controls = (function () {
             /**
              * Control. Current key of the track.
              */
-            this.key = new DiscreteControl(group, 'key', {});
+            this.key = new KeyControl(group, 'key');
 
             /**
              * Resets the key to the original track key.
