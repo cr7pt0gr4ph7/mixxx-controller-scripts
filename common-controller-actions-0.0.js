@@ -614,6 +614,67 @@ var controls = (function () {
     Time.Frames.setMetadata({ name: "Time.Frames", type: "float", unit: "milliseconds" });
     Time.Samplerate.setMetadata({ name: "Time.Samplerate", type: "integer", unit: "hertz" });
 
+    const KEY_NOTATIONS = /** @type {const} */([
+        { index: 1, openKey: "1d", lancelot: "8b", traditional: "C" },
+        { index: 2, openKey: "8d", lancelot: "3b", traditional: "D♭" },
+        { index: 3, openKey: "3d", lancelot: "10b", traditional: "D" },
+        { index: 4, openKey: "10d", lancelot: "b", traditional: "E♭" },
+        { index: 5, openKey: "5d", lancelot: "12b", traditional: "E" },
+        { index: 6, openKey: "12d", lancelot: "b", traditional: "F" },
+        { index: 7, openKey: "7d", lancelot: "2b", traditional: "F♯" },
+        { index: 8, openKey: "2d", lancelot: "9b", traditional: "G" },
+        { index: 9, openKey: "9d", lancelot: "4b", traditional: "A♭" },
+        { index: 10, openKey: "4d", lancelot: "11b", traditional: "A" },
+        { index: 11, openKey: "11d", lancelot: "b", traditional: "B♭" },
+        { index: 12, openKey: "6d", lancelot: "1b", traditional: "B" },
+        { index: 13, openKey: "10m", lancelot: "a", traditional: "Cm" },
+        { index: 14, openKey: "5m", lancelot: "12a", traditional: "C♯m" },
+        { index: 15, openKey: "12m", lancelot: "a", traditional: "Dm" },
+        { index: 16, openKey: "7m", lancelot: "2a", traditional: "D♯m" },
+        { index: 17, openKey: "2m", lancelot: "9a", traditional: "Em" },
+        { index: 18, openKey: "9m", lancelot: "4a", traditional: "Fm" },
+        { index: 19, openKey: "4m", lancelot: "11a", traditional: "F♯m" },
+        { index: 20, openKey: "11m", lancelot: "a", traditional: "Gm" },
+        { index: 21, openKey: "6m", lancelot: "1a", traditional: "G♯m" },
+        { index: 22, openKey: "1m", lancelot: "8a", traditional: "Am" },
+        { index: 23, openKey: "8m", lancelot: "3a", traditional: "B♭m" },
+        { index: 24, openKey: "3m", lancelot: "10a", traditional: "Bm" },
+    ]);
+
+    class MusicalKey {
+        /**
+         * @param {number} index
+         */
+        constructor(index) {
+            /** @type {number} */
+            this.index = index;
+
+            /** @type {string} */
+            this.openKey = KEY_NOTATIONS[index - 1]?.openKey;
+
+            /** @type {string} */
+            this.lancelot = KEY_NOTATIONS[index - 1]?.lancelot;
+
+            /** @type {string} */
+            this.traditional = KEY_NOTATIONS[index - 1]?.traditional;
+        }
+
+        toString() {
+            return `MusicalKey[${this.index}, OpenKey=${this.openKey}, Lancelot=${this.lancelot}, Traditional=${this.traditional}]`;
+        }
+
+        /**
+         * @param {number} index
+         * @returns {MusicalKey | undefined}
+         */
+        static from(index) {
+            if (index === undefined) {
+                return undefined;
+            }
+            return new MusicalKey(index);
+        }
+    }
+
     const BEAT_SIZES = /** @type {const} */({
         "1/32": "0.03125",
         "1/16": "0.0625",
@@ -4163,10 +4224,14 @@ var controls = (function () {
     // Track controls
     /////////////////////////////////////////////////////////////////
 
-    class LoadControls extends ControlGroup {
+    class TrackControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
             super('track');
+
+            /////////////
+            // Actions //
+            /////////////
 
             /**
              * Action. Eject the currently loaded track from the deck.
@@ -4217,6 +4282,25 @@ var controls = (function () {
                  */
                 library: new ToggleAction(group, 'LoadSelectedTrackAndPlay'),
             });
+
+            /////////////////
+            // Information //
+            /////////////////
+
+            /** Indicator. The detected BPM of the loaded track. */
+
+            | 'file_bpm'
+
+                /**
+                 * The detected key of the loaded track.
+                 *
+                 * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+                 * @range ?
+                 * @feedback None
+                 * @since New in version 2.0.0.
+                 * @readonly
+                 */
+                | 'file_key'
         }
     }
 
@@ -4319,9 +4403,9 @@ var controls = (function () {
              * is reloaded. Double-press to reload the last replaced track.
              * If no track is loaded the second-last ejected track is reloaded.
              *
-             * Same as {@link LoadControls.eject}.
+             * Same as {@link TrackControls.eject}.
              *
-             * @see {@link LoadControls.eject}
+             * @see {@link TrackControls.eject}
              */
             this.eject = new ToggleAction(group, 'Eject');
         }
@@ -5446,7 +5530,7 @@ var controls = (function () {
             this.indicators = indicatorControls(group);
             this.controls = new PlaybackControls(group);
             this.rateControls = new RateControls(group);
-            this.track = new LoadControls(group);
+            this.track = new TrackControls(group);
 
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
