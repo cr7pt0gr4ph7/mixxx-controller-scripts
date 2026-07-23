@@ -4786,6 +4786,40 @@ var controls = (function () {
     // Hotcue controls
     /////////////////////////////////////////////////////////////////
 
+    const hotcueTypeValues = /** @type {const} */({
+        /** Hotcue is not set. */
+        invalid: 0,
+        /** A hotcue that represents a regular cue point. */
+        hotcue: 1,
+        /** A hotcue that represents a saved loop. */
+        loop: 4,
+        /** A hotcue that represents a saved jump. */
+        jump: 5,
+        /** The main cue point (not used for hotcues). */
+        main: 2,
+        /** Unused (not used for hotcues). */
+        beat: 3,
+        /** The intro range (not used for hotcues). */
+        intro: 6,
+        /** The outro range (not used for hotcues). */
+        outro: 7,
+        /** The range that covers the beginning and end of audible sound; not shown to user. */
+        "-60dB sound": 8,
+    });
+
+    /** @typedef {keyof typeof hotcueTypeValues}  */
+    /** @satisfies {Record<string, HotcueType>} */
+    const HotcueType = /** @type {const} */({
+        /** Hotcue is not set. */
+        Invalid: 'invalid',
+        /** A hotcue that represents a regular cue point. */
+        Regular: 'hotcue',
+        /** A hotcue that represents a saved loop. */
+        Loop: 'loop',
+        /** A hotcue that represents a saved jump. */
+        Jump: 'jump',
+    });
+
     class Hotcue extends ControlGroup {
         /**
          * @param {string} group
@@ -4798,25 +4832,20 @@ var controls = (function () {
             // Status //
             ////////////
 
-            /**
-             * Indicator. Whether this hotcue slot is set, active or empty.
-             *
-             * @since New in version 2.4.0: Replaces the deprecated [ChannelN],hotcue_X_enabled.
-             */
-            this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {});
+            /** Indicator. Whether this hotcue slot is set, active or empty. */
+            this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {
+                /** Hotcue is not set. */
+                empty: 0,
+                /** Hotcue is set and can be used. */
+                set: 1,
+                /** Hotcue is currently active (this only applies to {@link HotcueType.Loop} hotcues while their loop is enabled). */
+                active: 2,
+            });
 
-            /**
-             * Indicator. The type of the hotcue in this slot (i.e. “Hotcue”, “Loop”, “Jump”, ...).
-             *
-             * @since New in version 2.4.0.
-             */
-            this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, {});
+            /** Indicator. The type of the hotcue in this slot (i.e. “Hotcue”, “Loop”, “Jump”, ...). */
+            this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, hotcueTypeValues);
 
-            /**
-             * Control. The color of the hotcue, or -1 if the hotcue is not set.
-             *
-             * @since New in version 2.3.0.
-             */
+            /** Control. The color of the hotcue, or -1 if the hotcue is not set. y*/
             this.color = new IntegerControl(group, Meta.str`hotcue_${hotcue}_color`, Color.RGBColorCode);
 
             /** Control. The start position of this hotcue in samples, or -1 if not set. */
@@ -4834,31 +4863,30 @@ var controls = (function () {
              *
              * If hotcue X is **not** set:
              *
-             * - ...this sets a hotcue at the current play position and saves it as hotcue X of type **“Hotcue”**.
+             * - Set a {@link HotcueType.Regular} hotcue at the current play position.
              *
-             * - In case a loop is currently enabled (i.e. if `[ChannelN],loop_enabled` is set to 1),
-             *   the loop will be saved as hotcue X instead and `hotcue_X_type` will be set to **“Loop”**.
+             * - In case a loop is currently {@link LoopControls.active|enabled},
+             *   the loop will be saved as a {@link HotcueType.Loop} hotcue instead.
              *
-             * If hotcue X is **set** and the deck is currently **playing**:
+             * If hotcue X is **set**, the deck is currently **playing** and {@link Hotcue.type}...:
              *
-             * - If hotcue X has been set as a regular cue point (i.e. `hotcue_X_Type`
-             *   is **“Hotcue”**), the player seeks to the saved play position.
+             * - ...is {@link HotcueType.Regular}, the player seeks to the saved play position.
              *
-             * - If `hotcue_X_type` is **“Loop”**, looping will be enabled and the loop controls
-             *   (e.g. loop_start_position, loop_end_position and beatloop_size) will be set accordingly.
+             * - ...is {@link HotcueType.Loop}, looping will be enabled and the loop controls (i.e.
+             *   {@link LoopControls.start}, {@link LoopControls.end} and {@link LoopControls.size})
+             *   will be set accordingly.
              *
-             *   Just like reloop_toggle, the player seeks back to the loop start when the current play position
-             *   is behind the loop, and enabled without a seek when it is in front of or inside the loop.
+             *   Just like {@link LoopControls.reloop}, the player seeks back to the loop start when
+             *   the current play position is behind the loop, andenabled without a seek when it is
+             *   in front of or inside the loop. This allows a loop catching behavior on one hand and
+             *   a jump back when the loop has been exited by just triggering this control.
              *
-             *   This allows a loop catching behavior on one hand and a jump back when the loop has been exited
-             *   by just triggering this control.
+             * - ...is {@link HotcueType.Jump}, the jump will be “armed” when set to 1, meaning that
+             *    the deck will perform the jump to the hotcue when the play position reaches the
+             *    hotcue’s {@link start|“from” position} (marked with a circular arrow on the waveform).
              *
-             * - `If hotcue_X_type` is **“Jump”**, the jump will be “armed” when set to 1, meaning that the deck will
-             *    perform the jump to the hotcue when the play position reaches the hotcue’s “from” position
-             *    (marked with a circular arrow on the waveform).
-             *
-             *    If the play position is after the saved jump positions (both “from” and “to”), it will bring
-             *    the playback to the “to” position.
+             *    If the play position is after the saved jump positions (both {@link start|“from”}
+             *    and {@link end|“to”}), it will bring the playback to the {@link end|“to”} position.
              *
              * If hotcue X is **set** and the deck is currently **stopped**:
              *
@@ -4868,31 +4896,44 @@ var controls = (function () {
              *   After resetting the control to 0, playback will usually be stopped and the player
              *   will seek to the hotcue position. If {@link PlaybackControls.playStatus} is set
              *   to 1 while previewing is active, the playback will continue and no seek occurs.
+             *
+             * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
+             * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
              */
             this.activate = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate`);
 
             /**
-             * Action. Identical to {@link Hotcue.activate}, but always sets a regular cue point, regardless of whether a loop is enabled or not.
-             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             * Action. Identical to {@link activate}, but always sets a regular cue point,
+             * regardless of whether a loop is enabled or not. This control can be used for
+             * controllers that have dedicated hotcue/saved loop pad modes.
              *
+             * @see {@link HotcueType.Regular}
              * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
-             * @since New in version 2.4.0.
              */
             this.activateCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activatecue`);
 
             /**
-             * Action. Identical to {@link Hotcue.activate}, but always sets a saved loop, regardless of whether a loop is enabled or not.
-             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             * Action. Identical to {@link activate}, but always sets a saved loop,
+             * regardless of whether a loop is enabled or not. This control can be used for
+             * controllers that have dedicated hotcue/saved loop pad modes.
              *
-             * If no loop is available, this sets and enables a beat loop of {@link LoopControls.size} (i.e. `beatloop_size`).
+             * If no loop is available, this sets and enables a beat loop of {@link LoopControls.size}.
              * Seconds are used instead of beats if the loaded track has no beat grid.
              *
+             * @see {@link HotcueType.Loop}
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
-             * @since New in version 2.4.0.
              */
             this.activateLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activateloop`);
 
-            this.activatePreview = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
+            /**
+             * Action. Start previewing this hotcue. Identical to {@link activate}, but
+             * forces the player into preview mode even when it is already playing.
+             *
+             * After resetting the control to 0, playback will be stopped and the player
+             * will seek to the hotcue position. If {@link PlaybackControls.playStatus} is set
+             * to 1 while previewing is active, the playback will continue and no seek occurs.
+             */
+            this.activatePreview = new HoldAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
 
             /**
              * Action. Enables or disables a loop from the position of hotcue X.
@@ -4908,30 +4949,36 @@ var controls = (function () {
              * @see {@link Hotcue.gotoAndLoop}
              * @since New in version 2.4.0.
              */
-            this.cueloop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
+            this.cueLoop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
 
             /////////
             // Set //
             /////////
 
-
             /**
-             * Action. Set a hotcue of {@link Hotcue.type|type} **“Hotcue”** at the current play position.
-             * In case a loop is currently enabled (i.e. if `[ChannelN],loop_enabled` is set to 1),
-             * the loop will be saved as a hotcue of {@link Hotcue.type|type} **“Loop”** instead.
+             * Action. Set a hotcue of {@link type} {@link HotcueType.Regular} at the current play position.
+             * In case a loop is currently {@link LoopControls.active|enabled},
+             * the loop will be saved as a hotcue of {@link type} {@link HotcueType.Loop} instead.
              */
             this.set = new ToggleAction(group, Meta.str`hotcue_${hotcue}_set`);
-            this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
-
 
             /**
-             * Identical to hotcue_X_set, but this always saves a loop (i.e. hotcue_X_type “Loop”), regardless of whether a loop is enabled or not.
-             * If no loop is available, this sets and enables a beat loop of of beatloop_size.
-             * If the loaded track has no beat grid, seconds are used instead of beats.
-             * This control can be used for controllers that have dedicated hotcue/saved loop pad modes.
+             * Action. Identical to {@link Hotcue.set}, but always sets a regular cue point (i.e. {@link HotcueType.Regular}),
+             * regardless of whether a loop is enabled or not. This control can be used for
+             * controllers that have dedicated hotcue/saved loop pad modes.
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @since New in version 2.4.0.
+             * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
+             */
+            this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
+
+            /**
+             * Identical to {@link Hotcue.set}, but this always saves a loop (i.e. {@link Hotcue.type} is {@link HotcueType.Loop}),
+             * regardless of whether a loop is enabled or not. This control can be used for
+             * controllers that have dedicated hotcue/saved loop pad modes.
+             *
+             * If no loop is available, this sets and enables a beat loop of {@link LoopControls.size} (i.e. `beatloop_size`).
+             * Seconds are used instead of beats if the loaded track has no beat grid.
+             *
              */
             this.setLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setloop`);
 
@@ -4945,14 +4992,14 @@ var controls = (function () {
             /**
              * Action. Seek the player to the hotcue’s position, enable looping and start playback.
              *
-             * If the hotcue is a saved loop, the loop is enabled, otherwise a beatloop
-             * of {@link LoopControls.size} (i.e. `beatloop_size`) is set from the hotcue’s position.
-             * Uses seconds instead of beats when the loaded track has no beat grid.
+             * If the hotcue is a saved loop (i.e. of {@link type} {@link HotcueType.Loop}),
+             * the loop is enabled, otherwise a beatloop of {@link LoopControls.size}
+             * (i.e. `beatloop_size`) is set from the hotcue’s position.
              *
              * This control can be used to map the secondary action of the
              * **“Cue Loop”** performance pad mode on Serato-style controllers.
              *
-             * @see {@link Hotcue.cueloop}
+             * @see {@link Hotcue.cueLoop}
              * @since New in version 2.4.0.
              */
             this.gotoAndLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandloop`);
