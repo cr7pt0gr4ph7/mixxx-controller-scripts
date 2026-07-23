@@ -4109,6 +4109,10 @@ var controls = (function () {
             /**
              * Action. Eject the currently loaded track from the deck.
              *
+             * If no track is currently loaded, the last-ejected track (of any deck)
+             * is reloaded. Double-press to reload the last replaced track.
+             * If no track is loaded the second-last ejected track is reloaded.
+             *
              * Same as {@link PlaybackControls.eject}.
              *
              * @see {@link PlaybackControls.eject}
@@ -4205,6 +4209,11 @@ var controls = (function () {
             this.gotoStartAndStop = new ToggleAction(group, 'start_stop');
 
             /**
+             * Action. Seek to the end of the track.
+             */
+            this.gotoEnd = new ToggleAction(group, 'end');
+
+            /**
              * Control. Toggle repeat-mode for this deck.
              */
             this.repeat = new ToggleControl(group, 'repeat');
@@ -4233,6 +4242,10 @@ var controls = (function () {
 
             /**
              * Action. Eject the currently loaded track from the deck.
+             *
+             * If no track is currently loaded, the last-ejected track (of any deck)
+             * is reloaded. Double-press to reload the last replaced track.
+             * If no track is loaded the second-last ejected track is reloaded.
              *
              * Same as {@link LoadControls.eject}.
              *

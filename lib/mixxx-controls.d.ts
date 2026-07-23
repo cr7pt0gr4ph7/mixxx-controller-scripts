@@ -988,125 +988,17 @@ declare namespace MixxxControls {
          */
         | 'CloneFromSampler'
 
-        /**
-         * Represents a Cue button that is always in CDJ mode.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback None
-         * @since New in version 1.10.0.
-         */
         | 'cue_cdj'
-
-        /**
-         * Deletes the already set cue point and sets [ChannelN],cue_point to -1.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback None
-         */
         | 'cue_clear'
-
-        /**
-         * In CDJ mode, when playing, returns to the cue point and pauses. If stopped, sets a cue point at the current location. If stopped and at a cue point, plays from that point until released (set to 0.)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Cue button
-         */
         | 'cue_default'
-
-        /**
-         * If the cue point is set, recalls the cue point.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position
-         */
         | 'cue_goto'
-
-        /**
-         * If the cue point is set, seeks the player to it and starts playback.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position and start playing.
-         * @since New in version 1.11.0.
-         */
         | 'cue_gotoandplay'
-
-        /**
-         * If the cue point is set, seeks the player to it and stops.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player may change position.
-         * @since New in version 1.11.0.
-         */
         | 'cue_gotoandstop'
-
-        /**
-         * Indicates the blinking pattern of the CUE button (i.e. 1.0 if the button is illuminated, 0.0 otherwise), depending on the chosen cue mode.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Cue button
-         * @since New in version 2.0.0.
-         */
         | 'cue_indicator'
-
-        /**
-         * Represents the currently chosen cue mode.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range
-         * |Value|compatible hardware|
-         * |---|---|
-         * |0.0|Mixxx mode (default)|
-         * |1.0|Pioneer mode|
-         * |2.0|Denon mode|
-         * |3.0|Numark mode|
-         * |4.0|Mixxx mode (no blinking)|
-         * |5.0|CUP (Cue + Play) mode|
-         * @feedback None
-         */
         | 'cue_mode'
-
-        /**
-         * Go to cue point and play after release (CUP button behavior). If stopped, sets a cue point at the current location.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback None
-         * @since New in version 2.1.0.
-         */
         | 'cue_play'
-
-        /**
-         * The current position of the cue point in samples.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range absolute value
-         * @feedback Cue point marker
-         */
         | 'cue_point'
-
-        /**
-         * Plays from the current cue point.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Cue button lights and waveform moves
-         */
         | 'cue_preview'
-
-        /**
-         * Sets a cue point at the current location.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Cue mark appears on the waveform
-         */
         | 'cue_set'
 
         /**
@@ -1126,26 +1018,7 @@ declare namespace MixxxControls {
          * @feedback None
          */
         | 'duration'
-
-        /**
-         * Eject currently loaded track. If no track is loaded the last-ejected track
-         * (of any deck) is reloaded.
-         * Double-press to reload the last replaced track. If no track is loaded the second-last ejected track is reloaded.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Eject button is lit. Be sure to set back to 0 with scripts so the button does not stay lit.
-         * @since New in version 1.9.0.
-         */
         | 'eject'
-
-        /**
-         * Jump to end of track
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Track jumps to end
-         */
         | 'end'
         | 'fwd'
 
