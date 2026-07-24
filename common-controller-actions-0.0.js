@@ -412,9 +412,14 @@ var controls = (function () {
             this.meta;
         }
 
+        get placeholder() {
+            return new ParameterType.Placeholder(this);
+        }
+
         /**
          * @param {From} value
          * @returns {To}
+         * @abstract
          */
         from(value) {
             throw new Error("Not implemented");
@@ -469,6 +474,17 @@ var controls = (function () {
             }
         }
     }
+
+    ParameterType.Placeholder = class Placeholder {
+        /** @param {ParameterType} type */
+        constructor(type) {
+            this.type = type;
+        }
+
+        toString() {
+            return this.type.meta.alias ?? this.type.meta.name;
+        }
+    };
 
     /** @type {<From, To>(this: new () => ParameterType<From, To>, value: From) => To} */
     ParameterType.from = function (value) {
@@ -1016,104 +1032,7 @@ var controls = (function () {
         alias: "<COLOR>",
         type: ValueType.integer,
         unit: 'color',
-    })
-
-    /////////////////////////////////////////////////////////////////
-    // Meta variables
-    /////////////////////////////////////////////////////////////////
-
-    class MetaVariable {
-        /**
-         * @param {string} [name]
-         */
-        constructor(name) {
-            /** @readonly */
-            this.symbol = Symbol(name);
-        }
-    }
-
-    /**
-     * @implements {ProxyHandler<Control>}
-     */
-    class MetaObjectHandler {
-        /**
-         *
-         * @param {MetaVariable[]} [variables]
-         */
-        constructor(variables) {
-            this.variables = variables ?? [];
-        }
-
-        /**
-         * @param {Control} target
-         * @param {string | symbol} propertyKey
-         * @param {MetaObject} receiver
-         * @returns {any}
-         */
-        get(target, propertyKey, receiver) {
-            if (propertyKey === sym.resolve) {
-                // TODO: Templating logic
-                return undefined;
-            }
-
-            const value = Reflect.get(target, propertyKey, receiver);
-            // if (value instanceof TemplatedControlGroup) {
-            //     // TODO: Templating logic
-            //     return value;
-            // }
-            return value;
-        }
-    }
-
-    /**
-     * @template T
-     * @param {T} target
-     * @param {MetaVariable[]} [variables]
-     */
-    function MetaObjectCtor(target, variables = undefined) {
-        return new Proxy(/** @type {any} */(target), new MetaObjectHandler(variables));
-    }
-
-    /** @type {new <T>(target: T, variables?: MetaVariable[]) => MetaObject<T>} */
-    const MetaObject = /** @type {any} */(MetaObjectCtor);
-
-    /**
-     * @template [T=any]
-     * @typedef {{[Key in keyof T]: MetaObject<T[Key]>} & {[sym.resolve]: ((vars: Map<MetaVariable, number>) => T)}} MetaObject
-     */
-
-    class Meta {
-        static str(strings) {
-            const insertions = Array.from(arguments).slice(1);
-            for (let arg of insertions) {
-                if (arg instanceof MetaVariable) {
-                    // TODO: Defer resolution
-                }
-            }
-            let result = strings[0];
-            for (let i = 1; i < strings.length; i++) {
-                result += `${insertions[i - 1]}`;
-                result += strings[i];
-            }
-            return result;
-        }
-
-        /**
-         * Defer a calculation until the meta variable has been resolved.
-         *
-         * @template {string | number | ParameterTypeMetadata} Value
-         * @template Result
-         * @param {Value} value
-         * @param {(value: Value) => Result} fn
-         * @returns {Result}
-         */
-        static use(value, fn) {
-            if (value instanceof MetaVariable) {
-                // TODO: Defer resolution
-            }
-            return fn(value);
-        }
-    }
+    });
 
     /////////////////////////////////////////////////////////////////
     // Base Control Classes
@@ -2953,7 +2872,7 @@ var controls = (function () {
     /**
      * @template Index
      * @template {ControlGroup<any>} Group
-     * @typedef {((index: Index | MetaVariable) => Group) & { parameter: ParameterType<Index, any>; template: Group; }} Template
+     * @typedef {((index: Index) => Group) & { parameter: ParameterType<Index, any>; template: Group; }} Template
      */
     const Template_ = class Template extends Function {
     };
@@ -2971,9 +2890,6 @@ var controls = (function () {
         /** @typedef {ControlGroup.From<Controls>} Group */
         const newGroup = /** @type {Group} */(new ControlGroup());
         const wrappedFactory = /** @type {Template<ParameterType.From<Parameter>, Group>} */(function (index) {
-            if (index instanceof MetaVariable) {
-                return new MetaObject(newGroup, [index]);
-            }
             const controls = factory(index);
             for (const key in controls) {
                 controls[key][sym.name] = key;
@@ -2983,7 +2899,7 @@ var controls = (function () {
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.parameter = ParameterType.resolve(parameter);
         wrappedFactory.template = newGroup;
-        const templateControls = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
+        const templateControls = wrappedFactory(wrappedFactory.parameter.placeholder);
         for (const key in templateControls) {
             templateControls[key][sym.name] = key;
         }
@@ -3032,7 +2948,7 @@ var controls = (function () {
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.parameter = ParameterType.resolve(parameter ?? /** @type {any} */(factory).Number);
-        wrappedFactory.template = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
+        wrappedFactory.template = wrappedFactory(/** @type {any} */(wrappedFactory.parameter.placeholder));
         return wrappedFactory;
     }
 
@@ -4150,7 +4066,7 @@ var controls = (function () {
         constructor(rackNumber) {
             super('effectRack');
 
-            this.effectUnit = IndexedGroup(unitNumber => new EffectUnit(Meta.str`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`), false, EffectUnit.Number);
+            this.effectUnit = IndexedGroup(unitNumber => new EffectUnit(`[EffectRack${rackNumber}_EffectUnit${unitNumber}]`), false, EffectUnit.Number);
         }
     }
 
@@ -4508,7 +4424,7 @@ var controls = (function () {
          */
         static getGroup(auxNumber) {
             // [Auxiliary1], [Auxiliary2], ...
-            return Meta.str`[Auxiliary${auxNumber}]`;
+            return `[Auxiliary${auxNumber}]`;
         }
     }
 
@@ -4543,13 +4459,11 @@ var controls = (function () {
          */
         static getGroup(microphoneNumber) {
             // [Microphone](!), [Microphone2], ...
-            return Meta.use(microphoneNumber, num => {
-                if (microphoneNumber === 1) {
-                    return '[Microphone]';
-                } else {
-                    return `[Microphone${microphoneNumber}]`;
-                }
-            });
+            if (microphoneNumber === 1) {
+                return '[Microphone]';
+            } else {
+                return `[Microphone${microphoneNumber}]`;
+            }
         }
     }
 
@@ -5573,7 +5487,7 @@ var controls = (function () {
                  *
                  * @since New in version 2.0.0.
                  */
-                forward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_forward`),
+                forward: new ToggleAction(group, `beatjump_${size.decimal}_forward`),
 
                 /**
                  * Action. Jump backward by the specified number of beats (or seconds if the track has no beat grid).
@@ -5581,14 +5495,14 @@ var controls = (function () {
                  *
                  * @since New in version 2.0.0.
                  */
-                backward: new ToggleAction(group, Meta.str`beatjump_${size.decimal}_backward`),
+                backward: new ToggleAction(group, `beatjump_${size.decimal}_backward`),
             }));
         }
     }
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Control. 1 if beatloop of length X is enabled, 0 if not. */
-        enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}_enabled`),
+        enabled: new ToggleControl(group, `beatloop_${size.decimal}_enabled`),
 
         /**
          * Action. Activate a loop over the specified number of beats
@@ -5601,23 +5515,31 @@ var controls = (function () {
          * adopt that loop and quit slip mode. Releasing the rolling beatloop controls will have
          * no effect on the play position or loop state.
          */
-        activate: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_activate`),
-        toggle: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_toggle`),
+        activate: new ToggleAction(group, `beatloop_${size.decimal}_activate`),
 
-        reverse: Group({
-            enabled: new ToggleControl(group, Meta.str`beatloop_r${size.decimal}`),
-            activate: new ToggleAction(group, Meta.str`beatloop_r${size.decimal}_activate`),
-            toggle: new ToggleAction(group, Meta.str`beatloop_r${size.decimal}_toggle`),
+        /**
+         * Action. Toggle a loop over X beats
+         *
+         * If the loaded track has no beat grid, seconds are used instead of beats.
+         * Depending on the state of `loop_anchor`, the loop is created forwards
+         * or backwards from the current position.
+         */
+        toggle: new ToggleAction(group, `beatloop_${size.decimal}_toggle`),
+
+        backward: Group({
+            enabled: new ToggleControl(group, `beatloop_r${size.decimal}`),
+            activate: new ToggleAction(group, `beatloop_r${size.decimal}_activate`),
+            toggle: new ToggleAction(group, `beatloop_r${size.decimal}_toggle`),
         }),
     }));
 
     const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Action. Activate a loop over X beats (or seconds if the track has no beat grid) from the current position. */
-        activate: new ToggleAction(group, Meta.str`beatlooproll_${size.decimal}_activate`),
+        activate: new ToggleAction(group, `beatlooproll_${size.decimal}_activate`),
 
         reverse: Group({
             /** Action. Activate a loop over X backwards (or seconds if the track has no beat grid) from the current position. */
-            activate: new ToggleAction(group, Meta.str`beatlooproll_r${size.decimal}_activate`),
+            activate: new ToggleAction(group, `beatlooproll_r${size.decimal}_activate`),
         }),
     }));
 
@@ -5767,34 +5689,34 @@ var controls = (function () {
             /**
              * Action. Unset this cue point.
              */
-            this.clear = new ToggleAction(group, Meta.str`${name}_clear`);
+            this.clear = new ToggleAction(group, `${name}_clear`);
 
             /**
              * Indicator. Whether this cue point has been set.
              */
-            this.enabled = new ToggleIndicator(group, Meta.str`${name}_enabled`);
+            this.enabled = new ToggleIndicator(group, `${name}_enabled`);
 
             /**
              * Action. Jump to this cue point.
              */
-            this.goto = new ToggleAction(group, Meta.str`${name}_goto`);
+            this.goto = new ToggleAction(group, `${name}_goto`);
 
             /**
              * Control. The position of this cue point in samples, or -1 if not set.
              */
-            this.position = new IntegerControl(group, Meta.str`${name}_position`, Time.Frames);
+            this.position = new IntegerControl(group, `${name}_position`, Time.Frames);
 
             /**
              * Action. Set cue point to the current play position.
              * Snaps to nearest beat if quantize is enabled.
              */
-            this.set = new ToggleAction(group, Meta.str`${name}_set`);
+            this.set = new ToggleAction(group, `${name}_set`);
 
             /**
              * Action. If cue point is set, jumps to the cue point, else set the cue point to
              * the current play position. Snaps to nearest beat if quantize is enabled.
              */
-            this.setOrGoto = new ToggleAction(group, Meta.str`${name}_activate`);
+            this.setOrGoto = new ToggleAction(group, `${name}_activate`);
         }
     }
 
@@ -6013,7 +5935,7 @@ var controls = (function () {
             ////////////
 
             /** Indicator. Whether this hotcue slot is set, active or empty. */
-            this.status = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_status`, {
+            this.status = new DiscreteIndicator(group, `hotcue_${hotcue}_status`, {
                 /** Hotcue is not set. */
                 empty: 0,
                 /** Hotcue is set and can be used. */
@@ -6023,16 +5945,16 @@ var controls = (function () {
             });
 
             /** Indicator. The type of the hotcue in this slot (i.e. “Hotcue”, “Loop”, “Jump”, ...). */
-            this.type = new DiscreteIndicator(group, Meta.str`hotcue_${hotcue}_type`, hotcueTypeValues);
+            this.type = new DiscreteIndicator(group, `hotcue_${hotcue}_type`, hotcueTypeValues);
 
             /** Control. The color of the hotcue, or -1 if the hotcue is not set. y*/
-            this.color = new IntegerControl(group, Meta.str`hotcue_${hotcue}_color`, Color.RGBColorCode);
+            this.color = new IntegerControl(group, `hotcue_${hotcue}_color`, Color.RGBColorCode);
 
             /** Control. The start position of this hotcue in samples, or -1 if not set. */
-            this.start = new NumericControl(group, Meta.str`hotcue_${hotcue}_position`, Time.Frames);
+            this.start = new NumericControl(group, `hotcue_${hotcue}_position`, Time.Frames);
 
             /** Control. The end position of this hotcue in samples, or -1 if not set. */
-            this.end = new NumericControl(group, Meta.str`hotcue_${hotcue}_endposition`, Time.Frames);
+            this.end = new NumericControl(group, `hotcue_${hotcue}_endposition`, Time.Frames);
 
             //////////////
             // Activate //
@@ -6080,7 +6002,7 @@ var controls = (function () {
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
              * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
              */
-            this.activate = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activate`);
+            this.activate = new ToggleAction(group, `hotcue_${hotcue}_activate`);
 
             /**
              * Action. Identical to {@link activate}, but always sets a regular cue point,
@@ -6090,7 +6012,7 @@ var controls = (function () {
              * @see {@link HotcueType.Regular}
              * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
              */
-            this.activateCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activatecue`);
+            this.activateCue = new ToggleAction(group, `hotcue_${hotcue}_activatecue`);
 
             /**
              * Action. Identical to {@link activate}, but always sets a saved loop,
@@ -6103,7 +6025,7 @@ var controls = (function () {
              * @see {@link HotcueType.Loop}
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
              */
-            this.activateLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_activateloop`);
+            this.activateLoop = new ToggleAction(group, `hotcue_${hotcue}_activateloop`);
 
             /**
              * Action. Start previewing this hotcue. Identical to {@link activate}, but
@@ -6113,7 +6035,7 @@ var controls = (function () {
              * will seek to the hotcue position. If {@link PlayControls.playStatus} is set
              * to 1 while previewing is active, the playback will continue and no seek occurs.
              */
-            this.activatePreview = new HoldAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
+            this.activatePreview = new HoldAction(group, `hotcue_${hotcue}_activate_preview`);
 
             /**
              * Action. Enables or disables a loop from the position of hotcue X.
@@ -6129,7 +6051,7 @@ var controls = (function () {
              * @see {@link Hotcue.gotoAndLoop}
              * @since New in version 2.4.0.
              */
-            this.cueLoop = new ToggleControl(group, Meta.str`hotcue_${hotcue}_cueloop`);
+            this.cueLoop = new ToggleControl(group, `hotcue_${hotcue}_cueloop`);
 
             /////////
             // Set //
@@ -6140,7 +6062,7 @@ var controls = (function () {
              * In case a loop is currently {@link LoopControls.active|enabled},
              * the loop will be saved as a hotcue of {@link type} {@link HotcueType.Loop} instead.
              */
-            this.set = new ToggleAction(group, Meta.str`hotcue_${hotcue}_set`);
+            this.set = new ToggleAction(group, `hotcue_${hotcue}_set`);
 
             /**
              * Action. Identical to {@link Hotcue.set}, but always sets a regular cue point (i.e. {@link HotcueType.Regular}),
@@ -6149,7 +6071,7 @@ var controls = (function () {
              *
              * @see {@link Hotcue.activateLoop} for explicitly setting a saved loop
              */
-            this.setCue = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setcue`);
+            this.setCue = new ToggleAction(group, `hotcue_${hotcue}_setcue`);
 
             /**
              * Identical to {@link Hotcue.set}, but this always saves a loop (i.e. {@link Hotcue.type} is {@link HotcueType.Loop}),
@@ -6160,14 +6082,14 @@ var controls = (function () {
              * Seconds are used instead of beats if the loaded track has no beat grid.
              *
              */
-            this.setLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_setloop`);
+            this.setLoop = new ToggleAction(group, `hotcue_${hotcue}_setloop`);
 
             //////////
             // Goto //
             //////////
 
             /** Action. Seek the player to the hotcue’s position. */
-            this.goto = new ToggleAction(group, Meta.str`hotcue_${hotcue}_goto`);
+            this.goto = new ToggleAction(group, `hotcue_${hotcue}_goto`);
 
             /**
              * Action. Seek the player to the hotcue’s position, enable looping and start playback.
@@ -6182,20 +6104,20 @@ var controls = (function () {
              * @see {@link Hotcue.cueLoop}
              * @since New in version 2.4.0.
              */
-            this.gotoAndLoop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandloop`);
+            this.gotoAndLoop = new ToggleAction(group, `hotcue_${hotcue}_gotoandloop`);
 
             /** Action. Seek the player to the hotcue’s position and start playback. */
-            this.gotoAndPlay = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandplay`);
+            this.gotoAndPlay = new ToggleAction(group, `hotcue_${hotcue}_gotoandplay`);
 
             /** Action. Seek the player to the hotcue’s position and stop playback. */
-            this.gotoAndStop = new ToggleAction(group, Meta.str`hotcue_${hotcue}_gotoandstop`);
+            this.gotoAndStop = new ToggleAction(group, `hotcue_${hotcue}_gotoandstop`);
 
             ///////////
             // Clear //
             ///////////
 
             /** Action. Remove this hotcue. */
-            this.clear = new ToggleAction(group, Meta.str`hotcue_${hotcue}_clear`);
+            this.clear = new ToggleAction(group, `hotcue_${hotcue}_clear`);
 
             //////////
             // Swap //
@@ -6206,7 +6128,7 @@ var controls = (function () {
              *
              * @since New in version 2.6.0.
              */
-            this.swap = new IntegerAction(group, Meta.str`hotcue_${hotcue}_swap`, Hotcue.Number);
+            this.swap = new IntegerAction(group, `hotcue_${hotcue}_swap`, Hotcue.Number);
         }
     }
 
@@ -6396,7 +6318,7 @@ var controls = (function () {
             });
 
             /** Group. Configure the quick effects applied to this channel. */
-            this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
+            this.quickEffect = new EffectUnit(`[QuickEffectRack1_${group}]`);
         }
 
         /**
@@ -6405,7 +6327,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(deckNumber, stemNumber) {
-            return Meta.str`[Channel${deckNumber}Stem]`; // [Channel1Stem1], [Channel2Stem5], ...
+            return `[Channel${deckNumber}Stem]`; // [Channel1Stem1], [Channel2Stem5], ...
         }
     }
 
@@ -6439,10 +6361,10 @@ var controls = (function () {
             this.cues = new CueControls(group);
 
             /** Group. Configure the equalizer effects applied to this channel/player. */
-            this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
+            this.equalizer = new EffectUnit(`[EqualizerRack1_${group}]`);
 
             /** Group. Configure the quick effects applied to this channel. */
-            this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
+            this.quickEffect = new EffectUnit(`[QuickEffectRack1_${group}]`);
 
             /** Control. Mute this channel/player. */
             this.mute = new ToggleControl(group, 'mute');
@@ -6518,7 +6440,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number) {
-            return Meta.str`[Channel${number}]`; // [Channel1], [Channel2], ...
+            return `[Channel${number}]`; // [Channel1], [Channel2], ...
         }
     }
 
@@ -6542,7 +6464,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number = 1) {
-            return Meta.str`[PreviewDeck${number}]`; // [PreviewDeck1], [PreviewDeck2], ...
+            return `[PreviewDeck${number}]`; // [PreviewDeck1], [PreviewDeck2], ...
         }
     }
 
@@ -6580,7 +6502,7 @@ var controls = (function () {
          * @returns {string}
          */
         static getGroup(number) {
-            return Meta.str`[Sampler${number}]`; // [Sampler1], [Sampler2], ...
+            return `[Sampler${number}]`; // [Sampler1], [Sampler2], ...
         }
     }
 
@@ -6638,9 +6560,6 @@ var controls = (function () {
         BeatSize: BeatSize,
 
         // Meta Objects
-        Meta: Meta,
-        MetaVariable: MetaVariable,
-        MetaObject: MetaObject,
         sym: sym,
 
         // Controls
@@ -6734,14 +6653,6 @@ var controls = (function () {
  */
 /**
  * @typedef {InstanceType<typeof controls.ParameterTypeMetadata>} controls.ParameterTypeMetadata
- */
-
-////////////////////
-// Meta variables //
-////////////////////
-
-/**
- * @typedef {InstanceType<typeof controls.MetaVariable>} controls.MetaVariable
  */
 
 ////////////////////////
