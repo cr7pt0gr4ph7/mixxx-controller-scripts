@@ -183,9 +183,11 @@ controls.deck(1).loop.reloopAndStop();
 // Track Controls //
 ////////////////////
 
-controls.deck(1).track.bpm.dump();
-controls.deck(1).track.key.dump();
 controls.deck(1).track.duration.dump();
+controls.deck(1).track.key.dump();
+controls.deck(1).track.bpm.dump();
+controls.deck(1).track.color.dump();
+// controls.deck(1).track.stars.dump();
 
 controls.deck(1).track.eject();
 controls.deck(1).track.cloneFrom.deck(1);

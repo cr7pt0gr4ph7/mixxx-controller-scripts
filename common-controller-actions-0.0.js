@@ -4469,6 +4469,15 @@ var controls = (function () {
              */
             this.key = new KeyIndicator(group, 'file_key');
 
+            /**
+             * Control. The color of the currently loaded track,
+             * or -1 if no track is loaded or the track has no color.
+             */
+            this.color = new IntegerControl(group, 'track_color', Color.RGBColorCode);
+
+            /**
+             * The current star rating of the loaded track.
+             */
             this.stars = Group({
                 /**
                  * Control. The current star rating of the track.

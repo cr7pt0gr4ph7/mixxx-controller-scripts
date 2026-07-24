@@ -1165,15 +1165,6 @@ declare namespace MixxxControls {
          * @since New in version 2.5.0.
          */
         | 'tempo_tap'
-
-        /**
-         * Color of the currently loaded track or -1 if no track is loaded or the track has no color.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 3-Byte RGB color code (or -1)
-         * @feedback Track color changes in the library view.
-         * @since New in version 2.3.0.
-         */
         | 'track_color'
 
         /**
