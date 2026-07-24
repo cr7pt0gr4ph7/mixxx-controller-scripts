@@ -448,6 +448,55 @@ var overlays = (function () {
         }
     }
 
+    /** @augments Wrap<number, number> */
+    class Scale extends Wrap {
+        /**
+         * @param {number} scaleFactor
+         * @param {Control<any, any>} underlyingControl
+         */
+        constructor(scaleFactor, underlyingControl) {
+            super(underlyingControl);
+            this.scaleFactor = scaleFactor;
+        }
+
+        /**
+         * @param {(value: number) => void} callback
+         * @returns {ScriptConnection}
+         * @override
+         */
+        onChange(callback) {
+            return super.onChange(value => callback(value / this.scaleFactor));
+        }
+
+        /** @returns {number} */
+        getValue() {
+            return super.getValue() / this.scaleFactor;
+        }
+
+        /** @param {number} newValue */
+        setValue(newValue) {
+            return super.setValue(newValue * this.scaleFactor);
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return super.parameterForValue(value) / this.scaleFactor;
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            return super.getParameter() / this.scaleFactor;
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            return super.setParameter(newValue * this.scaleFactor);
+        }
+    }
+
     /**
      * @template {number} [T=any]
      * @template [R=any]
@@ -879,6 +928,7 @@ var overlays = (function () {
     return {
         Constant: Constant,
         Wrap: Wrap,
+        Scale: Scale,
         Shift: Shift,
         Selector: Selector,
         Layer: Layer,
@@ -890,6 +940,7 @@ var overlays = (function () {
 /**
  * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
+ * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Scale
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
  * @typedef {InstanceType<typeof overlays.Layer>} overlays.Layer
