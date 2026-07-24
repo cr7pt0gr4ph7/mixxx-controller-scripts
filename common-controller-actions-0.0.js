@@ -142,17 +142,13 @@ var controls = (function () {
     // We use Symbols to avoid controls in a control group from
     // shadowing internal properties associated with bookkeeping.
 
-    const SYM_GROUP = Symbol.for("controls.sym.group");
     const SYM_NAME = Symbol.for("controls.sym.name");
-    const SYM_RESOLVE = Symbol.for("controls.sym.resolve");
     const SYM_IS_CONTROL = Symbol.for("controls.sym.isControl");
     const SYM_IS_CONTROL_GROUP = Symbol.for("controls.sym.isControlGroup");
     const SYM_IS_TEMPLATE = Symbol.for("controls.sym.isTemplate");
 
     const sym = /** @type {const} */({
-        group: SYM_GROUP,
         name: SYM_NAME,
-        resolve: SYM_RESOLVE,
         isControl: SYM_IS_CONTROL,
         isControlGroup: SYM_IS_CONTROL_GROUP,
         isTemplate: SYM_IS_TEMPLATE,
