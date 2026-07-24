@@ -6,6 +6,25 @@
 
 var bindable = (function () {
     /**
+     * Various debugging flags that can be set via {@link bindable.debug}.
+     */
+    const debugOptions = {
+        /**
+         * Set to true to enable additional debug logging for bindings. Defaults to false.
+         *
+         * @type {boolean}
+         */
+        bindings: false,
+
+        /**
+         * Set to true to enable additional debug logging for MIDI messages. Defaults to false.
+         *
+         * @type {boolean}
+         */
+        midi: false,
+    };
+
+    /**
      * Represents how a given control is usually interacted with.
      *
      * @typedef {keyof typeof ControlType} ControlType
@@ -346,7 +365,7 @@ var bindable = (function () {
                 );
             }
 
-            if (bindable.debug.bindings) {
+            if (debugOptions.bindings) {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
@@ -853,21 +872,7 @@ var bindable = (function () {
         /**
          * Set one or more flags to enable additional debug logging.
          */
-        debug: {
-            /**
-             * Set to true to enable additional debug logging for bindings. Defaults to false.
-             *
-             * @type {boolean}
-             */
-            bindings: false,
-
-            /**
-             * Set to true to enable additional debug logging for MIDI messages. Defaults to false.
-             *
-             * @type {boolean}
-             */
-            midi: false,
-        },
+        debug: debugOptions,
 
         Control: Control,
         ControlGroup: ControlGroup,
@@ -901,23 +906,28 @@ var bindable = (function () {
  *      onChange(callback: (value: number) => void): void;
  *      parameterForValue(value: number): number;
  *      getParameter(): number;
- *      setParameter(newValue: number): void;
- * }} __GuiControl
- *
- * @typedef {HexColor | RGBColor | __GuiControl} __ColorOrControl
+ * }} bindable.OutputGuiControl
  *
  * @typedef {{
- *      color?: __ColorOrControl | undefined | {
- *          on?: __ColorOrControl | undefined;
- *          off?: __ColorOrControl | undefined;
+ *      setParameter(newValue: number): void;
+ * }} bindable.InputGuiControl
+ *
+ * @typedef {bindable.OutputGuiControl & bindable.InputGuiControl} bindable.GuiControl
+ *
+ * @typedef {HexColor | RGBColor | bindable.OutputGuiControl} bindable.ColorSpec
+ *
+ * @typedef {{
+ *      color?: bindable.ColorSpec | undefined | {
+ *          on?: bindable.ColorSpec | undefined;
+ *          off?: bindable.ColorSpec | undefined;
  *      };
- *      input: __GuiControl | "ignore" | undefined;
- *      output: __GuiControl | "ignore" | undefined;
- * }} __InputOutputSpec
+ *      input: bindable.InputGuiControl | "ignore" | undefined;
+ *      output: bindable.OutputGuiControl | "ignore" | undefined;
+ * }} bindable.TargetSpec
  *
  * @typedef {__Resolve<
- *      (__GuiControl & Partial<__InputOutputSpec>)
- *      | __InputOutputSpec
+ *      (bindable.GuiControl & Partial<bindable.TargetSpec>)
+ *      | bindable.TargetSpec
  * >} bindable.Target
  */
 /**
