@@ -2458,7 +2458,7 @@ var controls = (function () {
         }
 
         get toggle() {
-            return CallableAction(() => this.value.set(this.value.get() > 0 ? 0 : 1));
+            return new TriggerAction(this, [0, 1]);
         }
 
         __call() {
