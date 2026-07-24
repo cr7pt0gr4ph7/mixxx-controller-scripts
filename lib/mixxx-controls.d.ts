@@ -49,9 +49,7 @@ declare namespace MixxxControls {
          */
         | '[Playlist]'
 
-        /**
-         * Preview decks are identical to regular decks, but are used for previewing tracks; their controls mirror [ChannelN].
-         */
+
         | `[PreviewDeck${number}]`
 
         /**
@@ -86,9 +84,6 @@ declare namespace MixxxControls {
          */
         | '[Sampler]'
 
-        /**
-         * Sample decks are identical to regular decks, but are used for playing samples; their controls mirror [ChannelN].
-         */
         | `[Sampler${number}]`
         | '[Shoutcast]'
         | '[Skin]'

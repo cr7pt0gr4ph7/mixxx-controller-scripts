@@ -6232,6 +6232,13 @@ var controls = (function () {
         }
     }
 
+    /**
+     * Preview decks are identical to regular decks, but are used for previewing tracks;
+     * their controls mirror {@link Deck|regular decks}.
+     *
+     * Use {@link RootControls.previewDeck|controls.previewDeck} to get the default preview deck,
+     * or  {@link RootControls.previewDeck|controls.previewDeck(i)} to get another preview deck instance.
+     */
     class PreviewDeck extends Player {
         /** @param {number} [number = 1] */
         constructor(number = 1) {
@@ -6249,6 +6256,27 @@ var controls = (function () {
         }
     }
 
+    const DefaultPreviewDeck_ = class DefaultPreviewDeck extends PreviewDeck {
+         /**
+          * Retrieve a non-default preview deck.
+          *
+          * @param {number} number The number of the deck ranging between 1 and `[App],num_decks`.
+          * @returns {PreviewDeck}
+          */
+        __call(number) {
+            return new PreviewDeck(number);
+        }
+    }
+
+    /** @typedef {InstanceType<typeof DefaultPreviewDeck>} DefaultPreviewDeck */
+    const DefaultPreviewDeck = AsCallableConstructor(DefaultPreviewDeck_);
+
+    /**
+     * Sample decks are identical to regular decks, but are used for playing samples;
+     * their controls mirror {@link Deck|regular decks}.
+     *
+     * Use {@link RootControls.sampler|controls.sampler(i)} to get an instance.
+     */
     class Sampler extends Player {
         /** @param {number} number */
         constructor(number) {
@@ -6289,7 +6317,7 @@ var controls = (function () {
             this.auxiliary = IndexedGroup(Auxiliary, true);
             this.microphone = IndexedGroup(Microphone, true);
             this.deck = IndexedGroup(Deck, true);
-            this.previewDeck = new PreviewDeck(1);
+            this.previewDeck = new DefaultPreviewDeck(1);
             this.sampler = IndexedGroup(Sampler, true);
         }
     }

@@ -148,6 +148,16 @@ controls.microphone(1).vuMeter.left.dump();
 controls.microphone(1).vuMeter.right.dump();
 
 ///////////////////
+// Preview Decks //
+///////////////////
+
+controls.previewDeck.track.loadFrom.library();
+controls.previewDeck.controls.stop();
+
+controls.previewDeck(2).track.loadFrom.library();
+controls.previewDeck(2).controls.stop();
+
+///////////////////
 // Beat Controls //
 ///////////////////
 
