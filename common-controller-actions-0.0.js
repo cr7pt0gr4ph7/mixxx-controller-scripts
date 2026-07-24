@@ -4468,6 +4468,63 @@ var controls = (function () {
              * Same as {@link PlaybackKeyControls.original}.
              */
             this.key = new KeyIndicator(group, 'file_key');
+
+            this.stars = Group({
+                /**
+                 * Control. The current star rating of the track.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+
+                /**
+                 * Action. Increase the rating of the currently loaded track (if the skin has star widgets in the decks section).
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                //? 'stars_up'
+
+                /**
+                 * Action. Decrease the rating of the currently loaded track (if the skin has star widgets in the decks section).
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                //? 'stars_down'
+
+                /**
+                 * Give the currently loaded track a rating of 1 star.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+                //? 'stars_one'
+
+                /**
+                 * Give the currently loaded track a rating of 2 stars.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+                //? 'stars_two'
+
+                /**
+                 * Give the currently loaded track a rating of 3 stars.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+                //? 'stars_three'
+
+                /**
+                 * Give the currently loaded track a rating of 4 stars.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+                //? 'stars_four'
+
+                /**
+                 * Give the currently loaded track a rating of 5 stars.
+                 *
+                 * @since New in version 2.7.0.
+                 */
+                //? 'stars_five'
+            });
         }
     }
 
