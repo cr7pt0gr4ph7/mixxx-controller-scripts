@@ -7,11 +7,6 @@ declare namespace MixxxControls {
         | '[AutoDJ]'
         | `[Auxiliary${number}]`
         | `[Channel${number}]`
-
-        /**
-         * Stem decks are per-stem subgroups for a stem track loaded in [ChannelN].
-         * M ranges from 1 to [ChannelN],stem_count (usually 2-4) and refers to one stem (for example vocals, drums, bass, or other) with its own controls.
-         */
         | `[Channel${number}_Stem${number}]`
 
         /**
@@ -56,26 +51,9 @@ declare namespace MixxxControls {
          * The [QuickEffectRack1] group contains global controls for the quick effects rack.
          */
         | '[QuickEffectRack1]'
-
-        /**
-         * The [QuickEffectRack1_[ChannelI]] group contains per-deck quick effect controls.
-         */
         | `[QuickEffectRack1_[Channel${number}]]`
-
-        /**
-         * The [QuickEffectRack1_[ChannelI]_Effect1] group contains controls for the single quick effect slot on a deck.
-         */
         | `[QuickEffectRack1_[Channel${number}]_Effect1]`
-
-        /**
-         * The [QuickEffectRack1_[ChannelI_StemJ]] group contains per-stem quick effect controls for a stem within deck I.
-         * J ranges from 1 to [ChannelN],stem_count.
-         */
         | `[QuickEffectRack1_[Channel${number}_Stem${number}]]`
-
-        /**
-         * The [QuickEffectRack1_[ChannelI_StemJ]_Effect1] group contains controls for the quick effect slot on a stem within deck I.
-         */
         | `[QuickEffectRack1_[Channel${number}_Stem${number}]_Effect1]`
         | '[Recording]'
 
@@ -256,55 +234,10 @@ declare namespace MixxxControls {
         'show_track_menu' | AuxiliaryNChannelNPreviewDeckNSamplerNControl | ChannelNChannelNStemMPreviewDeckNSamplerNControl | ChannelNPreviewDeckNSamplerNControl;
 
     type ChannelNChannelNStemMPreviewDeckNSamplerNControl =
-        /**
-         * Mutes the channel
-         *
-         * @groups [ChannelN], [ChannelN_StemM], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Mute button
-         * @since New in version 2.0.0.
-         */
         | 'mute'
-
-        /**
-         * Adjusts the channel volume fader
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [ChannelN_StemM], [PreviewDeckN], [SamplerN]
-         * @range default
-         * @feedback Deck volume fader
-         * @kind pot meter control
-         */
         | `volume${PotMeterSuffix}`
-
-        /**
-         * Outputs the current instantaneous deck volume (or stem volume for [ChannelN_StemM])
-         *
-         * @groups [ChannelN], [ChannelN_StemM], [PreviewDeckN], [SamplerN]
-         * @range default
-         * @feedback Deck VU meter
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],VuMeter, [PreviewDeckN],VuMeter and [SamplerN],VuMeter controls.
-         */
         | 'vu_meter'
-
-        /**
-         * Outputs the current instantaneous deck volume for the left channel (or stem volume for [ChannelN_StemM])
-         *
-         * @groups [ChannelN], [ChannelN_StemM], [PreviewDeckN], [SamplerN]
-         * @range default
-         * @feedback Deck VU meter L
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],VuMeterL, [PreviewDeckN],VuMeterL and [SamplerN],VuMeterL controls.
-         */
         | 'vu_meter_left'
-
-        /**
-         * Outputs the current instantaneous deck volume for the right channel (or stem volume for [ChannelN_StemM])
-         *
-         * @groups [ChannelN], [ChannelN_StemM], [PreviewDeckN], [SamplerN]
-         * @range default
-         * @feedback Deck VU meter R
-         * @since New in version 2.4.0: Replaces the deprecated [ChannelN],VuMeterR, [PreviewDeckN],VuMeterR and [SamplerN],VuMeterR controls.
-         */
         | 'vu_meter_right';
 
     type ChannelNPreviewDeckNSamplerNControl =
@@ -1302,14 +1235,6 @@ declare namespace MixxxControls {
             'input_configured';
 
         type ReadOnlyChannelNControl =
-            /**
-             * The number of stem track available for the loaded file. 0 means the deck is not a STEM deck.
-             *
-             * @groups [ChannelN]
-             * @range 0, 2..4
-             * @since New in version 2.6.0.
-             * @readonly
-             */
             'stem_count' | ReadOnlyAuxiliaryNChannelNMicrophoneNControl | ReadOnlyChannelNPreviewDeckNSamplerNControl;
 
         type ReadOnlyChannelNPreviewDeckNSamplerNControl =

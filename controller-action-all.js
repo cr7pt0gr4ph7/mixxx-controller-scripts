@@ -158,6 +158,20 @@ controls.previewDeck(2).track.loadFrom.library();
 controls.previewDeck(2).controls.stop();
 
 ///////////////////
+// Stem Controls //
+///////////////////
+
+controls.deck(1).stemCount.dump();
+controls.deck(1).stem(1).mute.on();
+controls.deck(1).stem(1).mute.off();
+controls.deck(1).stem(1).volume.setToDefault();
+controls.deck(1).stem(1).volume.dump();
+controls.deck(1).stem(1).vuMeter.both.dump();
+controls.deck(1).stem(1).vuMeter.left.dump();
+controls.deck(1).stem(1).vuMeter.right.dump();
+controls.deck(1).stem(1).quickEffect.effect(1).effect.current.dump();
+
+///////////////////
 // Beat Controls //
 ///////////////////
 

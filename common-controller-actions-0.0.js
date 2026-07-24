@@ -519,6 +519,7 @@ var controls = (function () {
     const Sampler_ = { Number: class Sampler_Number extends ParameterType.Integer { } };
     const Microphone_ = { Number: class Microphone_Number extends ParameterType.Integer { } };
     const Auxiliary_ = { Number: class Auxiliary_Number extends ParameterType.Integer { } };
+    const Stem_ = { Number: class Stem_Number extends ParameterType.Integer { } };
     const Hotcue_ = { Number: class Hotcue_Number extends ParameterType.Integer { } };
 
     Deck_.Number.setMetadata({
@@ -564,6 +565,14 @@ var controls = (function () {
         unit: Unit.index,
         min: 1,
         max: () => root.app.num.numAuxiliaries,
+    });
+
+    Stem_.Number.setMetadata({
+        name: "Stem.Number",
+        alias: "<STEM>",
+        type: ValueType.integer,
+        unit: Unit.index,
+        min: 1,
     });
 
     Hotcue_.Number.setMetadata({
@@ -4207,8 +4216,6 @@ var controls = (function () {
              *
              * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
              * for one or more of the stereo channels.
-             *
-             * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicator, [PreviewDeckN],PeakIndicator and [SamplerN],PeakIndicator controls.
              */
             this.peakIndicator = Group({
                 both: new ToggleIndicator(MAIN_GROUP, 'peak_indicator'),
@@ -4221,8 +4228,6 @@ var controls = (function () {
              *
              * Outputs the current instantaneous main volume for one or more
              * of the stereo channels.
-             *
-             * @since New in version 2.4.0: Replaces the deprecated [Master],VuMeter, [Master],VuMeterL and [Master],VuMeterR controls.
              */
             this.vuMeter = Group({
                 both: new FloatIndicator(MAIN_GROUP, 'vu_meter'),
@@ -6132,6 +6137,62 @@ var controls = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
+    // Stem controls
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * Stem decks, as represented by `[ChannelN_StemM]`, are per-stem subgroups
+     * for a stem track loaded in `[ChannelN]`.
+     *
+     * M ranges from 1 to `[ChannelN],stem_count` (usually 2-4) and refers to one stem
+     * (for example vocals, drums, bass, or other) with its own controls.
+     */
+    class Stem extends ControlGroup {
+        /**
+         * @param {number} deckNumber
+         * @param {number} stemNumber
+         */
+        constructor(deckNumber, stemNumber) {
+            const group = Stem.getGroup(deckNumber, stemNumber);
+            super('stem');
+            this.number = stemNumber;
+            this.index = stemNumber - 1;
+
+            /** Control. Mute this channel. */
+            this.mute = new ToggleControl(group, 'mute');
+
+            /** Control. Volume for this channel. */
+            this.volume = new FloatControlGroup(group, 'volume');
+
+            /**
+             * Indicators. Volume level indicator for this channel.
+             *
+             * Outputs the current instantaneous volume for one or more
+             * of the stereo channels.
+             */
+            this.vuMeter = Group({
+                both: new FloatIndicator(group, 'vu_meter'),
+                left: new FloatIndicator(group, 'vu_meter_left'),
+                right: new FloatIndicator(group, 'vu_meter_right'),
+            });
+
+            /** Group. Configure the quick effects applied to this channel. */
+            this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
+        }
+
+        /**
+         * @param {number} deckNumber The number of the deck ranging between 1 and `[App],num_decks`.
+         * @param {number} stemNumber The number of the stem raning between 1 and `[Channel{deckNumber}],stem_count`.
+         * @returns {string}
+         */
+        static getGroup(deckNumber, stemNumber) {
+            return Meta.str`[Channel${deckNumber}Stem]`; // [Channel1Stem1], [Channel2Stem5], ...
+        }
+    }
+
+    Stem.Number = Stem_.Number;
+
+    /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
 
@@ -6177,34 +6238,47 @@ var controls = (function () {
                 hotcue: IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
             });
 
+            /** Group. Configure the equalizer effects applied to this channel/player. */
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);
+
+            /** Group. Configure the quick effects applied to this channel. */
             this.quickEffect = new EffectUnit(Meta.str`[QuickEffectRack1_${group}]`);
 
-            /**
-             * Set channel orientation for the crossfader.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range
-             * |Value|Meaning|
-             * |---|---|
-             * |0  |Left side of crossfader|
-             * |1  |Center (not affected by crossfader)|
-             * |2  |Right side of crossfader|
-             * @feedback None
-             * @since New in version 1.9.0.
-             */
-            //? 'orientation'
+            /** Control. Mute this channel/player. */
+            this.mute = new ToggleControl(group, 'mute');
+
+            /** Control. The crossfader side this channel/player is associated with. */
+            this.crossfaderOrientation = new OrientationControlGroup(group, 'orientation');
+
+            /** Control. Adjust the pre-fader gain of the track (to avoid clipping). */
+            this.pregain = new FloatControlGroup(group, 'pregain', undefined, 0.0, 4.0);
+
+            /** Control. Volume for this channel. */
+            this.volume = new FloatControlGroup(group, 'volume');
 
             /**
-             * Adjusts the pre-fader gain of the track (to avoid clipping)
-             * This is a ControlPotMeter control.
+             * Indicators. Peak level indicator for this channel/player.
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback GAIN knob
-             * @kind pot meter control
+             * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
+             * for one or more of the stereo channels.
              */
-            //? `pregain${PotMeterSuffix}`
+            this.peakIndicator = Group({
+                both: new ToggleIndicator(group, 'peak_indicator'),
+                left: new ToggleIndicator(group, 'peak_indicator_left'),
+                right: new ToggleIndicator(group, 'peak_indicator_right'),
+            });
+
+            /**
+             * Indicators. Volume level indicator for this channel/player.
+             *
+             * Outputs the current instantaneous volume for one or more
+             * of the stereo channels.
+             */
+            this.vuMeter = Group({
+                both: new FloatIndicator(group, 'vu_meter'),
+                left: new FloatIndicator(group, 'vu_meter_left'),
+                right: new FloatIndicator(group, 'vu_meter_right'),
+            });
         }
     }
 
@@ -6218,9 +6292,25 @@ var controls = (function () {
     class Deck extends Player {
         /** @param {number} number */
         constructor(number) {
-            super(Deck.getGroup(number), 'deck');
+            const group = Deck.getGroup(number);
+            super(group, 'deck');
             this.number = number;
             this.index = number - 1;
+
+            /**
+             * Indicator. The number of stems available for the loaded track.
+             * 0 means the deck is not a stem deck.
+             *
+             * @since New in version 2.6.0.
+             */
+            this.stemCount = new CountIndicator(group, 'stem_count');
+
+            /**
+             * Group. Access controls for the specified stem.
+             *
+             * @since New in version 2.6.0
+             */
+            this.stem = IndexedGroup(stemNumber => new Stem(number, stemNumber), false, Stem.Number);
         }
 
         /**
@@ -6257,12 +6347,12 @@ var controls = (function () {
     }
 
     const DefaultPreviewDeck_ = class DefaultPreviewDeck extends PreviewDeck {
-         /**
-          * Retrieve a non-default preview deck.
-          *
-          * @param {number} number The number of the deck ranging between 1 and `[App],num_decks`.
-          * @returns {PreviewDeck}
-          */
+        /**
+         * Retrieve a non-default preview deck.
+         *
+         * @param {number} number The number of the deck ranging between 1 and `[App],num_decks`.
+         * @returns {PreviewDeck}
+         */
         __call(number) {
             return new PreviewDeck(number);
         }
