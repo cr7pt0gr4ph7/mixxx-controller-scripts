@@ -2,7 +2,6 @@
 /// <reference path="lib/common-controller-scripts.js"/>
 /// <reference path="lib/console-api.d.ts"/>
 /// <reference path="lib/engine-api.d.ts"/>
-/// <reference path="lib/midi-components-0.0.js"/>
 /// <reference path="lib/midi-controller-api.d.ts"/>
 /// <reference path="common-controller-actions-0.0.js"/>
 /// <reference path="common-controller-bindings-0.0.js"/>
@@ -179,36 +178,6 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x4B1502: 127,
 });
 
-const HOTCUE_COLOR_MAPPER = new ColorMapper({
-    0xC50A08: 72, // Red
-    0x32BE44: 122, // Green
-    0x42D4F4: 77 || 78 || 90, // Cyan
-    0xF8D200: 126 || 13, // Yellow
-    0x0044FF: 67 || 79, // Blue
-    0xAF00CC: 49 || 69 || 53 || 67, // Violet
-    0xFCA6D7: 57 || 56, // Pink
-    0xF2F2FF: 3, // White
-    0xFF8000: 9 || 60 // Orange
-});
-
-const BEAT_SIZES = {
-    "512": "512",
-    "256": "256",
-    "128": "128",
-    "64": "64",
-    "32": "32",
-    "16": "16",
-    "8": "8",
-    "4": "4",
-    "2": "2",
-    "1": "1",
-    "1/2": "0.5",
-    "1/4": "0.25",
-    "1/8": "0.125",
-    "1/16": "0.0625",
-    "1/32": "0.03125",
-}
-
 /**
  * @template [T=unknown]
  * @param {T[]} array
@@ -265,27 +234,6 @@ AkaiAPCMini.SingleLEDButton = class SingleLEDButton extends AkaiAPCMini.PadButto
         } else {
             midi.sendShortMsg(0x90, this.options.control, SINGLE_LED_BEHAVIOR.Off);
         }
-    }
-};
-
-AkaiAPCMini.HotcueButton = class HotcueButton extends components.HotcueButton {
-    constructor(options) {
-        super(options);
-    }
-
-    send(value) {
-        if (this.midi === undefined || this.midi[0] === undefined || this.midi[1] === undefined) {
-            return;
-        }
-        midi.sendShortMsg(this.getChannel(), this.midi[1], value);
-    }
-
-    getChannel() {
-        const status = engine.getValue(this.group, this.outKey);
-        if (status == 2) {
-            return RGB_LED_BEHAVIOR.Pulse["1/4"];
-        }
-        return RGB_LED_BEHAVIOR.Solid["100%"];
     }
 };
 
@@ -423,6 +371,17 @@ mainFaders.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
 mainFaders.fader[8].bind(controls.mixer.crossfader);
 mainFaders.rebind();
 
+const effectFaders = new overlays.Layer(AkaiAPCMini);
+effectFaders.fader[0].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(1).value);
+effectFaders.fader[1].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(2).value);
+effectFaders.fader[2].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(3).value);
+effectFaders.fader[3].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(4).value);
+effectFaders.fader[4].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(5).value);
+effectFaders.fader[5].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(6).value);
+effectFaders.fader[6].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(7).value);
+effectFaders.fader[7].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(8).value);
+effectFaders.fader[8].bind(controls.mixer.crossfader);
+effectFaders.rebind();
 
 //
 // Mapping of generic controls to specific functions
