@@ -1263,64 +1263,11 @@ declare namespace MixxxControls {
         | 'AutoDjAddTop';
 
     type MainControl =
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) (composite).
-         *
-         * @groups [Main]
-         * @range binary
-         * @feedback Clip light (mono)
-         * @since New in version 2.4.0: Replaces the deprecated [Master],PeakIndicator control.
-         */
         | 'peak_indicator'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel.
-         *
-         * @groups [Main]
-         * @range binary
-         * @feedback Clip light (left)
-         * @since New in version 2.4.0: Replaces the deprecated [Master],PeakIndicatorL control.
-         */
         | 'peak_indicator_left'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel.
-         *
-         * @groups [Main]
-         * @range binary
-         * @feedback Clip light (right)
-         * @since New in version 2.4.0: Replaces the deprecated [Master],PeakIndicatorR control.
-         */
         | 'peak_indicator_right'
-
-        /**
-         * Outputs the current instantaneous main volume (composite).
-         *
-         * @groups [Main]
-         * @range default
-         * @feedback Main meter (mono)
-         * @since New in version 2.4.0: Replaces the deprecated [Master],VuMeter control.
-         */
         | 'vu_meter'
-
-        /**
-         * Outputs the current instantaneous main volume for the left channel.
-         *
-         * @groups [Main]
-         * @range default
-         * @feedback Main meter L
-         * @since New in version 2.4.0: Replaces the deprecated [Master],VuMeterL control.
-         */
         | 'vu_meter_left'
-
-        /**
-         * Outputs the current instantaneous main volume for the right channel.
-         *
-         * @groups [Main]
-         * @range default
-         * @feedback Main meter R
-         * @since New in version 2.4.0: Replaces the deprecated [Master],VuMeterR control.
-         */
         | 'vu_meter_right';
 
     type MasterControl =
@@ -1332,8 +1279,6 @@ declare namespace MixxxControls {
         | 'crossfader_down_small'
         | 'crossfader_up'
         | 'crossfader_up_small'
-
-
         | `duckStrength${PotMeterSuffix}`
 
         /**

@@ -4118,6 +4118,9 @@ var controls = (function () {
             /**
              * Read only. Peak level indicator for the main output.
              *
+             * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
+             * for one or more of the stereo channels.
+             *
              * @since New in version 2.4.0: Replaces the deprecated [ChannelN],PeakIndicator, [PreviewDeckN],PeakIndicator and [SamplerN],PeakIndicator controls.
              */
             this.peakIndicator = Group({
@@ -4126,7 +4129,14 @@ var controls = (function () {
                 right: new ToggleIndicator(MAIN_GROUP, 'peak_indicator_right'),
             });
 
-            /** Read only. Volume level indicator for the main output. */
+            /**
+             * Read only. Volume level indicator for the main output.
+             *
+             * Outputs the current instantaneous main volume for one or more
+             * of the stereo channels.
+             *
+             * @since New in version 2.4.0: Replaces the deprecated [Master],VuMeter, [Master],VuMeterL and [Master],VuMeterR controls.
+             */
             this.vuMeter = Group({
                 both: new FloatIndicator(MAIN_GROUP, 'vu_meter'),
                 left: new FloatIndicator(MAIN_GROUP, 'vu_meter_left'),
