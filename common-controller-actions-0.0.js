@@ -4724,6 +4724,10 @@ var controls = (function () {
         constructor(group) {
             super('rate');
 
+            ///////////////
+            // Slip Mode //
+            ///////////////
+
             /**
              * Control. When active, the playback continues muted in the background during a loop, reverse, scratch etc.
              * Once disabled, the audible playback will resume where the track would have been.
@@ -4818,19 +4822,9 @@ var controls = (function () {
              */
             this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
 
-            ///////////
-            // Other //
-            ///////////
-
-            /**
-             * Affects relative playback speed and direction for short instances (additive & is automatically reset to 0).
-             * Use it in controller mappings to do pitch-bend with jog wheels. See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -3.0..3.0
-             * @feedback waveform
-             */
-            //? 'jog'
+            ///////////////////
+            // Playback Rate //
+            ///////////////////
 
             /**
              * Speed control
@@ -4952,6 +4946,20 @@ var controls = (function () {
              */
             //? `rateSearch${PotMeterSuffix}`
 
+            ///////////
+            // Other //
+            ///////////
+
+            /**
+             * Affects relative playback speed and direction for short instances (additive & is automatically reset to 0).
+             * Use it in controller mappings to do pitch-bend with jog wheels. See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -3.0..3.0
+             * @feedback waveform
+             */
+            //? 'jog'
+
             /**
              * Affects relative playback speed and direction persistently (additive offset & must manually be undone).
              *
@@ -4960,7 +4968,6 @@ var controls = (function () {
              * @feedback Waveform
              */
             //? 'wheel';
-
 
             /**
              * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch2_enable is active. (multiplicative).
