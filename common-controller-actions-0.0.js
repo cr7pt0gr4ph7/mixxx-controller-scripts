@@ -4663,11 +4663,28 @@ var controls = (function () {
             /////////////////
 
             /**
+             * Indicator. Whether a track is loaded in this deck.
+             *
+             * @see {@link indicatorControls.loaded}
+             */
+            this.loaded = new ToggleIndicator(group, 'track_loaded');
+
+            /**
              * Indicator. The length of the current song in seconds.
              *
              * This does not take into account playback speed adjustments.
              */
-            this.duration = new TimeIndicator(group, 'duration', Unit.seconds);
+            this.duration = new TimeIndicator(group, 'duration', Time.Seconds);
+
+            /**
+             * Indicator. Sample rate of the track loaded on the specified deck in Hertz.
+             */
+            this.sampleRate = new TimeIndicator(group, 'track_samplerate', Time.Samplerate);
+
+            /**
+             * Indicator. Number of sound samples in the track loaded on the specified deck
+             */
+            this.samples = new TimeIndicator(group, 'track_samples', Time.Frames);
 
             /**
              * Indicator. The detected BPM of the loaded track.
@@ -4867,19 +4884,17 @@ var controls = (function () {
 
     const indicatorControls = SubGroup(group => ({
         /**
-         * Provides information to be bound with the Play/Pause button, e.g blinking when play is possible
-         *
-         * @since New in version 2.0.0.
+         * Indicator. Provides information to be bound with the Play/Pause button, e.g blinking when play is possible
          */
         play: new ToggleIndicator(group, 'play_indicator'),
 
         /**
-         * This is set to 1 when the track is playing, but not when previewing.
+         * Indicator. Set to 1 when the track is playing, but not when previewing.
         */
         playLatched: new ToggleIndicator(group, 'play_latched'),
 
         /**
-         * Switches to 1 if the play position is within the end range defined
+         * Indicator. Switches to 1 if the play position is within the end range defined
          * in Preferences ‣ Waveforms ‣ End of track warning.
          */
         endOfTrack: new ToggleIndicator(group, 'end_of_track'),
@@ -4889,10 +4904,16 @@ var controls = (function () {
          * (i.e. 1 if the button is illuminated, 0 otherwise),
          * depending on the chosen cue mode (see {@link MainCueControls.mode}).
          *
-         * @since New in version 2.0.0.
          * @see {@link MainCueControls.indicator}
          */
         cue: new ToggleIndicator(group, 'cue_indicator'),
+
+        /**
+         * Indicator. Whether a track is loaded in this deck.
+         *
+         * @see {@link TrackControls.loaded}
+         */
+        trackLoaded: new ToggleIndicator(group, 'track_loaded'),
     }));
 
     /////////////////////////////////////////////////////////////////

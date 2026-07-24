@@ -237,11 +237,11 @@ controls.deck(1).cues.hotcue(1).color.dump();
 controls.deck(1).cues.hotcue(1).cueLoop();
 controls.deck(1).geat.beatGrid.
 
-////////////////
-// Indicators //
-////////////////
+    ////////////////
+    // Indicators //
+    ////////////////
 
-controls.deck(1).indicators.cue.dump();
+    controls.deck(1).indicators.cue.dump();
 controls.deck(1).indicators.endOfTrack.dump();
 controls.deck(1).indicators.play.dump();
 controls.deck(1).indicators.playLatched.dump();
@@ -264,8 +264,8 @@ controls.deck(1).loop.end.goto();
 controls.deck(1).loop.end.position.dump();
 controls.deck(1).loop.end.clear();
 
-controls.deck(1).loop.move.by.defer(1/16).now();
-controls.deck(1).loop.move.by(1/16);
+controls.deck(1).loop.move.by.defer(1 / 16).now();
+controls.deck(1).loop.move.by(1 / 16);
 controls.deck(1).loop.move.fixed("1/16").forward();
 
 controls.deck(1).loop.size.double.now();
@@ -285,7 +285,10 @@ controls.deck(1).loop.reloopAndStop();
 // Track Controls //
 ////////////////////
 
+controls.deck(1).track.loaded.dump();
 controls.deck(1).track.duration.dump();
+controls.deck(1).track.samples.dump();
+controls.deck(1).track.sampleRate.dump();
 controls.deck(1).track.key.dump();
 controls.deck(1).track.bpm.dump();
 controls.deck(1).track.color.dump();

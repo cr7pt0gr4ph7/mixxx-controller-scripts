@@ -1222,16 +1222,6 @@ declare namespace MixxxControls {
             | 'indicator_500ms';
 
         type ReadOnlyAuxiliaryNChannelNMicrophoneNControl =
-            /**
-             * 1 if there is input is configured for this channel, 0 if not.
-             * In the case of [ChannelN] it corresponds to
-             * Vinyl Control. A configured input is required to enable [ChannelN],passthrough
-             *
-             * @groups [AuxiliaryN], [ChannelN], [MicrophoneN]
-             * @range binary
-             * @feedback Configured channel in the sound preferences.
-             * @readonly
-             */
             'input_configured';
 
         type ReadOnlyChannelNControl =
@@ -1254,134 +1244,17 @@ declare namespace MixxxControls {
              * @readonly
              */
             | 'beat_active'
-
-            /**
-             * Switches to 1 if the play position is within the end range defined in Preferences ‣ Waveforms ‣ End of track warning.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Waveform and Overview widgets show a flashing border
-             * @readonly
-             */
             | 'end_of_track'
-
-            /**
-             * The detected BPM of the loaded track.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range positive value
-             * @feedback None
-             * @readonly
-             */
             | 'file_bpm'
-
-            /**
-             * The detected key of the loaded track.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range ?
-             * @feedback None
-             * @since New in version 2.0.0.
-             * @readonly
-             */
             | 'file_key'
-
-            /**
-             * 1 if intro end cue is set, (position is not -1), 0 otherwise.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Intro end button lights up.
-             * @since New in version 2.3.0.
-             * @readonly
-             */
             | 'intro_end_enabled'
-
-            /**
-             * 1 if intro start cue is set, (position is not -1), 0 otherwise.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Intro start button lights up.
-             * @since New in version 2.3.0.
-             * @readonly
-             */
             | 'intro_start_enabled'
-
-            /**
-             * 1 if outro end cue is set, (position is not -1), 0 otherwise.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Outro end button lights up.
-             * @since New in version 2.3.0.
-             * @readonly
-             */
             | 'outro_end_enabled'
-
-            /**
-             * 1 if outro start cue is set, (position is not -1), 0 otherwise.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Outro start button lights up.
-             * @since New in version 2.3.0.
-             * @readonly
-             */
             | 'outro_start_enabled'
-
-            /**
-             * Provides information to be bound with the a Play/Pause button e.g blinking when play is possible
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Play/pause button
-             * @since New in version 2.0.0.
-             * @readonly
-             */
             | 'play_indicator'
-
-            /**
-             * This is set to 1 when the track is playing, but not when previewing (see play).
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Play/pause button
-             * @since New in version 2.3.0.
-             * @readonly
-             */
             | 'play_latched'
-
-            /**
-             * Whether a track is loaded in the specified deck
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Waveform and track metadata shown in deck
-             * @since New in version 2.1.0.
-             * @readonly
-             */
             | 'track_loaded'
-
-            /**
-             * Sample rate of the track loaded on the specified deck
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range absolute value
-             * @feedback None
-             * @since New in version 1.9.0.
-             * @readonly
-             */
             | 'track_samplerate'
-
-            /**
-             * Number of sound samples in the track loaded on the specified deck
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range absolute value
-             * @feedback None
-             * @readonly
-             */
             | 'track_samples'
 
             /**
