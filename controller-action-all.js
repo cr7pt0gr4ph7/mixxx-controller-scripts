@@ -199,6 +199,7 @@ controls.deck(1).track.loadAndPlayFrom.library();
 // Rate Controls //
 ///////////////////
 
+controls.deck(1).playback.slipMode.on();
 controls.deck(1).playback.quantize.dump();
 controls.deck(1).playback.syncMode.set("leader");
 controls.deck(1).playback.syncEnabled.on();

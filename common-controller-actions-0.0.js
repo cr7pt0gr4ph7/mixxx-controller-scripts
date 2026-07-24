@@ -4732,7 +4732,7 @@ var controls = (function () {
              * Control. When active, the playback continues muted in the background during a loop, reverse, scratch etc.
              * Once disabled, the audible playback will resume where the track would have been.
              */
-            this.slip = new ToggleControl(group, 'slip_enabled');
+            this.slipMode = new ToggleControl(group, 'slip_enabled');
 
             //////////////////////////////////////
             // Quantization / Snap to beat grid //
