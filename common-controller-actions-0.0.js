@@ -4917,11 +4917,15 @@ var controls = (function () {
 
             /**
              * Action. Fast forward through the track while held down.
+             *
+             * @see {@link PlaybackControls.searchRate} for fast-forwarding with a configurable seek rate
              */
             this.fastForward = new HoldAction(group, 'fwd');
 
             /**
              * Action. Fast rewind through the track while held down.
+             *
+             * @see {@link PlaybackControls.searchRate} for fast-rewinding with a configurable seek rate
              */
             this.fastRewind = new HoldAction(group, 'back');
 
@@ -5228,9 +5232,17 @@ var controls = (function () {
 
             /**
              * Control. Seeks forward (positive values) or backward (negative values)
-             * at a speed determined by the value.
+             * if non-zero, at a speed determined by the value.
+             * Basically like {@link PlayControls.fastForward}/{@link PlayControls.fastRewind},
+             * but with a configurable seek rate.
+             *
+             * The percentage is interpreted relative to the original speed
+             * of the track, and not relative to the current playback speed.
+             * Overrides all other speed changes while set to a non-zero value.
+             *
+             * Set to 0 to exit seek mode.
              */
-            this.rateSearch = new FloatControlGroup(group, 'rateSearch', undefined, -300, 300);
+            this.searchRate = new FloatControlGroup(group, 'rateSearch', Unit.percent, -300, 300);
 
             ///////////////////
             // Playback Rate //

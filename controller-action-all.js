@@ -373,7 +373,7 @@ controls.deck(1).playback.rateChange.temporary.down.off();
 controls.deck(1).playback.rateChange.temporary.downSmall.on();
 controls.deck(1).playback.rateChange.temporary.downSmall.off();
 
-controls.deck(1).playback.rateSearch.set(0);
+controls.deck(1).playback.searchRate.set(0);
 controls.deck(1).playback.jog.set(0);
 controls.deck(1).playback.wheel.set(0);
 controls.deck(1).playback.scratch2.dump();
