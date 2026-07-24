@@ -5222,6 +5222,16 @@ var controls = (function () {
              */
             this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
 
+            /////////////////////////////
+            // Seek forward / backward //
+            /////////////////////////////
+
+            /**
+             * Control. Seeks forward (positive values) or backward (negative values)
+             * at a speed determined by the value.
+             */
+            this.rateSearch = new FloatControlGroup(group, 'rateSearch', undefined, -300, 300);
+
             ///////////////////
             // Playback Rate //
             ///////////////////
@@ -5232,15 +5242,25 @@ var controls = (function () {
             /** Indicator. Actual rate (used in visuals, not for control). */
             this.rateEngine = new PercentageIndicator(group, 'rateEngine');
 
-            /** Control. Set the orientation of the {@link rate|speed slider}. */
+            /**
+             * Control. Set the visual orientation of the {@link rate|speed slider}.
+             *
+             * This does not modify the behavior of {@link rate} itself, but should
+             * be used by controller mappings when translating the physical position
+             * of a controller's pitch slider to a logical value.
+             */
             this.rateDir = new DiscreteControl(group, 'rate_dir', {
-                /** Up increases speed. */
-                up: -1,
                 /** Down increases speed. */
-                down: +1
+                down: -1,
+
+                /** Unset/unknown. */
+                unset: 0,
+
+                /** Up increases speed. */
+                up: +1,
             });
 
-            /** Control. Set the range of the Speed slider (0.08 = 8%), */
+            /** Control. Set the range of the Speed slider (0.08 = 8%). */
             this.rateRange = new PercentControlGroup(group, 'rateRange', Unit.percent, 0.0, 4.0);
 
             /** Group. Actions for modifying the playback speed. */
@@ -5276,12 +5296,6 @@ var controls = (function () {
                 }),
             });
 
-            /**
-             * Control. Seeks forward (positive values) or backward (negative values)
-             * at a speed determined by the value.
-             */
-            this.rateSearch = new FloatControlGroup(group, 'rateSearch', undefined, -300, 300);
-
             /////////////////////////
             // Jog-Wheels & Wheels //
             /////////////////////////
@@ -5306,50 +5320,40 @@ var controls = (function () {
             this.wheel = new FloatControl(group, 'wheel', undefined, -3.0, 3.0);
 
             /**
-             * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch2_enable is active. (multiplicative).
-             * Use JavaScript functions engine.scratchEnable, engine.scratchDisable,  engine.isScratching and  engine.isScratching to manipulate in controller mappings.
-             * See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels .
+             * Affects absolute play speed & direction, whether currently playing or not,
+             * when `[ChannelN],scratch2_enable` is active. (multiplicative).
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -3.0..3.0
-             * @feedback Waveform
-             * @since New in version 1.8.0.
+             * Use JavaScript functions `engine.scratchEnable`, `engine.scratchDisable`,
+             * `engine.isScratching` and `engine.isScratching` to manipulate in controller mappings.
+             *
+             * See the example in the `Mixxx Wiki ‣ Controller Scripting  ‣ Scratching and jog wheels`.
              */
-            //? 'scratch2'
+            this.scratch2 = new FloatControl(group, 'scratch2', undefined, -3.0, 3.0);
 
             /**
-             * Takes over play speed & direction for [ChannelN],scratch2.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Waveform
-             * @since New in version 1.8.0.
+             * Takes over play speed & direction for `[ChannelN],scratch2.`
              */
-            //? 'scratch2_enable'
+            this.scratch2Enable = new ToggleControl(group, 'scratch2_enable');
 
             /**
-             * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch_position_enable is active.
-             * This is used for scratching with scrolling waveforms and spinning vinyl widgets, but can also be used in mappings for controllers with
-             * jogwheels that send absolute or relative position values. Like with [ChannelN],scratch2 and
-             * engine.scratchTick() , input values need to be scaled in order
-             * to achieve the desired wheel/waveform scratch ratio. Consider that waveforms, spinnies and scratch_position mappings of a specific deck use the same control.
+             * Affects absolute play speed & direction, whether currently playing or not.
+             * when `[ChannelN],scratch_position_enable` is active.
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range double
-             * @feedback Waveform
-             * @since New in version 1.10.0.
+             * This is used for scratching with scrolling waveforms and spinning vinyl widgets,
+             * but can also be used in mappings for controllers with jogwheels that send absolute
+             * or relative position values.
+             *
+             * Like with `[ChannelN],scratch2` and `engine.scratchTick()`, input values need
+             * to be scaled in order to achieve the desired wheel/waveform scratch ratio.
+             * Consider that waveforms, spinnies and scratch_position mappings of a specific
+             * deck use the same control.
              */
-            //? 'scratch_position'
+            this.scratchPosition = new FloatControl(group, 'scratch_position');
 
             /**
-             * When active this enables scratching with [ChannelN],scratch_position.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Waveform
-             * @since New in version 1.10.0.
+             * When active this enables scratching with `[ChannelN],scratch_position`.
              */
-            //? 'scratch_position_enable'
+            this.scratchPositionEnable = new ToggleControl(group, 'scratch_position_enable');
         }
     }
 
