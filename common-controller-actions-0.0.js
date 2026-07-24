@@ -2301,15 +2301,9 @@ var controls = (function () {
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
-     * @augments ParameterizedAction<Parameter>
+     * @augments IntegerAction<Parameter>
      */
-    class SignedIntegerAction extends ParameterizedAction { }
-
-    /**
-     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Integer]
-     * @augments SignedIntegerAction<Parameter>
-     */
-    class EncoderAction extends SignedIntegerAction {
+    class EncoderAction extends IntegerAction {
         /**
          * Invert the behavior of this encoder control.
          *
@@ -2407,15 +2401,14 @@ var controls = (function () {
     IntegerAction.prototype.min = 0;
     IntegerAction.prototype.max = +Infinity;
 
-    SignedIntegerAction.prototype.parameterType = ParameterType.resolve(ParameterType.Integer);
-    SignedIntegerAction.prototype.valueType = ValueType.integer;
-    SignedIntegerAction.prototype.min = -Infinity;
-    SignedIntegerAction.prototype.max = +Infinity;
-
     /** @type {typeof InteractionType.encoder | typeof InteractionType.sizedEncoder} */
     EncoderAction.prototype.interactionType = InteractionType.encoder;
+    EncoderAction.prototype.min = -1;
+    EncoderAction.prototype.max = +1;
 
     SizedEncoderAction.prototype.interactionType = InteractionType.sizedEncoder;
+    SizedEncoderAction.prototype.min = -Infinity;
+    SizedEncoderAction.prototype.max = +Infinity;
 
     /**
      * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
@@ -2424,36 +2417,15 @@ var controls = (function () {
     class FloatAction extends ParameterizedAction { }
 
     /**
-     * @template {ParameterTypeSpec} [Parameter=typeof ParameterType.Float]
-     * @augments ParameterizedAction<Parameter>
-     */
-    class SignedFloatAction extends ParameterizedAction { }
-
-    /**
      * @augments FloatAction<typeof BeatSize.Any>
      */
     class BeatSizeAction extends FloatAction { }
 
-    /**
-     * @augments SignedFloatAction<typeof BeatSize.Any>
-     */
-    class SignedBeatSizeAction extends SignedFloatAction { }
-
     FloatAction.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
     FloatAction.prototype.valueType = ValueType.float;
-    FloatAction.prototype.min = 0;
-    FloatAction.prototype.max = +Infinity;
-
-    SignedFloatAction.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
-    SignedFloatAction.prototype.valueType = ValueType.float;
-    SignedFloatAction.prototype.min = -Infinity;
-    SignedFloatAction.prototype.max = +Infinity;
 
     BeatSizeAction.prototype.valueUnit = Unit.beats;
     BeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
-
-    SignedBeatSizeAction.prototype.valueUnit = Unit.beats;
-    SignedBeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
 
     /////////////////////////////////////////////////////////////////
     // Read/Write Controls
@@ -2804,21 +2776,7 @@ var controls = (function () {
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments FloatControlGroup<Parameter>
      */
-    class SignedFloatControlGroup extends FloatControlGroup {
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments FloatControlGroup<Parameter>
-     */
     class PercentControlGroup extends FloatControlGroup {
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments SignedFloatControlGroup<Parameter>
-     */
-    class SignedPercentControlGroup extends SignedFloatControlGroup {
     }
 
     const orientationValues = /** @type {const} */({
@@ -5562,7 +5520,7 @@ var controls = (function () {
              *
              * @since New in version 2.0.0.
              */
-            this.by = new SignedBeatSizeAction(group, 'beatjump', BeatSize.Any);
+            this.by = new BeatSizeAction(group, 'beatjump', BeatSize.Any);
 
             /**
              * Action Group. Jump forward or backward by a configurable number of beats.
@@ -5777,7 +5735,7 @@ var controls = (function () {
                  *
                  * If a saved loop is currently enabled, the modification is saved to the hotcue slot immediately.
                  */
-                by: new SignedBeatSizeAction(group, 'loop_move'),
+                by: new BeatSizeAction(group, 'loop_move'),
 
                 fixed: GroupTemplate(BeatSize.PowerOfTwo, size => ({
                     /**
@@ -6702,9 +6660,7 @@ var controls = (function () {
 
         SelectorControl: SelectorControl,
         FloatControlGroup: FloatControlGroup,
-        SignedFloatControlGroup: SignedFloatControlGroup,
         PercentControlGroup: PercentControlGroup,
-        SignedPercentControlGroup: SignedPercentControlGroup,
         OrientationControl: OrientationControl,
         OrientationControlGroup: OrientationControlGroup,
 
@@ -6727,9 +6683,6 @@ var controls = (function () {
         IntegerAction: IntegerAction,
         FloatAction: FloatAction,
         BeatSizeAction: BeatSizeAction,
-        SignedIntegerAction: SignedIntegerAction,
-        SignedFloatAction: SignedFloatAction,
-        SignedBeatSizeAction: SignedBeatSizeAction,
         EncoderAction: EncoderAction,
         SizedEncoderAction: SizedEncoderAction,
 
@@ -6836,9 +6789,7 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
  * @typedef {InstanceType<typeof controls.SelectorControl>} controls.SelectorControl
  * @typedef {InstanceType<typeof controls.FloatControlGroup>} controls.FloatControlGroup
- * @typedef {InstanceType<typeof controls.SignedFloatControlGroup>} controls.SignedFloatControlGroup
  * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
- * @typedef {InstanceType<typeof controls.SignedPercentControlGroup>} controls.SignedPercentControlGroup
  * @typedef {InstanceType<typeof controls.OrientationControl>} controls.OrientationControl
  * @typedef {InstanceType<typeof controls.OrientationControlGroup>} controls.OrientationControlGroup
  */
@@ -6863,9 +6814,6 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
  * @typedef {InstanceType<typeof controls.FloatAction>} controls.FloatAction
  * @typedef {InstanceType<typeof controls.BeatSizeAction>} controls.BeatSizeAction
- * @typedef {InstanceType<typeof controls.SignedIntegerAction>} controls.SignedIntegerAction
- * @typedef {InstanceType<typeof controls.SignedFloatAction>} controls.SignedFloatAction
- * @typedef {InstanceType<typeof controls.SignedBeatSizeAction>} controls.SignedBeatSizeAction
  * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
  * @typedef {InstanceType<typeof controls.SizedEncoderAction>} controls.SizedEncoderAction
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
