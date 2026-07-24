@@ -37,6 +37,13 @@ controls.app.playback.microphoneLatencyCompensation.dump();
 controls.app.playback.outputLatency.dump();
 controls.app.playback.sampleRate.dump();
 
+////////////////////////
+// Recording Controls //
+////////////////////////
+
+controls.recording.status.dump();
+controls.recording.toggle.now();
+
 //////////////////////
 // Library Controls //
 //////////////////////

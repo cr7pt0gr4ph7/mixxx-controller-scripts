@@ -79,10 +79,6 @@ declare namespace MixxxControls {
          * The [QuickEffectRack1_[ChannelI_StemJ]_Effect1] group contains controls for the quick effect slot on a stem within deck I.
          */
         | `[QuickEffectRack1_[Channel${number}_Stem${number}]_Effect1]`
-
-        /**
-         * The controls in the [Recording] group can be used to query and control the recording of your mix.
-         */
         | '[Recording]'
 
         /**
@@ -1369,27 +1365,7 @@ declare namespace MixxxControls {
         | LibraryPlaylistControl;
 
     type RecordingControl =
-        /**
-         * Indicates whether Mixxx is currently recording.
-         *
-         * @groups [Recording]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Recording Stopped|
-         * |1  |Initialize Recording|
-         * |2  |Recording Active|
-         * @feedback Recording icon
-         */
         | 'status'
-
-        /**
-         * Turns recording on or off.
-         *
-         * @groups [Recording]
-         * @range binary
-         * @feedback Recording icon
-         */
         | 'toggle_recording';
 
     type SamplerControl =

@@ -3447,6 +3447,44 @@ var controls = (function () {
     const appControls = new AppControls();
 
     /////////////////////////////////////////////////////////////////
+    // Recording Controls ///////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * The controls in the `[Recording]` group can be used to query
+     * and control the recording of your mix.
+     *
+     * Use {@link RootControls.recording|controls.recording} to get an instance.
+     */
+    class RecordingControls extends ControlGroup {
+        constructor() {
+            super('recording');
+
+            const RECORDING_GROUP = '[Recording]';
+
+            /** Control. Indicates whether Mixxx is currently recording. */
+            this.status = new DiscreteIndicator(RECORDING_GROUP, 'status', {
+                /** Recording is stopped. */
+                disabled: 0,
+
+                /** Recording is currently being initialized. */
+                starting: 1,
+
+                /** Recording is active. */
+                active: 2,
+            });
+
+            /** Action. Turns recording on or off. */
+            this.toggle = new ToggleAction(RECORDING_GROUP, 'toggle_recording');
+
+            // TODO: Define a merged 'enabled' control that pulls the status
+            // from [Recording],status and manipulates [Recording],toggle_recording
+            // accordingly.
+            // this.enabled = new ToggleControl(VIRTUAL, 'recording_enabled')
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -6170,6 +6208,7 @@ var controls = (function () {
             this.autoDJ = new AutoDJControls();
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
+            this.recording = new RecordingControls();
             this.effectRack = IndexedGroup(EffectRack, true);
             this.auxiliary = IndexedGroup(Auxiliary, true);
             this.microphone = IndexedGroup(Microphone, true);
@@ -6273,6 +6312,7 @@ var controls = (function () {
         autoDJ: root.autoDJ,
         library: root.library,
         mixer: root.mixer,
+        recording: root.recording,
         effectRack: root.effectRack,
         auxiliary: root.auxiliary,
         microphone: root.microphone,
