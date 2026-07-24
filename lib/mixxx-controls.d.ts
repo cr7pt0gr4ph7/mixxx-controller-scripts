@@ -1088,97 +1088,16 @@ declare namespace MixxxControls {
         `group_[Channel${number}]_enable`;
 
     type EffectRack1EffectUnitNEqualizerRack1ChannelIQuickEffectRack1ChannelIQuickEffectRack1ChannelIStemJControl =
-        /**
-         * Select EffectChain preset. > 0 goes one forward; < 0 goes one backward.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range +1/-1
-         */
         | 'chain_preset_selector'
-
-        /**
-         * Clear the currently loaded EffectChain in this EffectUnit.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary
-         */
         | 'clear'
-
-        /**
-         * If true, the EffectChain in this EffectUnit will be processed. Meant to allow the user a quick toggle for the effect unit.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary, default true
-         */
         | 'enabled'
-
-        /**
-         * 0 indicates no effect is focused; > 0 indicates the index of the focused effect. Focusing an effect only does something if a controller mapping changes how it behaves when an effect is focused.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range 0..num_effectslots
-         */
         | 'focused_effect'
-
-        /**
-         * 0-based index of the currently loaded EffectChain preset. 0 is the empty/passthrough
-         * preset, -1 indicates an unsaved preset (default state of [EffectRack1_EffectUnitN]).
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range integer, -1 .. [num_chain_presets - 1]
-         */
         | 'loaded_chain_preset'
-
-        /**
-         * The dry/wet mixing ratio for this EffectChain with the EngineChannels it is mixed with
-         * This is a ControlPotMeter control.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range 0.0..1.0
-         * @kind pot meter control
-         */
         | `mix${PotMeterSuffix}`
-
-        /**
-         * Cycle to the next EffectChain preset after the currently loaded preset.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary
-         */
         | 'next_chain_preset'
-
-        /**
-         * Cycle to the previous EffectChain preset before the currently loaded preset.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary
-         */
         | 'prev_chain_preset'
-
-        /**
-         * Whether to show focus buttons and draw a border around the focused effect in skins. This should not be manipulated by skins; it should only be changed by controller mappings.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary
-         */
         | 'show_focus'
-
-        /**
-         * Whether to show all the parameters of each effect in skins or only show metaknobs.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range binary
-         */
         | 'show_parameters'
-
-        /**
-         * The EffectChain superknob. Moves the metaknobs for each effect in the chain.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [EffectRack1_EffectUnitN], [EqualizerRack1_[ChannelI]], [QuickEffectRack1_[ChannelI]], [QuickEffectRack1_[ChannelI_StemJ]]
-         * @range 0.0..1.0
-         * @kind pot meter control
-         */
         | `super1${PotMeterSuffix}`;
 
     type EffectRack1EffectUnitNEffectMEqualizerRack1ChannelIEffect1QuickEffectRack1ChannelIEffect1QuickEffectRack1ChannelIStemJEffect1Control =

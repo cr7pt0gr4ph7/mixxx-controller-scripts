@@ -3901,7 +3901,7 @@ var controls = (function () {
             this.preset = PresetSelectorGroup(group, 'chain_preset');
 
             /**
-             * Action. Clear the effect unit.
+             * Action. Clear currently loaded {@link EffectChain} in this effect unit.
              *
              * Equivalent to invoking {@link effectSlotControls.clear} on each effect slot.
              */
@@ -3936,12 +3936,34 @@ var controls = (function () {
             this.effectCount = new IntegerIndicator(group, 'num_effectslots');
             this.effect = IndexedGroup(num => new EffectSlot(slotGroup(num)), false, EffectSlot.Number);
 
-            this.focusedEffect = new SelectorControl(group, 'focused_effect');
+            ////////////////
+            // Appearance //
+            ////////////////
+
+            /**
+             * Control. Whether this effect unit is currently focused.
+             */
             this.hasFocus = new ToggleControl(group, 'controller_input_active');
+
+            /**
+             * Control. Whether to show focus buttons and draw a border around the
+             * focused effect in skins. This should not be manipulated by skins;
+             * it should only be changed by controller mappings.
+             */
             this.showFocus = new ToggleControl(group, 'show_focus');
 
-            /** Toggle control. Show/hide parameters for effects in this unit. */
+            /**
+             * Control. Whether to show all the parameters of each effect in skins,
+             * instead of only showing metaknobs.
+             */
             this.showParameters = new ToggleControl(group, 'show_parameters');
+
+            /**
+             * Control. 0 indicates no effect is focused; >0 indicates the index of the focused effect.
+             * Focusing an effect only does something if a controller mapping changes
+             * how it behaves when an effect is focused.
+             */
+            this.focusedEffect = new SelectorControl(group, 'focused_effect', EffectSlot_.Number);
         }
     }
 
