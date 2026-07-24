@@ -203,9 +203,9 @@ controls.deck(1).track.loadAndPlayFrom.library();
 controls.deck(1).playback.syncMode.set("leader");
 controls.deck(1).playback.syncEnabled.on();
 controls.deck(1).playback.syncLeader.on();
-// controls.deck(1).playback.syncNow.tempoAndMaybePhase();
-// controls.deck(1).playback.syncNow.tempo();
-// controls.deck(1).playback.syncNow.phase();
+controls.deck(1).playback.syncNow.tempoAndMaybePhase();
+controls.deck(1).playback.syncNow.tempo();
+controls.deck(1).playback.syncNow.phase();
 
 controls.deck(1).playback.keyLock.on();
 controls.deck(1).playback.keyLock.off();

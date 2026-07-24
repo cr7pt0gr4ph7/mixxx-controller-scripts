@@ -4655,6 +4655,11 @@ var controls = (function () {
              */
             this.syncLeader = new ToggleControl(group, 'sync_leader');
 
+            /**
+             * Action Group. One-shot beat sync actions.
+             */
+            this.syncNow = beatSyncControls(group);
+
             /////////
             // Key //
             /////////
@@ -4962,6 +4967,18 @@ var controls = (function () {
     // Beat grid controls
     /////////////////////////////////////////////////////////////////
 
+    /** Action Group. One-shot beat sync actions. */
+    const beatSyncControls = SubGroup(group => ({
+        /** Action. One-time beat sync tempo (and phase with quantize enabled). */
+        tempoAndMaybePhase: new ToggleAction(group, 'beatsync'),
+
+        /** Action. One-time beat sync (tempo only). */
+        tempo: new ToggleAction(group, 'beatsync_tempo'),
+
+        /** Action. One-time beat sync (phase only). */
+        phase: new ToggleAction(group, 'beatsync_phase'),
+    }));
+
     const beatControls = SubGroup(group => ({
         /** Read only. Whether we have just passed a beat during playback. */
         active: new DiscreteIndicator(group, 'beat_active', {
@@ -4983,16 +5000,7 @@ var controls = (function () {
         prevBeat: new FloatIndicator(group, 'beat_previous', Time.Frames),
 
         /** Action Group. One-shot beat sync actions. */
-        beatSync: ActionGroup({
-            /** Action. One-time beat sync tempo (and phase with quantize enabled). */
-            tempoAndMaybePhase: new ToggleAction(group, 'beatsync'),
-
-            /** Action. One-time beat sync (tempo only). */
-            tempo: new ToggleAction(group, 'beatsync_tempo'),
-
-            /** Action. One-time beat sync (phase only). */
-            phase: new ToggleAction(group, 'beatsync_phase'),
-        }),
+        beatSync: beatSyncControls(group),
     }));
 
     const beatGridControls = SubGroup(group => ({
