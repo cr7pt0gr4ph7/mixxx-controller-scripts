@@ -162,72 +162,101 @@ var controls = (function () {
     // Interaction Types //
     ///////////////////////
 
-    /**
-     * Represents how a given control is usually interacted with.
-     *
-     * @typedef {keyof typeof InteractionType} InteractionType
-     */
-    const InteractionType = /** @type {const} */({
+    const interactionTypes = /** @type {const} */({
         /////////////
         // Actions //
         /////////////
 
-        /** Setting to `1` does something. */
-        press: 'press',
+        Actions: {
+            /** Setting to `1` does something. */
+            press: 'press',
 
-        /** Setting to a non-zero values does something. */
-        parameterizedPress: 'parameterizedPress',
+            /** Setting to a non-zero values does something. */
+            parameterizedPress: 'parameterizedPress',
 
-        /**
-         * Hold style (i.e. hold to enable temporarily, release to disable).
-         *
-         * The underlying engine control has the same behavior as for `toggle` (and thus also `powerWindow`),
-         * but might benefit from a different representation in the UI.
-         */
-        hold: 'hold',
+            /**
+             * Hold style (i.e. hold to enable temporarily, release to disable).
+             *
+             * The underlying engine control has the same behavior as for `toggle` (and thus also `powerWindow`),
+             * but might benefit from a different representation in the UI.
+             */
+            hold: 'hold',
 
-        /** Encoder knob `+/-1` */
-        encoder: 'encoder',
+            /** Encoder knob `+/-1` */
+            encoder: 'encoder',
 
-        /** Encoder knob `+/-N` */
-        sizedEncoder: 'sizedEncoder',
+            /** Encoder knob `+/-N` */
+            sizedEncoder: 'sizedEncoder',
+        },
 
         //////////////
         // Controls //
         //////////////
 
-        /** On/Off toggle. */
-        toggle: 'toggle',
+        Controls: {
+            /** On/Off toggle. */
+            toggle: 'toggle',
 
-        /**
-         * Power window style (i.e. press shortly to toggle on, hold to enable temporarily).
-         *
-         * The underlying engine control has the same behavior as for `toggle` (and thus also `hold`),
-         * but might benefit from a different representation in the UI.
-         */
-        toggleOrHold: 'toggleOrHold',
+            /**
+             * Power window style (i.e. press shortly to toggle on, hold to enable temporarily).
+             *
+             * The underlying engine control has the same behavior as for `toggle` (and thus also `hold`),
+             * but might benefit from a different representation in the UI.
+             */
+            toggleOrHold: 'toggleOrHold',
 
-        /** Select from a set of discrete values with no semantic ordering between them. */
-        discrete: 'discrete',
+            /** Select from a set of discrete values with no semantic ordering between them. */
+            discrete: 'discrete',
 
-        /**
-         * Cycle between the members of a set of discrete values.
-         *
-         * The underlying engine control has the same behavior as for `discrete`,
-         * but might benefit from a different representation in the UI.
-         * Can logically be viewed as an extension of `toggle`.
-         */
-        cycle: 'cycle',
+            /**
+             * Cycle between the members of a set of discrete values.
+             *
+             * The underlying engine control has the same behavior as for `discrete`,
+             * but might benefit from a different representation in the UI.
+             * Can logically be viewed as an extension of `toggle`.
+             */
+            cycle: 'cycle',
 
-        /** Select from a contiuous range of numeric values. */
-        continuous: 'continuous',
+            /** Select from a contiuous range of numeric values. */
+            continuous: 'continuous',
+        },
 
         ////////////////
         // Indicators //
         ////////////////
 
-        /** Read-only indicator. */
-        indicator: 'indicator',
+        Indicators: {
+            /** Read-only indicator. */
+            indicator: 'indicator',
+        },
+    });
+
+    /**
+     * Represents how a given control is usually interacted with.
+     *
+     * @typedef {keyof typeof InteractionType} InteractionType
+     */
+    const InteractionType = Object.assign(
+        {},
+        interactionTypes,
+        interactionTypes.Actions,
+        interactionTypes.Controls,
+        interactionTypes.Indicators,
+    );
+
+    Object.defineProperty(InteractionType, "Actions", {
+        value: interactionTypes.Actions,
+        enumerable: false,
+    });
+
+    Object.defineProperty(InteractionType, "Controls", {
+        value: interactionTypes.Controls,
+        enumerable: false,
+    });
+
+    Object.defineProperty(InteractionType, "Indicators", {
+        value: interactionTypes.Indicators,
+        enumerable: false,
     });
 
     /////////////////
