@@ -1216,15 +1216,6 @@ declare namespace MixxxControls {
         | 'ScrollVertical'
         | 'search_history_next'
         | 'search_history_prev'
-
-        /**
-         * Select another saved search query. < 0 goes up the list, > 0 goes down. Wraps around at the top and bottom.
-         *
-         * @groups [Library]
-         * @range -N / +N
-         * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
-         */
         | 'search_history_selector'
 
         /**

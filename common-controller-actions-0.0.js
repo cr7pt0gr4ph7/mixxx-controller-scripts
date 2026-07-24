@@ -3581,6 +3581,13 @@ var controls = (function () {
             /** Group. Controls to interact with the search history. */
             this.history = Group({
                 /**
+                 * Select another saved search query. < 0 goes up the list, > 0 goes down. Wraps around at the top and bottom.
+                 *
+                 * @since New in version 2.4.0.
+                 */
+                move: new SizedEncoderAction(LIBRARY_GROUP, 'search_history_selector'),
+
+                /**
                  * Action. Select the previous saved search query.
                  * Wraps around at the top to the last item.
                  *

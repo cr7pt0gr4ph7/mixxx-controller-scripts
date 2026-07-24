@@ -64,6 +64,8 @@ controls.library.move.horizontal(+5);
 controls.library.move.horizontal.now(-3);
 
 controls.library.search.clear();
+controls.library.search.history.move(+1);
+controls.library.search.history.move(-3);
 controls.library.search.history.prev();
 controls.library.search.history.next();
 
