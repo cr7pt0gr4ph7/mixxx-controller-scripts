@@ -6077,6 +6077,7 @@ var controls = (function () {
             /**
              * Action group. Shift all cue points forward or backward.
              */
+            // TODO: DirectionalActions
             this.shift = ActionGroup({
                 /**
                  * Shift all cue markers left by 10ms.

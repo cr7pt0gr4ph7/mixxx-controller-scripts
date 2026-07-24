@@ -250,45 +250,9 @@ declare namespace MixxxControls {
         | `beatjump_${number}_forward`
         | 'beatloop_activate'
         | `beatloop_r${number}_activate`
-
-        /**
-         * Set the length of the loop in beats that will get set with
-         * beatloop_activate and
-         * beatlooproll_activate.
-         * Changing this will resize an existing loop if the length of the loop matches
-         * beatloop_size.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range positive real number
-         * @feedback Beatloop size spinbox and possibly loop section on waveform
-         * @since New in version 2.1.0.
-         */
         | 'beatloop_size'
         | `beatloop_${number}_activate`
-
-        /**
-         * 1 if beatloop X is enabled, 0 if not.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatloop X button in skin is lit.
-         * @since New in version 1.10.0.
-         */
         | `beatloop_${number}_enabled`
-
-        /**
-         * Toggles a loop over X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * Depending on the state of loop_anchor the loop is created forwards
-         * or backwards from the current position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback A loop is shown over X beats.
-         * @since New in version 1.10.0.
-         */
         | `beatloop_${number}_toggle`
 
         /**
@@ -413,25 +377,7 @@ declare namespace MixxxControls {
          * @since New in version 2.5.0.
          */
         | 'beats_set_twothirds'
-
-        /**
-         * Adjust beatgrid so closest beat is aligned with the current playposition.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The beatgrid moves to align with current playposition.
-         * @since New in version 1.10.0.
-         */
         | 'beats_translate_curpos'
-
-        /**
-         * Move beatgrid to an earlier position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The beatgrid moves left by a small amount.
-         * @since New in version 2.0.0.
-         */
         | 'beats_translate_earlier'
 
         /**
@@ -443,37 +389,8 @@ declare namespace MixxxControls {
          * @since New in version 2.6.0.
          */
         | 'beats_translate_half'
-
-        /**
-         * Move beatgrid to a later position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The beatgrid moves right by a small amount.
-         * @since New in version 2.0.0.
-         */
         | 'beats_translate_later'
-
-        /**
-         * Adjust beatgrid to match another playing deck.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Instead of syncing the beatgrid to the current playposition, sync the beatgrid so the nearest beat lines up with the other track’s nearest beat.
-         * @since New in version 2.0.0.
-         */
         | 'beats_translate_match_alignment'
-
-        /**
-         * Restores the beatgrid state before the last beatgrid adjustment done with the above beats_ controls.
-         * The undo stack holds up to ten beatgrid states. For changes done in quick succession
-         * (less than 800 milliseconds between actions), e.g. repeated beats_translate_earlier, only the first state is stored.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The beatgrid is restored.
-         * @since New in version 2.5.0.
-         */
         | 'beats_undo_adjustment'
         | 'beatsync'
         | 'beatsync_phase'
