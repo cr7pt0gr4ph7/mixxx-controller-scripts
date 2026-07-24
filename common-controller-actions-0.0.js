@@ -3549,6 +3549,16 @@ var controls = (function () {
             /** Action. Immediately trigger the transition to the next track in the Auto DJ queue. */
             this.fade = new ToggleAction(AUTODJ_GROUP, 'fade_now');
 
+            /**
+             * Control. The fade time between tracks in seconds.
+             *
+             * Positive values cause a crossfade of that duration,
+             * negative values cause that many seconds of silence between tracks.
+             *
+             * @since New in version NEXT.
+             */
+            this.fadeTime = new FloatControlGroup(AUTODJ_GROUP, 'fade_time', Time.Seconds);
+
             /** Controls that interact with the Auto DJ queue. */
             this.queue = Group({
                 /** Read only. Number of tracks in the Auto DJ queue. */

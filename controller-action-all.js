@@ -91,6 +91,24 @@ controls.library.table.toggleSortBy.now("artist");
 controls.library.table.toggleSortBy("artist");
 controls.library.table.focusedColumn.toggleSortBy()
 
+//////////////////////
+// Auto DJ Controls //
+//////////////////////
+
+controls.autoDJ.enable();
+controls.autoDJ.disable();
+controls.autoDJ.toggle();
+controls.autoDJ.active.dump();
+controls.autoDJ.active.on();
+
+controls.autoDJ.fade.now();
+controls.autoDJ.fadeTime.dump();
+
+controls.autoDJ.queue.duration.dump();
+controls.autoDJ.queue.length.dump();
+controls.autoDJ.queue.shuffle();
+controls.autoDJ.queue.skipNext();
+
 ///////////////////
 // Beat Controls //
 ///////////////////
