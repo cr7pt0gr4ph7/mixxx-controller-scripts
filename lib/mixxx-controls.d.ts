@@ -217,96 +217,14 @@ declare namespace MixxxControls {
         | '_up_small';
 
     type AppControl =
-        /**
-         * Indicates a buffer under or over-flow. Resets after 500 ms.
-         *
-         * @groups [App]
-         * @range binary
-         * @feedback Overload indicator
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload control.
-         */
         | 'audio_latency_overload'
-
-        /**
-         * Counts buffer over and under-flows, maximum one per 500 ms.
-         * The count is displayed in Preferences -> Sound Hardware.
-         *
-         * @groups [App]
-         * @range 0 .. n
-         * @feedback Counter in hardware preferences
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload_count control.
-         */
         | 'audio_latency_overload_count'
-
-        /**
-         * Reflects fraction of latency, given by the audio buffer size, spend for audio processing inside Mixxx.
-         * At value near 25 % there is a high risk of buffer underflows.
-         *
-         * @groups [App]
-         * @range 0 .. 25 %
-         * @feedback latency meter
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_usage control.
-         */
         | 'audio_latency_usage'
-
-        /**
-         * The number of auxiliary inputs that can be configured.
-         *
-         * @groups [App]
-         * @range integer
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],num_auxiliaries control.
-         */
         | 'num_auxiliaries'
-
-        /**
-         * The number of decks currently enabled.
-         *
-         * @groups [App]
-         * @range integer
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],num_decks control.
-         */
         | 'num_decks'
-
-        /**
-         * The number of microphone inputs that can be configured.
-         *
-         * @groups [App]
-         * @range integer
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],num_microphones control.
-         */
         | 'num_microphones'
-
-        /**
-         * The number of preview decks currently enabled.
-         *
-         * @groups [App]
-         * @range integer
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],num_preview_decks control.
-         */
         | 'num_preview_decks'
-
-        /**
-         * The number of samplers currently enabled.
-         *
-         * @groups [App]
-         * @range integer
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],num_samplers control.
-         */
         | 'num_samplers'
-
-        /**
-         * The current output sample rate (default: 44100 Hz).
-         *
-         * @groups [App]
-         * @range absolute value (in Hz)
-         * @feedback None
-         * @since New in version 2.4.0: Replaces the deprecated [Master],samplerate control.
-         */
         | 'samplerate';
 
     type AutoDJControl =

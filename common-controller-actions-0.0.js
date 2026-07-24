@@ -3311,8 +3311,11 @@ var controls = (function () {
             });
 
             this.playback = Group({
+                /** Control. The time-stretching engine that is being used. */
+                // TODO: Discrete values for keylock_engine
                 keylockEngine: new DiscreteControl(APP_GROUP, 'keylock_engine', {}),
                 outputLatency: new IntegerIndicator(APP_GROUP, 'output_latency', Time.Milliseconds),
+                /** Indicator. The current output sample rate (default: 44100 Hz). */
                 sampleRate: new IntegerIndicator(APP_GROUP, 'sample_rate', Time.Samplerate),
                 audioStatus: new DiscreteIndicator(SOUND_MANAGER_GROUP, 'status', {
                     disconnected: 0,
@@ -3320,8 +3323,20 @@ var controls = (function () {
                     connected: 2,
                 }),
                 audioLatency: Group({
+                    /** Indicator. Indicates a buffer under or over-flow. Resets after 500 ms. */
                     overload: new ToggleIndicator(APP_GROUP, 'audio_latency_overload'),
+
+                    /**
+                     * Indicator. Counts buffer over and under-flows, maximum one per 500 ms.
+                     * The count is displayed in Preferences -> Sound Hardware.
+                     */
                     overloadCount: new IntegerIndicator(APP_GROUP, 'audio_latency_overload_count'),
+
+                    /**
+                     * Indicator. Reflects fraction of latency, given by the audio buffer size,
+                     * spent for audio processing inside Mixxx. At value near 25 % there is a
+                     * high risk of buffer underflows.
+                     */
                     usage: new PercentageIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
                 }),
                 microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
@@ -3396,11 +3411,22 @@ var controls = (function () {
             }
 
             this.num = Group({
+                /** Indicator. The number of auxiliary inputs that can be configured. */
                 numAuxiliaries: new CountIndicator(APP_GROUP, 'num_auxiliaries'),
+
+                /** Indicator. The number of decks currently enabled. */
                 numDecks: new CountIndicator(APP_GROUP, 'num_decks'),
+
+                /** Indicator. The number of preview decks currently enabled. */
                 numPreviewDecks: new CountIndicator(APP_GROUP, 'num_preview_decks'),
+
+                /** Indicator. The number of samplers currently enabled. */
                 numSamplers: new CountIndicator(APP_GROUP, 'num_samplers'),
+
+                /** Indicator. The number of microphone inputs that can be configured. */
                 numMicrophones: new CountIndicator(APP_GROUP, 'num_microphones'),
+
+                /** Indicator. The number of effect types that are available. */
                 numEffectTypes: new CountIndicator(MASTER_GROUP, 'num_effectsavailable'),
 
                 // The following settings logically belong here but are currently
