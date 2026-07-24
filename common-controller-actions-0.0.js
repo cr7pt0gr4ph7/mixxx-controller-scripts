@@ -3562,6 +3562,9 @@ var controls = (function () {
 
                 /** Action. Append a random track to the Auto DJ queue. */
                 addRandomTrack: new ToggleAction(AUTODJ_GROUP, 'add_random_track'),
+
+                /** Action. Skip the next track in the Auto DJ playlist. */
+                skipNext: new ToggleAction(AUTODJ_GROUP, 'skip_next'),
             });
         }
 

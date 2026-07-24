@@ -218,54 +218,10 @@ declare namespace MixxxControls {
         | 'samplerate';
 
     type AutoDJControl =
-        /**
-         * Adds a random track to the Auto DJ queue.
-         *
-         * @groups [AutoDJ]
-         * @range binary
-         * @feedback Track is added to AutoDJ queue.
-         * @since New in version 2.4.0.
-         */
         | 'add_random_track'
-
-        /**
-         * Turns Auto DJ on or off.
-         *
-         * @groups [AutoDJ]
-         * @range binary
-         * @feedback AutoDJ button
-         * @since New in version 1.11.0.
-         */
         | 'enabled'
-
-        /**
-         * Triggers the transition to the next track.
-         *
-         * @groups [AutoDJ]
-         * @range binary
-         * @feedback Crossfader slider moves to the other side.
-         * @since New in version 1.11.0.
-         */
         | 'fade_now'
-
-        /**
-         * Shuffles the content of the Auto DJ playlist.
-         *
-         * @groups [AutoDJ]
-         * @range binary
-         * @feedback Order of tracks in the AutoDJ playlist changes.
-         * @since New in version 1.11.0.
-         */
         | 'shuffle_playlist'
-
-        /**
-         * Skips the next track in the Auto DJ playlist.
-         *
-         * @groups [AutoDJ]
-         * @range binary
-         * @feedback Skipped track is removed from the AutoDJ playlist.
-         * @since New in version 1.11.0.
-         */
         | 'skip_next';
 
     type AuxiliaryNControl =
