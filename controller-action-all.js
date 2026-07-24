@@ -194,3 +194,42 @@ controls.deck(1).track.loadFrom.library();
 controls.deck(1).track.loadFrom.deck(2);
 controls.deck(1).track.loadFrom.sampler(3);
 controls.deck(1).track.loadAndPlayFrom.library();
+
+///////////////////
+// Rate Controls //
+///////////////////
+
+// controls.deck(1).rateControls.quantize.dump();
+controls.deck(1).rateControls.syncMode.set("leader");
+controls.deck(1).rateControls.syncEnabled.on();
+controls.deck(1).rateControls.syncLeader.on();
+// controls.deck(1).rateControls.syncNow.tempoAndMaybePhase();
+// controls.deck(1).rateControls.syncNow.tempo();
+// controls.deck(1).rateControls.syncNow.phase();
+
+controls.deck(1).rateControls.keyLock.on();
+controls.deck(1).rateControls.keyLock.off();
+controls.deck(1).rateControls.keyLock.dump();
+controls.deck(1).rateControls.key.dump();
+controls.deck(1).rateControls.key.reset();
+controls.deck(1).rateControls.key.syncToOtherDeck();
+// controls.deck(1).rateControls.key.adjusted.dump();
+// controls.deck(1).rateControls.key.original.dump();
+// controls.deck(1).rateControls.key.visual.dump();
+// controls.deck(1).rateControls.key.distanceToNearestKey.dump();
+controls.deck(1).rateControls.visualKey.dump();
+controls.deck(1).rateControls.visualKeyDistance.dump();
+
+controls.deck(1).rateControls.pitch.dump();
+controls.deck(1).rateControls.pitch.upSmall();
+controls.deck(1).rateControls.pitchAdjust.dump();
+
+controls.deck(1).rateControls.bpm.dump();
+controls.deck(1).rateControls.bpm.dump();
+// controls.deck(1).rateControls.bpm.reset();
+// controls.deck(1).rateControls.bpm.adjusted.dump();
+// controls.deck(1).rateControls.bpm.original.dump();
+// controls.deck(1).rateControls.bpm.local.dump();
+// controls.deck(1).rateControls.bpm.visual.dump();
+controls.deck(1).rateControls.localBpm.dump();
+controls.deck(1).rateControls.visualBpm.dump();

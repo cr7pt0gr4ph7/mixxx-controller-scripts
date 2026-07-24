@@ -4675,6 +4675,7 @@ var controls = (function () {
                 /**
                  * Action. Resets the key to the {@link TrackControls.key|original track key}.
                  */
+                // TODO: Rename to resetToDefault?
                 get reset() {
                     return new ToggleAction(group, 'reset_key');
                 }
@@ -4682,7 +4683,7 @@ var controls = (function () {
                 /**
                  * Action. Match the musical key of the other deck.
                  */
-                get sync() {
+                get syncToOtherDeck() {
                     return new ToggleAction(group, 'sync_key');
                 }
             })(group, 'key');
