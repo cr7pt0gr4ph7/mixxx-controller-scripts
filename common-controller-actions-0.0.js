@@ -1926,19 +1926,6 @@ var controls = (function () {
     PercentageIndicator.prototype.min = 0;
     PercentageIndicator.prototype.max = 1.0;
 
-    class TimeIndicator extends FloatIndicator {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {any} parameterType
-         */
-        constructor(group, name, parameterType) {
-            super(group, name, undefined, undefined);
-            // TODO: Review this
-            this.valueUnit = parameterType;
-        }
-    }
-
     /////////////////////////////////////////////////////////////////
     // Actions
     /////////////////////////////////////////////////////////////////
@@ -3291,10 +3278,9 @@ var controls = (function () {
                  * (like VU meters or spinning animations) as it provides a smooth visual result
                  * without the performance overhead of `AppControls.guiTick.full`.
                  *
-                 * @feedback None
                  * @since New in version 2.4.0.
                  */
-                '50ms': new TimeIndicator(APP_GROUP, 'gui_tick_50ms', Time.Seconds),
+                '50ms': new FloatIndicator(APP_GROUP, 'gui_tick_50ms', Time.Seconds),
 
                 /**
                  * Read only. A high-resolution timer that provides the elapsed time in seconds since Mixxx was started.
@@ -3306,10 +3292,9 @@ var controls = (function () {
                  * However, for most use cases like VU meters, consider using `AppControls.guiTick["50ms"]`
                  * to improve performance by reducing the script execution rate.
                  *
-                 * @feedback None
                  * @since New in version 2.4.0.
                  */
-                'full': new TimeIndicator(APP_GROUP, 'gui_tick_full_period_s', Time.Seconds),
+                'full': new FloatIndicator(APP_GROUP, 'gui_tick_full_period_s', Time.Seconds),
             });
 
             this.playback = Group({
@@ -3564,10 +3549,10 @@ var controls = (function () {
             /** Controls that interact with the Auto DJ queue. */
             this.queue = Group({
                 /** Read only. Number of tracks in the Auto DJ queue. */
-                length: new IntegerIndicator(AUTODJ_GROUP, 'queue_length'),
+                length: new CountIndicator(AUTODJ_GROUP, 'queue_length'),
 
                 /** Read only. Total duration of the Auto DJ queue in seconds. */
-                duration: new TimeIndicator(AUTODJ_GROUP, 'queue_duration', Time.Seconds),
+                duration: new FloatIndicator(AUTODJ_GROUP, 'queue_duration', Time.Seconds),
 
                 /** Action. Shuffle the content of the Auto DJ queue. */
                 shuffle: new ToggleAction(AUTODJ_GROUP, 'shuffle_playlist'),
@@ -4674,17 +4659,17 @@ var controls = (function () {
              *
              * This does not take into account playback speed adjustments.
              */
-            this.duration = new TimeIndicator(group, 'duration', Time.Seconds);
+            this.duration = new FloatIndicator(group, 'duration', Time.Seconds);
 
             /**
              * Indicator. Sample rate of the track loaded on the specified deck in Hertz.
              */
-            this.sampleRate = new TimeIndicator(group, 'track_samplerate', Time.Samplerate);
+            this.sampleRate = new IntegerIndicator(group, 'track_samplerate', Time.Samplerate);
 
             /**
              * Indicator. Number of sound samples in the track loaded on the specified deck
              */
-            this.samples = new TimeIndicator(group, 'track_samples', Time.Frames);
+            this.samples = new IntegerIndicator(group, 'track_samples', Time.Frames);
 
             /**
              * Indicator. The detected BPM of the loaded track.
@@ -6497,7 +6482,6 @@ var controls = (function () {
 
         CountIndicator: CountIndicator,
         PercentageIndicator: PercentageIndicator,
-        TimeIndicator: TimeIndicator,
 
         // Actions
         Action: Action,
@@ -6637,7 +6621,6 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
  * @typedef {InstanceType<typeof controls.CountIndicator>} controls.CountIndicator
  * @typedef {InstanceType<typeof controls.PercentageIndicator>} controls.PercentageIndicator
- * @typedef {InstanceType<typeof controls.TimeIndicator>} controls.TimeIndicator
  * @typedef {InstanceType<typeof controls.Action>} controls.Action
  * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
  * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
