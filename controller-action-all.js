@@ -237,11 +237,11 @@ controls.deck(1).cues.hotcue(1).color.dump();
 controls.deck(1).cues.hotcue(1).cueLoop();
 controls.deck(1).geat.beatGrid.
 
-    ////////////////
-    // Indicators //
-    ////////////////
+////////////////
+// Indicators //
+////////////////
 
-    controls.deck(1).indicators.cue.dump();
+controls.deck(1).indicators.cue.dump();
 controls.deck(1).indicators.endOfTrack.dump();
 controls.deck(1).indicators.play.dump();
 controls.deck(1).indicators.playLatched.dump();
