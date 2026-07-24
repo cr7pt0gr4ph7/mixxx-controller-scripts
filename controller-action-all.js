@@ -308,6 +308,7 @@ controls.deck(1).track.samples.dump();
 controls.deck(1).track.sampleRate.dump();
 controls.deck(1).track.key.dump();
 controls.deck(1).track.bpm.dump();
+controls.deck(1).track.bpmTap.now();
 controls.deck(1).track.color.dump();
 // controls.deck(1).track.stars.dump();
 controls.deck(1).track.stars.up();
@@ -348,6 +349,8 @@ controls.deck(1).playback.pitch.dump();
 controls.deck(1).playback.pitch.upSmall();
 controls.deck(1).playback.pitchAdjust.dump();
 
+controls.deck(1).playback.bpm.bpmTap();
+controls.deck(1).playback.bpm.tempoTap();
 controls.deck(1).playback.bpm.resetToOriginal();
 // controls.deck(1).playback.bpm.syncToOtherDeck();
 controls.deck(1).playback.bpm.adjusted.dump();

@@ -4801,6 +4801,14 @@ var controls = (function () {
             this.bpm = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
 
             /**
+             * Action. When tapped repeatedly, adjusts the BPM of the track on the deck
+             * (not the tempo slider!) to match the taps.
+             *
+             * Same as {@link PlaybackControls.bpmTap}.
+             */
+            this.bpmTap = new ToggleAction(group, 'bpm_tap');
+
+            /**
              * Indicator. The detected key of the loaded track.
              *
              * This may differ from {@link PlaybackControls.key}, as the latter
@@ -5132,6 +5140,27 @@ var controls = (function () {
              * @see {@link adjusted}
              */
             this.original = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
+
+            /**
+             * Action. When tapped repeatedly, adjusts the BPM of the track on the deck
+             * (not the tempo slider!) to match the taps (i.e. updates {@link adjusted}
+             * and {@link original} without changing {@link PlaybackControls.rate}).
+             *
+             * Same as {@link TrackControls.bpmTap}.
+             *
+             * @see {@link tempoTap}
+             */
+            this.bpmTap = new ToggleAction(group, 'bpm_tap');
+
+            /**
+             * Action. When tapped repeatedly, adjusts the rate/tempo of the deck
+             * to match the taps (i.e. updates {@link adjusted} and thus
+             * {@link PlaybackControls.rate} without changing {@link original}).
+             *
+             * @since New in version 2.5.0.
+             * @see {@link bpmTap}
+             */
+            this.tempoTap = new ToggleAction(group, 'tempo_tap');
         }
 
         /**
@@ -5446,6 +5475,8 @@ var controls = (function () {
     const beatGridControls = SubGroup(group => ({
         /**
          * Control. Toggle the beatgrid/BPM lock state.
+         *
+         * Same as {@link PlaybackBpmControls.lock}.
          *
          * @since New in version 2.5.0.
          */
@@ -6255,7 +6286,7 @@ var controls = (function () {
             /**
              * Group. The position and other information of the specified hotcue.
              */
-            this.hotcue = IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
+            this.hotcue = IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number);
         }
     }
 
