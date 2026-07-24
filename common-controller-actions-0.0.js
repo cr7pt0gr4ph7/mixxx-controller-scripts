@@ -4441,7 +4441,11 @@ var controls = (function () {
             // Information //
             /////////////////
 
-            /** Indicator. The length of the current song in seconds. */
+            /**
+             * Indicator. The length of the current song in seconds.
+             *
+             * This does not take into account playback speed adjustments.
+             */
             this.duration = new TimeIndicator(group, 'duration', Unit.seconds);
 
             /**
@@ -4658,7 +4662,6 @@ var controls = (function () {
             /** Control. Enable key-lock for this deck (i.e. rate changes only affect tempo, not key). */
             this.keyLock = new ToggleControl(group, 'keylock');
 
-
             /**
              * Control. Current musical key of the track.
              *
@@ -4669,26 +4672,26 @@ var controls = (function () {
              * @see {@link TrackControls.key}
              */
             this.key = new (class MyKeyControl extends KeyControl {
-                /** Action. Resets the key to the {@link TrackControls.key|original track key}. */
+                /**
+                 * Action. Resets the key to the {@link TrackControls.key|original track key}.
+                 */
                 get reset() {
                     return new ToggleAction(group, 'reset_key');
                 }
 
-                /** Axction. Match the musical key of the other deck. */
+                /**
+                 * Action. Match the musical key of the other deck.
+                 */
                 get sync() {
                     return new ToggleAction(group, 'sync_key');
                 }
             })(group, 'key');
 
             /**
-             * Current musical key after pitch shifting to display in the GUI using the notation selected in the preferences.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range ?
-             * @feedback Key value widget
-             * @since New in version 2.0.0.
+             * Control. Current musical key after pitch shifting to display in the
+             * GUI using the notation selected in the preferences.
              */
-            //? 'visual_key'
+            this.visualKey = new KeyControl(group, 'visual_key');
 
             /** Action. The distance to the nearest key measured in cents. */
             this.visualKeyDistance = new FloatControlGroup(group, 'visual_key_distance', Unit.semitones, -0.5, 0.5);
@@ -4742,9 +4745,25 @@ var controls = (function () {
              * does not take into account tempo adjustments, and returns the
              * original, unchanged BPM of the track file instead.
              *
+             * @see {@link localBpm}
+             * @see {@link visualBpm}
              * @see {@link TrackControls.bpm}
              */
-            this.bpm = new FloatControlGroup(group, 'bpm', Unit.beats_per_minute)
+            this.bpm = new FloatControlGroup(group, 'bpm', Unit.beats_per_minute);
+
+            /**
+             * Indicator. Reflects the average BPM around the current play position of the loaded file.
+             *
+             * @see {@link bpm}
+             */
+            this.localBpm = new FloatIndicator(group, 'local_bpm', Unit.beats_per_minute);
+
+            /**
+             * Indicator. BPM to display in the GUI (updated more slowly than the actual BPM).
+             *
+             * @see {@link bpm}
+             */
+            this.visualBpm = new FloatIndicator(group, 'visual_bpm', Unit.beats_per_minute);
 
             ///////////
             // Other //
@@ -4759,25 +4778,6 @@ var controls = (function () {
              * @feedback waveform
              */
             //? 'jog'
-
-            /**
-             * Reflects the average bpm around the current play position of the loaded file.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range positive value
-             * @feedback None
-             */
-            //? 'local_bpm'
-
-            /**
-             * BPM to display in the GUI (updated more slowly than the actual BPM).
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range ?
-             * @feedback BPM value widget
-             * @since New in version 2.0.0.
-             */
-            //? 'visual_bpm'
 
             /**
              * Speed control
