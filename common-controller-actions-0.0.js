@@ -3188,7 +3188,7 @@ var controls = (function () {
              * Toggle the display of cover art in the library section of the user interface.
              *
              * @feedback Cover art in the library is shown/hidden.
-             * @since New in version 2.4.0: Replaces the deprecated [Library],show_coverart control.
+             * @since New in version 2.4.0: Replaces the deprecated `[Library],show_coverart` control.
              */
             this.showLibraryCoverArt = new ToggleControl(SKIN_GROUP, "show_library_coverart");
 
@@ -3204,7 +3204,7 @@ var controls = (function () {
              * Toggle the display of sampler banks in the user interface.
              *
              * @feedback Sampler banks are shown/hidden.
-             * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
+             * @since New in version 2.4.0: Replaces the deprecated `[Samplers],show_samplers` control.
              */
             this.showSamplers = new ToggleControl(SKIN_GROUP, "show_samplers");
 
@@ -3220,7 +3220,7 @@ var controls = (function () {
              * Toggle the vinyl control section in the user interface.
              *
              * @feedback Vinyl controls are shown/hidden.
-             * @since New in version 2.4.0: Replaces the deprecated [VinylControl],show_vinylcontrol control.
+             * @since New in version 2.4.0: Replaces the deprecated `[VinylControl],show_vinylcontrol` control.
              */
             this.showVinylControl = new ToggleControl(SKIN_GROUP, "show_vinylcontrol");
         }
