@@ -6254,7 +6254,33 @@ var controls = (function () {
             super('cues');
 
             /**
-             * Action group. Shift all cues forward or backward.
+             * Group. Actions for sorting cue points.
+             */
+            this.sort = Group({
+                /**
+                 * Action group. Sort hotcues by their position in the track.
+                 */
+                hotcues: ActionGroup({
+                    /**
+                     * Action. Sort hotcues by their position in the track.
+                     * Unset hotcue slots remain as-is.
+                     *
+                     * @since New in version 2.6.0.
+                     */
+                    keepEmpty: new ToggleAction(group, 'sort_hotcues'),
+
+                    /**
+                     * Action. Sort hotcues by their position in the track.
+                     * Unset hotcue slots are filled.
+                     *
+                     * @since New in version 2.6.0.
+                     */
+                    removeEmpty: new ToggleAction(group, 'sort_hotcues_remove_offsets'),
+                })
+            });
+
+            /**
+             * Action group. Shift all cue points forward or backward.
              */
             this.shift = ActionGroup({
                 /**

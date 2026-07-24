@@ -599,8 +599,6 @@ declare namespace MixxxControls {
         | 'pitch_up'
         | 'play'
         | 'play_stutter'
-
-
         | `playposition${PotMeterSuffix}`
         | `pregain${PotMeterSuffix}`
         | 'quantize'
@@ -632,27 +630,7 @@ declare namespace MixxxControls {
         | 'shift_cues_later'
         | 'shift_cues_later_small'
         | 'slip_enabled'
-
-        /**
-         * Sort hotcues by their position in the track.
-         * Unset hotcues remain.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Hotcue buttons and hotcue labels in the waveforms are adjusted.
-         * @since New in version 2.6.0.
-         */
         | 'sort_hotcues'
-
-        /**
-         * Sort hotcues by their position in the track.
-         * Unset hotcue slots are filled.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Hotcue buttons and hotcue labels in the waveforms are adjusted.
-         * @since New in version 2.6.0.
-         */
         | 'sort_hotcues_remove_offsets'
         | 'stars_down'
         | 'stars_five'
