@@ -592,23 +592,7 @@ declare namespace MixxxControls {
 
     type ChannelNPreviewDeckNSamplerNControl =
         | 'back'
-
-        /**
-         * Its value is set to the sample position of the closest beat of the active beat and is used for updating the beat LEDs.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -1, 0.0, real-valued
-         * @feedback None
-         */
         | 'beat_closest'
-
-        /**
-         * Outputs the relative position of the play marker in the section between the previous and next beat marker.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 0.0 - 1.0, real-valued
-         * @feedback None
-         */
         | 'beat_distance'
         | 'beatjump'
         | 'beatjump_backward'
@@ -635,19 +619,6 @@ declare namespace MixxxControls {
          * @since New in version 2.1.0.
          */
         | 'beatloop_size'
-
-        /**
-         * Activates a loop over X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * Depending on the state of loop_anchor the loop is created forwards
-         * or backwards from the current position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback A loop is shown over X beats.
-         * @since New in version 1.10.0.
-         */
         | `beatloop_${number}_activate`
 
         /**
@@ -2288,99 +2259,14 @@ declare namespace MixxxControls {
              * @deprecated since  version 2.1.0: Use [ChannelN],beatloop_size and [ChannelN],beatloop_activate instead.
              */
             | 'beatloop'
-
-            /**
-             * Setup a loop over X beats. A control exists for X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64
-             * If the loaded track has no beat grid, seconds are used instead of beats.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range toggle
-             * @feedback A loop is shown over X beats.
-             * @since New in version 1.10.0.
-             * @deprecated since  version 2.0.0: Use [ChannelN],beatloop_X_activate instead.
-             */
             | `beatloop_${number}`
-
-            /**
-             * Toggles the filter effect.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Filter button
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.0.0: Use [QuickEffectRack1_[ChannelN]],enabled instead.
-             */
             | 'filter'
-
-            /**
-             * Adjusts the intensity of the filter effect.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range default
-             * @feedback Filter depth knob
-             * @since New in version 2.0.0.
-             * @deprecated since  version 2.0.0: Use [QuickEffectRack1_[ChannelN]],super1 instead.
-             */
             | 'filterDepth'
-
-            /**
-             * Adjusts the gain of the high EQ filter.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback High EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter3 instead.
-             */
             | 'filterHigh'
-
-            /**
-             * Holds the gain of the high EQ to -inf while active.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback High EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter3 instead.
-             */
             | 'filterHighKill'
-
-            /**
-             * Adjusts the gain of the low EQ filter.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback Low EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelN]_Effect1],parameter1 instead.
-             */
             | 'filterLow'
-
-            /**
-             * Holds the gain of the low EQ to -inf while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Low EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter1 instead.
-             */
             | 'filterLowKill'
-
-            /**
-             * Adjusts the gain of the mid EQ filter..
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..1.0..4.0
-             * @feedback Mid EQ knob
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],parameter2 instead.
-             */
             | 'filterMid'
-
-            /**
-             * Holds the gain of the mid EQ to -inf while active.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Mid EQ kill switch
-             * @deprecated since  version 2.0.0: Use [EqualizerRack1_[ChannelI]_Effect1],button_parameter2 instead.
-             */
             | 'filterMidKill'
 
             /**

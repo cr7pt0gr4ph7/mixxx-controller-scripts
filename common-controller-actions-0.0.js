@@ -5108,7 +5108,7 @@ var controls = (function () {
         }),
 
         /** Read only. How far along the play position is between the previous and the next beat. */
-        relativeDistance: new PercentageIndicator(group, 'beat_distance'),
+        relativeDistance: new PercentageIndicator(group, 'beat_distance', 0.0, 1.0),
 
         /** Read only. Frame position of the closest beat. */
         closestBeat: new FloatIndicator(group, 'beat_closest', Time.Frames),
@@ -5246,7 +5246,8 @@ var controls = (function () {
     }
 
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
-        enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}`),
+        /** Control. 1 if beatloop of length X is enabled, 0 if not. */
+        enabled: new ToggleControl(group, Meta.str`beatloop_${size.decimal}_enabled`),
 
         /**
          * Action. Activate a loop over the specified number of beats
