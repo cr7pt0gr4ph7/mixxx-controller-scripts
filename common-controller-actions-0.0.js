@@ -423,17 +423,6 @@ var controls = (function () {
         /**
          * @template From
          * @template To
-         * @param {new () => ParameterType<From, To>} this
-         * @param {From} value
-         * @returns {To}
-         */
-        static from(/* this, */ value) {
-            return this.prototype.from(value);
-        }
-
-        /**
-         * @template From
-         * @template To
          * @param {ParameterTypeSpec<From, To>} spec
          * @returns {ParameterType<From, To>}
          */
@@ -480,6 +469,11 @@ var controls = (function () {
             }
         }
     }
+
+    /** @type {<From, To>(this: new () => ParameterType<From, To>, value: From) => To} */
+    ParameterType.from = function (value) {
+        return this.prototype.from(value);
+    };
 
     ///////////////////////////////
     // Primitive Parameter Types //
