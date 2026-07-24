@@ -4612,6 +4612,9 @@ var controls = (function () {
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * Provides controls to manipulate the musical key the track is played in.
+     */
     class PlaybackKeyControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
@@ -4669,6 +4672,9 @@ var controls = (function () {
         }
     }
 
+    /**
+     * Provides controls to manipulate the BPM the track is played at.
+     */
     class PlaybackBpmControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
@@ -4775,7 +4781,15 @@ var controls = (function () {
             // Key //
             /////////
 
+            /** Group. Controls to manipulate the musical key the track is played in. */
             this.key = new PlaybackKeyControls(group);
+
+            /////////
+            // BPM //
+            /////////
+
+            /** Group. Controls to manipulate the BPM the track is played at. */
+            this.bpm = new PlaybackBpmControls(group);
 
             ///////////
             // Pitch //
@@ -4794,16 +4808,6 @@ var controls = (function () {
             this.pitch = new FloatControlGroup(group, 'pitch', Unit.semitones, -6.0, 6.0);
 
             /**
-             * Action. Changes the track pitch up one half step, independent of the tempo.
-             */
-            this.pitchUp = new ToggleAction(group, 'pitch_up');
-
-            /**
-             * Action. Changes the track pitch down one half step, independent of the tempo.
-             */
-            this.pitchDown = new ToggleAction(group, 'pitch_down');
-
-            /**
              * Control. Adjusts the pitch in addition to the tempo slider pitch and keylock.
              *
              * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
@@ -4813,13 +4817,6 @@ var controls = (function () {
              * This is a `ControlPotMeter` control.
              */
             this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
-
-
-            /////////
-            // BPM //
-            /////////
-
-            this.bpm = new PlaybackBpmControls(group);
 
             ///////////
             // Other //
