@@ -6152,6 +6152,8 @@ var controls = (function () {
      *
      * M ranges from 1 to `[ChannelN],stem_count` (usually 2-4) and refers to one stem
      * (for example vocals, drums, bass, or other) with its own controls.
+     *
+     * @since New in version 2.6.0.
      */
     class Stem extends ControlGroup {
         /**
@@ -6163,6 +6165,9 @@ var controls = (function () {
             super('stem');
             this.number = stemNumber;
             this.index = stemNumber - 1;
+
+            /** Control. The color assigned to this stem. */
+            this.color = new IntegerControl(group, 'color', Color.RGBColorCode);
 
             /** Control. Mute this channel. */
             this.mute = new ToggleControl(group, 'mute');

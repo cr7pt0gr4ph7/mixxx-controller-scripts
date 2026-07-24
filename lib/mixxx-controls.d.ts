@@ -1269,14 +1269,6 @@ declare namespace MixxxControls {
             | 'vinylcontrol_status';
 
         type ReadOnlyChannelNStemMControl =
-            /**
-             * The color for the STEM M on the deck. The first stem color can be retrieved with [ChannelNStem1],color.
-             *
-             * @groups [ChannelN_StemM]
-             * @range 3-Byte RGB color code (or -1)
-             * @since New in version 2.6.0.
-             * @readonly
-             */
             'color';
 
         type ReadOnlyEffectRack1EqualizerRack1QuickEffectRack1Control =

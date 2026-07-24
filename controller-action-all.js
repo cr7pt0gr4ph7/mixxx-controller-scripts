@@ -162,6 +162,7 @@ controls.previewDeck(2).controls.stop();
 ///////////////////
 
 controls.deck(1).stemCount.dump();
+controls.deck(1).stem(1).color.dump();
 controls.deck(1).stem(1).mute.on();
 controls.deck(1).stem(1).mute.off();
 controls.deck(1).stem(1).volume.setToDefault();
@@ -235,7 +236,6 @@ controls.deck(1).cues.hotcue(1).activatePreview();
 controls.deck(1).cues.hotcue(1).clear();
 controls.deck(1).cues.hotcue(1).color.dump();
 controls.deck(1).cues.hotcue(1).cueLoop();
-controls.deck(1).geat.beatGrid.
 
 ////////////////
 // Indicators //
