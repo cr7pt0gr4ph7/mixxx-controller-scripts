@@ -250,6 +250,7 @@ var controls = (function () {
         milliseconds: 'milliseconds',
         decibel: 'decibel',
         beats: 'beats',
+        beats_per_minute: 'beats_per_minute',
         frames: 'frames',
         count: 'count',
         index: 'index',
@@ -4399,12 +4400,12 @@ var controls = (function () {
              */
             this.eject = new ToggleAction(group, 'Eject');
 
-            /** Action group. Clone the track & play state from another deck or sampler. */
+            /** Action group. Clone the track, play state, position, rate and key from another deck or sampler. */
             this.cloneFrom = ActionGroup({
-                /** Action. Clone the track & play state from another deck. */
+                /** Action. Clone the track, play state, position, rate and key state from another deck. */
                 deck: new IntegerAction(group, 'CloneFromDeck', Deck_.Number),
 
-                /** Action. Clone the track & play state from a sampler. */
+                /** Action. Clone the track, play state, position, rate and key state from a sampler. */
                 sampler: new IntegerAction(group, 'CloneFromSampler', Sampler_.Number),
             });
 
@@ -4440,11 +4441,16 @@ var controls = (function () {
             // Information //
             /////////////////
 
+            /** Indicator. The length of the current song in seconds. */
+            this.duration = new TimeIndicator(group, 'duration', Unit.seconds);
+
             /**
              * Indicator. The detected BPM of the loaded track.
              *
              * This may differ from {@link RateControls.bpm}, as the latter
              * takes into account tempo adjustments made using {@link RateControls.rate}.
+             *
+             * @see {@link RateControls.bpm}
              */
             this.bpm = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
 
@@ -4453,7 +4459,9 @@ var controls = (function () {
              *
              * This may differ from {@link RateControls.key}, as the latter
              * takes into account pitch adjustments made using {@link RateControl.pitch}
-             * and {@link RateControl.key}
+             * and {@link RateControls.pitchAdjust}.
+             *
+             * @see {@link RateControls.key}
              */
             this.key = new KeyIndicator(group, 'file_key');
         }
@@ -4647,37 +4655,33 @@ var controls = (function () {
             // Key //
             /////////
 
-            /**
-             * Control. Current key of the track.
-             */
-            this.key = new KeyControl(group, 'key');
-
-            /**
-             * Resets the key to the original track key.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @since New in version 2.0.0.
-             */
-            //? 'reset_key'
-
-
-            /**
-             * Match musical key.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @feedback Key value widget
-             * @since New in version 2.0.0.
-             */
-            //? 'sync_key'
-
-            /**
-             * Control. Enable key-lock for this deck (rate changes only affect tempo, not key)
-             */
+            /** Control. Enable key-lock for this deck (i.e. rate changes only affect tempo, not key). */
             this.keyLock = new ToggleControl(group, 'keylock');
 
+
             /**
-             * Current musical key after pitch shifting to display in the GUI using the notation selected in the preferences
+             * Control. Current musical key of the track.
+             *
+             * This may differ from {@link TrackControls.key}, as the latter
+             * does not take into account pitch adjustments made using
+             * {@link pitch} and {@link pitchAdjust}.
+             *
+             * @see {@link TrackControls.key}
+             */
+            this.key = new (class MyKeyControl extends KeyControl {
+                /** Action. Resets the key to the {@link TrackControls.key|original track key}. */
+                get reset() {
+                    return new ToggleAction(group, 'reset_key');
+                }
+
+                /** Axction. Match the musical key of the other deck. */
+                get sync() {
+                    return new ToggleAction(group, 'sync_key');
+                }
+            })(group, 'key');
+
+            /**
+             * Current musical key after pitch shifting to display in the GUI using the notation selected in the preferences.
              *
              * @groups [ChannelN], [PreviewDeckN], [SamplerN]
              * @range ?
@@ -4686,17 +4690,8 @@ var controls = (function () {
              */
             //? 'visual_key'
 
-            /**
-             * The distance to the nearest key measured in cents
-             * This is a ControlPotMeter control.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -0.5..0.5
-             * @feedback Key value widget
-             * @since New in version 2.0.0.
-             * @kind pot meter control
-             */
-            //? `visual_key_distance${PotMeterSuffix}`
+            /** Action. The distance to the nearest key measured in cents. */
+            this.visualKeyDistance = new FloatControlGroup(group, 'visual_key_distance', Unit.semitones, -0.5, 0.5);
 
             ///////////
             // Pitch //
@@ -4734,6 +4729,22 @@ var controls = (function () {
              * This is a `ControlPotMeter` control.
              */
             this.pitchAdjust = new FloatControlGroup(group, 'pitch_adjust', Unit.semitones, -3.0, 3.0);
+
+
+            /////////
+            // BPM //
+            /////////
+
+            /**
+             * Control. Reflects the perceived (rate-adjusted) BPM of the loaded file.
+             *
+             * This may differ from {@link TrackControls.bpm}, as the latter
+             * does not take into account tempo adjustments, and returns the
+             * original, unchanged BPM of the track file instead.
+             *
+             * @see {@link TrackControls.bpm}
+             */
+            this.bpm = new FloatControlGroup(group, 'bpm', Unit.beats_per_minute)
 
             ///////////
             // Other //
@@ -4896,6 +4907,53 @@ var controls = (function () {
              * @feedback Waveform
              */
             //? 'wheel';
+
+
+            /**
+             * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch2_enable is active. (multiplicative).
+             * Use JavaScript functions engine.scratchEnable, engine.scratchDisable,  engine.isScratching and  engine.isScratching to manipulate in controller mappings.
+             * See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels .
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range -3.0..3.0
+             * @feedback Waveform
+             * @since New in version 1.8.0.
+             */
+            //? 'scratch2'
+
+            /**
+             * Takes over play speed & direction for [ChannelN],scratch2.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Waveform
+             * @since New in version 1.8.0.
+             */
+            //? 'scratch2_enable'
+
+            /**
+             * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch_position_enable is active.
+             * This is used for scratching with scrolling waveforms and spinning vinyl widgets, but can also be used in mappings for controllers with
+             * jogwheels that send absolute or relative position values. Like with [ChannelN],scratch2 and
+             * engine.scratchTick() , input values need to be scaled in order
+             * to achieve the desired wheel/waveform scratch ratio. Consider that waveforms, spinnies and scratch_position mappings of a specific deck use the same control.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range double
+             * @feedback Waveform
+             * @since New in version 1.10.0.
+             */
+            //? 'scratch_position'
+
+            /**
+             * When active this enables scratching with [ChannelN],scratch_position.
+             *
+             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
+             * @range binary
+             * @feedback Waveform
+             * @since New in version 1.10.0.
+             */
+            //? 'scratch_position_enable'
         }
     }
 
@@ -4937,6 +4995,13 @@ var controls = (function () {
     }));
 
     const beatGridControls = SubGroup(group => ({
+        /**
+         * Control. Toggle the beatgrid/BPM lock state.
+         *
+         * @since New in version 2.5.0.
+         */
+        lock: new ToggleControl(group, 'bpmlock'),
+
         alignTo: Group({
             /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
             currentPosition: new ToggleAction(group, 'beatgrid_translate_curpos'),

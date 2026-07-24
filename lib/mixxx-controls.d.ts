@@ -909,43 +909,9 @@ declare namespace MixxxControls {
          * @since New in version 2.5.0.
          */
         | 'beats_undo_adjustment'
-
-        /**
-         * Syncs the tempo and phase (depending on quantize) to that of the other track (if BPM is detected on both).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         */
         | 'beatsync'
-
-        /**
-         * Syncs the phase to that of the other track (if BPM is detected on both).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The Sync button flashes and the tempo slider snap to the appropriate value.
-         * @since New in version 1.10.0.
-         */
         | 'beatsync_phase'
-
-        /**
-         * Syncs the tempo to that of the other track (if BPM is detected on both).
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The Sync button flashes and the tempo slider snaps to the appropriate value.
-         * @since New in version 1.10.0.
-         */
         | 'beatsync_tempo'
-
-        /**
-         * Reflects the perceived (rate-adjusted) BPM of the loaded file.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range real-valued
-         * @feedback BPM value display
-         * @kind pot meter control
-         */
         | `bpm${PotMeterSuffix}`
 
         /**
@@ -957,37 +923,9 @@ declare namespace MixxxControls {
          * @since New in version 1.9.2.
          */
         | 'bpm_tap'
-
-        /**
-         * Toggle the beatgrid/BPM lock state.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback The lock icon of the track is activated/deactivated.
-         * @since New in version 2.5.0.
-         */
         | 'bpmlock'
-
-        /**
-         * Clone the given deck number, copying the play state, position, rate, and key. If 0 or a negative number is given, Mixxx will attempt to select the first playing deck as the source for the clone.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer between 1 and [Master],num_decks (inclusive)
-         * @feedback The channel will start playing at the rate and position of the source deck.
-         * @since New in version 2.3.0.
-         */
         | 'CloneFromDeck'
-
-        /**
-         * Clone the given sampler number, copying the play state, position, rate, and key.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range integer between 1 and [App],num_samplers (inclusive)
-         * @feedback The channel will start playing at the rate and position of the source deck.
-         * @since New in version 2.3.0.
-         */
         | 'CloneFromSampler'
-
         | 'cue_cdj'
         | 'cue_clear'
         | 'cue_default'
@@ -1000,23 +938,7 @@ declare namespace MixxxControls {
         | 'cue_point'
         | 'cue_preview'
         | 'cue_set'
-
-        /**
-         * If the player is not playing, set the cue point at the current location otherwise seek to the cue point.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Cue button
-         */
         | 'cue_simple'
-
-        /**
-         * Outputs the length of the current song in seconds
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range absolute value
-         * @feedback None
-         */
         | 'duration'
         | 'eject'
         | 'end'
@@ -1161,51 +1083,9 @@ declare namespace MixxxControls {
         | 'reset_key'
         | 'reverse'
         | 'reverseroll'
-
-        /**
-         * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch2_enable is active. (multiplicative).
-         * Use JavaScript functions engine.scratchEnable, engine.scratchDisable,  engine.isScratching and  engine.isScratching to manipulate in controller mappings.
-         * See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels .
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -3.0..3.0
-         * @feedback Waveform
-         * @since New in version 1.8.0.
-         */
         | 'scratch2'
-
-        /**
-         * Takes over play speed & direction for [ChannelN],scratch2.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Waveform
-         * @since New in version 1.8.0.
-         */
         | 'scratch2_enable'
-
-        /**
-         * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch_position_enable is active.
-         * This is used for scratching with scrolling waveforms and spinning vinyl widgets, but can also be used in mappings for controllers with
-         * jogwheels that send absolute or relative position values. Like with [ChannelN],scratch2 and
-         * engine.scratchTick() , input values need to be scaled in order
-         * to achieve the desired wheel/waveform scratch ratio. Consider that waveforms, spinnies and scratch_position mappings of a specific deck use the same control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range double
-         * @feedback Waveform
-         * @since New in version 1.10.0.
-         */
         | 'scratch_position'
-
-        /**
-         * When active this enables scratching with [ChannelN],scratch_position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Waveform
-         * @since New in version 1.10.0.
-         */
         | 'scratch_position_enable'
 
         /**

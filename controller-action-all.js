@@ -10,6 +10,10 @@
 // All controls ever
 /////////////////////////////////////////////////////////////////////
 
+//////////////////
+// App Controls //
+//////////////////
+
 controls.app.appearance.durationDisplayMode.dump();
 controls.app.appearance.keyNotation.dump();
 controls.app.appearance.timeFormat.dump();
@@ -32,6 +36,11 @@ controls.app.playback.keylockEngine.dump();
 controls.app.playback.microphoneLatencyCompensation.dump();
 controls.app.playback.outputLatency.dump();
 controls.app.playback.sampleRate.dump();
+
+//////////////////////
+// Library Controls //
+//////////////////////
+
 controls.library.focus.focusedWidget.dump();
 controls.library.focus.move.backward();
 controls.library.focus.move.forward();
@@ -60,6 +69,10 @@ controls.library.table.toggleSortBy.now("artist");
 controls.library.table.toggleSortBy("artist");
 controls.library.table.focusedColumn.toggleSortBy()
 
+///////////////////
+// Beat Controls //
+///////////////////
+
 controls.deck(1).beat.active.dump();
 controls.deck(1).beat.beatSync.phase.phase();
 controls.deck(1).beat.beatSync.phase();
@@ -75,6 +88,11 @@ controls.deck(1).beatGrid;
 controls.deck(1).beatjump;
 controls.deck(1).beatloop;
 controls.deck(1).beatlooproll("1").reverse.activate();
+
+///////////////////////
+// Playback Controls //
+///////////////////////
+
 controls.deck(1).controls.eject();
 controls.deck(1).controls.fastForward();
 controls.deck(1).controls.fastRewind();
@@ -88,6 +106,11 @@ controls.deck(1).controls.repeat.set(true);
 controls.deck(1).controls.reverse();
 controls.deck(1).controls.reverseRoll();
 controls.deck(1).controls.stop();
+
+//////////////////
+// Cue Controls //
+//////////////////
+
 controls.deck(1).cues.mainCue.cdj();
 controls.deck(1).cues.mainCue.clear();
 controls.deck(1).cues.mainCue.default();
@@ -111,35 +134,59 @@ controls.deck(1).cues.hotcue(1).clear();
 controls.deck(1).cues.hotcue(1).color.dump();
 controls.deck(1).cues.hotcue(1).cueLoop();
 controls.deck(1).geat.beatGrid.
+
+////////////////
+// Indicators //
+////////////////
+
 controls.deck(1).indicators.cue.dump();
 controls.deck(1).indicators.endOfTrack.dump();
 controls.deck(1).indicators.play.dump();
 controls.deck(1).indicators.playLatched.dump();
-controls.deck(1).loop.activate();
-controls.deck(1).loop.active.dump();
+
+///////////////////
+// Loop Controls //
+///////////////////
+
 controls.deck(1).loop.anchor.dump();
 controls.deck(1).loop.anchor.set("end");
 controls.deck(1).loop.anchor.set("start");
-controls.deck(1).loop.clear();
-controls.deck(1).loop.end.clear();
+
+controls.deck(1).loop.start.set();
+controls.deck(1).loop.start.goto();
+controls.deck(1).loop.start.position.dump();
+controls.deck(1).loop.start.clear();
+
+controls.deck(1).loop.end.set();
 controls.deck(1).loop.end.goto();
 controls.deck(1).loop.end.position.dump();
-controls.deck(1).loop.end.set();
-controls.deck(1).loop.exit();
+controls.deck(1).loop.end.clear();
+
 controls.deck(1).loop.move.by.defer(1/16).now();
 controls.deck(1).loop.move.by(1/16);
 controls.deck(1).loop.move.fixed("1/16").forward();
-controls.deck(1).loop.reloop();
-controls.deck(1).loop.reloopAndStop();
+
 controls.deck(1).loop.size.double.now();
 controls.deck(1).loop.size.double();
 controls.deck(1).loop.size.dump();
 controls.deck(1).loop.size.halve.now();
 controls.deck(1).loop.size.halve();
-controls.deck(1).loop.start.clear();
-controls.deck(1).loop.start.goto();
-controls.deck(1).loop.start.position.dump();
-controls.deck(1).loop.start.set();
+
+controls.deck(1).loop.active.dump();
+controls.deck(1).loop.activate();
+controls.deck(1).loop.clear();
+controls.deck(1).loop.exit();
+controls.deck(1).loop.reloop();
+controls.deck(1).loop.reloopAndStop();
+
+////////////////////
+// Track Controls //
+////////////////////
+
+controls.deck(1).track.bpm.dump();
+controls.deck(1).track.key.dump();
+controls.deck(1).track.duration.dump();
+
 controls.deck(1).track.eject();
 controls.deck(1).track.cloneFrom.deck(1);
 controls.deck(1).track.cloneFrom.sampler(2);
@@ -147,5 +194,3 @@ controls.deck(1).track.loadFrom.library();
 controls.deck(1).track.loadFrom.deck(2);
 controls.deck(1).track.loadFrom.sampler(3);
 controls.deck(1).track.loadAndPlayFrom.library();
-controls.deck(1).track.bpm.dump();
-controls.deck(1).track.key.dump();
