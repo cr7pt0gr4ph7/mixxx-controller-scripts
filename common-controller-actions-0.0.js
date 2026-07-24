@@ -2954,23 +2954,23 @@ var controls = (function () {
 
     /**
      * @typedef {object} DirectionNames
-     * @property {'left' | 'up' | 'backward' | 'prev'} backward Name of the action to move backward
-     * @property {'right' | 'down' | 'forward' | 'next'} forward Name of the action to move forward
+     * @property {'left' | 'up' | 'backward' | 'prev' | 'earlier'} backward Name of the action to move backward
+     * @property {'right' | 'down' | 'forward' | 'next' | 'later'} forward Name of the action to move forward
      * @property {'move'} move Name of the action to move (without direction)
      */
 
     /**
-     * @template {string} Prev
-     * @template {string} Next
-     * @template {string} Encoder
-     * @typedef {({up: Prev, down: Next, move: Encoder}  | {left: Prev, right: Next, move: Encoder} | {prev: Prev, next: Next, move: Encoder} | {backward: Prev, forward: Next, move: Encoder} | {earlier: Prev, later: Next, move: Encoder})} DirectionalActionOptions
+     * @typedef {(
+     *      | { up:       string, down:    string, move: string }
+     *      | { left:     string, right:   string, move: string }
+     *      | { prev:     string, next:    string, move: string }
+     *      | { backward: string, forward: string, move: string }
+     *      | { earlier:  string, later:   string, move: string }
+     * )} DirectionalActionOptions
      */
 
     /**
-     * @template {string} Prev
-     * @template {string} Next
-     * @template {string} Encoder
-     * @template {DirectionalActionOptions<Prev, Next, Encoder>} Options
+     * @template {DirectionalActionOptions} Options
      */
     class DirectionalActions extends ControlGroup {
         /**
@@ -2980,7 +2980,7 @@ var controls = (function () {
         constructor(group, options) {
             super();
 
-            const o = /** @type {Merge<DirectionalActionOptions<Prev, Next, Encoder>>} */(options)
+            const o = /** @type {Merge<DirectionalActionOptions>} */(options)
             this.backward = new ToggleControl(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
             this.forward = new ToggleControl(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
             this.by = new SizedEncoderAction(group, o.move);
