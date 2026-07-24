@@ -4454,7 +4454,7 @@ var controls = (function () {
              * This may differ from {@link PlaybackControls.bpm}, as the latter
              * takes into account tempo adjustments made using {@link PlaybackControls.rate}.
              *
-             * @see {@link PlaybackControls.bpm}
+             * Same as {@link PlaybackBpmControls.original}.
              */
             this.bpm = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
 
@@ -4465,7 +4465,7 @@ var controls = (function () {
              * takes into account pitch adjustments made using {@link RateControl.pitch}
              * and {@link PlaybackControls.pitchAdjust}.
              *
-             * @see {@link PlaybackControls.key}
+             * Same as {@link PlaybackKeyControls.original}.
              */
             this.key = new KeyIndicator(group, 'file_key');
         }
@@ -4612,6 +4612,107 @@ var controls = (function () {
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
+    class PlaybackKeyControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('key');
+
+            /**
+             * Control. Enable key-lock for this deck (i.e. rate changes only affect tempo, not key).
+             */
+            this.lock = new ToggleControl(group, 'keylock');
+
+            /**
+             * Control. Current musical key of the track.
+             *
+             * This may differ from {@link original}/{@link TrackControls.key},
+             * as the latter does not take into account pitch adjustments made using
+             * {@link RateControls.pitch} and {@link RateControls.pitchAdjust}.
+             *
+             * @see {@link original}
+             */
+            this.adjusted = new KeyControl(group, 'key');
+
+            /**
+             * Control. Current musical key after pitch shifting to display in the
+             * GUI using the notation selected in the preferences.
+             */
+            this.visual = new KeyControl(group, 'visual_key');
+
+            /**
+             * Control. The distance of the {@link adjusted|adjusted key} to the {@link visual|nearest key} measured in cents.
+             */
+            this.distanceToNearestKey = new FloatControlGroup(group, 'visual_key_distance', Unit.semitones, -0.5, 0.5);
+
+            /**
+             * Indicator. The detected key of the loaded track.
+             *
+             * This may differ from {@link adjusted}, as the latter
+             * takes into account pitch adjustments made using {@link RateControl.pitch}
+             * and {@link PlaybackControls.pitchAdjust}.
+             *
+             * Same as {@link TrackControls.key}.
+             *
+             * @see {@link adjusted}
+             */
+            this.original = new KeyIndicator(group, 'file_key');
+
+            /**
+             * Action. Resets the key to the {@link original|original track key}.
+             */
+            this.resetToOriginal = new ToggleAction(group, 'reset_key');
+
+            /**
+             * Action. Match the musical key of the other deck.
+             */
+            this.syncToOtherDeck = new ToggleAction(group, 'sync_key');
+        }
+    }
+
+    class PlaybackBpmControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('bpm');
+
+            /**
+             * Control. Reflects the perceived (rate-adjusted) BPM of the loaded file.
+             *
+             * This may differ from {@link TrackControls.bpm}, as the latter
+             * does not take into account tempo adjustments, and returns the
+             * original, unchanged BPM of the track file instead.
+             *
+             * @see {@link local}
+             * @see {@link visual}
+             * @see {@link TrackControls.bpm}
+             */
+            this.adjusted = new FloatControlGroup(group, 'bpm', Unit.beats_per_minute);
+
+            /**
+             * Indicator. Reflects the average BPM around the current play position of the loaded file.
+             *
+             * @see {@link adjusted}
+             */
+            this.local = new FloatIndicator(group, 'local_bpm', Unit.beats_per_minute);
+
+            /**
+             * Indicator. BPM to display in the GUI (updated more slowly than the actual BPM).
+             *
+             * @see {@link adjusted}
+             */
+            this.visual = new FloatIndicator(group, 'visual_bpm', Unit.beats_per_minute);
+
+            /**
+             * Indicator. The detected BPM of the loaded track.
+             *
+             * This may differ from {@link adjusted}, as the latter
+             * takes into account tempo adjustments made using {@link PlaybackControls.rate}.
+             *
+             * @see {@link adjusted}
+             */
+            this.original = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
+        }
+    }
+
     class PlaybackControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
@@ -4674,43 +4775,7 @@ var controls = (function () {
             // Key //
             /////////
 
-            /** Control. Enable key-lock for this deck (i.e. rate changes only affect tempo, not key). */
-            this.keyLock = new ToggleControl(group, 'keylock');
-
-            /**
-             * Control. Current musical key of the track.
-             *
-             * This may differ from {@link TrackControls.key}, as the latter
-             * does not take into account pitch adjustments made using
-             * {@link pitch} and {@link pitchAdjust}.
-             *
-             * @see {@link TrackControls.key}
-             */
-            this.key = new (class MyKeyControl extends KeyControl {
-                /**
-                 * Action. Resets the key to the {@link TrackControls.key|original track key}.
-                 */
-                // TODO: Rename to resetToDefault?
-                get reset() {
-                    return new ToggleAction(group, 'reset_key');
-                }
-
-                /**
-                 * Action. Match the musical key of the other deck.
-                 */
-                get syncToOtherDeck() {
-                    return new ToggleAction(group, 'sync_key');
-                }
-            })(group, 'key');
-
-            /**
-             * Control. Current musical key after pitch shifting to display in the
-             * GUI using the notation selected in the preferences.
-             */
-            this.visualKey = new KeyControl(group, 'visual_key');
-
-            /** Action. The distance to the nearest key measured in cents. */
-            this.visualKeyDistance = new FloatControlGroup(group, 'visual_key_distance', Unit.semitones, -0.5, 0.5);
+            this.key = new PlaybackKeyControls(group);
 
             ///////////
             // Pitch //
@@ -4754,32 +4819,7 @@ var controls = (function () {
             // BPM //
             /////////
 
-            /**
-             * Control. Reflects the perceived (rate-adjusted) BPM of the loaded file.
-             *
-             * This may differ from {@link TrackControls.bpm}, as the latter
-             * does not take into account tempo adjustments, and returns the
-             * original, unchanged BPM of the track file instead.
-             *
-             * @see {@link localBpm}
-             * @see {@link visualBpm}
-             * @see {@link TrackControls.bpm}
-             */
-            this.bpm = new FloatControlGroup(group, 'bpm', Unit.beats_per_minute);
-
-            /**
-             * Indicator. Reflects the average BPM around the current play position of the loaded file.
-             *
-             * @see {@link bpm}
-             */
-            this.localBpm = new FloatIndicator(group, 'local_bpm', Unit.beats_per_minute);
-
-            /**
-             * Indicator. BPM to display in the GUI (updated more slowly than the actual BPM).
-             *
-             * @see {@link bpm}
-             */
-            this.visualBpm = new FloatIndicator(group, 'visual_bpm', Unit.beats_per_minute);
+            this.bpm = new PlaybackBpmControls(group);
 
             ///////////
             // Other //
