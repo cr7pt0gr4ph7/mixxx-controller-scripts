@@ -51,22 +51,40 @@ var utils = (function () {
     /////////////////////////////////////////////////////////////////
 
     /** @typedef {{type: "beatjump", threshold: number}} BeatJumpOptions */
-    /** @typedef {{type: "search" }} SearchOptions */
-    /** @typedef {{type: "scratch", alpha: number, beta: number }} ScratchOptions */
-    /** @typedef {BeatJumpOptions | SearchOptions | ScratchOptions} BehaviorOptions */
+    /** @typedef {{type: "search", factor: number }} SearchOptions */
+    /** @typedef {{type: "jog", factor: number }} JogOptions */
+    /** @typedef {{type: "scratch", alpha: number, beta: number, intervalsPerRevolution: number, rpm: number }} ScratchOptions */
+    /** @typedef {BeatJumpOptions | SearchOptions | JogOptions | ScratchOptions} BehaviorOptions */
 
-    /** @satisfies {Record<string, BehaviorOptions>} */
+    /** @satisfies {{modes: Record<string, BehaviorOptions>}} */
     const config = /** @type {const} */({
-        search: { type: "search" },
-        beatjump: { type: "beatjump", threshold: 61 },
-        scratch: { type: "scratch", alpha: 1 / 8, beta: 1 / 8 / 32 },
+        modes: {
+            search: { type: "search", factor: 0.0001 },
+            beatjump: { type: "beatjump", threshold: 61 },
+            scratch: { type: "scratch", alpha: 1 / 8, beta: 1 / 8 / 32, intervalsPerRevolution: 1240, rpm: 100 / 3 },
+            jog: { type: "jog", factor: 0.1 },
+        }
     });
-    /** @type {BehaviorOptions[]} */
-    const config = [
-        { type: "beatjump", threshold: 61 },
-        { type: "search" },
-        { type: "scratch", alpha: 1 / 8, beta: 1 / 8 / 32 },
-    ];
+
+    /**
+     * @param {boolean} touching
+     * @param {boolean} shift
+     * @param {string} mode
+     * @returns {string | {mode: string, untilReleased: boolean}}
+     */
+    function getJogWheelMode(touching, shift, mode) {
+        if (touching && (shift || mode === "search")) {
+            return "search";
+        } else if (touching && !shift) {
+            return "scratch";
+        } else if (!touching && shift) {
+            return "beatjump";
+        } else if (!touching && !shift) {
+            return "jog";
+        }
+
+        return undefined;
+    }
 
     return {};
 })();
