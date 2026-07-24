@@ -2692,13 +2692,6 @@ var controls = (function () {
     class FloatControl extends NumericControl {
     }
 
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments FloatControl<Parameter>
-     */
-    class TimeControl extends FloatControl {
-    }
-
     class FloatControlGroup extends FloatControl {
         get down() {
             return new ToggleAction(this.group, this.name + '_down');
@@ -5639,7 +5632,7 @@ var controls = (function () {
             /**
              * Control. The position of this cue point in samples, or -1 if not set.
              */
-            this.position = new TimeControl(group, Meta.str`${name}_position`, Time.Frames);
+            this.position = new IntegerControl(group, Meta.str`${name}_position`, Time.Frames);
 
             /**
              * Action. Set cue point to the current play position.
@@ -6323,7 +6316,6 @@ var controls = (function () {
         FloatControl: FloatControl,
 
         SelectorControl: SelectorControl,
-        TimeControl: TimeControl,
         FloatControlGroup: FloatControlGroup,
         SignedFloatControlGroup: SignedFloatControlGroup,
         PercentControlGroup: PercentControlGroup,
@@ -6458,7 +6450,6 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
  * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
  * @typedef {InstanceType<typeof controls.SelectorControl>} controls.SelectorControl
- * @typedef {InstanceType<typeof controls.TimeControl>} controls.TimeControl
  * @typedef {InstanceType<typeof controls.FloatControlGroup>} controls.FloatControlGroup
  * @typedef {InstanceType<typeof controls.SignedFloatControlGroup>} controls.SignedFloatControlGroup
  * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
