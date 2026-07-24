@@ -2162,6 +2162,25 @@ var controls = (function () {
     const ToggleAction = AsCallableConstructor(ToggleAction_);
 
     class HoldAction extends Action {
+        get on() {
+            return new TriggerAction(this, 1);
+        }
+
+        get enable() {
+            return new TriggerAction(this, 1);
+        }
+
+        get off() {
+            return new TriggerAction(this, 0);
+        }
+
+        get disable() {
+            return new TriggerAction(this, 0);
+        }
+
+        get toggle() {
+            return new TriggerAction(this, [0, 1]);
+        }
     }
 
     HoldAction.prototype.interactionType = InteractionType.hold;
