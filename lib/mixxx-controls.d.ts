@@ -479,15 +479,6 @@ declare namespace MixxxControls {
         | 'beatsync_phase'
         | 'beatsync_tempo'
         | `bpm${PotMeterSuffix}`
-
-        /**
-         * When tapped repeatedly, adjusts the BPM of the track on the deck (not the tempo slider!) to match the taps.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback BPM value display (playback speed doesn’t change)
-         * @since New in version 1.9.2.
-         */
         | 'bpm_tap'
         | 'bpmlock'
         | 'CloneFromDeck'
@@ -677,15 +668,6 @@ declare namespace MixxxControls {
         | 'sync_leader'
         | 'sync_master'
         | 'sync_mode'
-
-        /**
-         * When tapped repeatedly, adjusts the rate/tempo of the deck to match the taps.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Speed slider
-         * @since New in version 2.5.0.
-         */
         | 'tempo_tap'
         | 'track_color'
 

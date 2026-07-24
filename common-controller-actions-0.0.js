@@ -5246,7 +5246,7 @@ var controls = (function () {
             /**
              * Action Group. One-shot beat sync actions.
              */
-            this.syncNow = beatSyncControls(group);
+            this.syncNow = new BeatSyncControls(group);
 
             /////////
             // Key //
@@ -5437,73 +5437,88 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /** Action Group. One-shot beat sync actions. */
-    const beatSyncControls = SubGroup(group => ({
-        /** Action. One-time beat sync tempo (and phase with quantize enabled). */
-        tempoAndMaybePhase: new ToggleAction(group, 'beatsync'),
+    class BeatSyncControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('beatSync');
 
-        /** Action. One-time beat sync (tempo only). */
-        tempo: new ToggleAction(group, 'beatsync_tempo'),
+            /** Action. One-time beat sync tempo (and phase with quantize enabled). */
+            this.tempoAndMaybePhase = new ToggleAction(group, 'beatsync');
 
-        /** Action. One-time beat sync (phase only). */
-        phase: new ToggleAction(group, 'beatsync_phase'),
-    }));
+            /** Action. One-time beat sync (tempo only). */
+            this.tempo = new ToggleAction(group, 'beatsync_tempo');
 
-    const beatControls = SubGroup(group => ({
-        /** Read only. Whether we have just passed a beat during playback. */
-        active: new DiscreteIndicator(group, 'beat_active', {
-            none: 0,
-            forward: 1,
-            backward: 2
-        }),
+            /** Action. One-time beat sync (phase only). */
+            this.phase = new ToggleAction(group, 'beatsync_phase');
+        }
+    }
 
-        /** Read only. How far along the play position is between the previous and the next beat. */
-        relativeDistance: new PercentageIndicator(group, 'beat_distance', 0.0, 1.0),
+    class BeatControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('beat');
 
-        /** Read only. Frame position of the closest beat. */
-        closestBeat: new FloatIndicator(group, 'beat_closest', Time.Frames),
+            /** Read only. Whether we have just passed a beat during playback. */
+            this.active = new DiscreteIndicator(group, 'beat_active', {
+                none: 0,
+                forward: 1,
+                backward: 2
+            });
 
-        /** Read only. Frame position of the closest next beat. */
-        nextBeat: new FloatIndicator(group, 'beat_next', Time.Frames),
+            /** Read only. How far along the play position is between the previous and the next beat. */
+            this.relativeDistance = new PercentageIndicator(group, 'beat_distance', 0.0, 1.0);
 
-        /** Read only. Frame position of the closest previous beat. */
-        prevBeat: new FloatIndicator(group, 'beat_previous', Time.Frames),
+            /** Read only. Frame position of the closest beat. */
+            this.closestBeat = new FloatIndicator(group, 'beat_closest', Time.Frames);
 
-        /** Action Group. One-shot beat sync actions. */
-        beatSync: beatSyncControls(group),
-    }));
+            /** Read only. Frame position of the closest next beat. */
+            this.nextBeat = new FloatIndicator(group, 'beat_next', Time.Frames);
 
-    const beatGridControls = SubGroup(group => ({
-        /**
-         * Control. Toggle the beatgrid/BPM lock state.
-         *
-         * Same as {@link PlaybackBpmControls.lock}.
-         *
-         * @since New in version 2.5.0.
-         */
-        lock: new ToggleControl(group, 'bpmlock'),
+            /** Read only. Frame position of the closest previous beat. */
+            this.prevBeat = new FloatIndicator(group, 'beat_previous', Time.Frames);
 
-        alignTo: Group({
-            /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
-            currentPosition: new ToggleAction(group, 'beatgrid_translate_curpos'),
+            /** Action Group. One-shot beat sync actions. */
+            this.beatSync = new BeatSyncControls(group);
+        }
+    }
 
-            /** Action. Adjust the beatgrid to match another playing deck. */
-            otherDeck: new ToggleAction(group, 'beatgrid_translate_match_alignment'),
-        }),
+    class BeatGridControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('beatGrid');
 
-        translate: new DirectionalActions(group, {
-            earlier: 'beatgrid_translate_earlier',
-            later: 'beatgrid_translate_later',
-            move: 'beatgrid_translate_move',
-        }),
+            /**
+             * Control. Toggle the beatgrid/BPM lock state.
+             *
+             * Same as {@link PlaybackBpmControls.lock}.
+             *
+             * @since New in version 2.5.0.
+             */
+            this.lock = new ToggleControl(group, 'bpmlock');
 
-        undo: Group({
-            /** Read only. Whether an undo for the last beatgrid adjustment is possible. */
-            available: new ToggleIndicator(group, 'beatgrid_undo_possible'),
+            this.alignTo = Group({
+                /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
+                currentPosition: new ToggleAction(group, 'beatgrid_translate_curpos'),
 
-            /** Action. Undo the last beatgrid adjustment made. */
-            lastAdjustment: new ToggleAction(group, 'beatgrid_undo_adjustment'),
-        }),
-    }));
+                /** Action. Adjust the beatgrid to match another playing deck. */
+                otherDeck: new ToggleAction(group, 'beatgrid_translate_match_alignment'),
+            });
+
+            this.translate = new DirectionalActions(group, {
+                earlier: 'beatgrid_translate_earlier',
+                later: 'beatgrid_translate_later',
+                move: 'beatgrid_translate_move',
+            });
+
+            this.undo = Group({
+                /** Read only. Whether an undo for the last beatgrid adjustment is possible. */
+                available: new ToggleIndicator(group, 'beatgrid_undo_possible'),
+
+                /** Action. Undo the last beatgrid adjustment made. */
+                lastAdjustment: new ToggleAction(group, 'beatgrid_undo_adjustment'),
+            });
+        }
+    }
 
     /////////////////////////////////////////////////////////////////
     // Beatjump / Beatloop / Beatroll controls
@@ -6414,8 +6429,8 @@ var controls = (function () {
             this.waveform = new PlayerWaveformControls(group);
             this.vinylControl = new VinylControlControls(group);
 
-            this.beat = beatControls(group);
-            this.beatGrid = beatGridControls(group);
+            this.beat = new BeatControls(group);
+            this.beatGrid = new BeatGridControls(group);
             this.beatjump = new BeatJumpControls(group);
             this.beatloop = beatloopControls(group);
             this.beatlooproll = beatlooprollControls(group);
