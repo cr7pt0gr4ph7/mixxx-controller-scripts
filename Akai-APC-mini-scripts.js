@@ -286,22 +286,23 @@ AkaiAPCMini.Deck = class Deck {
     }
 
     getButtons(layout, count) {
-        console.log("getButtons", layout, count);
-        if (layout == "hotcues") {
-            return sliceOrPad(this.hotcueButtons, count);
+        const result = this.getButtonsCore(layout, count);
+        return sliceOrPad(Array.from(result), count);
+    }
+
+    *getButtonsCore(layout, count) {
+        if (layout === "hotcues") {
+            yield* this.hotcueButtons;
+        } else if (layout === "controls") {
+            yield this.playButton;
+            yield this.loopButton;
+            yield this.loopHalveButton;
+            yield this.loopDoubleButton;
+        } else if (layout === "beatloops") {
+            yield* this.beatLoopButtons;
+        } else {
+            throw new Error(`Unsupported layout name "${layout}"`);
         }
-        if (layout == "controls") {
-            return sliceOrPad([
-                this.playButton,
-                this.loopButton,
-                this.loopHalveButton,
-                this.loopDoubleButton,
-            ], count);
-        }
-        if (layout == "beatloops") {
-            return sliceOrPad(this.beatLoopButtons, count);
-        }
-        throw new Error(`Unsupported layout name "${layout}"`);
     }
 };
 

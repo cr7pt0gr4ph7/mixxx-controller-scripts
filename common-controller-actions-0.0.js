@@ -9,6 +9,19 @@ var controls = (function () {
     "use strict";
 
     /////////////////////////////////////////////////////////////////
+    // Debug Options
+    /////////////////////////////////////////////////////////////////
+
+    const debugOptions = {
+        /**
+         * Enable or disable additional debug logging for virtual controls.
+         *
+         * @type {boolean}
+         */
+        virtualControls: true,
+    };
+
+    /////////////////////////////////////////////////////////////////
     // Utility Types
     /////////////////////////////////////////////////////////////////
 
@@ -411,7 +424,7 @@ var controls = (function () {
          * @param {From} value
          * @returns {To}
          */
-        static from(this, value) {
+        static from(/* this, */ value) {
             return this.prototype.from(value);
         }
 
@@ -422,7 +435,11 @@ var controls = (function () {
          * @returns {ParameterType<From, To>}
          */
         static resolve(spec) {
-            return spec instanceof ParameterType ? spec : spec.prototype;
+            const resolved = ParameterType.tryResolve(spec);
+            if (resolved === undefined) {
+                throw new Error(`Failed to resolve ParameterTypeSpec '${spec}'.`)
+            }
+            return resolved;
         }
 
         /**
@@ -432,14 +449,18 @@ var controls = (function () {
          * @returns {ParameterType<From, To> | undefined}
          */
         static tryResolve(spec) {
-            return spec instanceof ParameterType ? spec :
-                spec instanceof Function ? spec.prototype : undefined;
+            if (spec instanceof ParameterType) {
+                return spec;
+            }
+            if (spec instanceof Function) {
+                return spec.prototype;
+            }
+            return undefined;
         }
 
         /**
          * @param {ParameterTypeMetadata | ParameterTypeMetadata.Options} options
          * @returns {void}
-         *
          */
         static setMetadata(options) {
             this.prototype.meta = options instanceof ParameterTypeMetadata
@@ -818,6 +839,11 @@ var controls = (function () {
     BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType { };
     BeatSize.PowerOfTwo.prototype.from = BeatSize.from;
     BeatSize.Any = Time.Beats;
+
+    BeatSize.PowerOfTwo.setMetadata({
+        name: "BeatSize.PowerOfTwo",
+        alias: "<BEAT_SIZE_POWER_OF_TWO>",
+    });
 
     ///////////////////
     // Table Columns //
@@ -1537,7 +1563,7 @@ var controls = (function () {
          */
         setValue(newValue) {
             if (this.virtual) {
-                if (controls.debug.virtualControls) {
+                if (debugOptions.virtualControls) {
                     console.debug(`[Virtual Control] ${this.name} set to ${newValue} via setValue`);
                 }
                 this.__virtual.setValue(newValue);
@@ -2986,6 +3012,7 @@ var controls = (function () {
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.parameter = ParameterType.resolve(parameter);
         wrappedFactory.template = newGroup;
+        console.log("GroupTemplate", factory, parameter, wrappedFactory.parameter, wrappedFactory.parameter.meta);
         const templateControls = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         for (const key in templateControls) {
             templateControls[key][sym.name] = key;
@@ -3034,7 +3061,8 @@ var controls = (function () {
             return isConstructor ? new factory(num) : factory(num);
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
-        wrappedFactory.parameter = ParameterType.resolve(parameter) ?? /** @type {any} */(factory).Number;
+        wrappedFactory.parameter = ParameterType.resolve(parameter ?? /** @type {any} */(factory).Number);
+        console.log("IndexedGroup", factory.name, parameter, factory.Number, wrappedFactory.parameter.meta, "?");
         wrappedFactory.template = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         return wrappedFactory;
     }
@@ -3277,6 +3305,8 @@ var controls = (function () {
             const APP_GROUP = '[App]';
             const SOUND_MANAGER_GROUP = '[SoundManager]';
             const MASTER_GROUP = '[Master]';
+            const LIBRARY_GROUP = '[Library]';
+            const CONTROLS_GROUP = '[Controls]';
 
             this.indicators = Group({
                 /**
@@ -3364,12 +3394,12 @@ var controls = (function () {
                      */
                     usage: new PercentageIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
                 }),
-                microphoneLatencyCompensation: new FloatControlGroup('[Master]', 'microphoneLatencyCompensation'),
+                microphoneLatencyCompensation: new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation'),
             });
 
             this.appearance = Group({
                 /** Control. How the remaining/elpased play time of tracks should be displayed. */
-                durationDisplayMode: new CyclicControl("[Controls]", "ShowDurationRemaining", {
+                durationDisplayMode: new CyclicControl(CONTROLS_GROUP, "ShowDurationRemaining", {
                     /** Show time elapsed since the start of the track. */
                     elapsed: 0,
                     /** Show time remaining until the end of the track. */
@@ -3378,7 +3408,7 @@ var controls = (function () {
                     elapsedAndRemaining: 2,
                 }),
                 /** Control. How the keys of tracks should be displayed in the UI. */
-                keyNotation: new DiscreteControl("[Library]", "key_notation", {
+                keyNotation: new DiscreteControl(LIBRARY_GROUP, "key_notation", {
                     invalid: 0,
                     custom: 1,
                     openKey: 2,
@@ -3389,7 +3419,7 @@ var controls = (function () {
                     id3v2: 7,
                 }),
                 /** Control. How time durations should be displayed in the UI. */
-                timeFormat: new DiscreteControl("[Controls]", "TimeFormat", {
+                timeFormat: new DiscreteControl(CONTROLS_GROUP, "TimeFormat", {
                     traditional: 0,
                     traditionalCoarse: 1,
                     seconds: 2,
@@ -3623,6 +3653,7 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     const LIBRARY_GROUP = '[Library]';
+
     /**
      * Controls that switch focus between the different GUI panes.
      */
@@ -6488,14 +6519,7 @@ var controls = (function () {
 
     return {
         // Debug flags
-        debug: {
-            /**
-             * Enable or disable additional debug logging for virtual controls.
-             *
-             * @type {boolean}
-             */
-            virtualControls: true,
-        },
+        debug: debugOptions,
 
         // Virtual Controls
         /**
