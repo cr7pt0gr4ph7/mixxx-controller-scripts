@@ -4406,37 +4406,48 @@ var controls = (function () {
         constructor(group, type) {
             super(type);
 
-            /** Read only. Whether this auxiliary has been associated with an input device. */
+            /** Indicator. Whether this extrenal input has been associated with an input device. */
             this.configured = new ToggleIndicator(group, 'input_configured');
 
-            /** Read/Write. Pre-fader listen (PFL) state for this auxiliary. */
+            /** Control. Toggles headphone cueing (aka. Pre-fader listen aka. PFL) for this external input. */
             this.pfl = new ToggleControl(group, 'pfl');
 
-            /** Read/Write. Talkover state for this auxiliary. */
-            this.talkover = new PowerWindowToggleControl(group, 'talkover');
+            /** Control. Mute this channel. */
+            this.mute = new ToggleControl(group, 'mute');
 
-            /** Read/Write. Pregain for this auxiliary. */
-            this.pregain = new FloatControlGroup(group, 'pregain');
+            /** Control. Pregain for this external input. */
+            this.pregain = new FloatControlGroup(group, 'pregain', undefined, 0.0, 4.0);
 
-            /** Read/Write. Volume for this auxiliary. */
+            /** Control. Volume for this external input. */
             this.volume = new FloatControlGroup(group, 'volume');
 
-            /** Read/Write. The crossfader side this auxiliary is associated with. */
+            /** Control. The crossfader side this external input is associated with. */
             this.crossfaderOrientation = new OrientationControlGroup(group, 'orientation');
 
-            /** Read only. Peak level indicator for this auxiliary. */
+            /** Indicator. Peak level indicator for this external input. */
             this.peakIndicator = Group({
                 both: new ToggleIndicator(group, 'peak_indicator'),
                 left: new ToggleIndicator(group, 'peak_indicator_left'),
                 right: new ToggleIndicator(group, 'peak_indicator_right'),
             });
 
-            /** Read only. Volume level indicator for this auxiliary. */
+            /** Indicator. Volume level indicator for this auxiliary. */
             this.vuMeter = Group({
                 both: new FloatIndicator(group, 'vu_meter'),
                 left: new FloatIndicator(group, 'vu_meter_left'),
                 right: new FloatIndicator(group, 'vu_meter_right'),
             });
+
+            /**
+             * Control. Hold value at 1 to mix channel input into the main output.
+             *
+             * @type {PowerWindowToggleControl}
+             */
+            this.enabled;
+        }
+
+        get talkover() {
+            return this.enabled;
         }
     }
 
@@ -4450,7 +4461,15 @@ var controls = (function () {
          * @param {number} number
          */
         constructor(number) {
-            super(Auxiliary.getGroup(number), 'auxiliary');
+            const group = Auxiliary.getGroup(number);
+            super(group, 'auxiliary');
+
+            /**
+             * Control. Hold value at 1 to mix channel input into the main output.
+             *
+             * Note that this also takes {@link ExternalInput.orientation} into account.
+             */
+            this.enabled = new PowerWindowToggleControl(group, 'main_mix');
         }
 
         /**
@@ -4479,7 +4498,13 @@ var controls = (function () {
          * @param {number} number
          */
         constructor(number) {
-            super(Microphone.getGroup(number), 'microphone');
+            const group = Microphone.getGroup(number);
+            super(group, 'microphone');
+
+            /**
+             * Control. Hold value at 1 to mix channel input into the main output.
+             */
+            this.enabled = new PowerWindowToggleControl(group, 'talkover');
         }
 
         /**

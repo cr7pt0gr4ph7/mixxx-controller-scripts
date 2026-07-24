@@ -225,167 +225,25 @@ declare namespace MixxxControls {
         | 'skip_next';
 
     type AuxiliaryNControl =
-        /**
-         * Set channel orientation for the crossfader.
-         *
-         * @groups [AuxiliaryN]
-         * @range
-         * |Value|Meaning|
-         * |---|---|
-         * |0  |Left side of crossfader|
-         * |1  |Center (not affected by crossfader)|
-         * |2  |Right side of crossfader|
-         * @feedback None
-         * @since New in version 1.10.0.
-         */
         'orientation' | AuxiliaryNChannelNPreviewDeckNSamplerNControl | AuxiliaryNMicrophoneNControl;
 
     type AuxiliaryNChannelNPreviewDeckNSamplerNControl =
-        /**
-         * Assign channel to the center of the crossfader.
-         *
-         * @groups [AuxiliaryN], [ChannelN], [PreviewDeckN], [SamplerN]
-         */
         | 'orientation_center'
-
-        /**
-         * Assign channel to the left side of the crossfader.
-         *
-         * @groups [AuxiliaryN], [ChannelN], [PreviewDeckN], [SamplerN]
-         */
         | 'orientation_left'
-
-        /**
-         * Assign channel to the right side of the crossfader.
-         *
-         * @groups [AuxiliaryN], [ChannelN], [PreviewDeckN], [SamplerN]
-         */
         | 'orientation_right';
 
     type AuxiliaryNMicrophoneNControl =
-        /**
-         * Hold value at 1 to mix channel input into the main output.
-         * For [MicrophoneN] use [MicrophoneN],talkover instead.
-         * Note that [AuxiliaryN] also take [AuxiliaryN],orientation into account.
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Auxiliary: Play buttonMicrophone: N/A
-         */
         | 'main_mix'
-
-        /**
-         * Mutes the channel
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Mute button
-         * @since New in version 2.0.0.
-         */
         | 'mute'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Microphone Clip light
-         * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],PeakIndicator and [AuxiliaryN],PeakIndicator controls.
-         */
         | 'peak_indicator'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the left channel
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Clip light (left)
-         * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],PeakIndicatorL and [AuxiliaryN],PeakIndicatorL controls.
-         */
         | 'peak_indicator_left'
-
-        /**
-         * Indicates when the signal is clipping (too loud for the hardware and is being distorted) for the right channel
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Clip light (right)
-         * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],PeakIndicatorR and [AuxiliaryN],PeakIndicatorR controls.
-         */
         | 'peak_indicator_right'
-
-        /**
-         * Toggles headphone cueing (PFL).
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Headphone button
-         */
         | 'pfl'
-
-        /**
-         * Adjusts the gain of the input
-         * This is a ControlPotMeter control.
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range 0.0..1.0..4.0
-         * @feedback Microphone gain knob
-         * @kind pot meter control
-         */
         | `pregain${PotMeterSuffix}`
-
-        /**
-         * Hold value at 1 to mix channel input into the main output.
-         * For [AuxiliaryN] use [AuxiliaryN],main_mix instead.
-         * Note that [AuxiliaryN] also take [AuxiliaryN],orientation into account.
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range binary
-         * @feedback Microphone: Talk buttonAuxiliary: N/A
-         * @since New in version 1.10.0.
-         */
         | 'talkover'
-
-        /**
-         * Adjusts the channel volume fader
-         * This is a ControlPotMeter control.
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range default
-         * @feedback Microphone volume fader changes
-         * @since New in version 1.10.0.
-         * @kind pot meter control
-         */
         | `volume${PotMeterSuffix}`
-
-        /**
-         * Outputs the current instantaneous channel volume
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range default
-         * @feedback Microphone VU meter changes
-         * @since New in version 1.10..
-         */
         | 'vu_meter'
-
-        /**
-         * Outputs the current instantaneous deck volume for the left channel
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range default
-         * @feedback Microphone/auxiliary VU meter L
-         * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],VuMeterL and [AuxiliaryN],VuMeterL controls.
-         */
         | 'vu_meter_left'
-
-        /**
-         * Outputs the current instantaneous deck volume for the right channel
-         *
-         * @groups [AuxiliaryN], [MicrophoneN]
-         * @range default
-         * @feedback Microphone/auxiliary VU meter R
-         * @since New in version 2.4.0: Replaces the deprecated [MicrophoneN],VuMeterR and [AuxiliaryN],VuMeterR controls.
-         */
         | 'vu_meter_right';
 
     type ChannelNControl =

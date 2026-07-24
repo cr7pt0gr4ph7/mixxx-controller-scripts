@@ -109,6 +109,44 @@ controls.autoDJ.queue.length.dump();
 controls.autoDJ.queue.shuffle();
 controls.autoDJ.queue.skipNext();
 
+/////////////////////
+// External Inputs //
+/////////////////////
+
+controls.auxiliary(1).configured.dump();
+controls.auxiliary(1).crossfaderOrientation.setToLeft();
+controls.auxiliary(1).pregain.dump();
+controls.auxiliary(1).volume.dump();
+controls.auxiliary(1).pfl.on();
+controls.auxiliary(1).pfl.off();
+controls.auxiliary(1).mute.on();
+controls.auxiliary(1).mute.off();
+controls.auxiliary(1).enabled.on();
+controls.auxiliary(1).enabled.off();
+controls.auxiliary(1).peakIndicator.both.dump();
+controls.auxiliary(1).peakIndicator.left.dump();
+controls.auxiliary(1).peakIndicator.right.dump();
+controls.auxiliary(1).vuMeter.both.dump();
+controls.auxiliary(1).vuMeter.left.dump();
+controls.auxiliary(1).vuMeter.right.dump();
+
+controls.microphone(1).configured.dump();
+controls.microphone(1).crossfaderOrientation.setToLeft();
+controls.microphone(1).pregain.dump();
+controls.microphone(1).volume.dump();
+controls.microphone(1).pfl.on();
+controls.microphone(1).pfl.off();
+controls.microphone(1).mute.on();
+controls.microphone(1).mute.off();
+controls.microphone(1).enabled.on();
+controls.microphone(1).enabled.off();
+controls.microphone(1).peakIndicator.both.dump();
+controls.microphone(1).peakIndicator.left.dump();
+controls.microphone(1).peakIndicator.right.dump();
+controls.microphone(1).vuMeter.both.dump();
+controls.microphone(1).vuMeter.left.dump();
+controls.microphone(1).vuMeter.right.dump();
+
 ///////////////////
 // Beat Controls //
 ///////////////////
