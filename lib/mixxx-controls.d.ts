@@ -1201,25 +1201,6 @@ declare namespace MixxxControls {
         | 'font_size_decrement'
         | 'font_size_increment'
         | 'font_size_knob'
-
-        /**
-         * Triggers different actions, depending on which interface element currently has keyboard focus:
-         * |Search bar|
-         * |---|
-         * |text box|moves focus to tracks table|
-         * |Clear button|clears search text|
-         * |Sidebar|
-         * |collapsed node|expands the item (except Tracks and Auto DJ)|
-         * |leaf node|moves focus to tracks table|
-         * |Tracks table|Performs the action selected in Preferences ‣ Library ‣ Track Double-Click Action (default is “Load selected track”). Also see Preferences ‣ Decks ‣ Playing track protection|
-         * |Context menus|presses Enter|
-         * |Dialogs / popups|presses Enter. Note: the Move.. controls allow to move button focus.|
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Context dependent
-         * @since New in version 2.1.0.
-         */
         | 'GoToItem'
         | 'MoveDown'
         | 'MoveFocus'

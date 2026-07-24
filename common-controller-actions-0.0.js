@@ -3657,6 +3657,26 @@ var controls = (function () {
         constructor() {
             super('selection');
 
+            /**
+             * Action. Trigger different actions, depending on which interface element currently has keyboard focus:
+             *
+             * | Focused Element          | Action when focused                                  |
+             * | ------------------------ | ---------------------------------------------------- |
+             * | Search box: Text box     | Move focus to tracks table                           |
+             * | Search box: Clear button | Clear search text                                    |
+             * | Sidebar: Collapsed node  | Expand the selected item (except Tracks and Auto DJ) |
+             * | Sidebar: Leaf node       | Move focus to tracks table                           |
+             * | Tracks Table             | Perform the default Track Double-Click Action[^1]    |
+             * | Context Menu             | Press Enter                                          |
+             * | Dialogs / Popups         | Press Enter[^2]                                      |
+             *
+             * [^1]: As selected in `Preferences ‣ Library ‣ Track Double-Click Action` (default is “Load selected track”).
+             * Also see `Preferences ‣ Decks ‣ Playing track protection`.
+             *
+             * [^2]: Note: The `Move..` controls allow to move button focus within dialogs and popups.
+             */
+            this.goToSelectedItem = new ToggleAction(LIBRARY_GROUP, 'GoToItem');
+
             this.addToAutoDJQueue = ActionGroup({
                 /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),

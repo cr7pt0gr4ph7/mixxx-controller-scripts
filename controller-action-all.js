@@ -67,9 +67,11 @@ controls.library.search.clear();
 controls.library.search.history.prev();
 controls.library.search.history.next();
 
+controls.library.selection.goToSelectedItem();
 controls.library.selection.addToAutoDJQueue.top.now();
 controls.library.selection.addToAutoDJQueue.bottom.now();
 controls.library.selection.addToAutoDJQueue.replace.now();
+
 controls.library.table.sortDirection.set("ascending");
 controls.library.table.sortBy.set("artist");
 controls.library.table.toggleSortBy.now("artist");
