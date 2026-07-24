@@ -6388,7 +6388,7 @@ var controls = (function () {
         library: root.library,
         mixer: root.mixer,
         recording: root.recording,
-        broadcast: root.broadcast,
+        liveStreaming: root.liveStreaming,
         effectRack: root.effectRack,
         auxiliary: root.auxiliary,
         microphone: root.microphone,
