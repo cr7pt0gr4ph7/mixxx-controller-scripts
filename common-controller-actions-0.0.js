@@ -3015,7 +3015,6 @@ var controls = (function () {
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.parameter = ParameterType.resolve(parameter);
         wrappedFactory.template = newGroup;
-        console.log("GroupTemplate", factory, parameter, wrappedFactory.parameter, wrappedFactory.parameter.meta);
         const templateControls = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         for (const key in templateControls) {
             templateControls[key][sym.name] = key;
@@ -3065,7 +3064,6 @@ var controls = (function () {
         });
         Object.setPrototypeOf(wrappedFactory, Template.prototype);
         wrappedFactory.parameter = ParameterType.resolve(parameter ?? /** @type {any} */(factory).Number);
-        console.log("IndexedGroup", factory.name, parameter, factory.Number, wrappedFactory.parameter.meta, "?");
         wrappedFactory.template = wrappedFactory(new MetaVariable(wrappedFactory.parameter.meta.name));
         return wrappedFactory;
     }
@@ -5103,6 +5101,15 @@ var controls = (function () {
         /** @param {string} group */
         constructor(group) {
             super('bpm');
+
+            /**
+             * Control. Toggle the beatgrid/BPM lock state.
+             *
+             * Same as {@link BeatGridControls.lock}.
+             *
+             * @since New in version 2.5.0.
+             */
+            this.lock = new ToggleControl(group, 'bpmlock');
 
             /**
              * Control. Reflects the perceived (rate-adjusted) BPM of the loaded file.
