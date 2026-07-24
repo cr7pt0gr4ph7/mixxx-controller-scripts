@@ -5095,12 +5095,34 @@ var controls = (function () {
              */
             this.original = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
         }
+
+        /**
+         * Action. Reset the playback speed to the original BPM from the track file.
+         */
+        get resetToOriginal() {
+            return this.adjusted.setToDefault();
+        }
     }
 
     class PlaybackControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
             super('rate');
+
+            ///////////////////
+            // Play Position //
+            ///////////////////
+
+            /**
+             * Sets the absolute position in the track.
+             *
+             * Range: -0.14 to 1.14 (0 = beginning -> Midi 14, 1 = end -> Midi 114)
+             *
+             * Defaults to unbuffered mode to avoid overloading the JS engine.
+             * Use {@link Control.useMode} to switch to buffered mode.
+             */
+            this.position = new FloatControlGroup(group, 'playposition', Unit.percent, -0.14, 1.14)
+                .useMode("unbuffered");
 
             ///////////////
             // Slip Mode //
@@ -5182,7 +5204,7 @@ var controls = (function () {
              * the rate slider if {@link keyLock} is off as well as from {@link pitchAdjust}.
              *
              * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
-             * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load and when
+             * `Options ‣ Preferences ‣ Decks ‣ Reset On Track Load` and when
              * “Keylock mode” is “Current key”.
              *
              * This is a `ControlPotMeter` control.
@@ -5193,7 +5215,7 @@ var controls = (function () {
              * Control. Adjusts the pitch in addition to the tempo slider pitch and keylock.
              *
              * It is reset to 0 after loading a new track when “Key/Pitch” is ticked in
-             * Options ‣ Preferences ‣ Decks ‣ Reset On Track Load
+             * `Options ‣ Preferences ‣ Decks ‣ Reset On Track Load`
              * and when “Keylock mode” is “Original key”.
              *
              * This is a `ControlPotMeter` control.
@@ -5204,148 +5226,84 @@ var controls = (function () {
             // Playback Rate //
             ///////////////////
 
-            /**
-             * Speed control
-             * This is a ControlPotMeter control.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -1.0..1.0
-             * @feedback Speed slider
-             * @kind pot meter control
-             */
-            //? `rate${PotMeterSuffix}`
+            /** Control. Speed control slider. */
+            this.rate = new PercentControlGroup(group, 'rate', Unit.percent, -1.0, 1.0);
+
+            /** Indicator. Actual rate (used in visuals, not for control). */
+            this.rateEngine = new PercentageIndicator(group, 'rateEngine');
+
+            /** Control. Set the orientation of the {@link rate|speed slider}. */
+            this.rateDir = new DiscreteControl(group, 'rate_dir', {
+                /** Up increases speed. */
+                up: -1,
+                /** Down increases speed. */
+                down: +1
+            });
+
+            /** Control. Set the range of the Speed slider (0.08 = 8%), */
+            this.rateRange = new PercentControlGroup(group, 'rateRange', Unit.percent, 0.0, 4.0);
+
+            /** Group. Actions for modifying the playback speed. */
+            this.rateChange = Group({
+                /** Action group. Tempo change actions. */
+                permanent: ActionGroup({
+                    /** Action. Set the speed one step higher (4 % default). */
+                    up: new ToggleAction(group, 'rate_perm_up'),
+
+                    /** Action. Set the speed one small step higher (1 % default). */
+                    upSmall: new ToggleAction(group, 'rate_perm_up_small'),
+
+                    /** Action. Set the speed one step lower (4 % default) lower. */
+                    down: new ToggleAction(group, 'rate_perm_down'),
+
+                    /** Action. Set the speed one small step lower (1 % default). */
+                    downSmall: new ToggleAction(group, 'rate_perm_down_small'),
+                }),
+
+                /** Action group. Tempo bend actions. */
+                temporary: ActionGroup({
+                    /** Action. Hold the speed one step higher while active. */
+                    up: new HoldAction(group, 'rate_temp_up'),
+
+                    /** Action. Hold the speed one small step higher while active. */
+                    upSmall: new HoldAction(group, 'rate_temp_up_small'),
+
+                    /** Action. Hold the speed one step lower while active. */
+                    down: new HoldAction(group, 'rate_temp_down'),
+
+                    /** Action. Hold the speed one small step lower while active. */
+                    downSmall: new HoldAction(group, 'rate_temp_down_small'),
+                }),
+            });
 
             /**
-             * Indicates orientation of speed slider.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -1 or 1
+             * Control. Seeks forward (positive values) or backward (negative values)
+             * at a speed determined by the value.
              */
-            //? 'rate_dir'
+            this.rateSearch = new FloatControlGroup(group, 'rateSearch', undefined, -300, 300);
+
+            /////////////////////////
+            // Jog-Wheels & Wheels //
+            /////////////////////////
 
             /**
-             * Sets the speed one step lower (4 % default) lower
+             * Control. Affects relative playback speed and direction for short instances
+             * (additive & is automatically reset to 0).
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Perm down button & Speed slider
+             * Use it in controller mappings to do pitch-bend with jog wheels.
+             * See the example in the `Mixxx Wiki ‣ Controller Scripting  ‣ Scratching and jog wheels`.
+             *
+             * @see {@link wheel} for additive offset that must be undone manually.
              */
-            //? 'rate_perm_down'
+            this.jog = new FloatControl(group, 'jog', undefined, -3.0, 3.0);
 
             /**
-             * Sets the speed one small step lower (1 % default)
+             * Affects relative playback speed and direction persistently
+             * (additive offset & must manually be undone).
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Perm down button & Speed slider
+             * @see {@link jog} for additive offset that is automatically reset to 0
              */
-            //? 'rate_perm_down_small'
-
-            /**
-             * Sets the speed one step higher (4 % default)
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Perm up button & Speed slider
-             */
-            //? 'rate_perm_up'
-
-            /**
-             * Sets the speed one small step higher (1 % default)
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Perm up button & Speed slider
-             */
-            //? 'rate_perm_up_small'
-
-            /**
-             * Holds the speed one step lower while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Temp down button & Speed slider
-             */
-            //? 'rate_temp_down'
-
-            /**
-             * Holds the speed one small step lower while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Temp down button & Speed slider
-             */
-            //? 'rate_temp_down_small'
-
-            /**
-             * Holds the speed one step higher while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Temp up button & Speed slider
-             */
-            //? 'rate_temp_up'
-
-            /**
-             * Holds the speed one small step higher while active
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Temp up button & Speed slider
-             */
-            //? 'rate_temp_up_small'
-
-            /**
-             * Actual rate (used in visuals, not for control)
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             */
-            //? 'rateEngine'
-
-            /**
-             * Sets the range of the Speed slider (0.08 = 8%)
-             * This is a ControlPotMeter control.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0..4.0
-             * @feedback none, until you move the Speed slider
-             * @kind pot meter control
-             */
-            //? `rateRange${PotMeterSuffix}`
-
-            /**
-             * Seeks forward (positive values) or backward (negative values) at a speed determined by the value
-             * This is a ControlPotMeter control.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -300..300
-             * @feedback Deck seeks
-             * @kind pot meter control
-             */
-            //? `rateSearch${PotMeterSuffix}`
-
-            ///////////
-            // Other //
-            ///////////
-
-            /**
-             * Affects relative playback speed and direction for short instances (additive & is automatically reset to 0).
-             * Use it in controller mappings to do pitch-bend with jog wheels. See the example in the Mixxx Wiki -> Controller Scripting -> Scratching and jog wheels.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -3.0..3.0
-             * @feedback waveform
-             */
-            //? 'jog'
-
-            /**
-             * Affects relative playback speed and direction persistently (additive offset & must manually be undone).
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range -3.0..3.0
-             * @feedback Waveform
-             */
-            //? 'wheel';
+            this.wheel = new FloatControl(group, 'wheel', undefined, -3.0, 3.0);
 
             /**
              * Affects absolute play speed & direction whether currently playing or not when [ChannelN],scratch2_enable is active. (multiplicative).

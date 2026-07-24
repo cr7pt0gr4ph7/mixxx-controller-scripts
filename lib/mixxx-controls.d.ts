@@ -609,15 +609,7 @@ declare namespace MixxxControls {
         | 'play'
         | 'play_stutter'
 
-        /**
-         * Sets the absolute position in the track.
-         * This is a ControlPotMeter control.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range -0.14 to 1.14 (0 = beginning -> Midi 14, 1 = end -> Midi 114)
-         * @feedback Waveform
-         * @kind pot meter control
-         */
+
         | `playposition${PotMeterSuffix}`
         | `pregain${PotMeterSuffix}`
         | 'quantize'

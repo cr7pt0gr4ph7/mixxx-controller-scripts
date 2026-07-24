@@ -348,12 +348,30 @@ controls.deck(1).playback.pitch.dump();
 controls.deck(1).playback.pitch.upSmall();
 controls.deck(1).playback.pitchAdjust.dump();
 
-// controls.deck(1).playback.bpm.resetToOriginal();
+controls.deck(1).playback.bpm.resetToOriginal();
 // controls.deck(1).playback.bpm.syncToOtherDeck();
 controls.deck(1).playback.bpm.adjusted.dump();
 controls.deck(1).playback.bpm.original.dump();
 controls.deck(1).playback.bpm.local.dump();
 controls.deck(1).playback.bpm.visual.dump();
+
+controls.deck(1).playback.rate.up();
+controls.deck(1).playback.rate.down();
+controls.deck(1).playback.rate.downSmall();
+controls.deck(1).playback.rate.dump();
+controls.deck(1).playback.rateDir.dump();
+controls.deck(1).playback.rateRange.dump();
+controls.deck(1).playback.rateEngine.dump();
+controls.deck(1).playback.rateSearch.set(-1);
+controls.deck(1).playback.rateSearch.set(1);
+controls.deck(1).playback.rateChange.temporary.up.on();
+controls.deck(1).playback.rateChange.temporary.up.off();
+controls.deck(1).playback.rateChange.temporary.upSmall.on();
+controls.deck(1).playback.rateChange.temporary.upSmall.off();
+controls.deck(1).playback.rateChange.temporary.down.on();
+controls.deck(1).playback.rateChange.temporary.down.off();
+controls.deck(1).playback.rateChange.temporary.downSmall.on();
+controls.deck(1).playback.rateChange.temporary.downSmall.off();
 
 ///////////////////////
 // Waveform Controls //
