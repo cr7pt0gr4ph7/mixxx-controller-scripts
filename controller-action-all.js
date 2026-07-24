@@ -310,6 +310,8 @@ controls.deck(1).track.key.dump();
 controls.deck(1).track.bpm.dump();
 controls.deck(1).track.color.dump();
 // controls.deck(1).track.stars.dump();
+controls.deck(1).track.stars.up();
+controls.deck(1).track.stars.down();
 
 controls.deck(1).track.eject();
 controls.deck(1).track.cloneFrom.deck(1);

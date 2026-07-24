@@ -4779,14 +4779,14 @@ var controls = (function () {
                  *
                  * @since New in version 2.3.0.
                  */
-                //? 'stars_up'
+                up: new ToggleAction(group, 'stars_up'),
 
                 /**
                  * Action. Decrease the rating of the currently loaded track (if the skin has star widgets in the decks section).
                  *
                  * @since New in version 2.3.0.
                  */
-                //? 'stars_down'
+                down: new ToggleAction(group, 'stars_down'),
 
                 /**
                  * Give the currently loaded track a rating of 1 star.
