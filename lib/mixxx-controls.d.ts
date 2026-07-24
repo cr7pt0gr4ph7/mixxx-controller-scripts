@@ -616,60 +616,9 @@ declare namespace MixxxControls {
         | 'beatjump_size'
         | 'beatjump_size_double'
         | 'beatjump_size_halve'
-
-        /**
-         * Jump backward by X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512.
-         * If a loop is active, the loop is moved backward by X beats.
-         * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player jumps backward by X beats.
-         * @since New in version 2.0.0.
-         */
         | `beatjump_${number}_backward`
-
-        /**
-         * Jump forward by X beats. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512.
-         * If a loop is active, the loop is moved forward by X beats.
-         * If the loaded track has no beat grid, this value is treated as seconds instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Player jumps forward by X beats.
-         * @since New in version 2.0.0.
-         */
         | `beatjump_${number}_forward`
-
-        /**
-         * Set a loop that is beatloop_size beats long and enables the loop.
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         * If there is a rolling beatloop active (beatlooproll_activate
-         * or beatlooproll_X_activate),
-         * adopt that loop and quit slip mode. Releasing the rolling beatloop controls will have
-         * no effect on the play position or loop state.
-         * Depending on the state of loop_anchor the loop is created forwards
-         * or backwards from the current position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback A loop is shown over beatloop_size beats
-         * @since New in version 2.1.0.
-         */
         | 'beatloop_activate'
-
-        /**
-         * Activates a loop over X beats backwards from the current position. A control exists for
-         * X = 0.03125, 0.0625, 0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512
-         * If the loaded track has no beat grid, seconds are used instead of beats.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Beatloop X button in skin is lit. A loop overlay is shown over X beats on waveform.The slip mode toggle is activated.
-         * @since New in version 2.5.0.
-         */
         | `beatloop_r${number}_activate`
 
         /**

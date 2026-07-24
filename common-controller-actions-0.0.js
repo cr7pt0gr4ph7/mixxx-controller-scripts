@@ -5252,8 +5252,12 @@ var controls = (function () {
          * Action. Activate a loop over the specified number of beats
          * (or seconds if the track has no beat grid).
          *
-         * Depending on the state of {@link LoopControls.anchor} the loop is created forwards
-         * or backwards from the current position.
+         * Depending on the state of {@link LoopControls.anchor} the loop is
+         * created forwards or backwards from the current position.
+         *
+         * If there is a rolling beatloop active (`beatlooproll_X_activate` or `beatlooproll_X_activate`),
+         * adopt that loop and quit slip mode. Releasing the rolling beatloop controls will have
+         * no effect on the play position or loop state.
          */
         activate: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_activate`),
         toggle: new ToggleAction(group, Meta.str`beatloop_${size.decimal}_toggle`),
@@ -5266,9 +5270,11 @@ var controls = (function () {
     }));
 
     const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
+        /** Action. Activate a loop over X beats (or seconds if the track has no beat grid) from the current position. */
         activate: new ToggleAction(group, Meta.str`beatlooproll_${size.decimal}_activate`),
 
         reverse: Group({
+            /** Action. Activate a loop over X backwards (or seconds if the track has no beat grid) from the current position. */
             activate: new ToggleAction(group, Meta.str`beatlooproll_r${size.decimal}_activate`),
         }),
     }));
