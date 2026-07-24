@@ -5290,24 +5290,30 @@ var controls = (function () {
 
             this.alignTo = Group({
                 /** Action. Adjust the beatgrid to align the closest beat to the current play position. */
-                currentPosition: new ToggleAction(group, 'beatgrid_translate_curpos'),
+                currentPosition: new ToggleAction(group, 'beats_translate_curpos'),
 
                 /** Action. Adjust the beatgrid to match another playing deck. */
-                otherDeck: new ToggleAction(group, 'beatgrid_translate_match_alignment'),
+                otherDeck: new ToggleAction(group, 'beats_translate_match_alignment'),
             });
 
             this.translate = new DirectionalActions(group, {
-                earlier: 'beatgrid_translate_earlier',
-                later: 'beatgrid_translate_later',
-                move: 'beatgrid_translate_move',
+                /** Move beatgrid to an earlier position. */
+                earlier: 'beats_translate_earlier',
+
+                /** Move beatgrid to a later position. */
+                later: 'beats_translate_later',
+
+                /** Move beatgrid to an earlier or later position. */
+                move: 'beats_translate_move',
             });
 
+            /** @since New in version 2.5.0. */
             this.undo = Group({
                 /** Read only. Whether an undo for the last beatgrid adjustment is possible. */
-                available: new ToggleIndicator(group, 'beatgrid_undo_possible'),
+                available: new ToggleIndicator(group, 'beats_undo_possible'),
 
                 /** Action. Undo the last beatgrid adjustment made. */
-                lastAdjustment: new ToggleAction(group, 'beatgrid_undo_adjustment'),
+                lastAdjustment: new ToggleAction(group, 'beats_undo_adjustment'),
             });
         }
     }
