@@ -3180,7 +3180,7 @@ var controls = (function () {
              * Toggle the display of the effect rack in the user interface.
              *
              * @feedback Effect rack is shown/hidden.
-             * @since New in version 2.4.0: Replaces the deprecated [EffectRack1],show control.
+             * @since New in version 2.4.0: Replaces the deprecated `[EffectRack1],show` control.
              */
             this.showEffectRack = new ToggleControl(SKIN_GROUP, "show_effectrack");
 
@@ -3583,14 +3583,17 @@ var controls = (function () {
             });
         }
 
+        /** Action. Set {@link active} to 1. */
         get enable() {
             return this.active.on;
         }
 
+        /** Action. Set {@link active} to 0. */
         get disable() {
             return this.active.off;
         }
 
+        /** Action. Toggle {@link active} between 0 and 1. */
         get toggle() {
             return this.active.toggle;
         }
@@ -4541,60 +4544,105 @@ var controls = (function () {
     // Vinyl controls
     /////////////////////////////////////////////////////////////////
 
-    class VinylControls extends ControlGroup {
+    /**
+     * The `[VinylControl]` group can toggle the vinyl control feature.
+     */
+    class GlobalVinylControlControls extends ControlGroup {
         constructor() {
-            super('vinylControls');
+            super('vinylControl');
+
+            const VINYLCONTROL_GROUP = '[VinylControl]';
 
             /**
-             * Connects the vinyl control input for vinyl control on that deck to the channel output. Allows to mix external media into DJ sets.
+             * Control. Allows to amplify the “phono” level of attached turntables to “line” level.
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback Passthrough label in the waveform overview and passthrough button
-             * @since New in version 2.0.0.
+             * This is equivalent to setting the turntable boost in `Options ‣ Preferences ‣ Vinyl Control`.
              */
-            //? 'passthrough'
-
+            this.gainBoost = new ToggleControl(VINYLCONTROL_GROUP, 'gain');
 
             /**
-             * Determines how cue points are treated in vinyl control relative mode.
+             * Control Moves control by a vinyl control signal from one deck to
+             * another if using the single deck vinyl control (VC) feature.
              *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range
-             * |Value|Meaning|
-             * |---|---|
-             * |0  |Cue points ignored|
-             * |1  |One Cue - If needle is dropped after the cue point, track will seek to that cue point|
-             * |2  |Hot Cue - Track will seek to nearest previous hotcue|
-             * @since New in version 1.10.0.
+             * - If VC isn’t enabled on any decks, enable it on the first one we’re receiving samples for.
+             *
+             * - If VC is enabled on a single (exclusive) deck, and another deck is setup to receive samples,
+             *   disable it on the former deck and enable it on the next eligible deck (ordered by deck number).
+             *
+             * - If VC is enabled on multiple decks, don’t do anything.
              */
-            //? 'vinylcontrol_cueing'
+            this.toggle = new ToggleAction(VINYLCONTROL_GROUP, 'Toggle');
+        }
+    }
+
+    class VinylControlControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('vinylControl');
 
             /**
-             * Toggles whether a deck is being controlled by digital vinyl.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range binary
-             * @feedback When enabled, a vinyl indication should appear onscreen indicating green for enabled.
-             * @since New in version 1.10.0.
+             * Indicator. Provides visual feedback with regards to vinyl control status.
              */
-            //? 'vinylcontrol_enabled'
+            this.status = new DiscreteIndicator(group, 'vinylcontrol_status', {
+                /** Off: Vinyl control is disabled. */
+                off: 0,
+                /** OK/Green: Vinyl control is enabled. */
+                ok: 1,
+                /** Warning/Blinking yellow: Needle reaches the end of the vinyl record. */
+                warning: 2,
+                /** Error/Red: Needle skip detected. */
+                error: 3,
+            });
 
             /**
-             * Determines how vinyl control interprets needle information.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range
-             * |Value|Meaning|
-             * |---|---|
-             * |0  |Absolute Mode (track position equals needle position and speed)|
-             * |1  |Relative Mode (track tempo equals needle speed regardless of needle position)|
-             * |2  |Constant Mode (track tempo equals last known-steady tempo regardless of needle input|
-             * See Control Mode for details.
-             * @feedback 3-way button indicates status
-             * @since New in version 1.10.0.
+             * Control. Toggles whether a deck is being controlled by digital vinyl.
              */
-            //? 'vinylcontrol_mode'
+            this.enabled = new ToggleControl(group, 'vinylcontrol_enabled');
+
+            /**
+             * Control. Connect the vinyl control input for vinyl control on that deck to the
+             * channel output. Allows to mix external media into DJ sets.
+             */
+            this.passThrough = new ToggleControl(group, 'passthrough');
+
+            /**
+             * Control. Adjust how vinyl control interprets needle information.
+             */
+            this.mode = new DiscreteControl(group, 'vinylcontrol_mode', {
+                /** Absolute Mode (track position equals needle position and speed). */
+                absolute: 0,
+                /** Relative Mode (track tempo equals needle speed regardless of needle position). */
+                relative: 1,
+                /** Constant Mode (track tempo equals last known-steady tempo regardless of needle input. */
+                constant: 2,
+            });
+
+            /**
+             * Control. Adjust how cue points are treated in vinyl control relative mode.
+             */
+            this.cueMode = new DiscreteControl(group, 'vinylcontrol_cueing', {
+                /** Cue points are ignored. */
+                ignore: 0,
+                /** One Cue: If needle is dropped after the main cue point, the track will seek to that cue point. */
+                main: 1,
+                /** Hot Cue: If needle is dropped, the track will seek to the nearest previous hotcue. */
+                hotcue: 2,
+            });
+        }
+
+        /** Action. Set {@link enabled} to 1. */
+        get enable() {
+            return this.enabled.on;
+        }
+
+        /** Action. Set {@link enabled} to 0. */
+        get disable() {
+            return this.enabled.off;
+        }
+
+        /** Action. Toggle {@link enabled} between 0 and 1. */
+        get toggle() {
+            return this.enabled.toggle;
         }
     }
 
@@ -6238,6 +6286,7 @@ var controls = (function () {
             this.playback = new PlaybackControls(group);
             this.track = new TrackControls(group);
             this.waveform = new PlayerWaveformControls(group);
+            this.vinylControl = new VinylControlControls(group);
 
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
@@ -6432,6 +6481,7 @@ var controls = (function () {
             this.mixer = new MixerControls();
             this.recording = new RecordingControls();
             this.liveStreaming = new BroadcastControls();
+            this.vinylControl = new GlobalVinylControlControls();
             this.effectRack = IndexedGroup(EffectRack, true);
             this.auxiliary = IndexedGroup(Auxiliary, true);
             this.microphone = IndexedGroup(Microphone, true);
@@ -6535,6 +6585,7 @@ var controls = (function () {
         mixer: root.mixer,
         recording: root.recording,
         liveStreaming: root.liveStreaming,
+        vinylControl: root.vinylControl,
         effectRack: root.effectRack,
         auxiliary: root.auxiliary,
         microphone: root.microphone,

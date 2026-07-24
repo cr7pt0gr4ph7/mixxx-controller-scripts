@@ -172,6 +172,23 @@ controls.deck(1).stem(1).vuMeter.left.dump();
 controls.deck(1).stem(1).vuMeter.right.dump();
 controls.deck(1).stem(1).quickEffect.effect(1).effect.current.dump();
 
+////////////////////
+// Vinyl Controls //
+////////////////////
+
+controls.vinylControl.gainBoost.set("off");
+controls.vinylControl.toggle.now();
+
+controls.deck(1).vinylControl.enable();
+controls.deck(1).vinylControl.disable();
+controls.deck(1).vinylControl.toggle();
+controls.deck(1).vinylControl.enabled.off();
+controls.deck(1).vinylControl.status.dump();
+controls.deck(1).vinylControl.mode.dump();
+controls.deck(1).vinylControl.cueMode.dump();
+controls.deck(1).vinylControl.passThrough.on();
+controls.deck(1).vinylControl.passThrough.off();
+
 ///////////////////
 // Beat Controls //
 ///////////////////

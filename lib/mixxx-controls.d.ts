@@ -65,10 +65,6 @@ declare namespace MixxxControls {
         | `[Sampler${number}]`
         | '[Shoutcast]'
         | '[Skin]'
-
-        /**
-         * The [VinylControl] group can toggle the vinyl control feature.
-         */
         | '[VinylControl]';
 
     /*
@@ -1138,25 +1134,7 @@ declare namespace MixxxControls {
         | 'show_vinylcontrol';
 
     type VinylControlControl =
-        /**
-         * Allows to amplify the “phono” level of attached turntables to “line” level.
-         * This is equivalent to setting the turntable boost in Options ‣ Preferences ‣ Vinyl Control
-         *
-         * @groups [VinylControl]
-         * @range binary
-         * @feedback position of Boost slider in Options ‣ Preferences ‣ Vinyl Control (is not updated while viewing this Preferences page)
-         * @since New in version 1.10.0.
-         */
         | 'gain'
-
-        /**
-         * Moves control by a vinyl control signal from one deck to another if using the single deck vinyl control (VC) feature.
-         *
-         * @groups [VinylControl]
-         * @range binary
-         * @feedback If VC isn’t enabled on any decks, enable it on the first one we’re receiving samples for. If VC is enabled on a single (exclusive) deck, and another deck is setup to receive samples, disable it on the former deck and enable it on the next eligible deck (ordered by deck number). If VC is enabled on multiple decks, don’t do anything.
-         * @since New in version 1.10.0.
-         */
         | 'Toggle';
 
     type ChannelNStemMControl = ChannelNChannelNStemMPreviewDeckNSamplerNControl;
@@ -1256,16 +1234,6 @@ declare namespace MixxxControls {
             | 'track_loaded'
             | 'track_samplerate'
             | 'track_samples'
-
-            /**
-             * Provides visual feedback with regards to vinyl control status.
-             *
-             * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-             * @range 0.0-3.0
-             * @feedback Off for control disabled, green for control enabled, blinking yellow for when the needle reaches the end of the record, and red for needle skip detected
-             * @since New in version 1.10.0.
-             * @readonly
-             */
             | 'vinylcontrol_status';
 
         type ReadOnlyChannelNStemMControl =
