@@ -12,6 +12,9 @@ var controls = (function () {
     // Debug Options
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * Various debugging flags that can be set via {@link controls.debug}.
+     */
     const debugOptions = {
         /**
          * Enable or disable additional debug logging for virtual controls.
@@ -6189,6 +6192,74 @@ var controls = (function () {
     Hotcue.Number = Hotcue_.Number;
 
     /////////////////////////////////////////////////////////////////
+    // Cue controls
+    /////////////////////////////////////////////////////////////////
+
+    class CueControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('cues');
+
+            /**
+             * Action group. Shift all cues forward or backward.
+             */
+            this.shift = ActionGroup({
+                /**
+                 * Shift all cue markers left by 10ms.
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                earlier: new ToggleAction(group, 'shift_cues_earlier'),
+
+                /**
+                 * Shift all cue markers left by 1ms.
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                earlierSmall: new ToggleAction(group, 'shift_cues_earlier_small'),
+
+                /**
+                 * Shift all cue markers right by 10ms.
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                later: new ToggleAction(group, 'shift_cues_later'),
+
+                /**
+                 * Shift all cue markers right by 1ms.
+                 *
+                 * @since New in version 2.3.0.
+                 */
+                laterSmall: new ToggleAction(group, 'shift_cues_later_small'),
+            });
+
+            /**
+             * Group. The main cue point for the song.
+             */
+            this.mainCue = new MainCueControls(group);
+
+            /**
+             * Group. The position or range of the song's intro section.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.intro = new SimpleCueRangeControls(group, 'intro_start', 'intro_end');
+
+            /**
+             * Group. The position or range of the song's outro section.
+             *
+             * @since New in version 2.3.0.
+             */
+            this.outro = new SimpleCueRangeControls(group, 'outro_start', 'outro_end');
+
+            /**
+             * Group. The position and other information of the specified hotcue.
+             */
+            this.hotcue = IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Waveform controls
     /////////////////////////////////////////////////////////////////
 
@@ -6318,27 +6389,7 @@ var controls = (function () {
             this.beatloop = beatloopControls(group);
             this.beatlooproll = beatlooprollControls(group);
             this.loop = new LoopControls(group);
-            this.cues = Group({
-                /**
-                 * Group. The main cue point for the song.
-                 */
-                mainCue: new MainCueControls(group),
-
-                /**
-                 * Group. The position or range of the song's intro section.
-                 *
-                 * @since New in version 2.3.0.
-                 */
-                intro: new SimpleCueRangeControls(group, 'intro_start', 'intro_end'),
-
-                /**
-                 * Group. The position or range of the song's outro section.
-                 *
-                 * @since New in version 2.3.0.
-                 */
-                outro: new SimpleCueRangeControls(group, 'outro_start', 'outro_end'),
-                hotcue: IndexedGroup(num => new Hotcue(group, num), false, Hotcue.Number),
-            });
+            this.cues = new CueControls(group);
 
             /** Group. Configure the equalizer effects applied to this channel/player. */
             this.equalizer = new EffectUnit(Meta.str`[EqualizerRack1_${group}]`);

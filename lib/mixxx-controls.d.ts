@@ -636,45 +636,9 @@ declare namespace MixxxControls {
         | 'scratch2_enable'
         | 'scratch_position'
         | 'scratch_position_enable'
-
-        /**
-         * (No description)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback All cue markers move left by 10ms.
-         * @since New in version 2.3.0.
-         */
         | 'shift_cues_earlier'
-
-        /**
-         * (No description)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback All cue markers move left by 1ms.
-         * @since New in version 2.3.0.
-         */
         | 'shift_cues_earlier_small'
-
-        /**
-         * (No description)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback All cue markers move right by 10ms.
-         * @since New in version 2.3.0.
-         */
         | 'shift_cues_later'
-
-        /**
-         * (No description)
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback All cue markers move right by 1ms.
-         * @since New in version 2.3.0.
-         */
         | 'shift_cues_later_small'
         | 'slip_enabled'
 
