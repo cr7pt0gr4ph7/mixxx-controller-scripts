@@ -230,3 +230,13 @@ controls.deck(1).playback.bpm.adjusted.dump();
 controls.deck(1).playback.bpm.original.dump();
 controls.deck(1).playback.bpm.local.dump();
 controls.deck(1).playback.bpm.visual.dump();
+
+///////////////////////
+// Waveform Controls //
+///////////////////////
+
+controls.deck(1).waveform.zoom.dump();
+controls.deck(1).waveform.zoom.in();
+controls.deck(1).waveform.zoom.out();
+// controls.deck(1).waveform.zoom.change(2);
+// controls.deck(1).waveform.zoom.change(-3);

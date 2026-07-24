@@ -1185,45 +1185,9 @@ declare namespace MixxxControls {
         | 'visual_bpm'
         | 'visual_key'
         | `visual_key_distance${PotMeterSuffix}`
-
-        /**
-         * Zooms the waveform to look ahead or back as needed.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range 1.0 - 10.0
-         * @feedback Waveform zoom buttons
-         * @since New in version 1.11.0.
-         */
         | 'waveform_zoom'
-
-        /**
-         * Waveform Zoom In
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range ?
-         * @feedback Waveform zoom buttons
-         * @since New in version 1.11.0.
-         */
         | 'waveform_zoom_down'
-
-        /**
-         * Return to default waveform zoom level
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range ?
-         * @feedback Waveform zoom buttons
-         * @since New in version 1.11.0.
-         */
         | 'waveform_zoom_set_default'
-
-        /**
-         * Waveform Zoom Out
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range ?
-         * @feedback Waveform zoom buttons
-         * @since New in version 1.11.0.
-         */
         | 'waveform_zoom_up'
         | 'wheel';
 

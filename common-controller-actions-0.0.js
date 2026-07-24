@@ -5865,6 +5865,50 @@ var controls = (function () {
     Hotcue.Number = Hotcue_.Number;
 
     /////////////////////////////////////////////////////////////////
+    // Waveform controls
+    /////////////////////////////////////////////////////////////////
+
+    class WaveformZoomControl extends FloatControl {
+        /** Action. Waveform Zoom Out. */
+        get up() {
+            return new ToggleAction(this.group, `${this.name}_up`);
+        }
+
+        /** Action. Waveform Zoom In. */
+        get down() {
+            return new ToggleAction(this.group, `${this.name}_down`);
+        }
+
+        /** Action. Waveform Zoom Out. */
+        get out() {
+            return this.up();
+        }
+
+        /** Action. Waveform Zoom In. */
+        get in() {
+            return this.down();
+        }
+
+        /** Action. Return to default waveform zoom level */
+        get setToDefault() {
+            return new ToggleAction(this.group, `${this.name}_set_default`);
+        }
+    }
+
+    /**
+     * Provides controls for manipulating the waveform display.
+     */
+    class PlayerWaveformControls extends ControlGroup {
+        /** @param {string} group */
+        constructor(group) {
+            super('waveform');
+
+            /** Group. Get and/or manipulate the current waveform zoom level. */
+            this.zoom = new WaveformZoomControl(group, 'waveform_zoom', Unit.percent, 1.0, 10.0);
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Deck / PreviewDeck / Sampler controls
     /////////////////////////////////////////////////////////////////
 
@@ -5880,6 +5924,7 @@ var controls = (function () {
             this.controls = new PlayControls(group);
             this.playback = new PlaybackControls(group);
             this.track = new TrackControls(group);
+            this.waveform = new PlayerWaveformControls(group);
 
             this.beat = beatControls(group);
             this.beatGrid = beatGridControls(group);
