@@ -55,6 +55,12 @@ var utils = (function () {
     /** @typedef {{type: "scratch", alpha: number, beta: number }} ScratchOptions */
     /** @typedef {BeatJumpOptions | SearchOptions | ScratchOptions} BehaviorOptions */
 
+    /** @satisfies {Record<string, BehaviorOptions>} */
+    const config = /** @type {const} */({
+        search: { type: "search" },
+        beatjump: { type: "beatjump", threshold: 61 },
+        scratch: { type: "scratch", alpha: 1 / 8, beta: 1 / 8 / 32 },
+    });
     /** @type {BehaviorOptions[]} */
     const config = [
         { type: "beatjump", threshold: 61 },
