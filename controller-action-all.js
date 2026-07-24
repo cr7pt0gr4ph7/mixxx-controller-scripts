@@ -199,37 +199,37 @@ controls.deck(1).track.loadAndPlayFrom.library();
 // Rate Controls //
 ///////////////////
 
-// controls.deck(1).rateControls.quantize.dump();
-controls.deck(1).rateControls.syncMode.set("leader");
-controls.deck(1).rateControls.syncEnabled.on();
-controls.deck(1).rateControls.syncLeader.on();
-// controls.deck(1).rateControls.syncNow.tempoAndMaybePhase();
-// controls.deck(1).rateControls.syncNow.tempo();
-// controls.deck(1).rateControls.syncNow.phase();
+// controls.deck(1).playback.quantize.dump();
+controls.deck(1).playback.syncMode.set("leader");
+controls.deck(1).playback.syncEnabled.on();
+controls.deck(1).playback.syncLeader.on();
+// controls.deck(1).playback.syncNow.tempoAndMaybePhase();
+// controls.deck(1).playback.syncNow.tempo();
+// controls.deck(1).playback.syncNow.phase();
 
-controls.deck(1).rateControls.keyLock.on();
-controls.deck(1).rateControls.keyLock.off();
-controls.deck(1).rateControls.keyLock.dump();
-controls.deck(1).rateControls.key.dump();
-controls.deck(1).rateControls.key.reset();
-controls.deck(1).rateControls.key.syncToOtherDeck();
-// controls.deck(1).rateControls.key.adjusted.dump();
-// controls.deck(1).rateControls.key.original.dump();
-// controls.deck(1).rateControls.key.visual.dump();
-// controls.deck(1).rateControls.key.distanceToNearestKey.dump();
-controls.deck(1).rateControls.visualKey.dump();
-controls.deck(1).rateControls.visualKeyDistance.dump();
+controls.deck(1).playback.keyLock.on();
+controls.deck(1).playback.keyLock.off();
+controls.deck(1).playback.keyLock.dump();
+controls.deck(1).playback.key.dump();
+controls.deck(1).playback.key.reset();
+controls.deck(1).playback.key.syncToOtherDeck();
+// controls.deck(1).playback.key.adjusted.dump();
+// controls.deck(1).playback.key.original.dump();
+// controls.deck(1).playback.key.visual.dump();
+// controls.deck(1).playback.key.distanceToNearestKey.dump();
+controls.deck(1).playback.visualKey.dump();
+controls.deck(1).playback.visualKeyDistance.dump();
 
-controls.deck(1).rateControls.pitch.dump();
-controls.deck(1).rateControls.pitch.upSmall();
-controls.deck(1).rateControls.pitchAdjust.dump();
+controls.deck(1).playback.pitch.dump();
+controls.deck(1).playback.pitch.upSmall();
+controls.deck(1).playback.pitchAdjust.dump();
 
-controls.deck(1).rateControls.bpm.dump();
-controls.deck(1).rateControls.bpm.dump();
-// controls.deck(1).rateControls.bpm.reset();
-// controls.deck(1).rateControls.bpm.adjusted.dump();
-// controls.deck(1).rateControls.bpm.original.dump();
-// controls.deck(1).rateControls.bpm.local.dump();
-// controls.deck(1).rateControls.bpm.visual.dump();
-controls.deck(1).rateControls.localBpm.dump();
-controls.deck(1).rateControls.visualBpm.dump();
+controls.deck(1).playback.bpm.dump();
+controls.deck(1).playback.bpm.dump();
+// controls.deck(1).playback.bpm.reset();
+// controls.deck(1).playback.bpm.adjusted.dump();
+// controls.deck(1).playback.bpm.original.dump();
+// controls.deck(1).playback.bpm.local.dump();
+// controls.deck(1).playback.bpm.visual.dump();
+controls.deck(1).playback.localBpm.dump();
+controls.deck(1).playback.visualBpm.dump();

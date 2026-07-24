@@ -4394,9 +4394,9 @@ var controls = (function () {
              * is reloaded. Double-press to reload the last replaced track.
              * If no track is loaded the second-last ejected track is reloaded.
              *
-             * Same as {@link PlaybackControls.eject}.
+             * Same as {@link PlayControls.eject}.
              *
-             * @see {@link PlaybackControls.eject}
+             * @see {@link PlayControls.eject}
              */
             this.eject = new ToggleAction(group, 'Eject');
 
@@ -4451,21 +4451,21 @@ var controls = (function () {
             /**
              * Indicator. The detected BPM of the loaded track.
              *
-             * This may differ from {@link RateControls.bpm}, as the latter
-             * takes into account tempo adjustments made using {@link RateControls.rate}.
+             * This may differ from {@link PlaybackControls.bpm}, as the latter
+             * takes into account tempo adjustments made using {@link PlaybackControls.rate}.
              *
-             * @see {@link RateControls.bpm}
+             * @see {@link PlaybackControls.bpm}
              */
             this.bpm = new IntegerIndicator(group, 'file_bpm', Unit.beats_per_minute);
 
             /**
              * Indicator. The detected key of the loaded track.
              *
-             * This may differ from {@link RateControls.key}, as the latter
+             * This may differ from {@link PlaybackControls.key}, as the latter
              * takes into account pitch adjustments made using {@link RateControl.pitch}
-             * and {@link RateControls.pitchAdjust}.
+             * and {@link PlaybackControls.pitchAdjust}.
              *
-             * @see {@link RateControls.key}
+             * @see {@link PlaybackControls.key}
              */
             this.key = new KeyIndicator(group, 'file_key');
         }
@@ -4479,7 +4479,7 @@ var controls = (function () {
      * Per-deck controls for controlling the playback by starting or
      * stopping playback, fast forwarding, rewinding, playing in reverse....
      */
-    class PlaybackControls extends ControlGroup {
+    class PlayControls extends ControlGroup {
         /** @param {string} group  */
         constructor(group) {
             super();
@@ -4612,7 +4612,7 @@ var controls = (function () {
     // Playback rate controls
     /////////////////////////////////////////////////////////////////
 
-    class RateControls extends ControlGroup {
+    class PlaybackControls extends ControlGroup {
         /** @param {string} group */
         constructor(group) {
             super('rate');
@@ -5595,10 +5595,10 @@ var controls = (function () {
              * If hotcue X is **set** and the deck is currently **stopped**:
              *
              * - Setting the control to 1 when the track is currently not playing (i.e.
-             *   {@link PlaybackControls.playStatus} is set to 0) will start **hotcue previewing**.
+             *   {@link PlayControls.playStatus} is set to 0) will start **hotcue previewing**.
              *
              *   After resetting the control to 0, playback will usually be stopped and the player
-             *   will seek to the hotcue position. If {@link PlaybackControls.playStatus} is set
+             *   will seek to the hotcue position. If {@link PlayControls.playStatus} is set
              *   to 1 while previewing is active, the playback will continue and no seek occurs.
              *
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
@@ -5634,7 +5634,7 @@ var controls = (function () {
              * forces the player into preview mode even when it is already playing.
              *
              * After resetting the control to 0, playback will be stopped and the player
-             * will seek to the hotcue position. If {@link PlaybackControls.playStatus} is set
+             * will seek to the hotcue position. If {@link PlayControls.playStatus} is set
              * to 1 while previewing is active, the playback will continue and no seek occurs.
              */
             this.activatePreview = new HoldAction(group, Meta.str`hotcue_${hotcue}_activate_preview`);
@@ -5749,8 +5749,8 @@ var controls = (function () {
             super(type);
 
             this.indicators = indicatorControls(group);
-            this.controls = new PlaybackControls(group);
-            this.rateControls = new RateControls(group);
+            this.controls = new PlayControls(group);
+            this.playback = new PlaybackControls(group);
             this.track = new TrackControls(group);
 
             this.beat = beatControls(group);
