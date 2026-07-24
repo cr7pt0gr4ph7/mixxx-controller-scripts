@@ -56,21 +56,12 @@ var utils = (function () {
     /** @typedef {{type: "scratch", alpha: number, beta: number, intervalsPerRevolution: number, rpm: number }} ScratchOptions */
     /** @typedef {BeatJumpOptions | SearchOptions | JogOptions | ScratchOptions} BehaviorOptions */
 
-    ///////////////////////////////
-    // Utilities for the example //
-    ///////////////////////////////
-
-    const controller = {
-        shiftControl: new controls.ToggleControl(controls.VIRTUAL, "shift"),
-        shift: new bindable.Button({ alias: "shift" }),
-        wheel: new bindable.Analog({ alias: "wheel" }),
-        wheelTouch: new bindable.Button({ alias: "wheelTouch" }),
-    };
-
-    controller.shift.bind(controller.shiftControl);
-
-    // Jog only
-    controller.wheel.bind(overlays.Scale(0.1, controls.deck(1).playback.jog));
+    class ScratchController {
+        constructor() {
+            this.wheel = new controls.FloatControl(controls.VIRTUAL, 'wheel');
+            this.wheelTouch = new controls.HoldAction(controls.VIRTUAL, 'wheelTouch');
+        }
+    }
 
     /** @satisfies {{modes: Record<string, BehaviorOptions>}} */
     const config = /** @type {const} */({
@@ -81,6 +72,7 @@ var utils = (function () {
             jog: { type: "jog", factor: 0.1 },
         }
     });
+        scratch: new ScratchController(),
 
     /**
      * @param {boolean} touching
