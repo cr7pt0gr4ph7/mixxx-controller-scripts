@@ -4716,7 +4716,7 @@ var controls = (function () {
                  *
                  * @since New in version 2.6.0.
                  */
-                previewDeck: new IntegerAction(group, 'LoadTrackFromPreviewDeck', PreviewDeck_.Number);
+                previewDeck: new IntegerAction(group, 'LoadTrackFromPreviewDeck', PreviewDeck_.Number),
             });
 
             /** Action group. Load & immediately start playing a track. */
