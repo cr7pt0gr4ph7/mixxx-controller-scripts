@@ -2754,6 +2754,10 @@ var controls = (function () {
     class FloatControl extends NumericControl {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControl<Parameter>
+     */
     class FloatControlGroup extends FloatControl {
         get down() {
             return new ToggleAction(this.group, this.name + '_down');
@@ -2796,12 +2800,24 @@ var controls = (function () {
         }
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControlGroup<Parameter>
+     */
     class SignedFloatControlGroup extends FloatControlGroup {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControlGroup<Parameter>
+     */
     class PercentControlGroup extends FloatControlGroup {
     }
 
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments SignedFloatControlGroup<Parameter>
+     */
     class SignedPercentControlGroup extends SignedFloatControlGroup {
     }
 
