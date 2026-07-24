@@ -1233,25 +1233,7 @@ declare namespace MixxxControls {
         | 'ScrollDown'
         | 'ScrollUp'
         | 'ScrollVertical'
-
-        /**
-         * Select the next saved search query. Wraps around at the last item to the empty search.
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
-         */
         | 'search_history_next'
-
-        /**
-         * Select the previous saved search query. Wraps around at the top to the last item.
-         *
-         * @groups [Library]
-         * @range Binary
-         * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
-         */
         | 'search_history_prev'
 
         /**

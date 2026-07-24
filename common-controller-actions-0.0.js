@@ -3572,11 +3572,30 @@ var controls = (function () {
             super('search');
 
             /**
-             * Clear the current search query.
+             * Action. Clear the current search query.
              *
              * @since New in version 2.4.0.
              */
             this.clear = new ToggleAction(LIBRARY_GROUP, 'clear_search');
+
+            /** Group. Controls to interact with the search history. */
+            this.history = Group({
+                /**
+                 * Action. Select the previous saved search query.
+                 * Wraps around at the top to the last item.
+                 *
+                 * @since New in version 2.4.0.
+                 */
+                prev: new ToggleAction(LIBRARY_GROUP, 'search_history_prev'),
+
+                /**
+                 * Action. Select the next saved search query.
+                 * Wraps around at the last item to the empty search.
+                 *
+                 * @since New in version 2.4.0.
+                 */
+                next: new ToggleAction(LIBRARY_GROUP, 'search_history_next'),
+            });
         }
 
     }

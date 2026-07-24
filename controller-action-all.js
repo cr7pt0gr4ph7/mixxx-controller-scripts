@@ -45,12 +45,15 @@ controls.library.focus.focusedWidget.dump();
 controls.library.focus.move.backward();
 controls.library.focus.move.forward();
 controls.library.focus.move.by(+1);
+
 controls.library.scroll.down();
 controls.library.scroll.up();
 controls.library.scroll.now(+1);
 controls.library.scroll.vertical.inverted().now(+1);
+
 controls.library.move.left.now();
 controls.library.move.right.now();
+
 controls.library.move.up();
 controls.library.move.down();
 controls.library.move.left();
@@ -59,7 +62,11 @@ controls.library.move.vertical(+2);
 controls.library.move.vertical.now(-1);
 controls.library.move.horizontal(+5);
 controls.library.move.horizontal.now(-3);
+
 controls.library.search.clear();
+controls.library.search.history.prev();
+controls.library.search.history.next();
+
 controls.library.selection.addToAutoDJQueue.top.now();
 controls.library.selection.addToAutoDJQueue.bottom.now();
 controls.library.selection.addToAutoDJQueue.replace.now();
