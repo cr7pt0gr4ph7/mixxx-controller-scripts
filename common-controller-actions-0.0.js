@@ -2452,6 +2452,16 @@ var controls = (function () {
         }
 
         /**
+         * Set the control's value.
+         *
+         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} newValue
+         * @returns {void}
+         */
+        set(newValue) {
+            this.setValue(/** @type {any} */(this.fromRepr(newValue)));
+        }
+
+        /**
          * @param {number} value
          * @returns {boolean}
          */
@@ -2460,14 +2470,22 @@ var controls = (function () {
         }
 
         /**
-         * @param {boolean | 0 | 1} value
+         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} value
          * @returns {0 | 1}
          */
         fromRepr(value) {
-            if (typeof value === "number") {
+            if (typeof value === 'number') {
                 return value;
-            } else if (typeof value === "boolean") {
+            } else if (typeof value === 'boolean') {
                 return value ? 1 : 0
+            } else if (typeof value === 'string') {
+                if (value === 'on' || value === 'enabled') {
+                    return 1;
+                } else if (value === 'off' || value === 'disabled') {
+                    return 0;
+                } else {
+                    throw new Error(`Invalid value passed to ToggleControl.fromRepr: ${value}`);
+                }
             } else {
                 return value;
             }
