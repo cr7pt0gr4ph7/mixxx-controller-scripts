@@ -1294,14 +1294,6 @@ declare namespace MixxxControls {
         | `headGain${PotMeterSuffix}`
         | `headMix${PotMeterSuffix}`
         | 'headSplit'
-
-        /**
-         * Latency setting (sound buffer size) in milliseconds (default 64).
-         *
-         * @groups [Master]
-         * @range >=0 (absolute value)
-         * @feedback Latency slider in the prefs
-         */
         | 'latency'
         | 'talkoverDucking';
 

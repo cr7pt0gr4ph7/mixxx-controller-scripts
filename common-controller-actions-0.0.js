@@ -3314,7 +3314,8 @@ var controls = (function () {
                 /** Control. The time-stretching engine that is being used. */
                 // TODO: Discrete values for keylock_engine
                 keylockEngine: new DiscreteControl(APP_GROUP, 'keylock_engine', {}),
-                outputLatency: new IntegerIndicator(APP_GROUP, 'output_latency', Time.Milliseconds),
+                /** Control. Adjust the latency setting (sound buffer size) in milliseconds (default 64). */
+                outputLatency: new IntegerIndicator(APP_GROUP, 'output_latency_ms', Time.Milliseconds),
                 /** Indicator. The current output sample rate (default: 44100 Hz). */
                 sampleRate: new IntegerIndicator(APP_GROUP, 'sample_rate', Time.Samplerate),
                 audioStatus: new DiscreteIndicator(SOUND_MANAGER_GROUP, 'status', {
@@ -4087,7 +4088,7 @@ var controls = (function () {
             super('main');
 
             /**
-             * Read only. Whether the main output has been associated with an output device.
+             * Indicator. Whether the main output has been associated with an output device.
              *
              * @since New in version 2.0.0.
              */
@@ -4095,7 +4096,6 @@ var controls = (function () {
 
             /**
              * Control. Adjusts the left/right channel balance on the Main output.
-             * This is a `ControlPotMeter` control.
              *
              * @range -1.0..1.0
              */
@@ -4103,7 +4103,6 @@ var controls = (function () {
 
             /**
              * Control. Adjusts the gain for the main output as well as recording and broadcasting signal.
-             * This is a `ControlPotMeter` control.
              *
              * @range 0.0..1.0..5.0
              * @since New in version 2.0.0.
@@ -4116,7 +4115,7 @@ var controls = (function () {
             this.delay = new FloatControlGroup(MASTER_GROUP, 'delay');
 
             /**
-             * Read only. Peak level indicator for the main output.
+             * Indicators. Peak level indicator for the main output.
              *
              * Indicates when the signal is clipping (too loud for the hardware and is being distorted)
              * for one or more of the stereo channels.
@@ -4130,7 +4129,7 @@ var controls = (function () {
             });
 
             /**
-             * Read only. Volume level indicator for the main output.
+             * Indicators. Volume level indicator for the main output.
              *
              * Outputs the current instantaneous main volume for one or more
              * of the stereo channels.
@@ -4153,7 +4152,7 @@ var controls = (function () {
             super('booth');
 
             /**
-             * Read only. Whether the booth output has been associated with an output device.
+             * Indicator. Whether the booth output has been associated with an output device.
              *
              * @since New in version 2.1.0.
              */
