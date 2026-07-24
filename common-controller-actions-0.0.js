@@ -4622,7 +4622,7 @@ var controls = (function () {
              *
              * @see {@link PlayControls.eject}
              */
-            this.eject = new ToggleAction(group, 'Eject');
+            this.eject = new ToggleAction(group, 'eject');
 
             /** Action group. Clone the track, play state, position, rate and key from another deck or sampler. */
             this.cloneFrom = ActionGroup({
@@ -4881,7 +4881,7 @@ var controls = (function () {
              *
              * @see {@link TrackControls.eject}
              */
-            this.eject = new ToggleAction(group, 'Eject');
+            this.eject = new ToggleAction(group, 'eject');
         }
     }
 
