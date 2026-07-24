@@ -50,5 +50,17 @@ var utils = (function () {
     // Jog Wheel / Scratching controls
     /////////////////////////////////////////////////////////////////
 
+    /** @typedef {{type: "beatjump", threshold: number}} BeatJumpOptions */
+    /** @typedef {{type: "search" }} SearchOptions */
+    /** @typedef {{type: "scratch", alpha: number, beta: number }} ScratchOptions */
+    /** @typedef {BeatJumpOptions | SearchOptions | ScratchOptions} BehaviorOptions */
+
+    /** @type {BehaviorOptions[]} */
+    const config = [
+        { type: "beatjump", threshold: 61 },
+        { type: "search" },
+        { type: "scratch", alpha: 1 / 8, beta: 1 / 8 / 32 },
+    ];
+
     return {};
 })();
