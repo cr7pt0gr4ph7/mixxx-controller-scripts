@@ -1054,15 +1054,6 @@ declare namespace MixxxControls {
          */
         | `playposition${PotMeterSuffix}`
         | `pregain${PotMeterSuffix}`
-
-        /**
-         * Aligns Hot-cues and Loop In & Out to the next beat from the current position.
-         *
-         * @groups [ChannelN], [PreviewDeckN], [SamplerN]
-         * @range binary
-         * @feedback Hot-cues or Loop In/Out markers
-         * @since New in version 1.10.0.
-         */
         | 'quantize'
         | `rate${PotMeterSuffix}`
         | 'rate_dir'

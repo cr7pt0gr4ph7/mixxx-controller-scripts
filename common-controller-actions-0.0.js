@@ -4623,6 +4623,16 @@ var controls = (function () {
              */
             this.slip = new ToggleControl(group, 'slip_enabled');
 
+            //////////////////////////////////////
+            // Quantization / Snap to beat grid //
+            //////////////////////////////////////
+
+            /**
+             * Control. Whether to auto-align hotcues, loop-in, loop-out and other
+             * cue points to the next beat from the current position.
+             */
+            this.quantize = new ToggleControl(group, 'quantize');
+
             //////////
             // Sync //
             //////////
