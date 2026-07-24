@@ -37,12 +37,16 @@ controls.app.playback.microphoneLatencyCompensation.dump();
 controls.app.playback.outputLatency.dump();
 controls.app.playback.sampleRate.dump();
 
-////////////////////////
-// Recording Controls //
-////////////////////////
+///////////////////////////////////////
+// Recording & Broadcasting Controls //
+///////////////////////////////////////
 
 controls.recording.status.dump();
 controls.recording.toggle.now();
+
+controls.liveStreaming.enabled.on();
+controls.liveStreaming.enabled.off();
+controls.liveStreaming.status.dump();
 
 //////////////////////
 // Library Controls //

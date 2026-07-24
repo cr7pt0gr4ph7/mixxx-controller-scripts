@@ -3485,6 +3485,50 @@ var controls = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
+    // Live Broadcasting Controls ///////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * The `[Shoutcast]` group contains controls for broadcasting to a
+     * Shoutcast/Icecast/... server.
+     *
+     * Use {@link RootControls.broadcast|controls.broadcast} to get an instance.
+     */
+    class BroadcastControls extends ControlGroup {
+        constructor() {
+            super('liveStreaming');
+
+            const SHOUTCAST_GROUP = '[Shoutcast]';
+
+            /**
+             * Control. Whether live internet broadcasting is enabled.
+             */
+            this.enabled = new ToggleControl(SHOUTCAST_GROUP, 'enabled');
+
+            /**
+             * Indicator. Whether the broadcasting connection to the Shoutcast/Icecast/...
+             * server(s) was successfully established.
+             */
+            this.status = new DiscreteIndicator(SHOUTCAST_GROUP, 'status', {
+                /** Idle state, no error. */
+                unconnected: 0,
+
+                /** Currently connecting. Present for at most 30s before transitioning to another state. */
+                connecting: 1,
+
+                /** On Air: All broadcast connections are established. */
+                connected: 2,
+
+                /** Failure: No broadcast connections could be established, i.e. all connections failed. */
+                failure: 3,
+
+                /** Warning: At least one (but not all) broadcast connection(s) failed. */
+                warning: 4,
+            });
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Auto-DJ controls /////////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -6209,6 +6253,7 @@ var controls = (function () {
             this.library = new LibraryControls();
             this.mixer = new MixerControls();
             this.recording = new RecordingControls();
+            this.liveStreaming = new BroadcastControls();
             this.effectRack = IndexedGroup(EffectRack, true);
             this.auxiliary = IndexedGroup(Auxiliary, true);
             this.microphone = IndexedGroup(Microphone, true);
@@ -6313,6 +6358,7 @@ var controls = (function () {
         library: root.library,
         mixer: root.mixer,
         recording: root.recording,
+        broadcast: root.broadcast,
         effectRack: root.effectRack,
         auxiliary: root.auxiliary,
         microphone: root.microphone,

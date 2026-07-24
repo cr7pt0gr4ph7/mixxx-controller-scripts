@@ -90,13 +90,7 @@ declare namespace MixxxControls {
          * Sample decks are identical to regular decks, but are used for playing samples; their controls mirror [ChannelN].
          */
         | `[Sampler${number}]`
-
-        /**
-         * The [Shoutcast] group contains controls for broadcasting to a Shoutcast server.
-         */
         | '[Shoutcast]'
-
-
         | '[Skin]'
 
         /**
@@ -1390,22 +1384,7 @@ declare namespace MixxxControls {
         | 'SaveSamplerBank';
 
     type ShoutcastControl =
-        /**
-         * Shows if live Internet broadcasting is enabled.
-         *
-         * @groups [Shoutcast]
-         * @range ?
-         * @feedback shoutcast only supports mp3 format as field
-         */
         | 'enabled'
-
-        /**
-         * This control displays whether broadcasting connection to Shoutcast server was successfully established.
-         *
-         * @groups [Shoutcast]
-         * @range binary
-         * @feedback None
-         */
         | 'status';
 
     type SkinControl =
