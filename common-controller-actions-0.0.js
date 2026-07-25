@@ -3563,7 +3563,7 @@ var controls = (function () {
      * The `[Shoutcast]` group contains controls for broadcasting to a
      * Shoutcast/Icecast/... server.
      *
-     * Use {@link RootControls.broadcast|controls.broadcast} to get an instance.
+     * Use {@link RootControls.liveStreaming|controls.liveStreaming} to get an instance.
      */
     class BroadcastControls extends ControlGroup {
         constructor() {
