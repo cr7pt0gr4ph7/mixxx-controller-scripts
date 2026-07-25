@@ -1958,6 +1958,23 @@ var controls = (function () {
     FloatControl.prototype.valueType = ValueType.float;
 
     /**
+     * @augments FloatControl<ParameterType.Float>
+     */
+    class PercentControl extends FloatControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, undefined, min, max);
+        }
+    }
+
+    PercentControl.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
+
+    /**
      * A read-write floating-point {@link Control} that offers a set of auxiliary actions for changing the controls value.
      *
      * Use this to map float-valued `ControlPotMeter` Mixxx engine controls.
@@ -2013,18 +2030,48 @@ var controls = (function () {
      * Use this to map percent-valued `ControlPotMeter` Mixxx engine controls.
      *
      * @see {@link PercentIndicator} for readonly percent values
-     *
-     * @augments FloatControlGroup<undefined>
      */
-    class PercentControlGroup extends FloatControlGroup {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, min, max) {
-            super(group, name, undefined, min, max);
+    class PercentControlGroup extends PercentControl {
+
+
+        get down() {
+            return new ToggleAction(this.group, this.name + '_down');
+        }
+
+        get downSmall() {
+            return new ToggleAction(this.group, this.name + '_down_small');
+        }
+
+        get up() {
+            return new ToggleAction(this.group, this.name + '_up');
+        }
+
+        get upSmall() {
+            return new ToggleAction(this.group, this.name + '_up_small');
+        }
+
+        get toggle() {
+            return new ToggleAction(this.group, this.name + '_toggle');
+        }
+
+        get toggleMinus() {
+            return new ToggleAction(this.group, this.name + '_minus_toggle');
+        }
+
+        get setToDefault() {
+            return new ToggleAction(this.group, this.name + '_set_default');
+        }
+
+        get setToMinusOne() {
+            return new ToggleAction(this.group, this.name + '_set_minus_one');
+        }
+
+        get setToOne() {
+            return new ToggleAction(this.group, this.name + '_set_one');
+        }
+
+        get setToZero() {
+            return new ToggleAction(this.group, this.name + '_set_zero');
         }
     }
 
@@ -4238,7 +4285,7 @@ var controls = (function () {
             super(name);
 
             /**
-             * Read only. Whether this output has been associated with an output device.
+             * Indicator. Whether this output has been associated with an output device.
              *
              * @type {ToggleIndicator}
              */
@@ -4246,17 +4293,11 @@ var controls = (function () {
 
             /**
              * Control. Adjust the gain for this output.
-             * This is a `ControlPotMeter` control.
-             *
-             * @range 0.0..1.0..5.0
-             * @type {FloatControlGroup}
              */
-            this.gain = new FloatControlGroup(MASTER_GROUP, 'gain');
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'gain', undefined, 0.0, 5.0);
 
             /**
              * Control. Adjust the delay for this output.
-             *
-             * @type {FloatControlGroup}
              */
             this.delay = new FloatControlGroup(MASTER_GROUP, 'delay');
         }
@@ -4372,10 +4413,9 @@ var controls = (function () {
              * Control. Adjust the headphone output gain.
              * This is a `ControlPotMeter` control.
              *
-             * @range 0.0..1.0..5.0
              * @since New in version 2.0.0.
              */
-            this.gain = new FloatControlGroup(MASTER_GROUP, 'headGain');
+            this.gain = new FloatControlGroup(MASTER_GROUP, 'headGain', undefined, 0.0, 5.0);
 
             /**
              * Control. Adjust the headphone output delay.
@@ -4451,10 +4491,10 @@ var controls = (function () {
              * Control. Adjust the crossfader between players/decks
              * (-1.0 is all the way left, +1.0 is all the way right).
              */
-            this.crossfader = new FloatControlGroup(MASTER_GROUP, 'crossfader', ValueType.float, -1.0, 1.0);
+            this.crossfader = new PercentControlGroup(MASTER_GROUP, 'crossfader', -1.0, 1.0);
 
             /** Control. Microphone ducking strength. */
-            this.duckStrength = new PercentControlGroup(MASTER_GROUP, 'duckStrength', undefined, 0.0, 1.0);
+            this.duckStrength = new PercentControlGroup(MASTER_GROUP, 'duckStrength');
 
             /** Control. Toggle microphone ducking mode (OFF, AUTO, MANUAL). */
             this.duckMode = new CyclicControl(MASTER_GROUP, 'talkoverDucking', {
@@ -4471,6 +4511,7 @@ var controls = (function () {
                 manual: 2,
             });
 
+            // TODO: Duplicates AppControls.playback.microphones.latencyCompensation
             this.microphoneLatencyCompensation = new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation');
             this.talkoverMix = new ToggleAction(MASTER_GROUP, 'talkover_mix'); // TODO: Check Mixxx source code
         }
@@ -4497,7 +4538,7 @@ var controls = (function () {
         constructor(group, type) {
             super(type);
 
-            /** Indicator. Whether this extrenal input has been associated with an input device. */
+            /** Indicator. Whether this external input has been associated with an input device. */
             this.configured = new ToggleIndicator(group, 'input_configured');
 
             /** Control. Toggles headphone cueing (aka. Pre-fader listen aka. PFL) for this external input. */
@@ -4853,7 +4894,7 @@ var controls = (function () {
             /**
              * The current star rating of the loaded track.
              */
-            this.stars = Group({
+            this.stars = DirectionalActions({
                 /**
                  * Control. The current star rating of the track.
                  *
@@ -5269,8 +5310,7 @@ var controls = (function () {
              * (if BPM is detected on both). Click and hold for at least one second to activate
              * sync lock on this deck.
              */
-            // TODO: PowerWindowToggleControl/Action?
-            this.syncEnabled = new ToggleControl(group, 'sync_enabled');
+            this.syncEnabled = new PowerWindowToggleControl(group, 'sync_enabled');
 
             /**
              * Control. Sets this deck as the sync leader.
@@ -5418,7 +5458,7 @@ var controls = (function () {
              *
              * @see {@link wheel} for additive offset that must be undone manually.
              */
-            this.jog = new FloatControl(group, 'jog', undefined, -3.0, 3.0);
+            this.jog = new PercentControl(group, 'jog', -3.0, 3.0);
 
             /**
              * Affects relative playback speed and direction persistently
@@ -5426,7 +5466,7 @@ var controls = (function () {
              *
              * @see {@link jog} for additive offset that is automatically reset to 0
              */
-            this.wheel = new FloatControl(group, 'wheel', undefined, -3.0, 3.0);
+            this.wheel = new PercentControl(group, 'wheel', -3.0, 3.0);
 
             /**
              * Affects absolute play speed & direction, whether currently playing or not,
@@ -5437,7 +5477,7 @@ var controls = (function () {
              *
              * See the example in the `Mixxx Wiki ‣ Controller Scripting  ‣ Scratching and jog wheels`.
              */
-            this.scratch2 = new FloatControl(group, 'scratch2', undefined, -3.0, 3.0);
+            this.scratch2 = new PercentControl(group, 'scratch2', -3.0, 3.0);
 
             /**
              * Takes over play speed & direction for `[ChannelN],scratch2.`
@@ -5584,6 +5624,7 @@ var controls = (function () {
             /**
              * Action Group. Jump forward or backward by a configurable number of beats.
              */
+            // TODO: Use DirectionalActions?
             this.default = ActionGroup({
                 /**
                  * Control. The current number of beats (or seconds if
@@ -5631,6 +5672,7 @@ var controls = (function () {
             /**
              * Action Group. Jump forward or backward by a fixed number of beats.
              */
+            // TODO: Use DirectionalActions?
             this.fixed = GroupTemplate(BeatSize.PowerOfTwo, (size) => ({
                 /**
                  * Action. Jump forward by the specified number of beats (or seconds if the track has no beat grid).
@@ -5651,6 +5693,8 @@ var controls = (function () {
         }
     }
 
+    // TODO: The "backward"/"reverse" variants always use LoopAnchor::End
+    // while the default variant uses LoopAnchor::None (instead of LoopAnchor::Start)
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Control. 1 if beatloop of length X is enabled, 0 if not. */
         enabled: new ToggleControl(group, `beatloop_${size.decimal}_enabled`),
@@ -5684,6 +5728,8 @@ var controls = (function () {
         }),
     }));
 
+    // TODO: The "backward"/"reverse" variants always use LoopAnchor::End
+    // while the default variant uses LoopAnchor::None (instead of LoopAnchor::Start)
     const beatlooprollControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Action. Activate a loop over X beats (or seconds if the track has no beat grid) from the current position. */
         activate: new ToggleAction(group, `beatlooproll_${size.decimal}_activate`),
@@ -5719,10 +5765,10 @@ var controls = (function () {
              *
              * @since New in version 2.5.0.
              */
-            this.anchor = new ToggleControl(group, 'loop_anchor'/*, ;
+            this.anchor = new CyclicControl(group, 'loop_anchor', {
                 start: 0,
                 end: 1,
-            }*/);
+            });
 
             /**
              * Action. Toggle loop on/off and jump to loop-in point if loop is behind play position.
@@ -5804,6 +5850,7 @@ var controls = (function () {
                  */
                 by: new BeatSizeAction(group, 'loop_move'),
 
+                // TODO: Use DirectionalActions?
                 fixed: GroupTemplate(BeatSize.PowerOfTwo, size => ({
                     /**
                      * Move loop in and out points backward by X beats.
