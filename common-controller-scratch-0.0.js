@@ -91,6 +91,69 @@ var utils = (function () {
     // Utilities for the example //
     ///////////////////////////////
 
+    class JogWheelFilter {
+        constructor() {
+            /** The last MIDI value that has been received. */
+            this.midiValue = 0;
+
+            /** How far the wheel has moved during the current tick. */
+            this.delta = 0;
+
+            /** The direction the wheel is currently moving in. */
+            this.direction = /** @type {boolean | undefined} */(undefined);
+
+            /** Whether the direction of the wheel has changed since the previous tick. */
+            this.directionChanged = false;
+
+            /** How far the wheel has moved over the last ticks. */
+            this.accumulator = 0;
+        }
+
+        /**
+         * Reset the jog wheel state. Call this when scratching has stopped.
+         */
+        reset() {
+            this.midiValue = 0;
+            this.delta = 0;
+            this.direction = undefined;
+            this.directionChanged = false;
+            this.accumulator = 0;
+        }
+
+        /**
+         * Process a MIDI delta message from the jog wheel.
+         *
+         * @param {number} rawMidiValue
+         */
+        process(rawMidiValue) {
+            let direction = rawMidiValue < 64;
+
+            // If the platter is spun fast enough, value will wrap past the 64 midpoint
+            // but the platter will be spinning in the opposite direction we expect it
+            // to be
+            const speedDelta = Math.abs(this.midiValue - rawMidiValue);
+            if (this.direction !== undefined && this.direction !== direction && speedDelta < 64) {
+                direction = !direction;
+            }
+            this.midiValue = rawMidiValue;
+
+            if (this.direction === undefined) {
+                this.direction = direction;
+                this.directionChanged = false;
+            }
+            else if (this.direction !== direction) {
+                this.direction = direction;
+                this.directionChanged = true;
+                this.accumulator = 0;
+            } else {
+                this.directionChanged = false;
+            }
+
+            this.delta = direction ? rawMidiValue : rawMidiValue - 128;
+            this.accumulator += Math.abs(this.delta);
+        }
+    }
+
     class JogWheelController {
         /**
          * @param {controls.Deck} deck
@@ -98,14 +161,10 @@ var utils = (function () {
         constructor(deck) {
             this.deck = deck
 
-
-            //////////////////////
-            // Logical controls //
-            //////////////////////
-
-            this.shift = new controls.HoldAction(controls.VIRTUAL, "shift");
+            this.shift = new overlays.Delegate();
             this.wheelEnabled = new controls.ToggleControl(controls.VIRTUAL, "wheelEnabled");
 
+            this.filter = new JogWheelFilter();
             this.options = {
                 afterTouch: {
                     delayMs: 20,
@@ -267,7 +326,7 @@ var utils = (function () {
             const interval = direction ? midiValue : midiValue - 128;
             this.accumulator += Math.abs(interval);
 
-            this.onWheelTurn2(interval)
+            this.onWheelTurnFiltered(interval)
         }
 
         /**
@@ -275,7 +334,7 @@ var utils = (function () {
          *
          * @param {number} interval
          */
-        onWheelTurn2(interval) {
+        onWheelTurnFiltered(interval) {
             const deckNumber = this.deck.number;
 
             // [Search Mode]: Detect searching the track
