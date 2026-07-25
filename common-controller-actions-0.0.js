@@ -2014,10 +2014,18 @@ var controls = (function () {
      *
      * @see {@link PercentIndicator} for readonly percent values
      *
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments FloatControlGroup<Parameter>
+     * @augments FloatControlGroup<undefined>
      */
     class PercentControlGroup extends FloatControlGroup {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, min, max) {
+            super(group, name, undefined, min, max);
+        }
     }
 
     /** @type {typeof Unit.percent} */
@@ -3987,6 +3995,7 @@ var controls = (function () {
      * @param {IntegerIndicator | undefined} [count=undefined]
      */
     function PresetSelectorGroup(group, name, count) {
+        // TODO: Use DirectionalActions?
         return Group({
             count: count ?? new IntegerIndicator(group, `num_${name}s`),
             current: new IntegerAction(group, `loaded_${name}`),
@@ -4034,13 +4043,13 @@ var controls = (function () {
         constructor(group, number) {
             super('buttonParameter');
 
-            /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
+            /** Indicator. Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             this.loaded = new ToggleIndicator(group, `button_parameter${number}_loaded`);
 
-            /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
+            /** Indicator. The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
             this.type = new DiscreteIndicator(group, `button_parameter${number}_type`, parameterTypeValues);
 
-            /** The current value of this effect parameter. */
+            /** Control. The current value of this effect parameter. */
             this.value = new ToggleControl(group, `button_parameter${number}`);
         }
     }
@@ -4053,19 +4062,19 @@ var controls = (function () {
         constructor(group, number) {
             super('parameter');
 
-            /** Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
+            /** Indicator. Whether the currently loaded {@link effectSlotControls.effect} uses this parameter slot. */
             this.loaded = new ToggleIndicator(group, `parameter${number}_loaded`);
 
-            /** The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
+            /** Indicator. The type of this effect parameter. Depends on the currently loaded {@link effectSlotControls.effect}. */
             this.type = new DiscreteIndicator(group, `parameter${number}_type`, parameterTypeValues);
 
-            /** The current value of this effect parameter. */
+            /** Control. The current value of this effect parameter. */
             this.value = new PercentControlGroup(group, `parameter${number}`);
 
-            /** How this parameter is linked to the meta knob. */
+            /** Controls. How this parameter is linked to the meta knob. */
             this.link = Group({
-                inverted: new ToggleIndicator(group, `parameter${number}_link_inverse`),
-                type: new DiscreteIndicator(group, `parameter${number}_link_type`, parameterLinkValues),
+                inverted: new ToggleControl(group, `parameter${number}_link_inverse`),
+                type: new DiscreteControl(group, `parameter${number}_link_type`, parameterLinkValues),
             });
         }
     }
@@ -5330,14 +5339,14 @@ var controls = (function () {
              *
              * Set to 0 to exit seek mode.
              */
-            this.searchRate = new FloatControlGroup(group, 'rateSearch', Unit.percent, -300, 300);
+            this.searchRate = new PercentControlGroup(group, 'rateSearch', -300, 300);
 
             ///////////////////
             // Playback Rate //
             ///////////////////
 
             /** Control. Speed control slider. */
-            this.rate = new PercentControlGroup(group, 'rate', Unit.percent, -1.0, 1.0);
+            this.rate = new PercentControlGroup(group, 'rate', -1.0, 1.0);
 
             /** Indicator. Actual rate (used in visuals, not for control). */
             this.rateEngine = new PercentIndicator(group, 'rateEngine');
@@ -5361,7 +5370,7 @@ var controls = (function () {
             });
 
             /** Control. Set the range of the Speed slider (0.08 = 8%). */
-            this.rateRange = new PercentControlGroup(group, 'rateRange', Unit.percent, 0.0, 4.0);
+            this.rateRange = new PercentControlGroup(group, 'rateRange', 0.0, 4.0);
 
             /** Group. Actions for modifying the playback speed. */
             this.rateChange = Group({
