@@ -6735,6 +6735,7 @@ var controls = (function () {
         Microphone: Microphone,
         Player: Player,
         Deck: Deck,
+        Stem: Stem,
         PreviewDeck: PreviewDeck,
         Sampler: Sampler,
         ExternalOutput: ExternalOutput,
@@ -6762,6 +6763,14 @@ var controls = (function () {
 /**
  * @typedef {InstanceType<typeof controls.ParameterTypeMetadata>} controls.ParameterTypeMetadata
  */
+/**
+ * @template [From=any]
+ * @template [To=any]
+ * @typedef {controls.ParameterType<From, To> | (new () => controls.ParameterType<From, To>)} controls.ParameterTypeSpec
+ */
+/**
+ * @typedef {controls.ValueType | controls.ShortUnit | controls.ParameterTypeSpec | controls.ParameterTypeMetadata} controls.UnitOrType
+ */
 
 ////////////////////////
 // Control base class //
@@ -6781,9 +6790,9 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
  */
 
-///////////////////
-// Control types //
-///////////////////
+//////////////
+// Controls //
+//////////////
 
 /**
  * @template {Record<string, number>} ValueMap
@@ -6797,15 +6806,38 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.CyclicControl>} controls.CyclicControl
  */
 /**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.NumericControl>} controls.NumericControl
+ */
+/**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
+ */
+/**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
+ */
+/**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.SelectorControl>} controls.SelectorControl
+ */
+/**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.FloatControlGroup>} controls.FloatControlGroup
+ */
+/**
+ * @template {controls.UnitOrType | undefined} Parameter
  * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
+ */
+/**
  * @typedef {InstanceType<typeof controls.OrientationControl>} controls.OrientationControl
  * @typedef {InstanceType<typeof controls.OrientationControlGroup>} controls.OrientationControlGroup
  */
+
+////////////////
+// Indicators //
+////////////////
+
 /**
  * @template {number} [T=number]
  * @template [R=T]
@@ -6822,6 +6854,13 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
  * @typedef {InstanceType<typeof controls.CountIndicator>} controls.CountIndicator
  * @typedef {InstanceType<typeof controls.PercentIndicator>} controls.PercentIndicator
+ */
+
+/////////////
+// Actions //
+/////////////
+
+/**
  * @typedef {InstanceType<typeof controls.Action>} controls.Action
  * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
  * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
@@ -6829,11 +6868,19 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.BeatSizeAction>} controls.BeatSizeAction
  * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
  * @typedef {InstanceType<typeof controls.SizedEncoderAction>} controls.SizedEncoderAction
+ */
+
+///////////////////////
+// Specific controls //
+///////////////////////
+
+/**
  * @typedef {InstanceType<typeof controls.ExternalInput>} controls.ExternalInput
  * @typedef {InstanceType<typeof controls.Auxiliary>} controls.Auxiliary
  * @typedef {InstanceType<typeof controls.Microphone>} controls.Microphone
  * @typedef {InstanceType<typeof controls.Player>} controls.Player
  * @typedef {InstanceType<typeof controls.Deck>} controls.Deck
+ * @typedef {InstanceType<typeof controls.Stem>} controls.Stem
  * @typedef {InstanceType<typeof controls.PreviewDeck>} controls.PreviewDeck
  * @typedef {InstanceType<typeof controls.Sampler>} controls.Sampler
  * @typedef {InstanceType<typeof controls.ExternalOutput>} controls.ExternalOutput
