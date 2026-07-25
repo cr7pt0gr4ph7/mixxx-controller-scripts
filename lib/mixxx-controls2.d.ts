@@ -2997,7 +2997,7 @@ declare namespace MixxxControls {
          * |5  |   |Dialog (any confirmation or error popup, preferences, track properties or cover art window)|
          * |6  |   |Unknown (widgets that don’t fit into any of the above categories)|
          * @feedback Currently focused widget changes
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'focused_widget'
 
@@ -3067,7 +3067,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Relative (positive values move forward, negative values move backward)
          * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveFocus'
 
@@ -3077,7 +3077,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveFocusBackward'
 
@@ -3087,7 +3087,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently focused pane changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveFocusForward'
 

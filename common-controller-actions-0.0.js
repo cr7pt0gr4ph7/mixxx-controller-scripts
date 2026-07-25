@@ -3692,6 +3692,7 @@ var controls = (function () {
              * @since New in version 2.4.0.
              */
             this.focusedWidget = new DiscreteControl(LIBRARY_GROUP, 'focused_widget', {
+                /* No widget has focus. */
                 none: 0,
                 /** Search bar. */
                 search: 1,
