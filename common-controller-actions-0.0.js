@@ -3158,31 +3158,24 @@ var controls = (function () {
      */
 
     /**
-     * @typedef {(
-     *      | { up:       string, down:    string, move: string }
-     *      | { left:     string, right:   string, move: string }
-     *      | { prev:     string, next:    string, move: string }
-     *      | { backward: string, forward: string, move: string }
-     *      | { earlier:  string, later:   string, move: string }
-     * )} DirectionalActionOptions
+     * @template {{
+     *      up?: ToggleAction;
+     *      left?: ToggleAction;
+     *      earlier?: ToggleAction;
+     *      backward?: ToggleAction;
+     *      prev?: ToggleAction;
+     *      down?: ToggleAction;
+     *      right?: ToggleAction;
+     *      later?: ToggleAction;
+     *      forward?: ToggleAction;
+     *      next?: ToggleAction;
+     *      move?: EncoderAction | SizedEncoderAction;
+     * }} Controls
+     * @param {Controls} controls
+     * @returns {ControlGroup.From<Controls>}
      */
-
-    /**
-     * @template {DirectionalActionOptions} Options
-     */
-    class DirectionalActions extends ControlGroup {
-        /**
-         * @param {string} group
-         * @param {Options} options
-         */
-        constructor(group, options) {
-            super();
-
-            const o = /** @type {Merge<DirectionalActionOptions>} */(options)
-            this.backward = new ToggleControl(group, o?.up ?? o?.left ?? o?.prev ?? o?.backward ?? o?.earlier);
-            this.forward = new ToggleControl(group, o?.down ?? o?.right ?? o?.next ?? o?.forward ?? o?.later);
-            this.by = new SizedEncoderAction(group, o.move);
-        }
+    function DirectionalActions(controls) {
+        return ActionGroup(controls);
     }
 
     /////////////////////////////////////////////////////////////////
@@ -3712,7 +3705,7 @@ var controls = (function () {
             });
 
             /** Action Group. Move the focus between the different GUI panes/widgets. */
-            this.move = new DirectionalActions(LIBRARY_GROUP, {
+            this.move = DirectionalActions({
                 /**
                  * Action. Focus the previous pane. Equivalent to pressing the Shift + Tab key on the keyboard.
                  *
@@ -3721,7 +3714,7 @@ var controls = (function () {
                  *
                  * @since New in version 2.1.0.
                  */
-                backward: 'MoveFocusBackward',
+                backward: new ToggleAction(LIBRARY_GROUP, 'MoveFocusBackward'),
 
                 /**
                  * Action. Focus the next pane. Equivalent to pressing the Tab key on the keyboard.
@@ -3731,7 +3724,7 @@ var controls = (function () {
                  *
                  * @since New in version 2.1.0.
                  */
-                forward: 'MoveFocusForward',
+                forward: new ToggleAction(LIBRARY_GROUP, 'MoveFocusForward'),
 
                 /**
                  * Action. Move focus the specified number of panes forward or backwards.
@@ -3739,7 +3732,7 @@ var controls = (function () {
                  *
                  * @since New in version 2.1.0.
                  */
-                move: 'MoveFocus',
+                move: new SizedEncoderAction(LIBRARY_GROUP, 'MoveFocus'),
             });
         }
     }
@@ -3759,10 +3752,10 @@ var controls = (function () {
             this.clear = new ToggleAction(LIBRARY_GROUP, 'clear_search');
 
             /** Group. Controls to interact with the search history. */
-            // TODO: Use DirectionalActions?
-            this.history = Group({
+            this.history = DirectionalActions({
                 /**
-                 * Select another saved search query. < 0 goes up the list, > 0 goes down. Wraps around at the top and bottom.
+                 * Select another saved search query. `<0` goes up the list,
+                 * `>0` goes down. Wraps around at the top and bottom.
                  *
                  * @since New in version 2.4.0.
                  */
@@ -3880,8 +3873,7 @@ var controls = (function () {
         }
     }
 
-    // TODO: Use DirectionalActions?
-    const libraryScrollControls = Group({
+    const libraryScrollControls = DirectionalActions({
         /**
          * Action. Equivalent to pressing the PageUp key on the keyboard
          *
@@ -3905,8 +3897,7 @@ var controls = (function () {
         vertical: new SizedEncoderAction(LIBRARY_GROUP, 'ScrollVertical'),
     });
 
-    // TODO: Use DirectionalActions?
-    const libraryMoveControls = Group({
+    const libraryMoveControls = DirectionalActions({
         /**
          * Action. Equivalent to pressing the Left key on the keyboard
          *
@@ -5538,15 +5529,15 @@ var controls = (function () {
                 otherDeck: new ToggleAction(group, 'beats_translate_match_alignment'),
             });
 
-            this.translate = new DirectionalActions(group, {
-                /** Move beatgrid to an earlier position. */
-                earlier: 'beats_translate_earlier',
+            this.translate = DirectionalActions({
+                /** Move beatgrid to an earlier position (i.e. shift beatgrid left by 10ms). */
+                earlier: new ToggleAction(group, 'beats_translate_earlier'),
 
-                /** Move beatgrid to a later position. */
-                later: 'beats_translate_later',
+                /** Move beatgrid to a later position (i.e. shift beatgrid left by 10ms). */
+                later: new ToggleAction(group, 'beats_translate_later'),
 
-                /** Move beatgrid to an earlier or later position. */
-                move: 'beats_translate_move',
+                /** Move beatgrid to an earlier or later position by `value * 10ms`. */
+                move: new SizedEncoderAction(group, 'beats_translate_move'),
             });
 
             /** @since New in version 2.5.0. */
@@ -6323,8 +6314,7 @@ var controls = (function () {
             /**
              * Action group. Shift all cue points forward or backward.
              */
-            // TODO: DirectionalActions
-            this.shift = ActionGroup({
+            this.shift = DirectionalActions({
                 /**
                  * Shift all cue markers left by 10ms.
                  *
