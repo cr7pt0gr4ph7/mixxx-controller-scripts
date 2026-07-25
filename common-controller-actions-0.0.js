@@ -5458,7 +5458,7 @@ var controls = (function () {
              *
              * @see {@link wheel} for additive offset that must be undone manually.
              */
-            this.jog = new PercentControl(group, 'jog', -3.0, 3.0);
+            this.jog = new FloatControl(group, 'jog', undefined, -3.0, 3.0);
 
             /**
              * Affects relative playback speed and direction persistently
@@ -5466,7 +5466,7 @@ var controls = (function () {
              *
              * @see {@link jog} for additive offset that is automatically reset to 0
              */
-            this.wheel = new PercentControl(group, 'wheel', -3.0, 3.0);
+            this.wheel = new FloatControl(group, 'wheel', undefined, -3.0, 3.0);
 
             /**
              * Affects absolute play speed & direction, whether currently playing or not,
@@ -5477,7 +5477,7 @@ var controls = (function () {
              *
              * See the example in the `Mixxx Wiki ‣ Controller Scripting  ‣ Scratching and jog wheels`.
              */
-            this.scratch2 = new PercentControl(group, 'scratch2', -3.0, 3.0);
+            this.scratch2 = new FloatControl(group, 'scratch2', undefined, -3.0, 3.0);
 
             /**
              * Takes over play speed & direction for `[ChannelN],scratch2.`

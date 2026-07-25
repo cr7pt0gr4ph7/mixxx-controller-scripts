@@ -103,7 +103,7 @@ var utils = (function () {
          *
          * @param {number} rawMidiValue
          */
-        wheelTurnMIDI(rawMidiValue) {
+        process(rawMidiValue) {
             let direction = rawMidiValue < 64;
 
             // If the platter is spun fast enough, value will wrap past the 64 midpoint
@@ -129,26 +129,17 @@ var utils = (function () {
 
             this.delta = direction ? rawMidiValue : rawMidiValue - 128;
             this.accumulator += Math.abs(this.delta);
-
-            this.wheelTurnMIDI(this.delta);
-        }
-
-        /** @param {number} delta */
-        wheelTurnMIDI(delta) {
         }
     }
 
-    class JogWheelController extends JogWheelFilter {
+    class JogWheelController {
         /**
-         * @param {controls.Deck} deck
+         * @param {number | controls.Deck} deck
          */
         constructor(deck) {
             super();
 
-            this.deck = deck;
-            this.filter = new JogWheelFilter();
-            /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
-            this.mode = undefined;
+            this.deck = typeof deck === 'number' ? controls.deck(deck) : deck;
             this.options = {
                 afterTouch: {
                     enabled: true,
@@ -175,6 +166,10 @@ var utils = (function () {
                     enabled: true,
                 },
             };
+
+            /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
+            this.mode = undefined;
+            this.filter = new JogWheelFilter();
         }
 
         /////////////////////////////////////////////////////////////////
@@ -297,35 +292,14 @@ var utils = (function () {
          * @param {number} midiValue
          */
         wheelTurnMIDI(midiValue) {
-            let direction = midiValue < 64;
-
-            // If the platter is spun fast enough, value will wrap past the 64 midpoint
-            // but the platter will be spinning in the opposite direction we expect it
-            // to be
-            let speedDelta = Math.abs(this.midiValueAtLastTick - midiValue);
-            if (this.direction !== undefined && this.direction !== direction && speedDelta < 64) {
-                direction = !direction;
-            }
-            this.midiValueAtLastTick = midiValue;
-
-            if (this.direction === undefined) {
-                this.direction = direction;
-                this.directionChanged = false;
-            }
-            else if (this.direction !== direction) {
-                this.direction = direction;
-                this.directionChanged = true;
-                this.accumulator = 0;
-            } else {
-                this.directionChanged = false;
-            }
-
-            const delta = direction ? midiValue : midiValue - 128;
-            this.delta = delta;
-            this.accumulator += Math.abs(delta);
-
+            this.filter.process(midiValue);
             this.wheelTurn()
         }
+
+        get delta() { return this.filter.delta; }
+        get accumulator() { return this.filter.accumulator; }
+        get direction() { return this.filter.direction; }
+        get directionChanged() { return this.filter.directionChanged; }
 
         wheelTurn() {
             const deckNumber = this.deck.number;
@@ -364,13 +338,10 @@ var utils = (function () {
         }
     }
 
-    class JogWheelImpl extends JogWheelController {
-        constructor() {
-            super();
-
-            ///////////////////////
-            // Physical controls //
-            ///////////////////////
+    class JogWheelImpl {
+        /** @param {number | controls.Deck} deck */
+        constructor(deck) {
+            this.controller = new JogWheelController(deck);
 
             this.wheelToggle_ = new bindable.Button({
                 alias: "wheelToggle",

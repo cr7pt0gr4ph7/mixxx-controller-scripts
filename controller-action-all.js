@@ -30,12 +30,15 @@ controls.app.num.numEffectRacks.dump();
 controls.app.num.numEffectTypes.dump();
 controls.app.num.numEffectUnitsPerRack.dump();
 controls.app.num.numMaxHotcues.dump();
-controls.app.playback.audioLatency.dump();
 controls.app.playback.audioStatus.dump();
+controls.app.playback.audioLatency.overload.dump();
+controls.app.playback.audioLatency.overloadCount.dump();
+controls.app.playback.audioLatency.usage.dump();
 controls.app.playback.keylockEngine.dump();
-controls.app.playback.microphoneLatencyCompensation.dump();
-controls.app.playback.outputLatency.dump();
+controls.app.playback.microphones.latencyCompensation.dump();
+controls.app.playback.bufferSizeMs.dump();
 controls.app.playback.sampleRate.dump();
+controls.mixer.main.gain
 
 ///////////////////////////////////////
 // Recording & Broadcasting Controls //

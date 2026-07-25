@@ -448,6 +448,43 @@ var overlays = (function () {
         }
     }
 
+    /**
+     * @template {number} [T=any]
+     * @template [R=any]
+     * @augments Wrap<T, R>
+     */
+    class Delegate extends Wrap {
+        /**
+         * @param {Control<T, R>} underlyingControl
+         * @returns {void}
+         */
+        bind(control) {
+            if (!control) {
+                throw new Error("Control to bind to must not be null or undefined.");
+            }
+            if (this.underlyingControl) {
+                throw new Error("Cannot bind overlays.Delegate that has already been bound to another control.");
+            }
+            this.underlyingControl = control;
+        }
+
+        /**
+         * @param {Control<T, R> | undefined} underlyingControl
+         * @returns {void}
+         */
+        rebind(control) {
+            this.unbind();
+            if (control) {
+                this.bind(control);
+            }
+        }
+
+        /** @returns {void} */
+        unbind() {
+            this.underlyingControl = undefined;
+        }
+    }
+
     /** @augments Wrap<number, number> */
     class Scale extends Wrap {
         /**
@@ -928,6 +965,7 @@ var overlays = (function () {
     return {
         Constant: Constant,
         Wrap: Wrap,
+        Delegate: Delegate,
         Scale: Scale,
         Shift: Shift,
         Selector: Selector,
@@ -940,7 +978,8 @@ var overlays = (function () {
 /**
  * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
- * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Scale
+ * @typedef {InstanceType<typeof overlays.Delegate>} overlays.Delegate
+ * @typedef {InstanceType<typeof overlays.Scale>} overlays.Scale
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
  * @typedef {InstanceType<typeof overlays.Layer>} overlays.Layer
