@@ -2974,7 +2974,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Searchbox query is cleared
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'clear_search'
 
@@ -3177,7 +3177,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'search_history_next'
 
@@ -3187,7 +3187,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'search_history_prev'
 
@@ -3197,7 +3197,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range -N / +N
          * @feedback Searchbox query changes
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'search_history_selector'
 
