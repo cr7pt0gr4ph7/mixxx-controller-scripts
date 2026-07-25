@@ -319,12 +319,12 @@ var controls = (function () {
         seconds: 'seconds',
         milliseconds: 'milliseconds',
         decibel: 'decibel',
+        hertz: 'hertz',
         beats: 'beats',
         beats_per_minute: 'beats_per_minute',
         frames: 'frames',
         count: 'count',
         index: 'index',
-        hertz: 'hertz',
         color: 'color',
         semitones: 'semitones',
     });
@@ -2986,8 +2986,8 @@ var controls = (function () {
     FloatAction.prototype.parameterType = ParameterType.resolve(ParameterType.Float);
     FloatAction.prototype.valueType = ValueType.float;
 
-    BeatSizeAction.prototype.valueUnit = Unit.beats;
     BeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
+    BeatSizeAction.prototype.valueUnit = Unit.beats;
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
@@ -4443,12 +4443,12 @@ var controls = (function () {
             this.headphone = new HeadphoneOutput();
 
             /**
-             * Control. Adjust the crossfader between players/decks (-1.0 is all the way left, +1.0 is all the way right).
-             * This is a `ControlPotMeter` control.
+             * Control. Adjust the crossfader between players/decks
+             * (-1.0 is all the way left, +1.0 is all the way right).
              */
-            this.crossfader = new FloatControl(MASTER_GROUP, 'crossfader', ValueType.float, -1.0, 1.0);
+            this.crossfader = new FloatControlGroup(MASTER_GROUP, 'crossfader', ValueType.float, -1.0, 1.0);
 
-            /** Control. Microphone ducking strength. This is a `ControlPotMeter` control. */
+            /** Control. Microphone ducking strength. */
             this.duckStrength = new PercentControlGroup(MASTER_GROUP, 'duckStrength', undefined, 0.0, 1.0);
 
             /** Control. Toggle microphone ducking mode (OFF, AUTO, MANUAL). */
@@ -4468,7 +4468,6 @@ var controls = (function () {
 
             this.microphoneLatencyCompensation = new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation');
             this.talkoverMix = new ToggleAction(MASTER_GROUP, 'talkover_mix'); // TODO: Check Mixxx source code
-            // this.skinSettings = ?; // TODO: Check Mixxx source code
         }
 
     }
@@ -6689,6 +6688,9 @@ var controls = (function () {
         // Debug flags
         debug: debugOptions,
 
+        // Utilities
+        sym: sym,
+
         // Virtual Controls
         /**
          * Use this as the group for virtual controls that aren't actually backed
@@ -6702,18 +6704,23 @@ var controls = (function () {
         // Metadata types
         InteractionType: InteractionType,
         ValueType: ValueType,
+        Unit: Unit,
+        ShortUnit: ShortUnit,
         ParameterType: ParameterType,
         ParameterTypeMetadata: ParameterTypeMetadata,
         Time: Time,
-        BeatSize: BeatSize,
 
-        // Meta Objects
-        sym: sym,
+        // Data types
+        BeatSize: BeatSize,
+        MusicalKey: MusicalKey,
+        KeyNotation: KeyNotation,
+        SortColumn: SortColumn,
+        Color: Color,
 
         // Controls
         Control: Control,
-        DiscreteControl: DiscreteControl,
         ToggleControl: ToggleControl,
+        DiscreteControl: DiscreteControl,
         CyclicControl: CyclicControl,
         NumericControl: NumericControl,
         IntegerControl: IntegerControl,
@@ -6735,6 +6742,7 @@ var controls = (function () {
 
         CountIndicator: CountIndicator,
         PercentIndicator: PercentIndicator,
+        KeyIndicator: KeyIndicator,
 
         // Actions
         Action: Action,
@@ -6785,6 +6793,14 @@ var controls = (function () {
     };
 })();
 
+/////////////////////////////////////////////////////////////////
+// Exported types ///////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////
+
+// Due to limitations in how namespacing is supported inside of
+// JS files by TypeScript, we have to redeclare all types that
+// we want to be accessible by other files.
+
 ////////////////////
 // Metadata types //
 ////////////////////
@@ -6811,15 +6827,12 @@ var controls = (function () {
 /**
  * @typedef {controls.ValueType | controls.ShortUnit | controls.ParameterTypeSpec | controls.ParameterTypeMetadata} controls.UnitOrType
  */
-
-////////////////////////
-// Control base class //
-////////////////////////
-
 /**
- * @template {number} [T=any]
- * @template [R=any]
- * @typedef {InstanceType<typeof controls.Control<T, R>>} controls.Control
+ * @typedef {InstanceType<typeof controls.BeatSize>} controls.BeatSize
+ * @typedef {InstanceType<typeof controls.MusicalKey>} controls.MusicalKey
+ * @typedef {keyof typeof controls.KeyNotation} controls.KeyNotation
+ * @typedef {InstanceType<typeof controls.SortColumn>} controls.SortColumn
+ * @typedef {InstanceType<typeof controls.Color>} controls.Color
  */
 
 ////////////////////
@@ -6827,7 +6840,13 @@ var controls = (function () {
 ////////////////////
 
 /**
+ * @template [ItemType=controls.Control<any, any> | controls.ControlGroup<any> | controls.Template<any, any>]
  * @typedef {InstanceType<typeof controls.ControlGroup>} controls.ControlGroup
+ */
+/**
+ * @template Index
+ * @template {controls.ControlGroup<any>} Group
+ * @typedef {((index: Index) => Group) & { parameter: controls.ParameterType<Index, any>; template: Group; }} controls.Template
  */
 
 //////////////
@@ -6835,39 +6854,44 @@ var controls = (function () {
 //////////////
 
 /**
- * @template {Record<string, number>} ValueMap
- * @typedef {InstanceType<typeof controls.DiscreteControl>} controls.DiscreteControl
+ * @template {number} [T=any]
+ * @template [R=any]
+ * @typedef {InstanceType<typeof controls.Control<T, R>>} controls.Control
  */
 /**
  * @typedef {InstanceType<typeof controls.ToggleControl>} controls.ToggleControl
+*/
+/**
+ * @template {Record<string, number>} ValueMap
+ * @typedef {InstanceType<typeof controls.DiscreteControl<ValueMap>>} controls.DiscreteControl
  */
 /**
  * @template {Record<string, number>} ValueMap
- * @typedef {InstanceType<typeof controls.CyclicControl>} controls.CyclicControl
+ * @typedef {InstanceType<typeof controls.CyclicControl<ValueMap>>} controls.CyclicControl
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.NumericControl>} controls.NumericControl
+ * @typedef {InstanceType<typeof controls.NumericControl<Parameter>>} controls.NumericControl
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.IntegerControl>} controls.IntegerControl
+ * @typedef {InstanceType<typeof controls.IntegerControl<Parameter>>} controls.IntegerControl
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.FloatControl>} controls.FloatControl
+ * @typedef {InstanceType<typeof controls.FloatControl<Parameter>>} controls.FloatControl
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.SelectorControl>} controls.SelectorControl
+ * @typedef {InstanceType<typeof controls.SelectorControl<Parameter>>} controls.SelectorControl
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.FloatControlGroup>} controls.FloatControlGroup
+ * @typedef {InstanceType<typeof controls.FloatControlGroup<Parameter>>} controls.FloatControlGroup
  */
 /**
  * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
+ * @typedef {InstanceType<typeof controls.PercentControlGroup<Parameter>>} controls.PercentControlGroup
  */
 /**
  * @typedef {InstanceType<typeof controls.OrientationControl>} controls.OrientationControl
@@ -6881,11 +6905,11 @@ var controls = (function () {
 /**
  * @template {number} [T=number]
  * @template [R=T]
- * @typedef {InstanceType<typeof controls.Indicator>} controls.Indicator
+ * @typedef {InstanceType<typeof controls.Indicator<T, R>>} controls.Indicator
  */
 /**
  * @template {Record<string, number>} ValueMap
- * @typedef {InstanceType<typeof controls.DiscreteIndicator>} controls.DiscreteIndicator
+ * @typedef {InstanceType<typeof controls.DiscreteIndicator<ValueMap>>} controls.DiscreteIndicator
  */
 /**
  * @typedef {InstanceType<typeof controls.ToggleIndicator>} controls.ToggleIndicator
@@ -6894,6 +6918,7 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
  * @typedef {InstanceType<typeof controls.CountIndicator>} controls.CountIndicator
  * @typedef {InstanceType<typeof controls.PercentIndicator>} controls.PercentIndicator
+ * @typedef {InstanceType<typeof controls.KeyIndicator>} controls.KeyIndicator
  */
 
 /////////////
@@ -6901,13 +6926,36 @@ var controls = (function () {
 /////////////
 
 /**
- * @typedef {InstanceType<typeof controls.Action>} controls.Action
+ * @template {number} [T=number]
+ * @template [R=T]
+ * @typedef {InstanceType<typeof controls.Action<T, R>>} controls.Action
+ */
+/**
  * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
- * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
- * @typedef {InstanceType<typeof controls.FloatAction>} controls.FloatAction
+ * @typedef {InstanceType<typeof controls.HoldAction>} controls.HoldAction
+ */
+/**
+ * @template {controls.ParameterTypeSpec} Parameter
+ * @typedef {InstanceType<typeof controls.ParameterizedAction<Parameter>>} controls.ParameterizedAction
+ */
+/**
+ * @template {controls.ParameterTypeSpec} [Parameter=typeof controls.ParameterType.Integer]
+ * @typedef {InstanceType<typeof controls.IntegerAction<Parameter>>} controls.IntegerAction
+ */
+/**
+ * @template {controls.ParameterTypeSpec} [Parameter=typeof controls.ParameterType.Integer]
+ * @typedef {InstanceType<typeof controls.EncoderAction<Parameter>>} controls.EncoderAction
+ */
+/**
+ * @template {controls.ParameterTypeSpec} [Parameter=typeof controls.ParameterType.Integer]
+ * @typedef {InstanceType<typeof controls.SizedEncoderAction<Parameter>>} controls.SizedEncoderAction
+ */
+/**
+ * @template {controls.ParameterTypeSpec} [Parameter=typeof controls.ParameterType.Float]
+ * @typedef {InstanceType<typeof controls.FloatAction<Parameter>>} controls.FloatAction
+ */
+/**
  * @typedef {InstanceType<typeof controls.BeatSizeAction>} controls.BeatSizeAction
- * @typedef {InstanceType<typeof controls.EncoderAction>} controls.EncoderAction
- * @typedef {InstanceType<typeof controls.SizedEncoderAction>} controls.SizedEncoderAction
  */
 
 ///////////////////////
