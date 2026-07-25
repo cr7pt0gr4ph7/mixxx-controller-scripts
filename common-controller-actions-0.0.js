@@ -1914,22 +1914,6 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @typedef {(() => void) & { now(): void }} CallableAction
-     */
-
-    /**
-     * @param {() => void} fn
-     * @returns {CallableAction}
-     */
-    function CallableAction(fn) {
-        const result = function () {
-            return fn.apply(this, arguments);
-        };
-        result.now = fn;
-        return result;
-    }
-
-    /**
      * Actions are controls that can be manipulated.
      *
      * @template {number} [T=any]
