@@ -3632,10 +3632,18 @@ var controls = (function () {
 
             /** Controls that interact with the Auto DJ queue. */
             this.queue = Group({
-                /** Read only. Number of tracks in the Auto DJ queue. */
+                /**
+                 * Read only. Number of tracks in the Auto DJ queue.
+                 *
+                 * @since New in version NEXT.
+                 */
                 length: new CountIndicator(AUTODJ_GROUP, 'queue_length'),
 
-                /** Read only. Total duration of the Auto DJ queue in seconds. */
+                /**
+                 * Read only. Total duration of the Auto DJ queue in seconds.
+                 *
+                 * @since New in version NEXT.
+                 */
                 duration: new FloatIndicator(AUTODJ_GROUP, 'queue_duration', Time.Seconds),
 
                 /** Action. Shuffle the content of the Auto DJ queue. */
