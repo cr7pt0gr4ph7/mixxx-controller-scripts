@@ -269,7 +269,7 @@ declare namespace MixxxControls {
          * @groups [App]
          * @range binary
          * @feedback Overload indicator
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload control.
          */
         | 'audio_latency_overload'
 
@@ -280,7 +280,7 @@ declare namespace MixxxControls {
          * @groups [App]
          * @range 0 .. n
          * @feedback Counter in hardware preferences
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload_count control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload_count control.
          */
         | 'audio_latency_overload_count'
 
@@ -291,7 +291,7 @@ declare namespace MixxxControls {
          * @groups [App]
          * @range 0 .. 25 %
          * @feedback latency meter
-         * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_usage control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_usage control.
          */
         | 'audio_latency_usage'
 
