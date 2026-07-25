@@ -1546,6 +1546,483 @@ var controls = (function () {
     Control.prototype.unbuffered = false;
 
     /////////////////////////////////////////////////////////////////
+    // Read/Write Controls //////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////
+
+    /** @augments Control<0 | 1, boolean> */
+    class ToggleControl extends Control {
+        /**
+         * Invert the behavior of this toggle control.
+         *
+         * @returns {ToggleControl}
+         */
+        inverted() {
+            return new InvertedToggleControl(this);
+        }
+
+        get on() {
+            return new TriggerAction(this, 1);
+        }
+
+        get enable() {
+            return new TriggerAction(this, 1);
+        }
+
+        get off() {
+            return new TriggerAction(this, 0);
+        }
+
+        get disable() {
+            return new TriggerAction(this, 0);
+        }
+
+        get toggle() {
+            return new TriggerAction(this, [0, 1]);
+        }
+
+        __call() {
+            return this.now();
+        }
+
+        now() {
+            this.value.set(1);
+            this.value.set(0);
+        }
+
+        /**
+         * Set the control's value.
+         *
+         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} newValue
+         * @returns {void}
+         */
+        set(newValue) {
+            this.setValue(/** @type {any} */(this.fromRepr(newValue)));
+        }
+
+        /**
+         * @param {number} value
+         * @returns {boolean}
+         */
+        toRepr(value) {
+            return value > 0;
+        }
+
+        /**
+         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} value
+         * @returns {0 | 1}
+         */
+        fromRepr(value) {
+            if (typeof value === 'number') {
+                return value;
+            } else if (typeof value === 'boolean') {
+                return value ? 1 : 0
+            } else if (typeof value === 'string') {
+                if (value === 'on' || value === 'enabled') {
+                    return 1;
+                } else if (value === 'off' || value === 'disabled') {
+                    return 0;
+                } else {
+                    throw new Error(`Invalid value passed to ToggleControl.fromRepr: ${value}`);
+                }
+            } else {
+                return value;
+            }
+        }
+    }
+
+    class InvertedToggleControl extends ToggleControl {
+        /**
+         * @param {ToggleControl} underlyingControl
+         */
+        constructor(underlyingControl) {
+            super(undefined, undefined);
+            this.group = underlyingControl.group;
+            this.name = underlyingControl.name;
+            this.underlyingControl = underlyingControl;
+        }
+
+        toString() {
+            return `Inverted[${this.underlyingControl}]`;
+        }
+
+        /**
+         * Invert the behavior of this toggle control.
+         *
+         * @returns {ToggleControl}
+         */
+        inverted() {
+            return this.underlyingControl;
+        }
+
+        /** @returns {0 | 1} */
+        getValue() {
+            return this.underlyingControl.getValue() > 0 ? 0 : 1;
+        }
+
+        /** @param {0 | 1} newValue */
+        setValue(newValue) {
+            return newValue > 0 ? this.underlyingControl.setValue(0) : this.underlyingControl.setValue(1);
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            return this.underlyingControl.getParameter() > 0 ? 0 : 1;
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return value;
+        }
+    }
+
+    /** @type {InteractionType} */
+    ToggleControl.prototype.interactionType = InteractionType.toggle;
+
+    class PowerWindowToggleControl extends ToggleControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    /**
+     * A control with a discrete set of possible values.
+     *
+     * @template {Readonly<Record<string, number>>} const ValueMap
+     * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
+     */
+    class DiscreteControl extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {ValueMap} values
+         */
+        constructor(group, name, values) {
+            super(group, name);
+
+            if (typeof values !== "undefined") {
+                this.possibleValues = /** @type {Readonly<Record<string, Values<ValueMap>>>} */(/** @type {any} */(values));
+            }
+        }
+
+        /**
+         * @param {number} value
+         * @returns {(keyof ValueMap & string) | number}
+         */
+        toRepr(value) {
+            if (this.possibleValues !== undefined) {
+                for (const key in this.possibleValues) {
+                    if (value === this.possibleValues[key]) {
+                        return key;
+                    }
+                }
+            }
+            return `${value}`
+        }
+
+        /**
+         * @param {number | string} value
+         * @returns {number & ValueMap[string]}
+         */
+        fromRepr(value) {
+            if (typeof value === "number") {
+                return /** @type {ValueMap[string]} */(value);
+            } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
+                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
+            } else {
+                return /** @type {any} */(value);
+            }
+        }
+    }
+
+    /**
+     * A control with a discrete set of possible values that can be cycled through.
+     *
+     * @template {Record<string, number>} const ValueMap
+     * @augments DiscreteControl<ValueMap>
+     */
+    class CyclicControl extends DiscreteControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {ValueMap & Record<string, ValueMap[string]>} values
+         */
+        constructor(group, name, values) {
+            super(group, name, values);
+        }
+    }
+
+    /**
+     * A control that represents a musical key.
+     *
+     * @augments Control<number, MusicalKey>
+     */
+    class KeyControl extends Control {
+        /**
+         * @returns {MusicalKey}
+         * @override
+         */
+        get() {
+            return MusicalKey.from(this.getValue());
+        }
+
+        /**
+         * @param {number | MusicalKey} newValue
+         * @returns {void}
+         * @override
+         */
+        set(newValue) {
+            if (typeof newValue === 'number') {
+                this.setValue(newValue);
+            } else {
+                this.setValue(newValue.index);
+            }
+        }
+    }
+
+    /**
+     * A read-write {@link Control} that represents a float or integer number.
+     *
+     * Base class for {@link IntegerControl} and {@link FloatControl}.
+     *
+     * @see {@link NumericIndicator} for the read-only variant corresponding to {@link NumericControl}
+     * @see {@link IntegerControl} and its subtypes for representing integer controls
+     * @see {@link FloatControl} and its subtypes for representing floating point controls
+     *
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments Control<number, number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)>
+     */
+    class NumericControl extends Control {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {Parameter} [unitOrType=undefined]
+         * @param {number | undefined} [min=undefined]
+         * @param {number | undefined} [max=undefined]
+         */
+        constructor(group, name, unitOrType, min, max) {
+            super(group, name);
+            this.__setUnitOrType(unitOrType);
+
+            // Allow the properties below to be set via the prototype
+            // by passing in undefined for each property that should
+            // be inherited from the prototype.
+            if (min !== undefined) { this.min = min; }
+            if (max !== undefined) { this.max = max; }
+            if (unitOrType !== undefined) {
+                /** @type {ParameterType<Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : number, number> | undefined} */
+                this.parameterType = /** @type {any} */(ParameterType.tryResolve(unitOrType));
+            }
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)}
+         */
+        toRepr(value) {
+            return value;
+        }
+
+        /**
+         * @param {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)} value
+         * @returns {number}
+         */
+        fromRepr(value) {
+            if (typeof value === 'number') {
+                return value;
+            } else if (this.parameterType !== undefined) {
+                return this.parameterType.from(value);
+            } else {
+                return /** @type {any} */(value);
+            }
+        }
+    }
+
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments NumericControl<Parameter>
+     */
+    class IntegerControl extends NumericControl {
+    }
+
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments IntegerControl<Parameter>
+     */
+    class SelectorControl extends IntegerControl {
+    }
+
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments NumericControl<Parameter>
+     */
+    class FloatControl extends NumericControl {
+    }
+
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControl<Parameter>
+     */
+    class FloatControlGroup extends FloatControl {
+        get down() {
+            return new ToggleAction(this.group, this.name + '_down');
+        }
+
+        get downSmall() {
+            return new ToggleAction(this.group, this.name + '_down_small');
+        }
+
+        get up() {
+            return new ToggleAction(this.group, this.name + '_up');
+        }
+
+        get upSmall() {
+            return new ToggleAction(this.group, this.name + '_up_small');
+        }
+
+        get toggle() {
+            return new ToggleAction(this.group, this.name + '_toggle');
+        }
+
+        get toggleMinus() {
+            return new ToggleAction(this.group, this.name + '_minus_toggle');
+        }
+
+        get setToDefault() {
+            return new ToggleAction(this.group, this.name + '_set_default');
+        }
+
+        get setToMinusOne() {
+            return new ToggleAction(this.group, this.name + '_set_minus_one');
+        }
+
+        get setToOne() {
+            return new ToggleAction(this.group, this.name + '_set_one');
+        }
+
+        get setToZero() {
+            return new ToggleAction(this.group, this.name + '_set_zero');
+        }
+    }
+
+    /**
+     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
+     * @augments FloatControlGroup<Parameter>
+     */
+    class PercentControlGroup extends FloatControlGroup {
+    }
+
+    const orientationValues = /** @type {const} */({
+        left: 0,
+        center: 1,
+        right: 2,
+    });
+
+    /** @augments DiscreteControl<typeof orientationValues> */
+    class OrientationControl extends DiscreteControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name, undefined);
+        }
+    }
+
+    OrientationControl.prototype.possibleValues = orientationValues;
+
+    class OrientationControlGroup extends OrientationControl {
+        /**
+         * Action. Assign to the specified side of the crossfader.
+         *
+         * @param {"left" | "center" | "right"} orientation
+         */
+        setTo(orientation) {
+            if (orientation === 'left') {
+                return this.setToLeft;
+            } else if (orientation === 'center') {
+                return this.setToCenter;
+            } else if (orientation === 'right') {
+                return this.setToRight;
+            } else {
+                throw new Error(`Invalid orientation: ${orientation}`);
+            }
+        }
+
+        /** Action. Assign to left side of crossfader. */
+        get setToLeft() {
+            return new ToggleAction(this.group, this.name + '_left');
+        }
+
+        /** Action. Assign to center of crossfader (i.e. not affected by crossfader). */
+        get setToCenter() {
+            return new ToggleAction(this.group, this.name + '_center');
+        }
+
+        /** Action. Assign to right side of crossfader. */
+        get setToRight() {
+            return new ToggleAction(this.group, this.name + '_right');
+        }
+    }
+
+    /**
+     * @augments FloatControl<typeof BeatSize.Any>
+     */
+    class BeatSizeControlGroup extends FloatControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         * @param {Partial<Pick<BeatSizeControlGroup, "double" | "halve" | "scale">>} options
+         */
+        constructor(group, name, options) {
+            super(group, name);
+
+            /** @type {ToggleAction} */
+            this.double = options.double ?? (() => {
+                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_double`);
+                action.onChange(value => {
+                    if (value > 0) {
+                        this.setValue(this.getValue() * 2);
+                    }
+                });
+                return action;
+            })();
+
+            /** @type {ToggleAction} */
+            this.halve = options.halve ?? (() => {
+                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_halve`);
+                action.onChange(value => {
+                    if (value > 0) {
+                        this.setValue(this.getValue() * 2);
+                    }
+                });
+                return action;
+            })();
+
+            /** @type {FloatAction} */
+            this.scale = options.scale ?? (() => {
+                const action = new FloatAction(VIRTUAL_GROUP, `${name}_scale`);
+                action.onChange(value => {
+                    this.setValue(this.getValue() * value);
+                });
+                return action;
+            })();
+
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////
     // Indicators (Read-Only Controls) //////////////////////////////
     /////////////////////////////////////////////////////////////////
 
@@ -1603,38 +2080,12 @@ var controls = (function () {
      * @augments BaseDiscreteIndicator<ValueMap, Values<ValueMap>, (Keys<ValueMap> & string) | number>
      */
     class DiscreteIndicator extends BaseDiscreteIndicator {
-        /**
-         * @param {number} value
-         * @returns {(keyof ValueMap & string) | number}
-         */
-        toRepr(value) {
-            if (this.possibleValues !== undefined) {
-                for (const key in this.possibleValues) {
-                    if (value === this.possibleValues[key]) {
-                        return key;
-                    }
-                }
-            }
-            return `${value}`
-        }
-
-        /**
-         * @param {number | string} value
-         * @returns {number & ValueMap[string]}
-         */
-        fromRepr(value) {
-            if (typeof value === "number") {
-                return /** @type {ValueMap[string]} */(value);
-            } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
-                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
-            } else {
-                return /** @type {any} */(value);
-            }
-        }
     }
 
     /** @type {typeof ValueType.enum} */
     DiscreteIndicator.prototype.valueType = ValueType.enum;
+    DiscreteIndicator.prototype.toRepr = DiscreteControl.prototype.toRepr;
+    DiscreteIndicator.prototype.fromRepr = DiscreteControl.prototype.fromRepr;
 
     const toggleValues = /** @type {const} */({
         off: 0,
@@ -2396,457 +2847,6 @@ var controls = (function () {
 
     BeatSizeAction.prototype.valueUnit = Unit.beats;
     BeatSizeAction.prototype.parameterType = ParameterType.resolve(BeatSize.Any);
-
-    /////////////////////////////////////////////////////////////////
-    // Read/Write Controls
-    /////////////////////////////////////////////////////////////////
-
-    /** @augments Control<0 | 1, boolean> */
-    class ToggleControl extends Control {
-        /**
-         * Invert the behavior of this toggle control.
-         *
-         * @returns {ToggleControl}
-         */
-        inverted() {
-            return new InvertedToggleControl(this);
-        }
-
-        get on() {
-            return new TriggerAction(this, 1);
-        }
-
-        get enable() {
-            return new TriggerAction(this, 1);
-        }
-
-        get off() {
-            return new TriggerAction(this, 0);
-        }
-
-        get disable() {
-            return new TriggerAction(this, 0);
-        }
-
-        get toggle() {
-            return new TriggerAction(this, [0, 1]);
-        }
-
-        __call() {
-            return this.now();
-        }
-
-        now() {
-            this.value.set(1);
-            this.value.set(0);
-        }
-
-        /**
-         * Set the control's value.
-         *
-         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} newValue
-         * @returns {void}
-         */
-        set(newValue) {
-            this.setValue(/** @type {any} */(this.fromRepr(newValue)));
-        }
-
-        /**
-         * @param {number} value
-         * @returns {boolean}
-         */
-        toRepr(value) {
-            return value > 0;
-        }
-
-        /**
-         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} value
-         * @returns {0 | 1}
-         */
-        fromRepr(value) {
-            if (typeof value === 'number') {
-                return value;
-            } else if (typeof value === 'boolean') {
-                return value ? 1 : 0
-            } else if (typeof value === 'string') {
-                if (value === 'on' || value === 'enabled') {
-                    return 1;
-                } else if (value === 'off' || value === 'disabled') {
-                    return 0;
-                } else {
-                    throw new Error(`Invalid value passed to ToggleControl.fromRepr: ${value}`);
-                }
-            } else {
-                return value;
-            }
-        }
-    }
-
-    class InvertedToggleControl extends ToggleControl {
-        /**
-         * @param {ToggleControl} underlyingControl
-         */
-        constructor(underlyingControl) {
-            super(undefined, undefined);
-            this.group = underlyingControl.group;
-            this.name = underlyingControl.name;
-            this.underlyingControl = underlyingControl;
-        }
-
-        toString() {
-            return `Inverted[${this.underlyingControl}]`;
-        }
-
-        /**
-         * Invert the behavior of this toggle control.
-         *
-         * @returns {ToggleControl}
-         */
-        inverted() {
-            return this.underlyingControl;
-        }
-
-        /** @returns {0 | 1} */
-        getValue() {
-            return this.underlyingControl.getValue() > 0 ? 0 : 1;
-        }
-
-        /** @param {0 | 1} newValue */
-        setValue(newValue) {
-            return newValue > 0 ? this.underlyingControl.setValue(0) : this.underlyingControl.setValue(1);
-        }
-
-        /** @returns {number} */
-        getParameter() {
-            return this.underlyingControl.getParameter() > 0 ? 0 : 1;
-        }
-
-        /** @param {number} newValue */
-        setParameter(newValue) {
-            return newValue > 0 ? this.underlyingControl.setParameter(0) : this.underlyingControl.setParameter(1);
-        }
-
-        /**
-         * @param {number} value
-         * @returns {number}
-         */
-        parameterForValue(value) {
-            return value;
-        }
-    }
-
-    /** @type {InteractionType} */
-    ToggleControl.prototype.interactionType = InteractionType.toggle;
-
-    class PowerWindowToggleControl extends ToggleControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name);
-        }
-    }
-
-    /**
-     * A control with a discrete set of possible values.
-     *
-     * @template {Readonly<Record<string, number>>} const ValueMap
-     * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
-     */
-    class DiscreteControl extends Control {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {ValueMap} values
-         */
-        constructor(group, name, values) {
-            super(group, name);
-
-            if (typeof values !== "undefined") {
-                this.possibleValues = /** @type {Readonly<Record<string, Values<ValueMap>>>} */(/** @type {any} */(values));
-            }
-        }
-    }
-
-    DiscreteControl.prototype.toRepr = DiscreteIndicator.prototype.toRepr;
-    DiscreteControl.prototype.fromRepr = DiscreteIndicator.prototype.fromRepr;
-
-    /**
-     * A control with a discrete set of possible values that can be cycled through.
-     *
-     * @template {Record<string, number>} const ValueMap
-     * @augments DiscreteControl<ValueMap>
-     */
-    class CyclicControl extends DiscreteControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {ValueMap & Record<string, ValueMap[string]>} values
-         */
-        constructor(group, name, values) {
-            super(group, name, values);
-        }
-    }
-
-    /**
-     * A control that represents a musical key.
-     *
-     * @augments Control<number, MusicalKey>
-     */
-    class KeyControl extends Control {
-        /**
-         * @returns {MusicalKey}
-         * @override
-         */
-        get() {
-            return MusicalKey.from(this.getValue());
-        }
-
-        /**
-         * @param {number | MusicalKey} newValue
-         * @returns {void}
-         * @override
-         */
-        set(newValue) {
-            if (typeof newValue === 'number') {
-                this.setValue(newValue);
-            } else {
-                this.setValue(newValue.index);
-            }
-        }
-    }
-
-    /**
-     * A read-write {@link Control} that represents a float or integer number.
-     *
-     * Base class for {@link IntegerControl} and {@link FloatControl}.
-     *
-     * @see {@link NumericIndicator} for the read-only variant corresponding to {@link NumericControl}
-     * @see {@link IntegerControl} and its subtypes for representing integer controls
-     * @see {@link FloatControl} and its subtypes for representing floating point controls
-     *
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments Control<number, number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)>
-     */
-    class NumericControl extends Control {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {Parameter} [unitOrType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, unitOrType, min, max) {
-            super(group, name);
-            this.__setUnitOrType(unitOrType);
-
-            // Allow the properties below to be set via the prototype
-            // by passing in undefined for each property that should
-            // be inherited from the prototype.
-            if (min !== undefined) { this.min = min; }
-            if (max !== undefined) { this.max = max; }
-            if (unitOrType !== undefined) {
-                /** @type {ParameterType<Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : number, number> | undefined} */
-                this.parameterType = /** @type {any} */(ParameterType.tryResolve(unitOrType));
-            }
-        }
-
-        /**
-         * @param {number} value
-         * @returns {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)}
-         */
-        toRepr(value) {
-            return value;
-        }
-
-        /**
-         * @param {number | (Parameter extends ParameterTypeSpec ? ParameterType.From<ParameterType.Resolve<Parameter>> : never)} value
-         * @returns {number}
-         */
-        fromRepr(value) {
-            if (typeof value === 'number') {
-                return value;
-            } else if (this.parameterType !== undefined) {
-                return this.parameterType.from(value);
-            } else {
-                return /** @type {any} */(value);
-            }
-        }
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments NumericControl<Parameter>
-     */
-    class IntegerControl extends NumericControl {
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments IntegerControl<Parameter>
-     */
-    class SelectorControl extends IntegerControl {
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments NumericControl<Parameter>
-     */
-    class FloatControl extends NumericControl {
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments FloatControl<Parameter>
-     */
-    class FloatControlGroup extends FloatControl {
-        get down() {
-            return new ToggleAction(this.group, this.name + '_down');
-        }
-
-        get downSmall() {
-            return new ToggleAction(this.group, this.name + '_down_small');
-        }
-
-        get up() {
-            return new ToggleAction(this.group, this.name + '_up');
-        }
-
-        get upSmall() {
-            return new ToggleAction(this.group, this.name + '_up_small');
-        }
-
-        get toggle() {
-            return new ToggleAction(this.group, this.name + '_toggle');
-        }
-
-        get toggleMinus() {
-            return new ToggleAction(this.group, this.name + '_minus_toggle');
-        }
-
-        get setToDefault() {
-            return new ToggleAction(this.group, this.name + '_set_default');
-        }
-
-        get setToMinusOne() {
-            return new ToggleAction(this.group, this.name + '_set_minus_one');
-        }
-
-        get setToOne() {
-            return new ToggleAction(this.group, this.name + '_set_one');
-        }
-
-        get setToZero() {
-            return new ToggleAction(this.group, this.name + '_set_zero');
-        }
-    }
-
-    /**
-     * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
-     * @augments FloatControlGroup<Parameter>
-     */
-    class PercentControlGroup extends FloatControlGroup {
-    }
-
-    const orientationValues = /** @type {const} */({
-        left: 0,
-        center: 1,
-        right: 2,
-    });
-
-    /** @augments DiscreteControl<typeof orientationValues> */
-    class OrientationControl extends DiscreteControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         */
-        constructor(group, name) {
-            super(group, name, undefined);
-        }
-    }
-
-    OrientationControl.prototype.possibleValues = orientationValues;
-
-    class OrientationControlGroup extends OrientationControl {
-        /**
-         * Action. Assign to the specified side of the crossfader.
-         *
-         * @param {"left" | "center" | "right"} orientation
-         */
-        setTo(orientation) {
-            if (orientation === 'left') {
-                return this.setToLeft;
-            } else if (orientation === 'center') {
-                return this.setToCenter;
-            } else if (orientation === 'right') {
-                return this.setToRight;
-            } else {
-                throw new Error(`Invalid orientation: ${orientation}`);
-            }
-        }
-
-        /** Action. Assign to left side of crossfader. */
-        get setToLeft() {
-            return new ToggleAction(this.group, this.name + '_left');
-        }
-
-        /** Action. Assign to center of crossfader (i.e. not affected by crossfader). */
-        get setToCenter() {
-            return new ToggleAction(this.group, this.name + '_center');
-        }
-
-        /** Action. Assign to right side of crossfader. */
-        get setToRight() {
-            return new ToggleAction(this.group, this.name + '_right');
-        }
-    }
-
-    /**
-     * @augments FloatControl<typeof BeatSize.Any>
-     */
-    class BeatSizeControlGroup extends FloatControl {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {Partial<Pick<BeatSizeControlGroup, "double" | "halve" | "scale">>} options
-         */
-        constructor(group, name, options) {
-            super(group, name);
-
-            /** @type {ToggleAction} */
-            this.double = options.double ?? (() => {
-                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_double`);
-                action.onChange(value => {
-                    if (value > 0) {
-                        this.setValue(this.getValue() * 2);
-                    }
-                });
-                return action;
-            })();
-
-            /** @type {ToggleAction} */
-            this.halve = options.halve ?? (() => {
-                const action = new ToggleAction(VIRTUAL_GROUP, `${name}_halve`);
-                action.onChange(value => {
-                    if (value > 0) {
-                        this.setValue(this.getValue() * 2);
-                    }
-                });
-                return action;
-            })();
-
-            /** @type {FloatAction} */
-            this.scale = options.scale ?? (() => {
-                const action = new FloatAction(VIRTUAL_GROUP, `${name}_scale`);
-                action.onChange(value => {
-                    this.setValue(this.getValue() * value);
-                });
-                return action;
-            })();
-
-        }
-    }
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
