@@ -70,6 +70,8 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
+     * Turn `[NameInBrackets]` into `NameInBrackets`.
+     *
      * @param {string} group
      * @returns {string}
      */
@@ -234,30 +236,49 @@ var controls = (function () {
     /**
      * Represents how a given control is usually interacted with.
      *
-     * @typedef {keyof typeof InteractionType} InteractionType
+     * @typedef {Keys<typeof interactionTypes.Actions> | Keys<typeof interactionTypes.Controls> | Keys<typeof interactionTypes.Indicators>} InteractionType
      */
     const InteractionType = Object.assign(
-        {},
-        interactionTypes,
+        {
+            Actions: interactionTypes.Actions,
+            Controls: interactionTypes.Controls,
+            Indicators: interactionTypes.Indicators,
+
+            /**
+             * @param {InteractionType} type
+             * @returns {boolean}
+             */
+            isAction(type) {
+                return type in InteractionType.Actions;
+            },
+
+            /**
+             * @param {InteractionType} type
+             * @returns {boolean}
+             */
+            isControl(type) {
+                return type in InteractionType.Controls;
+            },
+
+            /**
+             * @param {InteractionType} type
+             * @returns {boolean}
+             */
+            isIndicator(type) {
+                return type in InteractionType.Indicators;
+            },
+        },
         interactionTypes.Actions,
         interactionTypes.Controls,
         interactionTypes.Indicators,
     );
 
-    Object.defineProperty(InteractionType, "Actions", {
-        value: interactionTypes.Actions,
-        enumerable: false,
-    });
-
-    Object.defineProperty(InteractionType, "Controls", {
-        value: interactionTypes.Controls,
-        enumerable: false,
-    });
-
-    Object.defineProperty(InteractionType, "Indicators", {
-        value: interactionTypes.Indicators,
-        enumerable: false,
-    });
+    for (let key in ["Actions", "Controls", "Indicators", "isAction", "isIndicator", "isControl"]) {
+        Object.defineProperty(InteractionType, key, {
+            value: InteractionType[key],
+            enumerable: false,
+        });
+    }
 
     /////////////////
     // Value Types //
@@ -271,8 +292,14 @@ var controls = (function () {
     const ValueType = /** @type {const} */({
         /** The control is either `1` (on) or `0` (off). */
         boolean: 'boolean',
+
+        /** The control represents a floating-point number. */
         float: 'float',
+
+        /** The control represents an integer number. */
         integer: 'integer',
+
+        /** The control represents a discrete set of values. */
         enum: 'enum',
     });
 
@@ -1587,7 +1614,7 @@ var controls = (function () {
     Control.prototype.unbuffered = false;
 
     /////////////////////////////////////////////////////////////////
-    // Indicators
+    // Indicators (Read-Only Controls) //////////////////////////////
     /////////////////////////////////////////////////////////////////
 
     /**
@@ -1596,12 +1623,23 @@ var controls = (function () {
      * @template {number} [T=number]
      * @template [R=T]
      * @augments Control<T, R>
+     *
+     * @see {@link IntegerIndicator} for integer values
+     * @see {@link CountIndicator} for integer counts
+     * @see {@link FloatIndicator} for floating-point values
+     * @see {@link PercentageIndicator} for percentage values
+     * @see {@link ToggleIndicator} for boolean values
+     * @see {@link DiscreteIndicator} for enum values
      */
     class Indicator extends Control {
     }
 
     /** @type {typeof InteractionType.indicator} */
     Indicator.prototype.interactionType = InteractionType.indicator;
+
+    /////////////////////////
+    // Discrete Indicators //
+    /////////////////////////
 
     /**
      * An indicator with a discrete set of possible values.
@@ -1610,6 +1648,7 @@ var controls = (function () {
      * @template {number} [T=any]
      * @template [R=any]
      * @augments Indicator<T, R>
+     * @abstract
      */
     class BaseDiscreteIndicator extends Indicator {
         /**
@@ -1773,6 +1812,10 @@ var controls = (function () {
         }
     }
 
+    ////////////////////////////
+    // Musical Key Indicators //
+    ////////////////////////////
+
     /**
      * An indicator that represents a musical key.
      *
@@ -1801,10 +1844,16 @@ var controls = (function () {
         }
     }
 
+    //////////////////////////
+    // Numerical Indicators //
+    //////////////////////////
+
     /**
      * A readonly {@link Control} that represents a float or integer number.
      *
      * Base class for {@link IntegerIndicator} and {@link FloatIndicator}.
+     *
+     * @augments Indicator<number, number>
      */
     class NumericIndicator extends Indicator {
         /**
@@ -1822,6 +1871,10 @@ var controls = (function () {
             this.valueType;
         }
     }
+
+    ////////////////////////////////////
+    // Numerical Indicators: Integers //
+    ////////////////////////////////////
 
     /**
      * A readonly {@link Control} that returns integers.
@@ -1852,6 +1905,15 @@ var controls = (function () {
     class CountIndicator extends IntegerIndicator {
     }
 
+    //////////////////////////////////
+    // Numerical Indicators: Floats //
+    //////////////////////////////////
+
+    /**
+     * A readonly {@link Control} that returns floating-point numbers.
+     *
+     * @see {@link PercentageIndicator}
+     */
     class FloatIndicator extends NumericIndicator {
         /**
          * @param {string} group
@@ -1871,8 +1933,8 @@ var controls = (function () {
     FloatIndicator.prototype.max = +Infinity;
 
     /**
-     * A {@link FloatIndicator} (and thus, a readonly {@link Control}) that represents
-     * a percentage value between 0% (= 0.0) and 100% (= 1.0), inclusive.
+     * A {@link FloatIndicator} (and thus, a readonly {@link Control})
+     * that represents a percentage value.
      *
      * @see {@link PercentageControlGroup}
     */
