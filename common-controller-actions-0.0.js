@@ -3529,14 +3529,18 @@ var controls = (function () {
 
             const RECORDING_GROUP = '[Recording]';
 
-            /** Control. Indicates whether Mixxx is currently recording. */
+            /**
+             * Indicator. Indicates whether Mixxx is currently recording.
+             *
+             * Note: Setting this from 0 directly to 2 via `engine.setValue`
+             * produces a crash in Mixxx 2.5.0, and possibly later versions
+             * as well.
+             */
             this.status = new DiscreteIndicator(RECORDING_GROUP, 'status', {
                 /** Recording is stopped. */
                 disabled: 0,
-
                 /** Recording is currently being initialized. */
                 starting: 1,
-
                 /** Recording is active. */
                 active: 2,
             });
