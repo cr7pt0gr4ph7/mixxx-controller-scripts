@@ -3255,7 +3255,7 @@ declare namespace MixxxControls {
          * |30 |Track Color|X  |X  |X  |   |
          * |31 |Last Played|X  |X  |X  |   |
          * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
+         * X @since New in version 2.3.0.
          */
         | 'sort_column'
 
@@ -3265,7 +3265,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Same as for [Library],sort_column or value 0 for sorting according the current column with the cursor on it
          * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
+         * X @since New in version 2.3.0.
          */
         | 'sort_column_toggle'
 
@@ -3277,7 +3277,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.4.0.
+         * X @since New in version 2.4.0.
          */
         | 'sort_focused_column'
 
@@ -3287,7 +3287,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary (0 for ascending, 1 for descending)
          * @feedback Sorting indicator in the column headers of the track table
-         * @since New in version 2.3.0.
+         * X @since New in version 2.3.0.
          */
         | 'sort_order'
 

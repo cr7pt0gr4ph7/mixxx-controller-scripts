@@ -3759,6 +3759,7 @@ var controls = (function () {
             this.clear = new ToggleAction(LIBRARY_GROUP, 'clear_search');
 
             /** Group. Controls to interact with the search history. */
+            // TODO: Use DirectionalActions?
             this.history = Group({
                 /**
                  * Select another saved search query. < 0 goes up the list, > 0 goes down. Wraps around at the top and bottom.
