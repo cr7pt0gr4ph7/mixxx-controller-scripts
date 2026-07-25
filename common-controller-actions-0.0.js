@@ -3345,26 +3345,54 @@ var controls = (function () {
                 'full': new FloatIndicator(APP_GROUP, 'gui_tick_full_period_s', Time.Seconds),
             });
 
+            /** Group. Playback-related application-wide settings. */
             this.playback = Group({
-                /** Control. The time-stretching engine that is being used. */
-                // TODO: Discrete values for keylock_engine
-                keylockEngine: new DiscreteControl(APP_GROUP, 'keylock_engine', {}),
-                /** Control. Adjust the latency setting (sound buffer size) in milliseconds (default 64). */
-                outputLatency: new IntegerIndicator(APP_GROUP, 'output_latency_ms', Time.Milliseconds),
                 /** Indicator. The current output sample rate (default: 44100 Hz). */
                 sampleRate: new IntegerIndicator(APP_GROUP, 'sample_rate', Time.Samplerate),
+
+                /** Control. The time-stretching engine that is being used. */
+                keylockEngine: new DiscreteControl(APP_GROUP, 'keylock_engine', {
+                    /** Use the Soundtouch time-stretching engine (lower quality but faster). */
+                    soundtouch: 0,
+                    /** Use the Rubberband time-stretching engine (better quality but slower). */
+                    rubberband: 1,
+                    /** Use the Rubberband R3 time-stretching engine (near hi-fi quality, slowest). */
+                    rubberband_r3: 2,
+                }),
+
+                /** Control. Adjust the latency setting (sound buffer size) in milliseconds (default 64). */
+                bufferSizeMs: new IntegerIndicator(APP_GROUP, 'output_latency_ms', Time.Milliseconds),
+
+                /** Group. Microphone-related application-wide settings. */
+                microphones: Group({
+                    /** Control. Adjust the microphone latency compensation setting (given in milliseconds). */
+                    latencyCompensation: new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation', Time.Milliseconds),
+                }),
+
+                /** Indicator. The current status of the sound manager. */
                 audioStatus: new DiscreteIndicator(SOUND_MANAGER_GROUP, 'status', {
+                    /** Not connected to any audio inputs or outputs. */
                     disconnected: 0,
+                    /** A connection to the audio inputs and outputs is currently being established. */
                     connecting: 1,
+                    /** Sucessfully connected to all configured autio inputs and outputs. */
                     connected: 2,
                 }),
+
+                /** Indicators. Audio latency indicators. */
                 audioLatency: Group({
-                    /** Indicator. Indicates a buffer under or over-flow. Resets after 500 ms. */
+                    /**
+                     * Indicator. Indicates a buffer underflow or overflow. Resets after 500 ms.
+                     *
+                     * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload control.
+                     */
                     overload: new ToggleIndicator(APP_GROUP, 'audio_latency_overload'),
 
                     /**
                      * Indicator. Counts buffer over and under-flows, maximum one per 500 ms.
                      * The count is displayed in Preferences -> Sound Hardware.
+                     *
+                     * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_overload_count control.
                      */
                     overloadCount: new IntegerIndicator(APP_GROUP, 'audio_latency_overload_count'),
 
@@ -3372,10 +3400,11 @@ var controls = (function () {
                      * Indicator. Reflects fraction of latency, given by the audio buffer size,
                      * spent for audio processing inside Mixxx. At value near 25 % there is a
                      * high risk of buffer underflows.
+                     *
+                     * @since New in version 2.4.0: Replaces the deprecated [Master],audio_latency_usage control.
                      */
                     usage: new PercentIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
                 }),
-                microphoneLatencyCompensation: new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation'),
             });
 
             this.appearance = Group({
@@ -3388,6 +3417,7 @@ var controls = (function () {
                     /** Show both relapsed and remaining time. */
                     elapsedAndRemaining: 2,
                 }),
+
                 /** Control. How the keys of tracks should be displayed in the UI. */
                 keyNotation: new DiscreteControl(LIBRARY_GROUP, "key_notation", {
                     invalid: 0,
@@ -3399,6 +3429,7 @@ var controls = (function () {
                     lancelotAndTraditional: 6,
                     id3v2: 7,
                 }),
+
                 /** Control. How time durations should be displayed in the UI. */
                 timeFormat: new DiscreteControl(CONTROLS_GROUP, "TimeFormat", {
                     traditional: 0,
@@ -3408,6 +3439,7 @@ var controls = (function () {
                     kiloSeconds: 4,
                     hectoSeconds: 5,
                 }),
+
                 /** Group. Control the size of the library font. */
                 fontSize: Group({
                     /**
