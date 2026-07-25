@@ -311,6 +311,7 @@ var utils = (function () {
             }
 
             const interval = direction ? midiValue : midiValue - 128;
+            this.accumulator += Math.abs(interval);
 
             this.onWheelTurn2(interval)
         }
@@ -346,12 +347,7 @@ var utils = (function () {
             else if (NumarkNS4FX.shift) {
                 if (this.accumulator > this.options.beatjump.threshold) {
                     this.accumulator -= this.options.beatjump.threshold;
-
-                    if (direction) { // forward
-                        this.deck.beatjump.fixed("1").forward();
-                    } else {
-                        this.deck.beatjump.fixed("1").backward();
-                    }
+                    this.deck.beatjump.by(direction ? +1 : -1);;
                 }
             }
             // handle pitch bending
