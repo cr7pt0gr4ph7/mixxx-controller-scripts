@@ -69,28 +69,6 @@ var utils = (function () {
     // Jog Wheel / Scratching controls
     /////////////////////////////////////////////////////////////////
 
-    /** @typedef {{type: "beatjump", threshold: number}} BeatJumpOptions */
-    /** @typedef {{type: "search", factor: number }} SearchOptions */
-    /** @typedef {{type: "jog", factor: number }} JogOptions */
-    /** @typedef {{type: "scratch", alpha: number, beta: number, intervalsPerRevolution: number, rpm: number }} ScratchOptions */
-    /** @typedef {BeatJumpOptions | SearchOptions | JogOptions | ScratchOptions} BehaviorOptions */
-
-    class ScratchController {
-        constructor() {
-            this.wheel = new controls.FloatControl(controls.VIRTUAL, 'wheel');
-            this.wheelTouch = new controls.HoldAction(controls.VIRTUAL, 'wheelTouch');
-            this.wheelToggle = new controls.ToggleControl(controls.VIRTUAL, 'wheelToggle');
-        }
-
-        jogMode() {
-            this.wheel = new overlays.Scale(0.1, controls.deck(1).playback.jog);
-        }
-    }
-
-    ///////////////////////////////
-    // Utilities for the example //
-    ///////////////////////////////
-
     class JogWheelFilter {
         constructor() {
             /** The last MIDI value that has been received. */
@@ -273,14 +251,14 @@ var utils = (function () {
         // Touch Detection
         /////////////////////////////////////////////////////////////////
 
-        /**
-         * Called when the jog wheel is touched or released.
-         *
-         * @param {number} value
-         */
-        wheelTouch(value) {
+        /** @param {number} value */
+        wheelTouchMIDI(value) {
             this.touching = value > 0;
+            this.wheelTouch();
+        }
 
+        /** @param {number} value */
+        wheelTouch() {
             // [Scratch/Search]: Stop scratching/searching...
             if (!this.touching) {
                 if (this.options.afterTouch.enabled) {
@@ -343,26 +321,22 @@ var utils = (function () {
             }
 
             const delta = direction ? midiValue : midiValue - 128;
+            this.delta = delta;
             this.accumulator += Math.abs(delta);
 
-            this.wheelTurn(delta)
+            this.wheelTurn()
         }
 
-        /**
-         * Called when the jog wheel is being moved.
-         *
-         * @param {number} delta
-         */
-        wheelTurn(delta) {
+        wheelTurn() {
             const deckNumber = this.deck.number;
 
             // Keep track of wheel speed for after-touch behavior
-            this.afterTouchWheelMove(delta);
+            this.afterTouchWheelMove(this.delta);
 
             if (this.mode === "search") {
                 // MODE: Search
                 const position = this.deck.playback.position;
-                position.set(clamp(position.get(), 0, 1) + delta * 0.0001);
+                position.set(clamp(position.get(), 0, 1) + this.delta * 0.0001);
             }
             else if (this.mode === "scratch") {
                 // Stop scratching if the wheel direction changes
@@ -372,7 +346,7 @@ var utils = (function () {
                 }
 
                 // MODE: Scratch
-                engine.scratchTick(deckNumber, delta);
+                engine.scratchTick(deckNumber, this.delta);
             }
             else if (this.options.beatjump.enabled) {
                 // MODE: Beatjump
