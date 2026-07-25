@@ -98,46 +98,6 @@ var utils = (function () {
         constructor(deck) {
             this.deck = deck
 
-            ///////////////////////
-            // Physical controls //
-            ///////////////////////
-
-            this.wheelToggle_ = new bindable.Button({
-                alias: "wheelToggle",
-                status: 0x90,
-                channel: deck.index,
-                control: 0x07,
-                dir: "in+out",
-            });
-
-            this.wheelTouch_ = new bindable.Button({
-                // NOTE / Controller Quirks: For whatever reason, the MIDI behavior of the
-                // wheel touch "button" also differs from "normal" buttons: The controller
-                // sends a NOTE_ON 127 notification when pressed, and a **NOTE_ON 0** notification
-                // when released (instead of a proper NOTE_OFF notification).
-                alias: "wheelTouch",
-                status: 0x90,
-                channel: deck.index,
-                control: 0x06,
-                dir: "in",
-            });
-
-            this.wheel_ = new bindable.Analog({
-                alias: "wheel",
-                status: 0xB0,
-                channel: deck.index,
-                control: 0x06,
-                dir: "in",
-            });
-
-            /** Called when the jog wheel scratch on/off button is pressed. */
-            this.wheelToggle = this.wheelToggle_.input;
-
-            /** Called when the jog wheel is touched or released. */
-            this.wheelTouch = this.wheelTouch_.input;
-
-            /** Called when the jog wheel is being moved. */
-            this.wheelTurn = this.wheel_.input;
 
             //////////////////////
             // Logical controls //
@@ -145,12 +105,6 @@ var utils = (function () {
 
             this.shift = new controls.HoldAction(controls.VIRTUAL, "shift");
             this.wheelEnabled = new controls.ToggleControl(controls.VIRTUAL, "wheelEnabled");
-
-            this.wheelToggle_.bind({
-                color: { on: 0x7F, off: 0x01 },
-                input: this.wheelEnabled,
-                output: this.wheelEnabled,
-            });
 
             this.options = {
                 afterTouch: {
@@ -357,17 +311,70 @@ var utils = (function () {
         }
     }
 
+    class JogWheelImpl extends JogWheelController {
+        constructor() {
+            super();
+
+            ///////////////////////
+            // Physical controls //
+            ///////////////////////
+
+            this.wheelToggle_ = new bindable.Button({
+                alias: "wheelToggle",
+                status: 0x90,
+                channel: deck.index,
+                control: 0x07,
+                dir: "in+out",
+            });
+
+            this.wheelTouch_ = new bindable.Button({
+                // NOTE / Controller Quirks: For whatever reason, the MIDI behavior of the
+                // wheel touch "button" also differs from "normal" buttons: The controller
+                // sends a NOTE_ON 127 notification when pressed, and a **NOTE_ON 0** notification
+                // when released (instead of a proper NOTE_OFF notification).
+                alias: "wheelTouch",
+                status: 0x90,
+                channel: deck.index,
+                control: 0x06,
+                dir: "in",
+            });
+
+            this.wheel_ = new bindable.Analog({
+                alias: "wheel",
+                status: 0xB0,
+                channel: deck.index,
+                control: 0x06,
+                dir: "in",
+            });
+
+            /** Called when the jog wheel scratch on/off button is pressed. */
+            this.wheelToggle = this.wheelToggle_.input;
+
+            /** Called when the jog wheel is touched or released. */
+            this.wheelTouch = this.wheelTouch_.input;
+
+            /** Called when the jog wheel is being moved. */
+            this.wheelTurn = this.wheel_.input;
+
+            this.wheelToggle_.bind({
+                color: { on: 0x7F, off: 0x01 },
+                input: this.wheelEnabled,
+                output: this.wheelEnabled,
+            });
+        }
+    }
+
     const controller = {
         shiftControl: new controls.ToggleControl(controls.VIRTUAL, "shift"),
         shift: new bindable.Button({ alias: "shift" }),
         wheel: new bindable.Analog({ alias: "wheel" }),
         wheelTouch: new bindable.Button({ alias: "wheelTouch" }),
-        jogWheel: new JogWheelController(),
+        jogWheel: new JogWheelImpl(),
     };
 
     controller.shift.bind(controller.shiftControl);
-    controller.wheel.bind(controller.scratch.wheel);
-    controller.wheelTouch.bind(controller.scratch.wheelTouch);
+    controller.wheel.bind(controller.jogWheel.wheel);
+    controller.wheelTouch.bind(controller.jogWheel.wheelTouch);
 
     return {};
 })();
