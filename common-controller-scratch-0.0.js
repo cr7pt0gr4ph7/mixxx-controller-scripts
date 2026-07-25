@@ -63,6 +63,7 @@ var utils = (function () {
         constructor() {
             this.wheel = new controls.FloatControl(controls.VIRTUAL, 'wheel');
             this.wheelTouch = new controls.HoldAction(controls.VIRTUAL, 'wheelTouch');
+            this.wheelToggle = new controls.ToggleControl(controls.VIRTUAL, 'wheelToggle');
         }
 
         jogMode() {
@@ -134,6 +135,19 @@ var utils = (function () {
                 input: this.wheelEnabled,
                 output: this.wheelEnabled,
             });
+
+            this.options = {
+                afterTouch: {
+                    delayMs: 20,
+                },
+                scratch: {
+                    intervalsPerRevolution: 1240,
+                    rpm: 100 / 3,
+                    alpha: 1.0 / 8,
+                    beta: alpha / 32,
+                    ramp: true,
+                },
+            };
         }
 
         ////////////////////////////////////////////////////////////////
@@ -154,48 +168,57 @@ var utils = (function () {
         // has slowed to a stop (or nearly so).
 
         /** @param {number} tick */
-        resetScratchTimer(tick) {
-            if (!this.scratch_timer) return;
-            this.scratch_tick = tick;
+        resetAfterTouchTimer(tick) {
+            if (!this.afterTouchTimer) return;
+            this.tick = tick;
         }
-        startScratchTimer() {
-            if (this.scratch_timer) return;
-            this.scratch_tick = 0;
-            this.scratch_timer = engine.beginTimer(20, () => this.scratchTimerCallback());
+        startAfterTouchTimer() {
+            if (this.afterTouchTimer) return;
+            this.tick = 0;
+            this.afterTouchTimer = engine.beginTimer(
+                this.aftertouch.delayMs,
+                () => this.afterTouchTimerCallback(),
+            );
         }
-        stopScratchTimer() {
-            if (this.scratch_timer) {
-                engine.stopTimer(this.scratch_timer);
+        stopAfterTouchTimer() {
+            if (this.afterTouchTimer) {
+                engine.stopTimer(this.afterTouchTimer);
             }
-            this.scratch_timer = null;
+            this.afterTouchTimer = null;
         }
-        scratchTimerCallback() {
+        afterTouchTimerCallback() {
             // Here we see if the platter is still physically moving even though the
             // platter is not being touched. For forward motion, we stop scratching
             // before the platter has physically stopped  and delay a little longer
             // when moving back. This is to mimic actual vinyl better.
-            if ((this.scratch_direction // forward
-                && Math.abs(this.scratch_tick) > 2)
-                || (!this.scratch_direction // backward
-                    && Math.abs(this.scratch_tick) > 1)) {
+            if ((this.direction // forward
+                && Math.abs(this.tick) > 2)
+                || (!this.direction // backward
+                    && Math.abs(this.tick) > 1)) {
                 // Reset tick detection, and check again in 20ms
-                this.scratch_tick = 0;
+                this.tick = 0;
                 return;
             }
 
             this.scratchDisable();
         }
+
         scratchDisable() {
             this.searching = false;
-            this.stopScratchTimer();
+            this.stopAfterTouchTimer();
             engine.scratchDisable(this.deck, false);
         }
-        scratchEnable() {
-            let alpha = 1.0 / 8;
-            let beta = alpha / 32;
 
-            engine.scratchEnable(this.deck, 1240, 33 + 1 / 3, alpha, beta);
-            this.stopScratchTimer();
+        scratchEnable() {
+            engine.scratchEnable(
+                this.deck,
+                this.options.scratch.intervalsPerRevolution,
+                this.options.scratch.rpm,
+                this.options.scratch.alpha,
+                this.options.scratch.beta,
+                this.options.scratch.ramp,
+            );
+            this.stopAfterTouchTimer();
         }
 
         /////////////////////////////////////////////////////////////////
@@ -210,28 +233,28 @@ var utils = (function () {
         onWheelTouch(value) {
             // Ignore touch events if not in vinyl mode
             if (!this.shift.get()
-                && !this.searching
                 && !this.wheelEnabled.get()
-                && value != 0) {
+                && this.mode !== "searching"
+                && value > 0) {
                 return;
             }
 
-            this.touching = 0x7F == value;
+            this.touching = value > 0;
 
             // Don't start scratching if shift is pressed
-            if (value === 0x7F
+            if (this.touching
                 && !this.shift.get()
                 && !this.searching) {
                 this.scratchEnable();
             }
-            else if (value === 0x7F
+            else if (this.touching
                 && (this.shift.get() || this.searching)) {
                 this.scratchDisable();
                 this.searching = true;
-                this.stopScratchTimer();
+                this.stopAfterTouchTimer();
             }
             else { // If button up
-                this.startScratchTimer();
+                this.startAfterTouchTimer();
             }
         }
 
@@ -242,62 +265,52 @@ var utils = (function () {
         /**
          * Called when the jog wheel is being moved.
          *
-         * @param {number} value
+         * @param {number} midiValue
          */
-        onWheelTurn(value) {
-            let deck = channel + 1;
-            let direction;
-            let newValue;
-            if (value < 64) {
-                direction = true;
-            } else {
-                direction = false;
-            }
+        onWheelTurn(midiValue) {
+            let direction = midiValue < 64;
 
             // If the platter is spun fast enough, value will wrap past the 64 midpoint
             // but the platter will be spinning in the opposite direction we expect it
             // to be
-            let delta = Math.abs(this.last_scratch_tick - value);
-            if (this.scratch_direction !== null && this.scratch_direction != direction && delta < 64) {
+            let delta = Math.abs(this.lastTick - midiValue);
+            if (this.direction !== undefined && this.direction !== direction && delta < 64) {
                 direction = !direction;
             }
+            this.lastTick = midiValue;
 
-            if (direction) {
-                newValue = value;
-            } else {
-                newValue = value - 128;
-            }
+            const interval = direction ? midiValue : midiValue - 128;
 
+            this.onWheelTurn2(interval)
+        }
+
+        /**
+         * Called when the jog wheel is being moved.
+         *
+         * @param {number} interval
+         */
+        onWheelTurn2(interval) {
             // Detect searching the track
             if (this.searching) {
                 let position = engine.getValue(group, 'playposition');
                 if (position <= 0) position = 0;
                 if (position >= 1) position = 1;
-                engine.setValue(group, 'playposition', position + newValue * 0.0001);
-                this.resetScratchTimer(newValue);
+                this.deck.playback.position.
+                    engine.setValue(group, 'playposition', position + interval * 0.0001);
+                this.resetAfterTouchTimer(interval);
                 return;
             }
 
             // Stop scratching if the wheel direction changes
             // and the platter is not being touched
-            if (this.scratch_direction === null) {
-                this.scratch_direction = direction;
+            if (this.directionChanged && !this.touching) {
+                this.scratchDisable();
             }
-            else if (this.scratch_direction != direction) {
-                if (!this.touching) {
-                    this.scratchDisable();
-                }
-                this.scratch_accumulator = 0;
-            }
-
-            this.last_scratch_tick = value;
-            this.scratch_direction = direction;
-            this.scratch_accumulator += Math.abs(newValue);
 
             // handle scratching
             if (engine.isScratching(deck)) {
-                engine.scratchTick(deck, newValue); // Scratch!
-                this.resetScratchTimer(newValue);
+                engine.scratchTick(deck, interval); // Scratch!
+                this.resetAfterTouchTimer(interval);
             }
             // handle beat jumping
             else if (NumarkNS4FX.shift) {
@@ -312,7 +325,7 @@ var utils = (function () {
             }
             // handle pitch bending
             else {
-                engine.setValue(group, 'jog', newValue * 0.1); // Pitch bend
+                engine.setValue(group, 'jog', interval * 0.1); // Pitch bend
             }
         }
     }
