@@ -1549,6 +1549,11 @@ var controls = (function () {
     // Read/Write Controls //////////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    const toggleValues = /** @type {const} */({
+        off: 0,
+        on: 1,
+    });
+
     /** @augments Control<0 | 1, boolean> */
     class ToggleControl extends Control {
         /**
@@ -1669,6 +1674,8 @@ var controls = (function () {
         }
     }
 
+    ToggleControl.prototype.valueType = ValueType.boolean;
+
     class InvertedToggleControl extends ToggleControl {
         /**
          * @param {ToggleControl} underlyingControl
@@ -1722,9 +1729,11 @@ var controls = (function () {
         }
     }
 
-    /** @type {InteractionType} */
+    /** @type {typeof InteractionType.toggle | typeof InteractionType.toggleOrHold} */
     ToggleControl.prototype.interactionType = InteractionType.toggle;
+    ToggleControl.prototype.valueType = ValueType.boolean;
 
+    // TODO: Review and document PowerWindowToggleControl
     class PowerWindowToggleControl extends ToggleControl {
         /**
          * @param {string} group
@@ -1735,8 +1744,15 @@ var controls = (function () {
         }
     }
 
+    PowerWindowToggleControl.prototype.interactionType = InteractionType.toggleOrHold;
+
     /**
-     * A control with a discrete set of possible values.
+     * A read-write control with a discrete set of possible values.
+     *
+     * @see {@link ToggleControl} for writable boolean values
+     * @see {@link ToggleIndicator} for readonly boolean values
+     * @see {@link DiscreteIndicator} for readonly enum values
+     * @see {@link CyclicControl} if the values should be cycled through on interaction
      *
      * @template {Readonly<Record<string, number>>} const ValueMap
      * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
@@ -1785,6 +1801,10 @@ var controls = (function () {
         }
     }
 
+    /** @type {typeof InteractionType.discrete | typeof InteractionType.cycle} */
+    DiscreteControl.prototype.interactionType = InteractionType.discrete;
+    DiscreteControl.prototype.valueType = ValueType.enum;
+
     /**
      * A control with a discrete set of possible values that can be cycled through.
      *
@@ -1802,9 +1822,13 @@ var controls = (function () {
         }
     }
 
+    CyclicControl.prototype.interactionType = InteractionType.cycle;
+    CyclicControl.prototype.valueType = ValueType.enum;
+
     /**
      * A control that represents a musical key.
      *
+     * @see {@link KeyIndicator} for readonly key values
      * @augments Control<number, MusicalKey>
      */
     class KeyControl extends Control {
@@ -1829,6 +1853,9 @@ var controls = (function () {
             }
         }
     }
+
+    KeyControl.prototype.interactionType = InteractionType.discrete;
+    KeyControl.prototype.valueType = ValueType.enum;
 
     /**
      * A read-write {@link Control} that represents a float or integer number.
@@ -1888,12 +1915,25 @@ var controls = (function () {
         }
     }
 
+    /** @type {typeof InteractionType.continuous} */
+    NumericControl.prototype.interactionType = InteractionType.continuous;
+
+    /** @type {typeof ValueType.float | typeof ValueType.integer} */
+    NumericControl.prototype.valueType = undefined;
+
     /**
+     * A read-write {@link Control} that represents an integer value.
+     *
+     * @see {@link IntegerControl} for a readonly integer values
+     *
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments NumericControl<Parameter>
      */
     class IntegerControl extends NumericControl {
     }
+
+    /** @type {typeof ValueType.integer} */
+    IntegerControl.prototype.valueType = ValueType.integer;
 
     /**
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
@@ -1903,14 +1943,22 @@ var controls = (function () {
     }
 
     /**
+     * A read-write {@link Control} that represents a float value.
+     *
+     * @see {@link FloatIndicator} for a readonly float values
+     * @see {@link FloatControlGroup} for writable float values with auxiliary actions (for "`ControlPotMeter`" controls)
+     *
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments NumericControl<Parameter>
      */
     class FloatControl extends NumericControl {
     }
 
+    /** @type {typeof InteractionType.float} */
+    FloatControl.prototype.valueType = ValueType.float;
+
     /**
-     * A floating-point {@link Control} that offers a set of auxiliary actions for changing the controls value.
+     * A read-write floating-point {@link Control} that offers a set of auxiliary actions for changing the controls value.
      *
      * Use this to map float-valued `ControlPotMeter` Mixxx engine controls.
      *
@@ -1964,11 +2012,18 @@ var controls = (function () {
      *
      * Use this to map percent-valued `ControlPotMeter` Mixxx engine controls.
      *
+     * @see {@link PercentIndicator} for readonly percent values
+     *
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments FloatControlGroup<Parameter>
      */
     class PercentControlGroup extends FloatControlGroup {
     }
+
+    /** @type {typeof Unit.percent} */
+    PercentControlGroup.prototype.valueUnit = Unit.percent;
+    PercentControlGroup.prototype.min = 0.0;
+    PercentControlGroup.prototype.max = 1.0;
 
     const orientationValues = /** @type {const} */({
         left: 0,
@@ -2134,11 +2189,6 @@ var controls = (function () {
     DiscreteIndicator.prototype.valueType = ValueType.enum;
     DiscreteIndicator.prototype.toRepr = DiscreteControl.prototype.toRepr;
     DiscreteIndicator.prototype.fromRepr = DiscreteControl.prototype.fromRepr;
-
-    const toggleValues = /** @type {const} */({
-        off: 0,
-        on: 1,
-    });
 
     /**
      * An indicator with two possible values (0=off or 1=on).
@@ -4359,7 +4409,7 @@ var controls = (function () {
             this.crossfader = new FloatControl(MASTER_GROUP, 'crossfader', ValueType.float, -1.0, 1.0);
 
             /** Control. Microphone ducking strength. This is a `ControlPotMeter` control. */
-            this.duckStrength = new FloatControlGroup(MASTER_GROUP, 'duckStrength', ValueType.float, 0.0, 1.0);
+            this.duckStrength = new PercentControlGroup(MASTER_GROUP, 'duckStrength', undefined, 0.0, 1.0);
 
             /** Control. Toggle microphone ducking mode (OFF, AUTO, MANUAL). */
             this.duckMode = new CyclicControl(MASTER_GROUP, 'talkoverDucking', {
