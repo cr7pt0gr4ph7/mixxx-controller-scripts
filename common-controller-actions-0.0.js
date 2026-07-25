@@ -6694,7 +6694,7 @@ var controls = (function () {
         FloatIndicator: FloatIndicator,
 
         CountIndicator: CountIndicator,
-        PercentageIndicator: PercentIndicator,
+        PercentIndicator: PercentIndicator,
 
         // Actions
         Action: Action,
@@ -6821,7 +6821,7 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.IntegerIndicator>} controls.IntegerIndicator
  * @typedef {InstanceType<typeof controls.FloatIndicator>} controls.FloatIndicator
  * @typedef {InstanceType<typeof controls.CountIndicator>} controls.CountIndicator
- * @typedef {InstanceType<typeof controls.PercentageIndicator>} controls.PercentageIndicator
+ * @typedef {InstanceType<typeof controls.PercentIndicator>} controls.PercentIndicator
  * @typedef {InstanceType<typeof controls.Action>} controls.Action
  * @typedef {InstanceType<typeof controls.ToggleAction>} controls.ToggleAction
  * @typedef {InstanceType<typeof controls.IntegerAction>} controls.IntegerAction
