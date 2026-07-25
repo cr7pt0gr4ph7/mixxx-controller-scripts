@@ -3047,7 +3047,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Context dependent
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'GoToItem'
 
@@ -3057,7 +3057,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveDown'
 
@@ -3097,7 +3097,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Relative (positive values move right, negative values move left)
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveHorizontal'
 
@@ -3107,7 +3107,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveLeft'
 
@@ -3117,7 +3117,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveRight'
 
@@ -3127,7 +3127,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveUp'
 
@@ -3137,7 +3137,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Relative (positive values move down, negative values move up)
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'MoveVertical'
 
@@ -3147,7 +3147,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'ScrollDown'
 
@@ -3157,7 +3157,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Binary
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'ScrollUp'
 
@@ -3167,7 +3167,7 @@ declare namespace MixxxControls {
          * @groups [Library]
          * @range Relative (positive values move down, negative values move up)
          * @feedback Currently selected item changes
-         * @since New in version 2.1.0.
+         * X @since New in version 2.1.0.
          */
         | 'ScrollVertical'
 

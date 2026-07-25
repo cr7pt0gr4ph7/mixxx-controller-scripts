@@ -3862,6 +3862,8 @@ var controls = (function () {
              * Also see `Preferences ‣ Decks ‣ Playing track protection`.
              *
              * [^2]: Note: The `Move..` controls allow to move button focus within dialogs and popups.
+             *
+             * @since New in version 2.1.0.
              */
             this.goToSelectedItem = new ToggleAction(LIBRARY_GROUP, 'GoToItem');
 
@@ -3878,6 +3880,7 @@ var controls = (function () {
         }
     }
 
+    // TODO: Use DirectionalActions?
     const libraryScrollControls = Group({
         /**
          * Action. Equivalent to pressing the PageUp key on the keyboard
@@ -3902,6 +3905,7 @@ var controls = (function () {
         vertical: new SizedEncoderAction(LIBRARY_GROUP, 'ScrollVertical'),
     });
 
+    // TODO: Use DirectionalActions?
     const libraryMoveControls = Group({
         /**
          * Action. Equivalent to pressing the Left key on the keyboard
