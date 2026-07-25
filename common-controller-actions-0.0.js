@@ -1868,7 +1868,9 @@ var controls = (function () {
     /**
      * A readonly {@link Control} that returns floating-point numbers.
      *
-     * @see {@link PercentIndicator}
+     * @see {@link PercentIndicator} for readonly percent values
+     * @see {@link FloatControl} / {@link FloatControlGroup} for writable float values
+     * @see {@link PercentControl} / {@link PercentControlGroup} for writable percent values
      */
     class FloatIndicator extends NumericIndicator {
         /**
@@ -1890,8 +1892,10 @@ var controls = (function () {
 
     /**
      * A {@link FloatIndicator} (and thus, a readonly {@link Control})
-     * that represents a percentage value.
-    */
+     * that represents a percent value.
+     *
+     * @see {@link PercentControl} / {@link PercentControlGroup} for writable percent values
+     */
     class PercentIndicator extends FloatIndicator {
         /**
          * @param {string} group
@@ -1900,7 +1904,7 @@ var controls = (function () {
          * @param {number | undefined} [max=1.0]
          */
         constructor(group, name, min, max) {
-            super(group, name, undefined, min ?? 0.0, max ?? 1.0);
+            super(group, name, undefined, min, max);
         }
     }
 
@@ -1914,7 +1918,20 @@ var controls = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * Actions are controls that can be manipulated.
+     * Actions are edge-triggered controls (like play, pause, eject)
+     * that perform a side-effect while (for {@link HoldAction}) /
+     * when (for everything else) they are set to a non-zero value.
+     *
+     * Behaviorwise, this means that they are automatically reset to zero
+     * once a user (or script) stops interacting with them.
+     * This is opposed to normal controls that should usually keep
+     * their value after a user (or script) stops interacting with them.
+     *
+     * For example, a controller button bound to a {@link ToggleAction}
+     * should trigger the associated action every time it is pressed,
+     * while a controller bound to a {@link ToggleControl} should toggle
+     * the value from `on` to `off` (and vice versa) every time it is
+     * pressed.
      *
      * @template {number} [T=any]
      * @template [R=any]
@@ -2079,6 +2096,7 @@ var controls = (function () {
         }
     });
 
+    /** @augments Action<0 | 1, boolean> */
     const ToggleAction_ = class ToggleAction extends Action {
         get on() {
             return new TriggerAction(this, 1);
@@ -2125,9 +2143,23 @@ var controls = (function () {
         on: 1,
     });
 
-    /** @typedef {InstanceType<typeof ToggleAction>} ToggleAction */
+    /**
+     * An edge-triggered parameterless {@link Action} that does something
+     * when pressed, e.g. play, pause, eject.
+     *
+     * See {@link HoldAction} instead for level-triggered parameterless actions.
+     *
+     * @typedef {InstanceType<typeof ToggleAction>} ToggleAction
+     */
     const ToggleAction = AsCallableConstructor(ToggleAction_);
 
+    /**
+     * A level-triggered parameterless {@link Action} that does something
+     * while being held down, e.g. fast-forward, fast-rewind, pitch bend up / down.
+     *
+     * @see {@link ToggleAction} for edge-triggered parameterless actions
+     * @augments Action<0 | 1, boolean>
+     */
     class HoldAction extends Action {
         get on() {
             return new TriggerAction(this, 1);
