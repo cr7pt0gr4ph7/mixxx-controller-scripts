@@ -310,8 +310,8 @@ var utils = (function () {
 
             // Detect searching the track
             if (this.searching) {
-                const position = clamp(engine.getValue(group, 'playposition'), 0, 1);
-                engine.setValue(group, 'playposition', position + interval * 0.0001);
+                const position = clamp(this.deck.playback.position.get(), 0, 1);
+                this.deck.playback.position.set(position + interval * 0.0001);
                 this.resetAfterTouchTimer(interval);
                 return;
             }
