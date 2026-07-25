@@ -169,7 +169,7 @@ var utils = (function () {
 
             this.deck = deck;
             this.filter = new JogWheelFilter();
-            /** @type {"scratch" | "search" | undefined} */
+            /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
             this.mode = undefined;
             this.options = {
                 afterTouch: {
@@ -186,13 +186,16 @@ var utils = (function () {
                     rampOnStart: true,
                     rampOnEnd: false,
                 },
+                searching: {
+                    enabled: true,
+                },
                 beatjump: {
                     enabled: true,
                     threshold: 61,
                 },
-                searching: {
+                pitchBend: {
                     enabled: true,
-                }
+                },
             };
         }
 
@@ -356,28 +359,32 @@ var utils = (function () {
             // Keep track of wheel speed for after-touch behavior
             this.afterTouchWheelMove(delta);
 
-            // [Search]: Search forward or backward through the track
             if (this.mode === "search") {
+                // MODE: Search
                 const position = this.deck.playback.position;
                 position.set(clamp(position.get(), 0, 1) + delta * 0.0001);
-            } else if (this.mode === "scratch") {
+            }
+            else if (this.mode === "scratch") {
                 // Stop scratching if the wheel direction changes
                 // and the platter is not being touched
                 if (this.directionChanged && !this.touching) {
                     this.scratchStop();
                 }
 
-                // [Scratch]: Perform scratching
+                // MODE: Scratch
                 engine.scratchTick(deckNumber, delta);
-            } else if (this.options.beatjump.enabled) {
-                // [Beatjump]: Perform beat jumping
-                if (this.accumulator > this.options.beatjump.threshold) {
+            }
+            else if (this.options.beatjump.enabled) {
+                // MODE: Beatjump
+                this.mode = "beatjump";
+                while (this.accumulator > this.options.beatjump.threshold) {
                     this.accumulator -= this.options.beatjump.threshold;
                     this.deck.beatjump.by(direction ? +1 : -1);;
                 }
             }
-            else {
-                // [Pitch Bend]: Perform pitch bending
+            else if (this.options.pitchBend.enabled) {
+                // MODE: Pitch Bend
+                this.mode = "jog";
                 this.deck.playback.jog.set(delta * 0.1);
             }
         }
