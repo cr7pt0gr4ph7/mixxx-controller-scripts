@@ -1560,24 +1560,63 @@ var controls = (function () {
             return new InvertedToggleControl(this);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Also aliased as {@link enable}.
+         */
         get on() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Alias for {@link on}.
+         */
         get enable() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Also aliased as {@link disable}.
+         */
         get off() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Alias for {@link off}.
+         */
         get disable() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that toggles this {@link Control}
+         * between `on` and `off` when triggered.
+         */
         get toggle() {
             return new TriggerAction(this, [0, 1]);
+        }
+
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to the specified value when triggered.
+         *
+         * @param {boolean | 0 | 1 | 'on' | 'off' | 'enabled' | 'disabled'} valueToSet
+         * @returns {TriggerAction}
+         */
+        setTo(valueToSet) {
+            return new TriggerAction(this, this.fromRepr(valueToSet));
         }
 
         __call() {
@@ -1871,6 +1910,10 @@ var controls = (function () {
     }
 
     /**
+     * A floating-point {@link Control} that offers a set of auxiliary actions for changing the controls value.
+     *
+     * Use this to map float-valued `ControlPotMeter` Mixxx engine controls.
+     *
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments FloatControl<Parameter>
      */
@@ -1917,6 +1960,10 @@ var controls = (function () {
     }
 
     /**
+     * A percent-valued {@link Control} that offers a set of auxiliary actions for changing the controls value.
+     *
+     * Use this to map percent-valued `ControlPotMeter` Mixxx engine controls.
+     *
      * @template {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata | undefined} Parameter
      * @augments FloatControlGroup<Parameter>
      */
@@ -1940,6 +1987,7 @@ var controls = (function () {
         }
     }
 
+    OrientationControl.prototype.valueType = ValueType.enum;
     OrientationControl.prototype.possibleValues = orientationValues;
 
     class OrientationControlGroup extends OrientationControl {
@@ -2226,6 +2274,9 @@ var controls = (function () {
         }
     }
 
+    KeyIndicator.prototype.valueType = ValueType.enum;
+    // KeyIndicator.prototype.valueUnit = Unit.key;
+
     //////////////////////////
     // Numerical Indicators //
     //////////////////////////
@@ -2241,11 +2292,13 @@ var controls = (function () {
         /**
          * @param {string} group
          * @param {string} name
+         * @param {ValueType | ShortUnit | ParameterTypeSpec} [unitOrType=undefined]
          * @param {number | undefined} [min=undefined]
          * @param {number | undefined} [max=undefined]
          */
-        constructor(group, name, min, max) {
+        constructor(group, name, unitOrType, min, max) {
             super(group, name);
+            this.__setUnitOrType(unitOrType);
 
             if (min !== undefined) {
                 /**
@@ -2281,20 +2334,10 @@ var controls = (function () {
     /**
      * A readonly {@link Control} that returns integers.
      *
-     * @see {@link CountIndicator}
+     * @see {@link CountIndicator} for the special case of readonly integer counts
+     * @see {@link IntegerControl} for writable integer values
      */
     class IntegerIndicator extends NumericIndicator {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {ValueType | ShortUnit | ParameterTypeSpec} [unitOrType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, unitOrType, min, max) {
-            super(group, name, min, max);
-            this.__setUnitOrType(unitOrType);
-        }
     }
 
     IntegerIndicator.prototype.valueType = ValueType.integer;
@@ -2324,22 +2367,9 @@ var controls = (function () {
      * @see {@link PercentControl} / {@link PercentControlGroup} for writable percent values
      */
     class FloatIndicator extends NumericIndicator {
-        /**
-         * @param {string} group
-         * @param {string} name
-         * @param {ValueType | ShortUnit | ParameterTypeSpec | ParameterTypeMetadata} [unitOrType=undefined]
-         * @param {number | undefined} [min=undefined]
-         * @param {number | undefined} [max=undefined]
-         */
-        constructor(group, name, unitOrType, min, max) {
-            super(group, name, min, max);
-            this.__setUnitOrType(unitOrType);
-        }
     }
 
     FloatIndicator.prototype.valueType = ValueType.float;
-    FloatIndicator.prototype.min = 0;
-    FloatIndicator.prototype.max = +Infinity;
 
     /**
      * A {@link FloatIndicator} (and thus, a readonly {@link Control})
@@ -2547,40 +2577,71 @@ var controls = (function () {
         }
     });
 
-    /** @augments Action<0 | 1, boolean> */
+    /**
+     * @borrows ToggleControl.on as on
+     * @augments Action<0 | 1, boolean>
+     */
     const ToggleAction_ = class ToggleAction extends Action {
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Also aliased as {@link enable}.
+         */
         get on() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Alias for {@link on}.
+         */
         get enable() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Also aliased as {@link disable}.
+         */
         get off() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Alias for {@link off}.
+         */
         get disable() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that toggles this {@link Control}
+         * between `on` and `off` when triggered.
+         */
         get toggle() {
             return new TriggerAction(this, [0, 1]);
         }
 
         /**
-         * @param {number} valueToSet
-         * @returns {TriggerAction}
+         * Trigger this action by setting the underlying control to 1,
+         * and then back to 0 again.
          */
-        setTo(valueToSet) {
-            return new TriggerAction(this, valueToSet);
-        }
-
         __call() {
             this.now();
         }
 
+        /**
+         * Trigger this action by setting the underlying control to 1,
+         * and then back to 0 again.
+         */
         now() {
             this.value.set(1);
             this.value.set(0);
@@ -2589,10 +2650,11 @@ var controls = (function () {
 
     ToggleAction_.prototype.interactionType = InteractionType.press;
     ToggleAction_.prototype.valueType = ValueType.boolean;
-    ToggleAction_.prototype.possibleValues = /** @type {const} */({
-        off: 0,
-        on: 1,
-    });
+    ToggleAction_.prototype.possibleValues = toggleValues;
+    ToggleAction_.prototype.set = ToggleControl.prototype.set;
+    ToggleAction_.prototype.fromRepr = ToggleControl.prototype.fromRepr;
+    ToggleAction_.prototype.toRepr = ToggleControl.prototype.toRepr;
+    ToggleAction_.prototype.setTo = ToggleControl.prototype.setTo;
 
     /**
      * An edge-triggered parameterless {@link Action} that does something
@@ -2612,22 +2674,50 @@ var controls = (function () {
      * @augments Action<0 | 1, boolean>
      */
     class HoldAction extends Action {
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Also aliased as {@link enable}.
+         */
         get on() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `on` when triggered.
+         *
+         * Alias for {@link on}.
+         */
         get enable() {
             return new TriggerAction(this, 1);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Also aliased as {@link disable}.
+         */
         get off() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to `off` when triggered.
+         *
+         * Alias for {@link off}.
+         */
         get disable() {
             return new TriggerAction(this, 0);
         }
 
+        /**
+         * Returns a new {@link TriggerAction} that toggles this {@link Control}
+         * between `on` and `off` when triggered.
+         */
         get toggle() {
             return new TriggerAction(this, [0, 1]);
         }
@@ -2635,10 +2725,11 @@ var controls = (function () {
 
     HoldAction.prototype.interactionType = InteractionType.hold;
     HoldAction.prototype.valueType = ValueType.boolean;
-    HoldAction.prototype.possibleValues = /** @type {const} */({
-        off: 0,
-        on: 1,
-    });
+    HoldAction.prototype.possibleValues = toggleValues;
+    HoldAction.prototype.set = ToggleControl.prototype.set;
+    HoldAction.prototype.fromRepr = ToggleControl.prototype.fromRepr;
+    HoldAction.prototype.toRepr = ToggleControl.prototype.toRepr;
+    HoldAction.prototype.setTo = ToggleControl.prototype.setTo;
 
     /**
      * @template {ParameterTypeSpec} Parameter
