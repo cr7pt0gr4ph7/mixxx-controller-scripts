@@ -163,6 +163,9 @@ var utils = (function () {
                     beta: alpha / 32,
                     ramp: true,
                 },
+                beatjump: {
+                    threshold: 61,
+                },
             };
         }
 
@@ -289,11 +292,23 @@ var utils = (function () {
             // If the platter is spun fast enough, value will wrap past the 64 midpoint
             // but the platter will be spinning in the opposite direction we expect it
             // to be
-            let delta = Math.abs(this.lastTick - midiValue);
+            let delta = Math.abs(this.midiValueAtLastTick - midiValue);
             if (this.direction !== undefined && this.direction !== direction && delta < 64) {
                 direction = !direction;
             }
-            this.lastTick = midiValue;
+            this.midiValueAtLastTick = midiValue;
+
+            if (this.direction === undefined) {
+                this.direction = direction;
+                this.directionChanged = false;
+            }
+            else if (this.direction !== direction) {
+                this.direction = direction;
+                this.directionChanged = true;
+                this.accumulator = 0;
+            } else {
+                this.directionChanged = false;
+            }
 
             const interval = direction ? midiValue : midiValue - 128;
 
@@ -308,10 +323,10 @@ var utils = (function () {
         onWheelTurn2(interval) {
             const deckNumber = this.deck.number;
 
-            // Detect searching the track
+            // [Search Mode]: Detect searching the track
             if (this.searching) {
-                const position = clamp(this.deck.playback.position.get(), 0, 1);
-                this.deck.playback.position.set(position + interval * 0.0001);
+                const position = this.deck.playback.position;
+                position.set(clamp(position.get(), 0, 1) + interval * 0.0001);
                 this.resetAfterTouchTimer(interval);
                 return;
             }
@@ -329,18 +344,19 @@ var utils = (function () {
             }
             // handle beat jumping
             else if (NumarkNS4FX.shift) {
-                if (this.scratch_accumulator > 61) {
-                    this.scratch_accumulator -= 61;
+                if (this.accumulator > this.options.beatjump.threshold) {
+                    this.accumulator -= this.options.beatjump.threshold;
+
                     if (direction) { // forward
-                        engine.setParameter(group, 'beatjump_1_forward', 1);
+                        this.deck.beatjump.fixed("1").forward();
                     } else {
-                        engine.setParameter(group, 'beatjump_1_backward', 1);
+                        this.deck.beatjump.fixed("1").backward();
                     }
                 }
             }
             // handle pitch bending
             else {
-                engine.setValue(group, 'jog', interval * 0.1); // Pitch bend
+                this.deck.playback.jog.set(interval * 0.1); // Pitch bend
             }
         }
     }
