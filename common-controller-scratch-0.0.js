@@ -14,6 +14,22 @@ var utils = (function () {
     // Utilities
     /////////////////////////////////////////////////////////////////
 
+    /**
+     * @param {number} value
+     * @param {number} lowerBound
+     * @param {number} upperBound
+     * @returns {number}
+     */
+    function clamp(value, lowerBound, upperBound) {
+        if (value < lowerBound) {
+            return lowerBound;
+        }
+        if (value > upperBound) {
+            return upperBound;
+        }
+        return value;
+    }
+
     class Timer {
         /**
          * @param {number} interval
@@ -290,13 +306,12 @@ var utils = (function () {
          * @param {number} interval
          */
         onWheelTurn2(interval) {
+            const deckNumber = this.deck.number;
+
             // Detect searching the track
             if (this.searching) {
-                let position = engine.getValue(group, 'playposition');
-                if (position <= 0) position = 0;
-                if (position >= 1) position = 1;
-                this.deck.playback.position.
-                    engine.setValue(group, 'playposition', position + interval * 0.0001);
+                const position = clamp(engine.getValue(group, 'playposition'), 0, 1);
+                engine.setValue(group, 'playposition', position + interval * 0.0001);
                 this.resetAfterTouchTimer(interval);
                 return;
             }
@@ -308,8 +323,8 @@ var utils = (function () {
             }
 
             // handle scratching
-            if (engine.isScratching(deck)) {
-                engine.scratchTick(deck, interval); // Scratch!
+            if (engine.isScratching(deckNumber)) {
+                engine.scratchTick(deckNumber, interval); // Scratch!
                 this.resetAfterTouchTimer(interval);
             }
             // handle beat jumping
