@@ -1261,6 +1261,11 @@ var controls = (function () {
             this.unbuffered;
         }
 
+        /**
+         * Returns a string representation of this {@link Control}.
+         *
+         * @returns {string}
+         */
         toString() {
             const tag = this[Symbol.toStringTag]?.call(this) ?? this.constructor?.name ?? "Control";
             return `${tag}(${this.group},${this.name})`;
@@ -1299,6 +1304,8 @@ var controls = (function () {
 
         /**
          * Dump the current value of this control to the console.
+         *
+         * Useful while debugging your controller mappings.
          *
          * @param {'debug' | 'info' | 'warn' | 'error'} [level]
          * @returns {void}
@@ -1552,7 +1559,7 @@ var controls = (function () {
      * @see {@link IntegerIndicator} for integer values
      * @see {@link CountIndicator} for integer counts
      * @see {@link FloatIndicator} for floating-point values
-     * @see {@link PercentageIndicator} for percentage values
+     * @see {@link PercentIndicator} for percentage values
      * @see {@link ToggleIndicator} for boolean values
      * @see {@link DiscreteIndicator} for enum values
      */
@@ -1573,7 +1580,6 @@ var controls = (function () {
      * @template {number} [T=any]
      * @template [R=any]
      * @augments Indicator<T, R>
-     * @abstract
      */
     class BaseDiscreteIndicator extends Indicator {
         /**
@@ -1789,10 +1795,30 @@ var controls = (function () {
          */
         constructor(group, name, min, max) {
             super(group, name);
-            this.min = min;
-            this.max = max;
 
-            /** @type {typeof ValueType.integer | typeof ValueType.float} */
+            if (min !== undefined) {
+                /**
+                 * Minimum value of this control.
+                 *
+                 * @type {number | undefined}
+                 */
+                this.min = min;
+            }
+
+            if (max !== undefined) {
+                /**
+                 * Maximum value of this control.
+                 *
+                 * @type {number | undefined}
+                 */
+                this.max = max;
+            }
+
+            /**
+             * The underlying type of this control's values.
+             *
+             * @type {typeof ValueType.integer | typeof ValueType.float}
+             */
             this.valueType;
         }
     }
@@ -1821,14 +1847,19 @@ var controls = (function () {
     }
 
     IntegerIndicator.prototype.valueType = ValueType.integer;
-    IntegerIndicator.prototype.min = 0;
-    IntegerIndicator.prototype.max = +Infinity;
 
     /**
-     * A readonly {@link Control} that represents a count of something.
+     * A readonly {@link Control} that represents an integer count,
+     * e.g. the number of available decks or effect types, the number
+     * of defined hotcues or the number of track stems.
      */
     class CountIndicator extends IntegerIndicator {
     }
+
+    CountIndicator.prototype.valueType = ValueType.integer;
+    CountIndicator.prototype.valueUnit = Unit.count;
+    CountIndicator.prototype.min = 0;
+    CountIndicator.prototype.max = +Infinity;
 
     //////////////////////////////////
     // Numerical Indicators: Floats //
@@ -1837,7 +1868,7 @@ var controls = (function () {
     /**
      * A readonly {@link Control} that returns floating-point numbers.
      *
-     * @see {@link PercentageIndicator}
+     * @see {@link PercentIndicator}
      */
     class FloatIndicator extends NumericIndicator {
         /**
@@ -1860,10 +1891,8 @@ var controls = (function () {
     /**
      * A {@link FloatIndicator} (and thus, a readonly {@link Control})
      * that represents a percentage value.
-     *
-     * @see {@link PercentageControlGroup}
     */
-    class PercentageIndicator extends FloatIndicator {
+    class PercentIndicator extends FloatIndicator {
         /**
          * @param {string} group
          * @param {string} name
@@ -1875,10 +1904,10 @@ var controls = (function () {
         }
     }
 
-    PercentageIndicator.prototype.valueType = ValueType.float;
-    PercentageIndicator.prototype.valueUnit = Unit.percent;
-    PercentageIndicator.prototype.min = 0;
-    PercentageIndicator.prototype.max = 1.0;
+    PercentIndicator.prototype.valueType = ValueType.float;
+    PercentIndicator.prototype.valueUnit = Unit.percent;
+    PercentIndicator.prototype.min = 0;
+    PercentIndicator.prototype.max = 1.0;
 
     /////////////////////////////////////////////////////////////////
     // Actions
@@ -3192,7 +3221,7 @@ var controls = (function () {
                      * spent for audio processing inside Mixxx. At value near 25 % there is a
                      * high risk of buffer underflows.
                      */
-                    usage: new PercentageIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
+                    usage: new PercentIndicator(APP_GROUP, 'audio_latency_usage', 0.0, 1.0),
                 }),
                 microphoneLatencyCompensation: new FloatControlGroup(MASTER_GROUP, 'microphoneLatencyCompensation'),
             });
@@ -5119,7 +5148,7 @@ var controls = (function () {
             this.rate = new PercentControlGroup(group, 'rate', Unit.percent, -1.0, 1.0);
 
             /** Indicator. Actual rate (used in visuals, not for control). */
-            this.rateEngine = new PercentageIndicator(group, 'rateEngine');
+            this.rateEngine = new PercentIndicator(group, 'rateEngine');
 
             /**
              * Control. Set the visual orientation of the {@link rate|speed slider}.
@@ -5270,7 +5299,7 @@ var controls = (function () {
             });
 
             /** Read only. How far along the play position is between the previous and the next beat. */
-            this.relativeDistance = new PercentageIndicator(group, 'beat_distance', 0.0, 1.0);
+            this.relativeDistance = new PercentIndicator(group, 'beat_distance', 0.0, 1.0);
 
             /** Read only. Frame position of the closest beat. */
             this.closestBeat = new FloatIndicator(group, 'beat_closest', Time.Frames);
@@ -6508,7 +6537,7 @@ var controls = (function () {
         FloatIndicator: FloatIndicator,
 
         CountIndicator: CountIndicator,
-        PercentageIndicator: PercentageIndicator,
+        PercentageIndicator: PercentIndicator,
 
         // Actions
         Action: Action,
