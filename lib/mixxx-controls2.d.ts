@@ -3715,7 +3715,7 @@ declare namespace MixxxControls {
          * @groups [Skin]
          * @range binary
          * @feedback Effect rack is shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [EffectRack1],show control.
+         * X @since New in version 2.4.0: Replaces the deprecated [EffectRack1],show control.
          */
         | 'show_effectrack'
 
@@ -3725,7 +3725,7 @@ declare namespace MixxxControls {
          * @groups [Skin]
          * @range binary
          * @feedback Cover art in the library is shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [Library],show_coverart control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Library],show_coverart control.
          */
         | 'show_library_coverart'
 
@@ -3735,7 +3735,7 @@ declare namespace MixxxControls {
          * @groups [Skin]
          * @range binary
          * @feedback The library section of the user interface is enlarged/shrunk.
-         * @since New in version 2.4.0: Replaces the deprecated [Master],maximize_library control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Master],maximize_library control.
          */
         | 'show_maximized_library'
 
@@ -3745,7 +3745,7 @@ declare namespace MixxxControls {
          * @groups [Skin]
          * @range binary
          * @feedback Sampler banks are shown/hidden.
-         * @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
+         * X @since New in version 2.4.0: Replaces the deprecated [Samplers],show_samplers control.
          */
         | 'show_samplers'
 
@@ -3755,7 +3755,7 @@ declare namespace MixxxControls {
          * @groups [Skin]
          * @range binary
          * @feedback STEM control section is shown/hidden.
-         * @since New in version 2.6.0.
+         * X @since New in version 2.6.0.
          */
         | 'show_stem_controls'
 
@@ -3885,7 +3885,7 @@ declare namespace MixxxControls {
              * @groups [App]
              * @range binary
              * @feedback None
-             * @since New in version 2.4.0.
+             * X @since New in version 2.4.0.
              * @readonly
              */
             | 'indicator_250ms'
@@ -3901,7 +3901,7 @@ declare namespace MixxxControls {
              * @groups [App]
              * @range binary
              * @feedback None
-             * @since New in version 2.4.0.
+             * X @since New in version 2.4.0.
              * @readonly
              */
             | 'indicator_500ms';

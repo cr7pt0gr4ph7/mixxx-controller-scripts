@@ -3212,7 +3212,6 @@ var controls = (function () {
             /**
              * Toggle the display of the effect rack in the user interface.
              *
-             * @feedback Effect rack is shown/hidden.
              * @since New in version 2.4.0: Replaces the deprecated `[EffectRack1],show` control.
              */
             this.showEffectRack = new ToggleControl(SKIN_GROUP, "show_effectrack");
@@ -3220,7 +3219,6 @@ var controls = (function () {
             /**
              * Toggle the display of cover art in the library section of the user interface.
              *
-             * @feedback Cover art in the library is shown/hidden.
              * @since New in version 2.4.0: Replaces the deprecated `[Library],show_coverart` control.
              */
             this.showLibraryCoverArt = new ToggleControl(SKIN_GROUP, "show_library_coverart");
@@ -3228,7 +3226,6 @@ var controls = (function () {
             /**
              * Toggle maximized view of library section of the user interface.
              *
-             * @feedback The library section of the user interface is enlarged/shrunk.
              * @since New in version 2.4.0: Replaces the deprecated [Master],maximize_library control.
              */
             this.showMaximizedLibrary = new ToggleControl(SKIN_GROUP, "show_maximized_library");
@@ -3236,15 +3233,13 @@ var controls = (function () {
             /**
              * Toggle the display of sampler banks in the user interface.
              *
-             * @feedback Sampler banks are shown/hidden.
              * @since New in version 2.4.0: Replaces the deprecated `[Samplers],show_samplers` control.
              */
             this.showSamplers = new ToggleControl(SKIN_GROUP, "show_samplers");
 
             /**
-             * Toggle the STEM control section.
+             * Toggle the track stem control section.
              *
-             * @feedback STEM control section is shown/hidden.
              * @since New in version 2.6.0.
              */
             this.showStemControls = new ToggleControl(SKIN_GROUP, "show_stem_controls");
