@@ -38,6 +38,8 @@ var controls = (function () {
      */
 
     /**
+     * Utility type used by {@link Merge}.
+     *
      * @template Union
      * @template {keyof any} Properties
      * @typedef {Union extends (infer Component) ? { [P in keyof Union]: Union[P] } & { [P in Exclude<Properties, keyof Union>]?: never } : never} AddOptionalProperties
@@ -1094,7 +1096,7 @@ var controls = (function () {
     const VIRTUAL_GROUP = /** @type {const} */('[Virtual]');
 
     /**
-     * Backend implementation for virtual controls.
+     * Internal. Backend implementation for virtual controls.
      */
     class VirtualControlImpl {
         /** @param {number} [value=0] Initial value of the control. */
@@ -1103,14 +1105,15 @@ var controls = (function () {
              * Current value if this is a virtual control.
              *
              * @type {number}
+             * @private
              */
-            this.__value = value ?? 0.0;
+            this.value = value ?? 0.0;
 
             /**
              * @type {(ScriptConnection & { callback: (value: number) => void })[]}
              * @private
              */
-            this.__connections = [];
+            this.connections = [];
         }
 
 
@@ -1120,7 +1123,7 @@ var controls = (function () {
          * @returns {number} Value of the control
          */
         getValue() {
-            return this.__value;
+            return this.value;
         }
 
         /**
@@ -1129,8 +1132,8 @@ var controls = (function () {
          * @param {number} newValue Value to be set
          */
         setValue(newValue) {
-            this.__value = newValue;
-            for (let connection of this.__connections) {
+            this.value = newValue;
+            for (let connection of this.connections) {
                 connection.callback(newValue);
             }
         }
@@ -1158,7 +1161,7 @@ var controls = (function () {
                     const wasConnected = connected;
                     if (wasConnected) {
                         connected = false;
-                        this.__connections = this.__connections.filter((item) => item !== connection);
+                        this.connections = this.connections.filter((item) => item !== connection);
                     }
                     return wasConnected;
                 },
@@ -1167,10 +1170,10 @@ var controls = (function () {
                 trigger: () => {
                     // Pass the control's value (not the parameter value or the representation)
                     // to mirror the behavior of Mixxx's engine code.
-                    callback(this.__value);
+                    callback(this.value);
                 },
             }
-            this.__connections.push(connection);
+            this.connections.push(connection);
             return connection;
         }
     }
