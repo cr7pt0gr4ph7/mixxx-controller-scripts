@@ -132,6 +132,53 @@ var utils = (function () {
         }
     }
 
+    /** @typedef {boolean} Direction */
+    const Direction = /** @type {const} */({
+        Forward: true,
+        Backward: false,
+    });
+
+    class BeatJumpMode {
+        /**
+         * @param {Deck}
+         * @param {object} options
+         * @param {number} options.threshold
+         */
+        constructor(deck, options) {
+            this.accumulator = 0;
+            this.options = options;
+        }
+
+        start() {
+            this.accumulator = 0;
+        }
+
+        stop() {
+            this.accumulator = 0;
+        }
+
+        /**
+         * @param {number} delta
+         * @param {boolean} direction
+         * @param {boolean} directionChanged
+         */
+        tick(delta, direction, directionChanged) {
+            if (directionChanged) {
+                this.accumulator = 0;
+            }
+
+            while (this.accumulator > this.options.threshold) {
+                this.accumulator -= this.options.threshold;
+                this.step(direction);
+            }
+        }
+
+        /** @param {boolean} direction */
+        step(direction) {
+            this.deck.beatjump.by(direction ? +1 : -1);
+        }
+    }
+
     class JogWheelController {
         /**
          * @param {number | controls.Deck} deck
@@ -325,10 +372,7 @@ var utils = (function () {
             else if (this.options.beatjump.enabled) {
                 // MODE: Beatjump
                 this.mode = "beatjump";
-                while (this.accumulator > this.options.beatjump.threshold) {
-                    this.accumulator -= this.options.beatjump.threshold;
-                    this.deck.beatjump.by(direction ? +1 : -1);;
-                }
+
             }
             else if (this.options.pitchBend.enabled) {
                 // MODE: Pitch Bend
