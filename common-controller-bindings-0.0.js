@@ -77,7 +77,7 @@ var bindable = (function () {
      *
      * @typedef {keyof typeof ReleaseBehavior} ReleaseBehavior
      */
-    const releaseBehaviors = /** @type {const} */({
+    const ReleaseBehavior = /** @type {const} */({
         /**
          * The control `keep`s its current value on release (e.g. knobs, faders, physical switches and toggle buttons).
          */
