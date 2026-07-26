@@ -369,7 +369,7 @@ var bindable = (function () {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
-            /** @type {__GuiControl} */
+            /** @type {bindable.OutputGuiControl} */
             const outputControl = control?.output ?? control;
             if (this.options.output && outputControl && outputControl !== "ignore") {
                 // Use indirection via lambda instead of Function.bind to allow
