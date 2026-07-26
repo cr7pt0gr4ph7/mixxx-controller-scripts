@@ -123,15 +123,6 @@ var utils = (function () {
         }
     }
 
-    const Direction = /** @type {const} */({
-        None: undefined,
-        Forward: true,
-        Backward: false,
-
-        isForward(direction) { return direction === Direction.Forward; },
-        isBackward(direction) { return direction === Direction.Backward; },
-    });
-
     class JogWheelState {
         constructor() {
             /**
