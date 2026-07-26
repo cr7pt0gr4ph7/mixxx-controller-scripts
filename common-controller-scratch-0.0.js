@@ -382,8 +382,6 @@ var utils = (function () {
          * @param {number | controls.Deck} deck
          */
         constructor(deck) {
-            super();
-
             this.deck = typeof deck === 'number' ? controls.deck(deck) : deck;
             this.options = {
                 afterTouch: {
@@ -414,25 +412,33 @@ var utils = (function () {
                 },
             };
 
-            /** @type {JogWheelState} */
-            this.lastState = {
+            this.filter = new JogWheelFilter();
+            this.lastState = /** @type {JogWheelState} */({
                 delta: 0,
                 direction: undefined,
                 directionChanged: false,
                 touching: false,
-            };
-
-            /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
-            this.mode = undefined;
-            this.afterTouch = new AfterTouchMode(() => {
-                this.mode = undefined;
-                this.scratch.stop();
             });
-            this.search = new SearchMode(deck, this.options.searching);
-            this.scratch = new ScratchMode(deck, this.options.scratching);
-            this.beatjump = new BeatJumpMode(deck, this.options.beatjump);
-            this.pitchBend = new PitchBendMode(deck, this.options.pitchBend);
-            this.filter = new JogWheelFilter();
+
+            /** @type {JogWheelMode | undefined} */
+            this.mode = undefined;
+            this.afterTouch = new AfterTouchMode(() => this.switchMode(undefined));
+            this.modes = {
+                search: new SearchMode(deck, this.options.searching),
+                scratch: new ScratchMode(deck, this.options.scratching),
+                beatjump: new BeatJumpMode(deck, this.options.beatjump),
+                pitchBend: new PitchBendMode(deck, this.options.pitchBend),
+            };
+        }
+
+        /**
+         * @param {JogWheelMode | undefined} newMode
+         */
+        switchMode(newMode) {
+            if (this.mode === newMode) return;
+            this.mode?.stop?.();
+            this.mode = newMode;
+            this.mode?.start?.();
         }
 
         /////////////////////////////////////////////////////////////////
@@ -455,16 +461,12 @@ var utils = (function () {
                 this.afterTouch.stop();
             }
 
-            // [Search]: Start scrubbing
-            if (this.touching && (this.options.searching.enabled || this.mode === "search")) {
-                this.scratch.stop();
-                this.mode = "search";
+            if (this.touching && (this.options.searching.enabled || this.mode === this.modes.search)) {
+                this.switchMode(this.search);
             }
 
             if (this.touching && this.options.scratching.enabled) {
-                // [Scratch]: Start scratching
-                this.scratch.start();
-                this.mode = "scratch";
+                this.switchMode.start
             }
         }
 
@@ -487,32 +489,30 @@ var utils = (function () {
 
         /** @param {JogWheelState} state  */
         wheelTurn(state) {
-            const deckNumber = this.deck.number;
-
-            /** @type {JogWheelState} */
-
-
             // Keep track of wheel speed for after-touch behavior
-            this.tick(state);
+            this.afterTouch.tick(state);
 
             /** @type {JogWheelMode} */
-            let mode = undefined;
-            if (this.mode === "search") {
-                mode = this.search;
-            }
-            else if (this.mode === "scratch") {
-                mode = this.scratch;
-            }
-            else if (this.options.beatjump.enabled) {
-                this.mode = "beatjump";
-                mode = this.beatjump;
-            }
-            else if (this.options.pitchBend.enabled) {
-                this.mode = "jog";
-                mode = this.pitchBend;
+            let mode;
+            if (this.mode !== undefined) {
+                // Do we currently have a persistent mode active?
+                // If yes: Use that mode
+                mode = this.mode;
+            } else {
+                // If no: Select a temporary mode
+                if (this.options.beatjump.enabled) {
+                    mode = this.modes.beatjump;
+                }
+                else if (this.options.pitchBend.enabled) {
+                    mode = this.modes.pitchBend;
+                }
             }
 
-            mode?.tick(state);
+            // JogWheelMode implementations can return `false` from
+            // tick(...) to indicate the mode should be exited.
+            if (mode?.tick?.(state) === false) {
+                this.switchMode(undefined);
+            }
         }
     }
 
