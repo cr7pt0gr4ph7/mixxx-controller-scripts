@@ -333,7 +333,6 @@ var scratch = (function () {
             // Stop scratching if the wheel direction changes
             // and the platter is not being touched
             if (directionChanged && !touching) {
-                this.stop();
                 return false;
             }
 
