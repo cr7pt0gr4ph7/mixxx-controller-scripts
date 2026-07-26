@@ -165,7 +165,7 @@ var bindable = (function () {
     // Controls
     /////////////////////////////////////////////////////////////////
 
-    class ControlOptions {
+    class MidiChannelOptions {
         constructor() {
             /////////////////////////////
             // MIDI Connection Options //
@@ -198,6 +198,33 @@ var bindable = (function () {
              * @type {number}
              */
             this.rawStatus = 0;
+        }
+    }
+
+    class ControlOptions extends MidiChannelOptions {
+        constructor() {
+            super();
+
+            /**
+             * The least significant byte for 2x7bit controls.
+             *
+             * @type {MidiChannelOptions | undefined}
+             */
+            this.lsb;
+
+            /**
+             * The most significant byte for 2x7bit controls.
+             *
+             * @type {MidiChannelOptions | undefined}
+             */
+            this.msb;
+
+            /**
+             * How the MIDI data is being sent by the control.
+             *
+             * @type {ProtocolMode}
+             */
+            this.mode = ProtocolMode.Single7Bit;
 
             /**
              * Whether to automatically connect to the MIDI controller using {@link midi.makeInputHandler}
@@ -274,20 +301,33 @@ var bindable = (function () {
         }
 
         /**
-         * @param {Partial<ControlOptions>} options
+         * @param {Partial<Omit<ControlOptions, "lsb" | "msb"> & { [key in Extract<ControlOptions, "lsb" | "msb">]?: Partial<ControlOptions[key]> }} options
          * @returns {ControlOptions}
          */
         static from(options) {
-            // Compute the status byte from the provided information,
-            // then extract the channel & opcode information from that.
-            const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
+            /** @param {Extract<ControlOptions, "rawStatus" | "status" | "channel" | "control">} options */
+            function extractControl(options) {
+                if (options === undefined) {
+                    return undefined;
+                }
+
+                // Compute the status byte from the provided information,
+                // then extract the channel & opcode information from that.
+                const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
+                return {
+                    rawStatus: rawStatus,
+                    status: rawStatus & 0xF0,
+                    channel: rawStatus & 0x0F,
+                    control: options.control ?? 0,
+                };
+            }
+
             const dir = options.dir ?? 'in+out';
 
-            return {
-                rawStatus: rawStatus,
-                status: rawStatus & 0xF0,
-                channel: rawStatus & 0x0F,
-                control: options.control ?? 0,
+            return Object.assign(extractControl(options), {
+                lsb: extractControl(options.lsb),
+                msb: extractControl(options.msb),
+                mode: options.mode ?? ProtocolMode.Single7Bit,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
                 colorMapper: options.colorMapper ?? undefined,
@@ -295,7 +335,7 @@ var bindable = (function () {
                 dir: dir,
                 output: options.output ?? (dir === 'out' || dir === 'in+out'),
                 input: options.input ?? (dir === 'in' || dir === 'in+out'),
-            };
+            });
         }
 
         /**
@@ -339,6 +379,12 @@ var bindable = (function () {
 
             /** @type {Partial<ControlOptions>} */
             this.defaultOptions;
+
+            /** @type {number | undefined} */
+            this._mostRecentLSB;
+
+            /** @type {number | undefined} */
+            this._mostRecentMSB;
         }
 
         /**
@@ -411,11 +457,31 @@ var bindable = (function () {
             this.guiControl = control;
 
             if (this.options.autoConnect && this.options.input) {
-                this.midiConnection = midi.makeInputHandler(
-                    this.options.rawStatus,
-                    this.options.control,
-                    (channel, control, value, status) => this.input(channel, control, value, status)
-                );
+                if (this.options.mode === '2x7bit') {
+                    const lsbConnection = midi.makeInputHandler(
+                        this.options.lsb.rawStatus,
+                        this.options.lsb.control,
+                        (channel, control, value, status) => this.inputLSB(channel, control, value, status)
+                    );
+                    const msbConnection = midi.makeInputHandler(
+                        this.options.msb.rawStatus,
+                        this.options.msb.control,
+                        (channel, control, value, status) => this.inputMSB(channel, control, value, status)
+                    );
+                    this.midiConnection = {
+                        disconnect() {
+                            const r1 = lsbConnection.disconnect();
+                            const r2 = msbConnection.disconnect();
+                            return r1 && r2;
+                        }
+                    };
+                } else {
+                    this.midiConnection = midi.makeInputHandler(
+                        this.options.rawStatus,
+                        this.options.control,
+                        (channel, control, value, status) => this.input(channel, control, value, status)
+                    );
+                }
             }
         }
 
@@ -493,6 +559,60 @@ var bindable = (function () {
                 }
             } else {
                 throw new Error(`Unsupported control behavior: ${behavior}`);
+            }
+        }
+
+        /**
+         * Input handler for upper byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
+         *
+         * @param {number} channel The MIDI channel number.
+         * @param {number} control The MIDI control number.
+         * @param {number} value The MIDI value.
+         * @param {number} status The MIDI status byte.
+         */
+        inputMSB(channel, control, value, status, group) {
+            if (this.options.mode !== ProtocolMode.Split14Bit) {
+                throw new Error(`Control.inputMSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
+            }
+
+            // For the first messages, disregard the LSB in case
+            // the first LSB is received (via inputLSB) before the first MSB,
+            // and sent it (via inputMSB) once we get our first MSB.
+            if (this._mostRecentMSB === undefined && this._mostRecentLSB !== undefined) {
+                this.input(channel, control, (value << 7) + this._mostRecentLSB, status, group);
+            }
+            this._mostRecentMSB = value;
+        }
+
+        /**
+         * Input handler for lower byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
+         *
+         * @param {number} channel The MIDI channel number.
+         * @param {number} control The MIDI control number.
+         * @param {number} value The MIDI value.
+         * @param {number} status The MIDI status byte.
+         */
+        inputLSB(channel, control, value, status) {
+            if (this.options.mode !== ProtocolMode.Split14Bit) {
+                throw new Error(`Control.inputLSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
+            }
+
+            // The expected protocol is for the controller to always
+            // send the most-significant byte (MSB) first, and then
+            // send the least-significant byte (LSB) afterward.
+            //
+            // We might have missed out on a few messages, though,
+            // if the controller mapping is (re-)initialized while
+            // the controller is already sending data.
+            //
+            // Therefore, for the first messages, disregard the LSB in case
+            // the first LSB is received (via inputLSB) before the first MSB,
+            // and sent it (via inputMSB) once we get our first MSB.
+            //
+            // Otherwise, update the control whenever we receive the LSB.
+            this._mostRecentLSB = value;
+            if (this._mostRecentMSB !== undefined) {
+                this.input(channel, control, (this._mostRecentMSB << 7) + value, status);
             }
         }
 
