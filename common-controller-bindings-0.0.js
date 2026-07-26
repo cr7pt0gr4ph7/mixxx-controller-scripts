@@ -358,10 +358,7 @@ var bindable = (function () {
      * @typedef {bindable.Target} GuiControl
      */
 
-    /**
-     * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
-     */
-    class Control {
+    class ControlBase {
         /**
          * @param {Partial<ControlOptions>} options
          */
@@ -379,12 +376,6 @@ var bindable = (function () {
 
             /** @type {Partial<ControlOptions>} */
             this.defaultOptions;
-
-            /** @type {number | undefined} */
-            this._mostRecentLSB;
-
-            /** @type {number | undefined} */
-            this._mostRecentMSB;
         }
 
         /**
@@ -457,32 +448,16 @@ var bindable = (function () {
             this.guiControl = control;
 
             if (this.options.autoConnect && this.options.input) {
-                if (this.options.mode === '2x7bit') {
-                    const lsbConnection = midi.makeInputHandler(
-                        this.options.lsb.rawStatus,
-                        this.options.lsb.control,
-                        (channel, control, value, status) => this.inputLSB(channel, control, value, status)
-                    );
-                    const msbConnection = midi.makeInputHandler(
-                        this.options.msb.rawStatus,
-                        this.options.msb.control,
-                        (channel, control, value, status) => this.inputMSB(channel, control, value, status)
-                    );
-                    this.midiConnection = {
-                        disconnect() {
-                            const r1 = lsbConnection.disconnect();
-                            const r2 = msbConnection.disconnect();
-                            return r1 && r2;
-                        }
-                    };
-                } else {
-                    this.midiConnection = midi.makeInputHandler(
-                        this.options.rawStatus,
-                        this.options.control,
-                        (channel, control, value, status) => this.input(channel, control, value, status)
-                    );
-                }
+                this.connectToMidi();
             }
+        }
+
+        connectToMidi() {
+            this.midiConnection = midi.makeInputHandler(
+                this.options.rawStatus,
+                this.options.control,
+                (channel, control, value, status) => this.input(channel, control, value, status)
+            );
         }
 
         /**
@@ -529,108 +504,11 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
-            const behavior = this.getBehavior();
-            const scaledValue = this.inValueScale(value);
-
             let inputControl = this.guiControl?.input ?? this.guiControl;
             if (inputControl === "ignore") {
                 return;
             }
-
-            if (behavior === 'normal') {
-                inputControl?.setParameter(scaledValue);
-            } else if (behavior === 'triggerOnPress') {
-                if (scaledValue > 0) {
-                    inputControl?.setParameter(scaledValue);
-                    inputControl?.setParameter(0.0);
-                }
-            } else if (behavior === 'triggerOnRelease') {
-                if (scaledValue <= 0) {
-                    inputControl?.setParameter(1.0);
-                    inputControl?.setParameter(0.0);
-                }
-            } else if (behavior === 'toggleOnPress') {
-                if (scaledValue > 0 && inputControl) {
-                    inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
-                }
-            } else if (behavior === 'toggleOnRelease') {
-                if (scaledValue <= 0 && inputControl) {
-                    inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
-                }
-            } else {
-                throw new Error(`Unsupported control behavior: ${behavior}`);
-            }
-        }
-
-        /**
-         * Input handler for upper byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
-         *
-         * @param {number} channel The MIDI channel number.
-         * @param {number} control The MIDI control number.
-         * @param {number} value The MIDI value.
-         * @param {number} status The MIDI status byte.
-         */
-        inputMSB(channel, control, value, status, group) {
-            if (this.options.mode !== ProtocolMode.Split14Bit) {
-                throw new Error(`Control.inputMSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
-            }
-
-            // For the first messages, disregard the LSB in case
-            // the first LSB is received (via inputLSB) before the first MSB,
-            // and sent it (via inputMSB) once we get our first MSB.
-            if (this._mostRecentMSB === undefined && this._mostRecentLSB !== undefined) {
-                this.input(channel, control, (value << 7) + this._mostRecentLSB, status, group);
-            }
-            this._mostRecentMSB = value;
-        }
-
-        /**
-         * Input handler for lower byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
-         *
-         * @param {number} channel The MIDI channel number.
-         * @param {number} control The MIDI control number.
-         * @param {number} value The MIDI value.
-         * @param {number} status The MIDI status byte.
-         */
-        inputLSB(channel, control, value, status) {
-            if (this.options.mode !== ProtocolMode.Split14Bit) {
-                throw new Error(`Control.inputLSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
-            }
-
-            // The expected protocol is for the controller to always
-            // send the most-significant byte (MSB) first, and then
-            // send the least-significant byte (LSB) afterward.
-            //
-            // We might have missed out on a few messages, though,
-            // if the controller mapping is (re-)initialized while
-            // the controller is already sending data.
-            //
-            // Therefore, for the first messages, disregard the LSB in case
-            // the first LSB is received (via inputLSB) before the first MSB,
-            // and sent it (via inputMSB) once we get our first MSB.
-            //
-            // Otherwise, update the control whenever we receive the LSB.
-            this._mostRecentLSB = value;
-            if (this._mostRecentMSB !== undefined) {
-                this.input(channel, control, (this._mostRecentMSB << 7) + value, status);
-            }
-        }
-
-        /**
-         * Gets the interaction behavior of this control.
-         *
-         * @returns {'normal' | 'toggleOnPress' | 'toggleOnRelease' | 'powerWindow' | 'triggerOnPress' | 'triggerOnRelease'}
-         */
-        getBehavior() {
-            const releaseBehavior = this.options.releaseBehavior;
-            const inputControl = this.guiControl?.input ?? this.guiControl;
-            const interactionType = inputControl?.interactionType;
-
-            if (releaseBehavior === 'reset' && interactionType === "toggle") {
-                return 'toggleOnPress';
-            }
-
-            return 'normal';
+            inputControl?.setParameter(scaledValue);
         }
 
         /**
@@ -656,45 +534,6 @@ var bindable = (function () {
          * @returns {number}
          */
         outValueScale(value) {
-            const colorMapper = this.options.colorMapper;
-            const colorInfo = this.guiControl?.color;
-            if (colorMapper !== undefined && colorInfo !== undefined) {
-                // Allow <color> or { on: <color>, off: <color> }
-                /** @type {HexColor | RGBColor | { getParameter(): number }} */
-                let colorOrControl;
-                if (typeof colorInfo === 'object'
-                    && (colorInfo.on !== undefined
-                        || colorInfo.off !== undefined)) {
-                    colorOrControl = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
-                } else {
-                    colorOrControl = (value > 0) ? colorInfo : 0;
-                }
-
-                // Allow <color> or controls.Control
-                /** @type {HexColor | RGBColor | { getParameter(): number }} */
-                let color;
-                if (colorOrControl?.getParameter !== undefined) {
-                    color = colorOrControl.getParameter();
-                } else {
-                    color = colorOrControl;
-                }
-
-                // Allow 0xRRGGBB or { r: 0xRR, g: 0xGG, b: 0xBB }
-                if (typeof color === 'number') {
-                    return colorMapper.getValueForNearestColor(color)
-                } else if (typeof color === 'object'
-                    && (typeof color.r === 'number'
-                        || typeof color.g === 'number'
-                        || typeof color.b === 'number')) {
-                    const r = (color.r ?? 0) & 0xFF;
-                    const g = (color.g ?? 0) & 0xFF;
-                    const b = (color.b ?? 0) & 0xFF;
-                    const rgbColor = (r << 16) | (g << 8) | b;
-                    return colorMapper.getValueForNearestColor(rgbColor);
-                } else {
-                    throw new Error(`Invalid color: ${color}`)
-                }
-            }
             return value;
         }
 
@@ -705,19 +544,257 @@ var bindable = (function () {
          * @returns {void}
          */
         send(value) {
-            if (this.options.mode === ProtocolMode.Split14Bit) {
-                const lsb = value & 0x7F;
-                const msb = (value >> 7) & 0x7F;
-                midi.sendShortMsg(this.options.msb.rawStatus, this.options.msb.control, msb);
-                midi.sendShortMsg(this.options.lsb.rawStatus, this.options.lsb.control, lsb);
-            } else if (this.options.mode === ProtocolMode.Single14Bit) {
-                const lsb = value & 0x7F;
-                const msb = (value >> 7) & 0x7F;
-                midi.sendShortMsg(this.options.rawStatus, lsb, msb);
-            } else {
-                midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
-            }
+            midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
         }
+    }
+
+    /**
+     * @template {ControlBase} T
+     * @param {new (...args: any) => T} baseType
+     */
+    function WithAdaptiveBehavior(baseType) {
+        return class WithAdaptiveBehavior extends ControlBase {
+            /**
+             * Gets the interaction behavior of this control.
+             *
+             * @returns {'normal' | 'toggleOnPress' | 'toggleOnRelease' | 'powerWindow' | 'triggerOnPress' | 'triggerOnRelease'}
+             */
+            getBehavior() {
+                const releaseBehavior = this.options.releaseBehavior;
+                const inputControl = this.guiControl?.input ?? this.guiControl;
+                const interactionType = inputControl?.interactionType;
+
+                if (releaseBehavior === 'reset' && interactionType === "toggle") {
+                    return 'toggleOnPress';
+                }
+
+                return 'normal';
+            }
+
+            /**
+             * Callback for MIDI messages received from the controller.
+             *
+             * @param {number} channel The MIDI channel number.
+             * @param {number} control The MIDI control number.
+             * @param {number} value The MIDI value.
+             * @param {number} status The MIDI status byte.
+             * @returns {void}
+             */
+            input(channel, control, value, status) {
+                const behavior = this.getBehavior();
+                const scaledValue = this.inValueScale(value);
+
+                let inputControl = this.guiControl?.input ?? this.guiControl;
+                if (inputControl === "ignore") {
+                    return;
+                }
+
+                if (behavior === 'normal') {
+                    inputControl?.setParameter(scaledValue);
+                } else if (behavior === 'triggerOnPress') {
+                    if (scaledValue > 0) {
+                        inputControl?.setParameter(scaledValue);
+                        inputControl?.setParameter(0.0);
+                    }
+                } else if (behavior === 'triggerOnRelease') {
+                    if (scaledValue <= 0) {
+                        inputControl?.setParameter(1.0);
+                        inputControl?.setParameter(0.0);
+                    }
+                } else if (behavior === 'toggleOnPress') {
+                    if (scaledValue > 0 && inputControl) {
+                        inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
+                    }
+                } else if (behavior === 'toggleOnRelease') {
+                    if (scaledValue <= 0 && inputControl) {
+                        inputControl.setParameter(inputControl.getParameter() > 0 ? 0 : 1);
+                    }
+                } else {
+                    throw new Error(`Unsupported control behavior: ${behavior}`);
+                }
+            }
+        };
+    }
+
+    /**
+     * @template {ControlBase} T
+     * @param {new (...args: any) => T} baseType
+     */
+    function WithColorMapper(baseType) {
+        return class WithColorMapper extends baseType {
+            /**
+            * @param {number} value
+            * @returns {number}
+            */
+            outValueScale(value) {
+                const colorMapper = this.options.colorMapper;
+                const colorInfo = this.guiControl?.color;
+                if (colorMapper !== undefined && colorInfo !== undefined) {
+                    // Allow <color> or { on: <color>, off: <color> }
+                    /** @type {HexColor | RGBColor | { getParameter(): number }} */
+                    let colorOrControl;
+                    if (typeof colorInfo === 'object'
+                        && (colorInfo.on !== undefined
+                            || colorInfo.off !== undefined)) {
+                        colorOrControl = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
+                    } else {
+                        colorOrControl = (value > 0) ? colorInfo : 0;
+                    }
+
+                    // Allow <color> or controls.Control
+                    /** @type {HexColor | RGBColor | { getParameter(): number }} */
+                    let color;
+                    if (colorOrControl?.getParameter !== undefined) {
+                        color = colorOrControl.getParameter();
+                    } else {
+                        color = colorOrControl;
+                    }
+
+                    // Allow 0xRRGGBB or { r: 0xRR, g: 0xGG, b: 0xBB }
+                    if (typeof color === 'number') {
+                        return colorMapper.getValueForNearestColor(color)
+                    } else if (typeof color === 'object'
+                        && (typeof color.r === 'number'
+                            || typeof color.g === 'number'
+                            || typeof color.b === 'number')) {
+                        const r = (color.r ?? 0) & 0xFF;
+                        const g = (color.g ?? 0) & 0xFF;
+                        const b = (color.b ?? 0) & 0xFF;
+                        const rgbColor = (r << 16) | (g << 8) | b;
+                        return colorMapper.getValueForNearestColor(rgbColor);
+                    } else {
+                        throw new Error(`Invalid color: ${color}`)
+                    }
+                }
+                return super.outValueScale(value);
+            }
+        };
+    }
+
+    /**
+     * @template {ControlBase} T
+     * @param {new (...args: any) => T} baseType
+     */
+    function With14Bit(baseType) {
+        return class With14Bit extends baseType {
+            /**
+             * @param {Partial<ControlOptions>} options
+             */
+            constructor(options) {
+                super(options);
+
+                /** @type {number | undefined} */
+                this._mostRecentLSB;
+
+                /** @type {number | undefined} */
+                this._mostRecentMSB;
+            }
+
+            connectToMidi() {
+                if (this.options.mode === '2x7bit') {
+                    const lsbConnection = midi.makeInputHandler(
+                        this.options.lsb.rawStatus,
+                        this.options.lsb.control,
+                        (channel, control, value, status) => this.inputLSB(channel, control, value, status)
+                    );
+                    const msbConnection = midi.makeInputHandler(
+                        this.options.msb.rawStatus,
+                        this.options.msb.control,
+                        (channel, control, value, status) => this.inputMSB(channel, control, value, status)
+                    );
+                    this.midiConnection = {
+                        disconnect() {
+                            const r1 = lsbConnection.disconnect();
+                            const r2 = msbConnection.disconnect();
+                            return r1 && r2;
+                        }
+                    };
+                } else {
+                    super.connectToMidi();
+                }
+            }
+
+            /**
+             * Input handler for upper byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
+             *
+             * @param {number} channel The MIDI channel number.
+             * @param {number} control The MIDI control number.
+             * @param {number} value The MIDI value.
+             * @param {number} status The MIDI status byte.
+             */
+            inputMSB(channel, control, value, status) {
+                if (this.options.mode !== ProtocolMode.Split14Bit) {
+                    throw new Error(`Control.inputMSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
+                }
+
+                // For the first messages, disregard the LSB in case
+                // the first LSB is received (via inputLSB) before the first MSB,
+                // and sent it (via inputMSB) once we get our first MSB.
+                if (this._mostRecentMSB === undefined && this._mostRecentLSB !== undefined) {
+                    this.input(channel, control, (value << 7) + this._mostRecentLSB, status, group);
+                }
+                this._mostRecentMSB = value;
+            }
+
+            /**
+             * Input handler for lower byte of {@link ProtocolMode.Split14Bit|14 bit MIDI}.
+             *
+             * @param {number} channel The MIDI channel number.
+             * @param {number} control The MIDI control number.
+             * @param {number} value The MIDI value.
+             * @param {number} status The MIDI status byte.
+             */
+            inputLSB(channel, control, value, status) {
+                if (this.options.mode !== ProtocolMode.Split14Bit) {
+                    throw new Error(`Control.inputLSB can only be used if MIDI mode is '2x7bit', but actual mode is ${this.options.mode}.`)
+                }
+
+                // The expected protocol is for the controller to always
+                // send the most-significant byte (MSB) first, and then
+                // send the least-significant byte (LSB) afterward.
+                //
+                // We might have missed out on a few messages, though,
+                // if the controller mapping is (re-)initialized while
+                // the controller is already sending data.
+                //
+                // Therefore, for the first messages, disregard the LSB in case
+                // the first LSB is received (via inputLSB) before the first MSB,
+                // and sent it (via inputMSB) once we get our first MSB.
+                //
+                // Otherwise, update the control whenever we receive the LSB.
+                this._mostRecentLSB = value;
+                if (this._mostRecentMSB !== undefined) {
+                    this.input(channel, control, (this._mostRecentMSB << 7) + value, status);
+                }
+            }
+
+            /**
+             * Send a MIDI message to the controller with the specified raw MIDI value.
+             *
+             * @type {number} value Raw MIDI value to send (0 .. 127)
+             * @returns {void}
+             */
+            send(value) {
+                if (this.options.mode === ProtocolMode.Split14Bit) {
+                    const lsb = value & 0x7F;
+                    const msb = (value >> 7) & 0x7F;
+                    midi.sendShortMsg(this.options.msb.rawStatus, this.options.msb.control, msb);
+                    midi.sendShortMsg(this.options.lsb.rawStatus, this.options.lsb.control, lsb);
+                } else if (this.options.mode === ProtocolMode.Single14Bit) {
+                    const lsb = value & 0x7F;
+                    const msb = (value >> 7) & 0x7F;
+                    midi.sendShortMsg(this.options.rawStatus, lsb, msb);
+                } else {
+                    super.send(value);
+                }
+            }
+        };
+    }
+
+    /**
+     * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
+     */
+    class Control extends WithAdaptiveBehavior(With14Bit(WithColorMapper(ControlBase))) {
     }
 
     ////////////////////////
