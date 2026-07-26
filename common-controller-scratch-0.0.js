@@ -198,6 +198,41 @@ var utils = (function () {
         tick(state) { }
     }
 
+    class SearchMode extends JogWheelMode {
+        /**
+         * @param {Deck}
+         * @param {object} options
+         * @param {number} options.factor
+         */
+        constructor(deck, options) {
+            this.deck = deck;
+            this.options = options;
+        }
+
+        /** @param {JogWheelState} state */
+        tick({ delta }) {
+            const position = this.deck.playback.position;
+            position.set(clamp(position.get(), 0, 1) + delta * this.options.factor);
+        }
+    }
+
+    class PitchBendMode extends JogWheelMode {
+        /**
+         * @param {Deck}
+         * @param {object} options
+         * @param {number} options.factor
+         */
+        constructor(deck, options) {
+            this.deck = deck;
+            this.options = options;
+        }
+
+        /** @param {JogWheelState} state */
+        tick({ delta }) {
+            this.deck.playback.jog.set(delta * this.options.factor);
+        }
+    }
+
     class BeatJumpMode extends JogWheelMode {
         /**
          * @param {Deck}
@@ -308,6 +343,7 @@ var utils = (function () {
                 },
                 searching: {
                     enabled: true,
+                    factor: 0.0001,
                 },
                 beatjump: {
                     enabled: true,
@@ -315,13 +351,16 @@ var utils = (function () {
                 },
                 pitchBend: {
                     enabled: true,
+                    factor: 0.1,
                 },
             };
 
             /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
             this.mode = undefined;
+            this.search = new SearchMode(deck, this.options.searching);
             this.scratch = new ScratchMode(deck, this.options.scratching);
             this.beatjump = new BeatJumpMode(deck, this.options.beatjump);
+            this.pitchBend = new PitchBendMode(deck, this.options.pitchBend);
             this.filter = new JogWheelFilter();
         }
 
@@ -447,20 +486,18 @@ var utils = (function () {
             this.afterTouchWheelMove(state.delta);
 
             if (this.mode === "search") {
-                // MODE: Search
-                const position = this.deck.playback.position;
-                position.set(clamp(position.get(), 0, 1) + this.delta * 0.0001);
+                this.search.tick(state);
             }
             else if (this.mode === "scratch") {
                 this.scratch.tick(state);
             }
             else if (this.options.beatjump.enabled) {
+                this.mode = "beatjump";
                 this.beatjump.tick(state);
             }
             else if (this.options.pitchBend.enabled) {
-                // MODE: Pitch Bend
                 this.mode = "jog";
-                this.deck.playback.jog.set(delta * 0.1);
+                this.pitchBend.tick(state);
             }
         }
     }
