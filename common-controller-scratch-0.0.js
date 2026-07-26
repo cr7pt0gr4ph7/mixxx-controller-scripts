@@ -82,9 +82,6 @@ var utils = (function () {
 
             /** Whether the direction of the wheel has changed since the previous tick. */
             this.directionChanged = false;
-
-            /** How far the wheel has moved over the last ticks. */
-            this.accumulator = 0;
         }
 
         /**
@@ -95,7 +92,6 @@ var utils = (function () {
             this.delta = 0;
             this.direction = undefined;
             this.directionChanged = false;
-            this.accumulator = 0;
         }
 
         /**
@@ -116,19 +112,14 @@ var utils = (function () {
             this.midiValue = rawMidiValue;
 
             if (this.direction === undefined) {
-                this.direction = direction;
                 this.directionChanged = false;
-            }
-            else if (this.direction !== direction) {
                 this.direction = direction;
-                this.directionChanged = true;
-                this.accumulator = 0;
             } else {
-                this.directionChanged = false;
+                this.directionChanged = this.direction !== direction;
+                this.direction = direction;
             }
 
             this.delta = direction ? rawMidiValue : rawMidiValue - 128;
-            this.accumulator += Math.abs(this.delta);
         }
     }
 
@@ -155,7 +146,7 @@ var utils = (function () {
              *
              * @type {boolean}
              */
-            this.direction = Direction.None;
+            this.direction = undefined;
 
             /**
              * Whether the direction of the wheel has changed since the previous tick.
@@ -463,19 +454,11 @@ var utils = (function () {
             this.wheelTouch();
         }
 
-        /** @param {number} value */
-        wheelTouch() {
-            // [Scratch/Search]: Stop scratching/searching after the wheel has slowed down
-            if (!this.touching) {
-                if (this.options.afterTouch.enabled) {
-                    // ...
-                    this.afterTouch.start();
-                } else {
-                    // ...immediately when the wheel is not touched anymore
-                    this.mode = undefined;
-                    this.scratch.stop();
-                }
-                return;
+        /** @param {JogWheelState} state */
+        wheelTouch(state) {
+            if (!state.touching) {
+                // Start the after-touch timer to periodically check if the wheel has slowed down
+                this.afterTouch.start();
             } else {
                 // Stop the after-touch timer when the wheel is touched again
                 this.afterTouch.stop();
