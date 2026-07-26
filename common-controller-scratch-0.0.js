@@ -132,21 +132,82 @@ var utils = (function () {
         }
     }
 
-    /** @typedef {boolean} Direction */
     const Direction = /** @type {const} */({
+        None: undefined,
         Forward: true,
         Backward: false,
+
+        isForward(direction) { return direction === Direction.Forward; },
+        isBackward(direction) { return direction === Direction.Backward; },
     });
 
-    class BeatJumpMode {
+    class JogWheelState {
+        constructor() {
+            /**
+             * How far the wheel has moved during the current tick.
+             *
+             * @type {number}
+             */
+            this.delta = 0;
+
+            /**
+             * The direction the wheel is currently moving in.
+             *
+             * @type {boolean}
+             */
+            this.direction = Direction.None;
+
+            /**
+             * Whether the direction of the wheel has changed since the previous tick.
+             *
+             * @type {boolean}
+             */
+            this.directionChanged = false;
+
+            /**
+             * Whether the jog wheel is currently being touched.
+             *
+             * @type {boolean}
+             */
+            this.touching = false;
+        }
+    }
+
+    /** @interface */
+    class JogWheelMode {
+        /**
+         * Called when switching to this mode.
+         *
+         * @returns {void}
+         */
+        start() { }
+
+        /**
+         * Called when switching away from this mode.
+         *
+         * @returns {void}
+         */
+        stop() { }
+
+        /**
+         * Called when the wheel is moving while this mode is active.
+         *
+         * @param {JogWheelState} state
+         * @returns {boolean | void}
+         */
+        tick(state) { }
+    }
+
+    class BeatJumpMode extends JogWheelMode {
         /**
          * @param {Deck}
          * @param {object} options
          * @param {number} options.threshold
          */
         constructor(deck, options) {
-            this.accumulator = 0;
+            this.deck = deck;
             this.options = options;
+            this.accumulator = 0;
         }
 
         start() {
@@ -157,15 +218,10 @@ var utils = (function () {
             this.accumulator = 0;
         }
 
-        /**
-         * @param {number} delta
-         * @param {boolean} direction
-         * @param {boolean} directionChanged
-         */
-        tick(delta, direction, directionChanged) {
-            if (directionChanged) {
-                this.accumulator = 0;
-            }
+        /** @param {JogWheelState} state */
+        tick({ delta, direction, directionChanged }) {
+            if (directionChanged) { this.accumulator = 0; }
+            this.accumulator += Math.abs(delta);
 
             while (this.accumulator > this.options.threshold) {
                 this.accumulator -= this.options.threshold;
@@ -176,6 +232,54 @@ var utils = (function () {
         /** @param {boolean} direction */
         step(direction) {
             this.deck.beatjump.by(direction ? +1 : -1);
+        }
+    }
+
+    class ScratchMode extends JogWheelMode {
+        /**
+         * @param {Deck}
+         * @param {object} options
+         * @param {number} options.intervalsPerRevolution
+         * @param {number} options.rpm
+         * @param {number} options.alpha
+         * @param {number} options.beta
+         * @param {boolean} options.rampOnStart
+         * @param {boolean} options.rampOnEnd
+         */
+        constructor(deck, options) {
+            this.deck = deck;
+            this.options = options;
+        }
+
+        start() {
+            engine.scratchEnable(
+                this.deck,
+                this.options.scratching.intervalsPerRevolution,
+                this.options.scratching.rpm,
+                this.options.scratching.alpha,
+                this.options.scratching.beta,
+                this.options.scratching.rampOnStart,
+            );
+        }
+
+        stop() {
+            engine.scratchDisable(
+                this.deck,
+                this.options.scratching.rampOnEnd,
+            );
+        }
+
+        /** @param {JogWheelState} state */
+        tick({ delta, directionChanged, touching }) {
+            // Stop scratching if the wheel direction changes
+            // and the platter is not being touched
+            if (directionChanged && !touching) {
+                this.stop();
+                return false;
+            }
+
+            engine.scratchTick(deckNumber, delta);
+            return true;
         }
     }
 
@@ -372,7 +476,10 @@ var utils = (function () {
             else if (this.options.beatjump.enabled) {
                 // MODE: Beatjump
                 this.mode = "beatjump";
-
+                while (this.accumulator > this.options.threshold) {
+                    this.accumulator -= this.options.threshold;
+                    this.step(direction);
+                }
             }
             else if (this.options.pitchBend.enabled) {
                 // MODE: Pitch Bend
