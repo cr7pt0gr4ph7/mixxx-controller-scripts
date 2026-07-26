@@ -711,6 +711,13 @@ var bindable = (function () {
     class JogWheel extends SizedEncoder {
     }
 
+    /**
+     * A motorized jog wheel that functions as a {@link SizedEncoder}
+     * but has physical momentum as well as a motor driving it.
+     */
+    class MotorizedJogWheel extends JogWheel {
+    }
+
     //
     // Encoders usually can't show feedback to the user.
     //
@@ -718,6 +725,7 @@ var bindable = (function () {
     Encoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
     SizedEncoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
     JogWheel.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
+    MotorizedJogWheel.setDefaultOptions({ dir: 'in+out', releaseBehavior: 'ignore' });
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
@@ -963,6 +971,7 @@ var bindable = (function () {
         Encoder: Encoder,
         SizedEncoder: SizedEncoder,
         JogWheel: JogWheel,
+        MotorizedJogWheel: MotorizedJogWheel,
     };
 })();
 
@@ -1023,4 +1032,5 @@ var bindable = (function () {
  * @typedef {InstanceType<typeof bindable.Encoder>} bindable.Encoder
  * @typedef {InstanceType<typeof bindable.SizedEncoder>} bindable.SizedEncoder
  * @typedef {InstanceType<typeof bindable.JogWheel>} bindable.JogWheel
+ * @typedef {InstanceType<typeof bindable.JogWheel>} bindable.MotorizedJogWheel
  */
