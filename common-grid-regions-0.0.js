@@ -154,38 +154,10 @@ regions.Interval = class Interval {
         }
     }
 
-
-    /**
-     * Callback for iterating over an interval.
-     *
-     * @callback intervalForEachCallback
-     * @param {number} index
-     */
-
-
-    /**
-     * Callback for iterating over an interval.
-     *
-     * @callback intervalMapCallback
-     * @template [T=unknown]
-     * @param {number} index
-     * @returns {T}
-     */
-
-    /**
-     * Callback for iterating over an interval.
-     *
-     * @callback intervalFlatMapCallback
-     * @template [T=unknown]
-     * @param {number} index
-     * @returns {T[]}
-     */
-
-
     /**
      * Iterates over all integers in this interval.
      *
-     * @param {intervalForEachCallback} fn
+     * @param {(index: number) => void} fn
      */
     forEach(fn) {
         if (!this.isEmpty()) {
@@ -204,8 +176,8 @@ regions.Interval = class Interval {
     /**
      * Iterates over all integers in this interval.
      *
-     * @template [T=unknown]
-     * @param {intervalMapCallback<T>} fn
+     * @template T
+     * @param {(index: number) => T} fn
      * @returns {T[]}
      */
     map(fn) {
@@ -228,7 +200,7 @@ regions.Interval = class Interval {
      * Iterates over all integers in this interval.
      *
      * @template [T=unknown]
-     * @param {intervalFlatMapCallback<T>} fn
+     * @param {(index: number) => T[]} fn
      * @returns {T[]}
      */
     flatMap(fn) {
