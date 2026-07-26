@@ -30,41 +30,6 @@ var utils = (function () {
         return value;
     }
 
-    class Timer {
-        /**
-         * @param {number} interval
-         * @param {() => void} callback
-         */
-        constructor(interval, callback) {
-            this.interval = interval;
-            this.callback = callback;
-            /** @type {number | undefined} */
-            this.timerId = undefined;
-        }
-
-        /** @returns {"running" | "stopped"} */
-        get status() {
-            return this.timerId !== undefined ? "running" : "stopped";
-        }
-
-        restart() {
-            this.stop();
-            this.start();
-        }
-
-        start() {
-            if (this.timerId) return;
-            this.timerId = engine.beginTimer(this.interval, this.callback);
-        }
-
-        stop() {
-            if (this.timerId) {
-                engine.stopTimer(this.timerId);
-                this.timerId = undefined;
-            }
-        }
-    }
-
     /////////////////////////////////////////////////////////////////
     // Jog Wheel / Scratching controls
     /////////////////////////////////////////////////////////////////
