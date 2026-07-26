@@ -190,12 +190,89 @@ var utils = (function () {
         stop() { }
 
         /**
+         * Called when the wheel is touched or released while this mode is active.
+         *
+         * @param {JogWheelState} state
+         * @returns {boolean | void}
+         */
+        touch(state) { }
+
+        /**
          * Called when the wheel is moving while this mode is active.
          *
          * @param {JogWheelState} state
          * @returns {boolean | void}
          */
         tick(state) { }
+    }
+
+    class AfterTouchMode extends JogWheelMode {
+        // These functions track if the user has let go of the jog wheel
+        // but it is still spinning, and stop scratching only when it
+        // has slowed to a stop (or nearly so).
+
+        /**
+         * @param {() => void} wheelStopped
+         * @param {object} options
+         * @param {number} options.forwardThreshold
+         * @param {number} options.backwardThreshold
+         */
+        constructor(wheelStopped, options) {
+            this.wheelStopped = wheelStopped;
+            this.options = options;
+
+            /**
+             * The last detected wheel speed.
+             *
+             * @type {number}
+             */
+            this.speed = 0;
+
+            /**
+             * The 20ms periodic interval timer for checking the wheel speed.
+             *
+             * @type {number | undefined}
+             */
+            this.timer = undefined;
+        }
+
+        start() {
+            if (this.timer) return;
+            this.speed = 0;
+            this.timer = engine.beginTimer(20, () => this.intervalExpired());
+        }
+
+        stop() {
+            if (!this.timer) return;
+            engine.stopTimer(this.timer);
+            this.speed = 0;
+            this.timer = undefined;
+        }
+
+        intervalExpired() {
+            // Here we see if the platter is still physically moving even though the
+            // platter is not being touched. For forward motion, we stop scratching
+            // before the platter has physically stopped  and delay a little longer
+            // when moving back. This is to mimic actual vinyl better.
+            const threshold = this.speed > 0
+                ? this.options.forwardThreshold
+                : this.options.backwardThreshold;
+
+            if (Math.abs(this.speed) > threshold) {
+                // Reset last detected speed, and check again in 20ms
+                this.speed = 0;
+                return;
+            } else {
+                // Platter has slowed down below the threshold
+                this.wheelStopped?.();
+            }
+        }
+
+        /** @param {JogWheelState} state */
+        tick({ delta }) {
+            if (!this.timer) return;
+            this.speed = delta;
+        }
     }
 
     class SearchMode extends JogWheelMode {
@@ -355,65 +432,25 @@ var utils = (function () {
                 },
             };
 
+            /** @type {JogWheelState} */
+            this.lastState = {
+                delta: 0,
+                direction: undefined,
+                directionChanged: false,
+                touching: false,
+            };
+
             /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
             this.mode = undefined;
+            this.afterTouch = new AfterTouchMode(() => {
+                this.mode = undefined;
+                this.scratch.stop();
+            });
             this.search = new SearchMode(deck, this.options.searching);
             this.scratch = new ScratchMode(deck, this.options.scratching);
             this.beatjump = new BeatJumpMode(deck, this.options.beatjump);
             this.pitchBend = new PitchBendMode(deck, this.options.pitchBend);
             this.filter = new JogWheelFilter();
-        }
-
-        /////////////////////////////////////////////////////////////////
-        // After-Touch Behavior
-        /////////////////////////////////////////////////////////////////
-
-        // These functions track if the user has let go of the jog wheel
-        // but it is still spinning, and stop scratching only when it
-        // has slowed to a stop (or nearly so).
-
-        /**
-         * @param {number} delta
-         * @protected
-         */
-        afterTouchWheelMove(delta) {
-            if (!this.afterTouchTimerCallback) return;
-            this.afterTouchSpeed = delta;
-        }
-
-        /** @protected */
-        afterTouchStart() {
-            if (this.afterTouchTimerCallback) return;
-            this.afterTouchSpeed = 0;
-            this.afterTouchTimer = engine.beginTimer(
-                20,
-                () => this.afterTouchTimerCallback(),
-            );
-        }
-
-        /** @protected */
-        afterTouchStop() {
-            if (this.afterTouchTimerCallback) {
-                engine.stopTimer(this.afterTouchTimerCallback);
-            }
-            this.afterTouchTimer = null;
-        }
-
-        /** @protected */
-        afterTouchTimerCallback() {
-            // Here we see if the platter is still physically moving even though the
-            // platter is not being touched. For forward motion, we stop scratching
-            // before the platter has physically stopped  and delay a little longer
-            // when moving back. This is to mimic actual vinyl better.
-            if ((this.direction && Math.abs(this.afterTouchSpeed) > this.options.afterTouch.forwardThreshold)
-                || (!this.direction && Math.abs(this.afterTouchSpeed) > this.options.afterTouch.backwardTreshold)) {
-                // Reset last detected speed, and check again in 20ms
-                this.afterTouchSpeed = 0;
-                return;
-            }
-
-            this.mode = undefined;
-            this.scratch.stop();
         }
 
         /////////////////////////////////////////////////////////////////
@@ -432,7 +469,7 @@ var utils = (function () {
             if (!this.touching) {
                 if (this.options.afterTouch.enabled) {
                     // ...after the wheel has slowed down
-                    this.afterTouchStart();
+                    this.afterTouch.start();
                 } else {
                     // ...immediately when the wheel is not touched anymore
                     this.mode = undefined;
@@ -441,7 +478,7 @@ var utils = (function () {
                 return;
             } else {
                 // Stop the after-touch timer when the wheel is touched again
-                this.afterTouchStop();
+                this.afterTouch.stop();
             }
 
             // [Search]: Start scrubbing
