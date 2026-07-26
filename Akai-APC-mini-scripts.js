@@ -204,9 +204,6 @@ AkaiAPCMini.options = {
 //
 
 AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
-    input(channel, control, value, status) {
-        super.input(channel, control, value, status);
-    }
 };
 
 AkaiAPCMini.RGBButton = class RGBButton extends AkaiAPCMini.PadButton {
@@ -282,7 +279,8 @@ AkaiAPCMini.Deck = class Deck {
             ),
             output: myDeck.loop.anchor.on
         };
-        this.beatLoopButtons = ["8", "4", "2", "1"].map(loopSize => myDeck.beatloop(loopSize).activate);
+        this.beatLoopButtons = ["8", "4", "2", "1"]
+            .map(loopSize => myDeck.beatloop(loopSize).activate);
     }
 
     getButtons(layout, count) {
@@ -346,9 +344,9 @@ for (let i = 0; i < NUM_GRID_COLS; i++) {
     AkaiAPCMini.columns[i] = button;
 }
 
-AkaiAPCMini.gridButton = (rowIndex, columnIndex) => AkaiAPCMini.grid[rowIndex][columnIndex];
-AkaiAPCMini.rowButton = (rowIndex) => AkaiAPCMini.rows[rowIndex];
-AkaiAPCMini.columnButton = (columnIndex) => AkaiAPCMini.columns[columnIndex];
+AkaiAPCMini.gridButton = AkaiAPCMini.grid.boundGet;
+AkaiAPCMini.rowButton = AkaiAPCMini.rows.boundGet;
+AkaiAPCMini.columnButton = AkaiAPCMini.columns.boundGet;
 
 AkaiAPCMini.shiftControl = new controls.HoldAction(controls.VIRTUAL, "shift");
 AkaiAPCMini.shiftButton = new AkaiAPCMini.SingleLEDButton({ status: 0x90, channel: 0, control: 0x7A, alias: "Shift", dir: 'in' });
@@ -369,7 +367,7 @@ mainFaders.fader[4].bind(controls.effectRack(1).effectUnit(2).effect(1).meta);
 mainFaders.fader[5].bind(controls.effectRack(1).effectUnit(2).effect(2).meta);
 mainFaders.fader[6].bind(controls.effectRack(1).effectUnit(2).effect(3).meta);
 mainFaders.fader[7].bind(controls.effectRack(1).effectUnit(2).mix);
-mainFaders.fader[8].bind(controls.mixer.crossfader);
+// mainFaders.fader[8].bind(controls.mixer.crossfader);
 mainFaders.rebind();
 
 const effectFaders = new overlays.Layer(AkaiAPCMini);
@@ -381,7 +379,7 @@ effectFaders.fader[4].bind(controls.effectRack(1).effectUnit(1).effect(1).parame
 effectFaders.fader[5].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(6).value);
 effectFaders.fader[6].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(7).value);
 effectFaders.fader[7].bind(controls.effectRack(1).effectUnit(1).effect(1).parameter(8).value);
-effectFaders.fader[8].bind(controls.mixer.crossfader);
+// effectFaders.fader[8].bind(controls.mixer.crossfader);
 effectFaders.rebind();
 
 //

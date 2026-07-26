@@ -835,6 +835,18 @@ var bindable = (function () {
      * @satisfies {ControlGroup<T>}
      */
     class ControlArray extends Array {
+        /**
+         * @param {number} index
+         * @returns {T}
+         */
+        get(index) {
+            return this[index];
+        }
+
+        /** Returns {@link get} bound to this instance. */
+        get boundGet() {
+            return this.get.bind(this);
+        }
     }
 
     ControlArray.prototype.forEachControl = ControlGroup.prototype.forEachControl;
@@ -902,6 +914,20 @@ var bindable = (function () {
                     }
                 }
             }
+        }
+
+        /**
+         * @param {number} row
+         * @param {number} column
+         * @returns {T}
+         */
+        get(row, column) {
+            return this[row][column];
+        }
+
+        /** Returns {@link get} bound to this instance. */
+        get boundGet() {
+            return this.get.bind(this);
         }
     }
 
