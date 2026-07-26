@@ -705,7 +705,18 @@ var bindable = (function () {
          * @returns {void}
          */
         send(value) {
-            midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
+            if (this.options.mode === ProtocolMode.Split14Bit) {
+                const lsb = value & 0x7F;
+                const msb = (value >> 7) & 0x7F;
+                midi.sendShortMsg(this.options.msb.rawStatus, this.options.msb.control, msb);
+                midi.sendShortMsg(this.options.lsb.rawStatus, this.options.lsb.control, lsb);
+            } else if (this.options.mode === ProtocolMode.Single14Bit) {
+                const lsb = value & 0x7F;
+                const msb = (value >> 7) & 0x7F;
+                midi.sendShortMsg(this.options.rawStatus, lsb, msb);
+            } else {
+                midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
+            }
         }
     }
 
@@ -761,11 +772,21 @@ var bindable = (function () {
      */
     class Analog extends Control {
         /**
-         * @param {Partial<ControlOptions>} options
+         * @param {Partial<ControlOptions & { max: number }>} options
          */
         constructor(options) {
             super(options);
-            this.max = 127;
+
+            const MAX_FOR_7_BIT = 127;
+            const MAX_FOR_14_BIT = (2 << (14 - 1)) - 1;
+
+            if (options.max !== undefined) {
+                this.max = options.max;
+            } else if (this.options.mode === ProtocolMode.Split14Bit || this.options.mode === ProtocolMode.Single14Bit) {
+                this.max = MAX_FOR_14_BIT;
+            } else {
+                this.max = MAX_FOR_7_BIT;
+            }
         }
 
         inValueScale(value) {
