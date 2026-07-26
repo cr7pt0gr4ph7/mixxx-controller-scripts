@@ -608,6 +608,9 @@ var bindable = (function () {
     // Knobs & Faders //
     ////////////////////
 
+    /**
+     * An analog control with a continuous value range, like a fader, knob/pot or bend wheel.
+     */
     class Analog extends Control {
         /**
          * @param {Partial<ControlOptions>} options
@@ -634,14 +637,38 @@ var bindable = (function () {
 
     /**
      * A physical knob that keeps its position once released.
+     *
+     * @see {@link Fader} for linear fader controls
+     * @see {@link MotorizedKnob} for motorized knobs
      */
     class Knob extends Analog {
     }
 
     /**
+     * A physical knob that keeps its position once released,
+     * and can change its physical position using a motor.
+     *
+     * @see {@link Knob} for non-motorized knobs
+     */
+    class MotorizedKnob extends Knob {
+    }
+
+    /**
      * A physical fader that keeps its position once released.
+     *
+     * @see {@link Knob} for rotary knob controls
+     * @see {@link MotorizedFader} for motorized faders
      */
     class Fader extends Analog {
+    }
+
+    /**
+     * A physical fader that keeps its position once released,
+     * and can change its physical position using a motor.
+     *
+     * @see {@link Fader} for non-motorized faders
+     */
+    class MotorizedFader extends Fader {
     }
 
     /**
@@ -659,15 +686,29 @@ var bindable = (function () {
     Knob.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
     Fader.setDefaultOptions({ dir: 'in', releaseBehavior: 'keep' });
     BendWheel.setDefaultOptions({ dir: 'in', releaseBehavior: 'return' });
+    MotorizedKnob.setDefaultOptions({ dir: 'in+out', releaseBehavior: 'keep' });
+    MotorizedFader.setDefaultOptions({ dir: 'in+out', releaseBehavior: 'keep' });
 
     //////////////
     // Encoders //
     //////////////
 
+    /**
+     * A binary encoder that emits `+1`/`-1` events.
+     */
     class Encoder extends Control {
     }
 
+    /**
+     * An encoder that emits `+N`/`-N` events (where potentially `N>1`).
+     */
     class SizedEncoder extends Control {
+    }
+
+    /**
+     * A jog wheel that functions as a {@link SizedEncoder} but has physical momentum.
+     */
+    class JogWheel extends SizedEncoder {
     }
 
     //
@@ -676,6 +717,7 @@ var bindable = (function () {
 
     Encoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
     SizedEncoder.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
+    JogWheel.setDefaultOptions({ dir: 'in', releaseBehavior: 'ignore' });
 
     /////////////////////////////////////////////////////////////////
     // Control Groups
@@ -874,6 +916,9 @@ var bindable = (function () {
          */
         debug: debugOptions,
 
+        ControlType: ControlType,
+        UnderlyingType: ValueType,
+
         Control: Control,
         ControlGroup: ControlGroup,
         ControlArray: ControlArray,
@@ -885,11 +930,12 @@ var bindable = (function () {
         Analog: Analog,
         Knob: Knob,
         Fader: Fader,
+        BendWheel: BendWheel,
+        MotorizedKnob: MotorizedKnob,
+        MotorizedFader: MotorizedFader,
         Encoder: Encoder,
         SizedEncoder: SizedEncoder,
-
-        ControlType: ControlType,
-        UnderlyingType: ValueType,
+        JogWheel: JogWheel,
     };
 })();
 
@@ -931,6 +977,8 @@ var bindable = (function () {
  * >} bindable.Target
  */
 /**
+ * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
+ * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
  * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
  * @typedef {InstanceType<typeof bindable.ControlArray>} bindable.ControlArray
@@ -941,8 +989,10 @@ var bindable = (function () {
  * @typedef {InstanceType<typeof bindable.Analog>} bindable.Analog
  * @typedef {InstanceType<typeof bindable.Knob>} bindable.Knob
  * @typedef {InstanceType<typeof bindable.Fader>} bindable.Fader
+ * @typedef {InstanceType<typeof bindable.BendWheel>} bindable.BendWheel
+ * @typedef {InstanceType<typeof bindable.MotorizedKnob>} bindable.MotorizedKnob
+ * @typedef {InstanceType<typeof bindable.MotorizedFader>} bindable.MotorizedFader
  * @typedef {InstanceType<typeof bindable.Encoder>} bindable.Encoder
  * @typedef {InstanceType<typeof bindable.SizedEncoder>} bindable.SizedEncoder
- * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
- * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
+ * @typedef {InstanceType<typeof bindable.JogWheel>} bindable.JogWheel
  */
