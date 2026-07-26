@@ -459,16 +459,16 @@ var utils = (function () {
 
         /** @param {number} value */
         wheelTouchMIDI(value) {
-            this.touching = value > 0;
+            this.lastState.touching = value > 0;
             this.wheelTouch();
         }
 
         /** @param {number} value */
         wheelTouch() {
-            // [Scratch/Search]: Stop scratching/searching...
+            // [Scratch/Search]: Stop scratching/searching after the wheel has slowed down
             if (!this.touching) {
                 if (this.options.afterTouch.enabled) {
-                    // ...after the wheel has slowed down
+                    // ...
                     this.afterTouch.start();
                 } else {
                     // ...immediately when the wheel is not touched anymore
@@ -505,37 +505,40 @@ var utils = (function () {
          */
         wheelTurnMIDI(midiValue) {
             this.filter.process(midiValue);
+            this.lastState.delta = this.filter.delta;
+            this.lastState.direction = this.filter.direction;
+            this.lastState.directionChanged = this.filter.directionChanged;
             this.wheelTurn()
         }
 
-        wheelTurn() {
+        /** @param {JogWheelState} state  */
+        wheelTurn(state) {
             const deckNumber = this.deck.number;
 
             /** @type {JogWheelState} */
-            const state = {
-                delta: this.filter.delta,
-                direction: this.filter.direction,
-                directionChanged: this.filter.directionChanged,
-                touching: this.touching,
-            };
+
 
             // Keep track of wheel speed for after-touch behavior
-            this.afterTouchWheelMove(state.delta);
+            this.tick(state);
 
+            /** @type {JogWheelMode} */
+            let mode = undefined;
             if (this.mode === "search") {
-                this.search.tick(state);
+                mode = this.search;
             }
             else if (this.mode === "scratch") {
-                this.scratch.tick(state);
+                mode = this.scratch;
             }
             else if (this.options.beatjump.enabled) {
                 this.mode = "beatjump";
-                this.beatjump.tick(state);
+                mode = this.beatjump;
             }
             else if (this.options.pitchBend.enabled) {
                 this.mode = "jog";
-                this.pitchBend.tick(state);
+                mode = this.pitchBend;
             }
+
+            mode?.tick(state);
         }
     }
 
