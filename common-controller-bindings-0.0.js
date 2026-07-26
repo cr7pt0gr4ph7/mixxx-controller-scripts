@@ -75,7 +75,7 @@ var bindable = (function () {
     /**
      * Represents how a control behaves once the user stops interacting with it.
      *
-     * @typedef {keyof typeof releaseBehaviors} ReleaseBehavior
+     * @typedef {keyof typeof ReleaseBehavior} ReleaseBehavior
      */
     const releaseBehaviors = /** @type {const} */({
         /**
@@ -944,6 +944,7 @@ var bindable = (function () {
 
         ControlType: ControlType,
         UnderlyingType: ValueType,
+        ReleaseBehavior: ReleaseBehavior,
 
         Control: Control,
         ControlGroup: ControlGroup,
@@ -1005,6 +1006,7 @@ var bindable = (function () {
 /**
  * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
  * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
+ * @typedef {InstanceType<typeof bindable.ReleaseBehavior>} bindable.ReleaseBehavior
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
  * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
  * @typedef {InstanceType<typeof bindable.ControlArray>} bindable.ControlArray
