@@ -103,6 +103,34 @@ var bindable = (function () {
         ignore: 'ignore',
     });
 
+    /**
+     * Represents how the control's data is transmitted via the MIDI protocol.
+     *
+     * @typedef {(typeof ProtocolMode)[keyof typeof ProtocolMode]} ProtocolMode
+     */
+    const ProtocolMode = /** @type {const} */({
+        /**
+         * The control's data is transmitted via the second data byte
+         * of a Note On, Note Off or Control Change (CC) message,
+         * restricting it to 7 bits of precision.
+         */
+        Single7Bit: '7bit',
+
+        /**
+         * The control's data is transmitted via the second data byte
+         * of two separate Note On, Note Off or Control Change (CC)
+         * messages, restricting it to 14 bits of precision.
+         */
+        Split14Bit: '2x7bit',
+
+        /**
+         * The control's data is transmitted via the two data bytes
+         * of a Pitch Wheel (PW) message, restricting it to 14 bits
+         * of precision.
+         */
+        Single14Bit: '14bit',
+    });
+
     /////////////////////////////////////////////////////////////////
     // MIDI Constants
     /////////////////////////////////////////////////////////////////
@@ -953,6 +981,7 @@ var bindable = (function () {
         ControlType: ControlType,
         UnderlyingType: ValueType,
         ReleaseBehavior: ReleaseBehavior,
+        ProtocolMode: ProtocolMode,
 
         Control: Control,
         ControlGroup: ControlGroup,
@@ -1016,6 +1045,7 @@ var bindable = (function () {
  * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
  * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
  * @typedef {InstanceType<typeof bindable.ReleaseBehavior>} bindable.ReleaseBehavior
+ * @typedef {InstanceType<typeof bindable.ProtocolMode>} bindable.ProtocolMode
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
  * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
  * @typedef {InstanceType<typeof bindable.ControlArray>} bindable.ControlArray
