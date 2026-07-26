@@ -320,6 +320,8 @@ var utils = (function () {
 
             /** @type {"scratch" | "search" | "beatjump" | "jog" | undefined} */
             this.mode = undefined;
+            this.scratch = new ScratchMode(deck, this.options.scratching);
+            this.beatjump = new BeatJumpMode(deck, this.options.beatjump);
             this.filter = new JogWheelFilter();
         }
 
@@ -371,26 +373,8 @@ var utils = (function () {
                 return;
             }
 
-            this.scratchStop();
-        }
-
-        scratchStart() {
-            engine.scratchEnable(
-                this.deck,
-                this.options.scratching.intervalsPerRevolution,
-                this.options.scratching.rpm,
-                this.options.scratching.alpha,
-                this.options.scratching.beta,
-                this.options.scratching.rampOnStart,
-            );
-        }
-
-        scratchStop() {
             this.mode = undefined;
-            engine.scratchDisable(
-                this.deck,
-                this.options.scratching.rampOnEnd,
-            );
+            this.scratch.stop();
         }
 
         /////////////////////////////////////////////////////////////////
@@ -412,7 +396,8 @@ var utils = (function () {
                     this.afterTouchStart();
                 } else {
                     // ...immediately when the wheel is not touched anymore
-                    this.scratchStop();
+                    this.mode = undefined;
+                    this.scratch.stop();
                 }
                 return;
             } else {
@@ -422,13 +407,13 @@ var utils = (function () {
 
             // [Search]: Start scrubbing
             if (this.touching && (this.options.searching.enabled || this.mode === "search")) {
-                this.scratchStop();
+                this.scratch.stop();
                 this.mode = "search";
             }
 
             if (this.touching && this.options.scratching.enabled) {
                 // [Scratch]: Start scratching
-                this.scratchStart();
+                this.scratch.start();
                 this.mode = "scratch";
             }
         }
@@ -447,16 +432,19 @@ var utils = (function () {
             this.wheelTurn()
         }
 
-        get delta() { return this.filter.delta; }
-        get accumulator() { return this.filter.accumulator; }
-        get direction() { return this.filter.direction; }
-        get directionChanged() { return this.filter.directionChanged; }
-
         wheelTurn() {
             const deckNumber = this.deck.number;
 
+            /** @type {JogWheelState} */
+            const state = {
+                delta: this.filter.delta,
+                direction: this.filter.direction,
+                directionChanged: this.filter.directionChanged,
+                touching: this.touching,
+            };
+
             // Keep track of wheel speed for after-touch behavior
-            this.afterTouchWheelMove(this.delta);
+            this.afterTouchWheelMove(state.delta);
 
             if (this.mode === "search") {
                 // MODE: Search
@@ -464,22 +452,10 @@ var utils = (function () {
                 position.set(clamp(position.get(), 0, 1) + this.delta * 0.0001);
             }
             else if (this.mode === "scratch") {
-                // Stop scratching if the wheel direction changes
-                // and the platter is not being touched
-                if (this.directionChanged && !this.touching) {
-                    this.scratchStop();
-                }
-
-                // MODE: Scratch
-                engine.scratchTick(deckNumber, this.delta);
+                this.scratch.tick(state);
             }
             else if (this.options.beatjump.enabled) {
-                // MODE: Beatjump
-                this.mode = "beatjump";
-                while (this.accumulator > this.options.threshold) {
-                    this.accumulator -= this.options.threshold;
-                    this.step(direction);
-                }
+                this.beatjump.tick(state);
             }
             else if (this.options.pitchBend.enabled) {
                 // MODE: Pitch Bend
