@@ -124,7 +124,7 @@ var overlays = (function () {
      *
      * @template {number} [T=number]
      */
-    class Constant extends Control {
+    class Constant extends controls.Control {
         /**
          * @param {string} group
          * @param {string} name
