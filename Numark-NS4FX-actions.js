@@ -1739,6 +1739,7 @@ NumarkNS4FX.JogWheel.prototype.last_scratch_tick = 0;
 // Deck Component
 /////////////////////////////////////////////////////////////////////
 
+/** @typedef {InstanceType<typeof NumarkNS4FX.Deck>} NumarkNS4FX.Deck */
 NumarkNS4FX.Deck = class Deck extends components.Deck {
     /** @param {number} number */
     constructor(number) {
