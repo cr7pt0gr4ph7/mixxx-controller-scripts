@@ -184,7 +184,8 @@ var overlays = (function () {
         }
     };
 
-    const Delegate = /** @type {typeof Delegate_ & (new <T extends Parameters<typeof Delegate_>[0] & {[key: string]: any}>(options: T & ThisType<T>) => Delegate_)} */ (Delegate_);
+    /** @typedef {ConstructorParameters<typeof Delegate_>[0]} DelegateOptions */
+    const Delegate = /** @type {typeof Delegate_ & (new <T extends DelegateOptions & {[key: string]: any}>(options: T & ThisType<T>) => Delegate_)} */ (Delegate_);
 
     ////////////////////////////////
     // Control Wrapper Base Class //
@@ -1026,7 +1027,7 @@ var overlays = (function () {
 
 /**
  * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
- * @typedef {InstanceType<typeof overlays.Delegate<{ alias?: string; input(value: number): void }>>} overlays.Constant
+ * @typedef {InstanceType<typeof overlays.Delegate<{ alias?: string; input(value: number): void }>>} overlays.Delegate
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Rebindable>} overlays.Rebindable
  * @typedef {InstanceType<typeof overlays.Scale>} overlays.Scale
