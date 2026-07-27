@@ -163,6 +163,18 @@ var bindable = (function () {
         0xF: { op: 0xF, shorthand: "EX", name: "SysEx Message", data: [SYSEX_DATA] },
     });
 
+    const MidiOperation = /** @type {const} */({
+        NOTE_OFF: 0x80,
+        NOTE_ON: 0x90,
+        POLYPHONIC_AFTERTOUCH: 0xA0,
+        CC: 0xB0,
+        CONTROL_CHANGE: 0xB0,
+        PROGRAM_CHANGE: 0xC0,
+        CHANNEL_AFTERTOUCH: 0xD0,
+        PITCH_WHEEL: 0xE0,
+        SYSEX: 0xF0,
+    });
+
     /////////////////////////////////////////////////////////////////
     // Controls
     /////////////////////////////////////////////////////////////////
@@ -1215,6 +1227,33 @@ var bindable = (function () {
         UnderlyingType: ValueType,
         ReleaseBehavior: ReleaseBehavior,
         ProtocolMode: ProtocolMode,
+
+        /** @readonly */
+        NOTE_OFF: MidiOperation.NOTE_OFF,
+
+        /** @readonly */
+        NOTE_ON: MidiOperation.NOTE_ON,
+
+        /** @readonly */
+        CC: MidiOperation.CC,
+
+        /** @readonly */
+        CONTROL_CHANGE: MidiOperation.CONTROL_CHANGE,
+
+        /** @readonly */
+        PROGRAM_CHANGE: MidiOperation.PROGRAM_CHANGE,
+
+        /** @readonly */
+        CHANNEL_AFTERTOUCH: MidiOperation.CHANNEL_AFTERTOUCH,
+
+        /** @readonly */
+        POLYPHONIC_AFTERTOUCH: MidiOperation.POLYPHONIC_AFTERTOUCH,
+
+        /** @readonly */
+        PITCH_WHEEL: MidiOperation.PITCH_WHEEL,
+
+        /** @readonly */
+        SYSEX: MidiOperation.SYSEX,
 
         Control: Control,
         ControlGroup: ControlGroup,
