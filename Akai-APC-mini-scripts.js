@@ -115,18 +115,18 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x033900: 64,
     0x005735: 65,
     0x00547F: 66,
-    0x0000FF: 67,
+    // 0x0000FF: 67,
     0x00454F: 68,
     0x2500CC: 69,
-    0x7F7F7F: 70,
+    // 0x7F7F7F: 70,
     0x202020: 71,
-    0xFF0000: 72,
+    // 0xFF0000: 72,
     0xBDFF2D: 73,
     0xAFED06: 74,
     0x64FF09: 75,
     0x108B00: 76,
     0x00FF87: 77,
-    0x00A9FF: 78,
+    // 0x00A9FF: 78,
     0x002AFF: 79,
     0x3F00FF: 80,
     0x7A00FF: 81,
@@ -135,7 +135,7 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0xFF4A00: 84,
     0x88E106: 85,
     0x72FF15: 86,
-    0x00FF00: 87,
+    // 0x00FF00: 87,
     0x3BFF26: 88,
     0x59FF71: 89,
     0x38FFCC: 90,
@@ -172,7 +172,7 @@ const RGB_COLOR_MAPPER = new ColorMapper({
     0x350000: 121,
     0x1AD000: 122,
     0x074200: 123,
-    0xB9B000: 124,
+    // 0xB9B000: 124,
     0x3F3100: 125,
     0xB35F00: 126,
     0x4B1502: 127,
@@ -193,6 +193,7 @@ const sliceOrPad = function (array, count) {
     return result;
 };
 
+// @ts-ignore
 AkaiAPCMini = {};
 
 AkaiAPCMini.options = {
@@ -209,7 +210,7 @@ AkaiAPCMini.PadButton = class PadButton extends bindable.Pad {
 AkaiAPCMini.RGBButton = class RGBButton extends AkaiAPCMini.PadButton {
     output(value) {
         const scaled = this.outValueScale(value);
-        if (!AkaiAPCMini.randomColors) {
+        if (!AkaiAPCMini.options.randomColors) {
             midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, scaled);
         } else if (value > 0) {
             midi.sendShortMsg(RGB_LED_BEHAVIOR.Solid["100%"], this.options.control, 1 + Math.floor(Math.random() * 126));
@@ -250,7 +251,7 @@ AkaiAPCMini.Deck = class Deck {
                 color: hotcue.color,
                 input: new overlays.Shift(
                     hotcue.activate,
-                    hotcue.clear,
+                    undefined,
                     AkaiAPCMini.shiftControl,
                 ),
                 output: hotcue.status,
@@ -266,28 +267,37 @@ AkaiAPCMini.Deck = class Deck {
         this.loopHalveButton = {
             input: new overlays.Shift(
                 myDeck.loop.size.halve,
-                myDeck.loop.anchor.off.whenPressed(),
+                myDeck.loop.anchor.setTo('start').whenPressed(),
                 AkaiAPCMini.shiftControl,
             ),
-            output: myDeck.loop.anchor.off,
+            output: myDeck.loop.anchor.setTo('start').whenPressed(),
         };
         this.loopDoubleButton = {
             input: new overlays.Shift(
                 myDeck.loop.size.double,
-                myDeck.loop.anchor.on.whenPressed(),
+                myDeck.loop.anchor.setTo('end').whenPressed(),
                 AkaiAPCMini.shiftControl,
             ),
-            output: myDeck.loop.anchor.on
+            output: myDeck.loop.anchor.setTo('end').whenPressed()
         };
-        this.beatLoopButtons = ["8", "4", "2", "1"]
+        this.beatLoopButtons = /** @type {const} */(["8", "4", "2", "1"])
             .map(loopSize => myDeck.beatloop(loopSize).activate);
     }
 
+    /**
+     * @param {string} layout
+     * @param {number} count
+     */
     getButtons(layout, count) {
         const result = this.getButtonsCore(layout, count);
         return sliceOrPad(Array.from(result), count);
     }
 
+    /**
+     * @param {string} layout
+     * @param {number} count
+     * @returns {Iterable<bindable.Target>}
+     */
     *getButtonsCore(layout, count) {
         if (layout === "hotcues") {
             yield* this.hotcueButtons;
@@ -420,7 +430,7 @@ AkaiAPCMini.setLayout = function (layout) {
         .rows()
         .map((row, column) => ({ row, column }));
 
-    /** @type {controls.Control[]} */
+    /** @type {bindable.Target[]} */
     const buttons = [];
     AkaiAPCMini.Decks.forEach(deck => buttons.push(...deck.getButtons(layout, 16)));
 
@@ -484,5 +494,4 @@ AkaiAPCMini.incomingData = function (data, _length) {
 }
 
 AkaiAPCMini.shutdown = function () {
-    AkaiAPCMini.Decks?.shutdown?.();
 };
