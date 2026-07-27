@@ -243,6 +243,11 @@ var controls = (function () {
      */
     const InteractionType = Object.assign(
         {
+            All: Object.assign({},
+                interactionTypes.Actions,
+                interactionTypes.Controls,
+                interactionTypes.Indicators,
+            ),
             Actions: interactionTypes.Actions,
             Controls: interactionTypes.Controls,
             Indicators: interactionTypes.Indicators,
@@ -6867,7 +6872,7 @@ var controls = (function () {
 // JS files by TypeScript, we have to redeclare all types that
 // we want to be accessible by other files.
 
-////////////////////
+ * @typedef {keyof typeof controls.InteractionType.All} controls.InteractionType
 // Metadata types //
 ////////////////////
 
