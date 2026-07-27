@@ -5,6 +5,9 @@
 /// <reference path="lib/engine-api.d.ts" />
 /// <reference path="lib/midi-components-0.0.js" />
 /// <reference path="lib/midi-controller-api.d.ts" />
+/// <reference path="common-controller-actions-0.0.js" />
+/// <reference path="common-controller-bindings-0.0.js" />
+/// <reference path="common-controller-overlays-0.0.js" />
 
 /////////////////////////////////////////////////////////////////////
 // Controller Object
@@ -2329,37 +2332,45 @@ NumarkNS4FX.TopLevelControls = class TopLevelControls extends components.Compone
     constructor() {
         super();
 
-        this.headSplit = new components.Button({
-            group: "[Master]",
-            key: "headSplit",
-            type: components.Button.types.toggle,
-            midi: [0x88, 0x09],
-            on: NumarkNS4FX.config.ledOn,
-            off: NumarkNS4FX.config.ledOff,
+        this.headSplit = new bindable.Button({
+            alias: "tapButton",
+            midi: {
+                status: bindable.NOTE_OFF,
+                channel: 0x08,
+                control: 0x09,
+            },
         });
 
-        this.crossfader = new components.Pot({
-            group: "[Master]",
-            inKey: "crossfader",
+        this.headSplit.bind({
+            control: controls.mixer.headphone.headSplit,
+            color: {
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            },
+        });
+
+        this.crossfader = new bindable.Fader({
             shouldIgnoreInput: function (midiValue) {
                 return NumarkNS4FX.faderCutsWorkaround.shouldIgnoreCrossfaderInput(midiValue);
             },
-            input: function (channel, control, value, status, group) {
+            input: function (channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.input.call(this, channel, control, value, status, group);
+                    components.Pot.prototype.input.call(this, channel, control, value, status);
                 }
             },
-            inputLSB: function (channel, control, value, status, group) {
+            inputLSB: function (channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.inputLSB.call(this, channel, control, value, status, group);
+                    components.Pot.prototype.inputLSB.call(this, channel, control, value, status);
                 }
             },
-            inputMSB: function (channel, control, value, status, group) {
+            inputMSB: function (channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.inputMSB.call(this, channel, control, value, status, group);
+                    components.Pot.prototype.inputMSB.call(this, channel, control, value, status);
                 }
             },
         });
+
+        this.crossfader.bind(controls.mixer.crossfader);
     }
 
     startup() {
