@@ -2408,12 +2408,10 @@ NumarkNS4FX.BeatsKnob = class BeatsKnob extends components.ComponentContainer {
                     return;
                 }
 
-                let group = activeDeck.group;
-
                 if (value == 1) { // forward
-                    engine.setParameter(group, 'beatjump_1_forward', 1);
+                    activeDeck.deck.beatjump.fixed("1").forward();
                 } else if (value == 127) { // backward
-                    engine.setParameter(group, 'beatjump_1_backward', 1);
+                    activeDeck.deck.beatjump.fixed("1").backward();
                 }
             },
             unshift: function () {
