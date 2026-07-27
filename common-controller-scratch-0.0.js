@@ -165,6 +165,8 @@ var scratch = (function () {
          * @param {number} options.backwardThreshold
          */
         constructor(wheelStopped, options) {
+            super();
+
             this.wheelStopped = wheelStopped;
             this.options = options;
 
@@ -224,11 +226,13 @@ var scratch = (function () {
 
     class SearchMode extends JogWheelMode {
         /**
-         * @param {Deck}
+         * @param {controls.Deck} deck
          * @param {object} options
          * @param {number} options.factor
          */
         constructor(deck, options) {
+            super();
+
             this.deck = deck;
             this.options = options;
         }
@@ -242,11 +246,13 @@ var scratch = (function () {
 
     class PitchBendMode extends JogWheelMode {
         /**
-         * @param {Deck}
+         * @param {controls.Deck} deck
          * @param {object} options
          * @param {number} options.factor
          */
         constructor(deck, options) {
+            super();
+
             this.deck = deck;
             this.options = options;
         }
@@ -259,11 +265,13 @@ var scratch = (function () {
 
     class BeatJumpMode extends JogWheelMode {
         /**
-         * @param {Deck}
+         * @param {controls.Deck} deck
          * @param {object} options
          * @param {number} options.threshold
          */
         constructor(deck, options) {
+            super();
+
             this.deck = deck;
             this.options = options;
             this.accumulator = 0;
@@ -296,7 +304,7 @@ var scratch = (function () {
 
     class ScratchMode extends JogWheelMode {
         /**
-         * @param {Deck}
+         * @param {controls.Deck} deck
          * @param {object} options
          * @param {number} options.intervalsPerRevolution
          * @param {number} options.rpm
@@ -306,25 +314,27 @@ var scratch = (function () {
          * @param {boolean} options.rampOnEnd
          */
         constructor(deck, options) {
+            super();
+
             this.deck = deck;
             this.options = options;
         }
 
         start() {
             engine.scratchEnable(
-                this.deck,
-                this.options.scratching.intervalsPerRevolution,
-                this.options.scratching.rpm,
-                this.options.scratching.alpha,
-                this.options.scratching.beta,
-                this.options.scratching.rampOnStart,
+                this.deck.number,
+                this.options.intervalsPerRevolution,
+                this.options.rpm,
+                this.options.alpha,
+                this.options.beta,
+                this.options.rampOnStart,
             );
         }
 
         stop() {
             engine.scratchDisable(
-                this.deck,
-                this.options.scratching.rampOnEnd,
+                this.deck.number,
+                this.options.rampOnEnd,
             );
         }
 
@@ -336,7 +346,7 @@ var scratch = (function () {
                 return false;
             }
 
-            engine.scratchTick(deckNumber, delta);
+            engine.scratchTick(this.deck.number, delta);
             return true;
         }
     }
@@ -346,32 +356,28 @@ var scratch = (function () {
          * @param {number | controls.Deck} deck
          */
         constructor(deck) {
+            /** @type {controls.Deck} */
             this.deck = typeof deck === 'number' ? controls.deck(deck) : deck;
             this.options = {
                 afterTouch: {
-                    enabled: true,
                     forwardThreshold: 2,
-                    backwardTreshold: 1,
+                    backwardThreshold: 1,
                 },
                 scratching: {
-                    enabled: true,
                     intervalsPerRevolution: 1240,
                     rpm: 100 / 3,
                     alpha: 1.0 / 8,
-                    beta: alpha / 32,
+                    beta: /* alpha */(1.0 / 8) / 32,
                     rampOnStart: true,
                     rampOnEnd: false,
                 },
                 searching: {
-                    enabled: true,
                     factor: 0.0001,
                 },
                 beatjump: {
-                    enabled: true,
                     threshold: 61,
                 },
                 pitchBend: {
-                    enabled: true,
                     factor: 0.1,
                 },
             };
@@ -386,12 +392,12 @@ var scratch = (function () {
 
             /** @type {JogWheelMode | undefined} */
             this.mode = undefined;
-            this.afterTouch = new AfterTouchMode(() => this.switchMode(undefined));
+            this.afterTouch = new AfterTouchMode(() => this.switchMode(undefined), this.options.afterTouch);
             this.modes = {
-                search: new SearchMode(deck, this.options.searching),
-                scratch: new ScratchMode(deck, this.options.scratching),
-                beatjump: new BeatJumpMode(deck, this.options.beatjump),
-                pitchBend: new PitchBendMode(deck, this.options.pitchBend),
+                search: new SearchMode(this.deck, this.options.searching),
+                scratch: new ScratchMode(this.deck, this.options.scratching),
+                beatjump: new BeatJumpMode(this.deck, this.options.beatjump),
+                pitchBend: new PitchBendMode(this.deck, this.options.pitchBend),
             };
         }
 
@@ -412,7 +418,7 @@ var scratch = (function () {
         /** @param {number} value */
         wheelTouchMIDI(value) {
             this.lastState.touching = value > 0;
-            this.wheelTouch();
+            this.wheelTouch(this.lastState);
         }
 
         /** @param {JogWheelState} state */
@@ -425,12 +431,12 @@ var scratch = (function () {
                 this.afterTouch.stop();
             }
 
-            if (this.touching && (this.options.searching.enabled || this.mode === this.modes.search)) {
-                this.switchMode(this.search);
+            if (state.touching && (this.options.searching.enabled || this.mode === this.modes.search)) {
+                this.switchMode(this.modes.search);
             }
 
-            if (this.touching && this.options.scratching.enabled) {
-                this.switchMode.start
+            if (state.touching && this.options.scratching.enabled) {
+                this.switchMode(this.modes.scratch);
             }
         }
 
@@ -448,7 +454,7 @@ var scratch = (function () {
             this.lastState.delta = this.filter.delta;
             this.lastState.direction = this.filter.direction;
             this.lastState.directionChanged = this.filter.directionChanged;
-            this.wheelTurn()
+            this.wheelTurn(this.lastState)
         }
 
         /** @param {JogWheelState} state  */
@@ -479,68 +485,6 @@ var scratch = (function () {
             }
         }
     }
-
-    class JogWheelImpl {
-        /** @param {number | controls.Deck} deck */
-        constructor(deck) {
-            this.controller = new JogWheelController(deck);
-
-            this.wheelToggle_ = new bindable.Button({
-                alias: "wheelToggle",
-                status: 0x90,
-                channel: deck.index,
-                control: 0x07,
-                dir: "in+out",
-            });
-
-            this.wheelTouch_ = new bindable.Button({
-                // NOTE / Controller Quirks: For whatever reason, the MIDI behavior of the
-                // wheel touch "button" also differs from "normal" buttons: The controller
-                // sends a NOTE_ON 127 notification when pressed, and a **NOTE_ON 0** notification
-                // when released (instead of a proper NOTE_OFF notification).
-                alias: "wheelTouch",
-                status: 0x90,
-                channel: deck.index,
-                control: 0x06,
-                dir: "in",
-            });
-
-            this.wheel_ = new bindable.Analog({
-                alias: "wheel",
-                status: 0xB0,
-                channel: deck.index,
-                control: 0x06,
-                dir: "in",
-            });
-
-            /** Called when the jog wheel scratch on/off button is pressed. */
-            this.wheelToggle = this.wheelToggle_.input;
-
-            /** Called when the jog wheel is touched or released. */
-            this.wheelTouch = this.wheelTouch_.input;
-
-            /** Called when the jog wheel is being moved. */
-            this.wheelTurnMIDI = this.wheel_.input;
-
-            this.wheelToggle_.bind({
-                color: { on: 0x7F, off: 0x01 },
-                input: this.wheelEnabled,
-                output: this.wheelEnabled,
-            });
-        }
-    }
-
-    const controller = {
-        shiftControl: new controls.ToggleControl(controls.VIRTUAL, "shift"),
-        shift: new bindable.Button({ alias: "shift" }),
-        wheel: new bindable.Analog({ alias: "wheel" }),
-        wheelTouch: new bindable.Button({ alias: "wheelTouch" }),
-        jogWheel: new JogWheelImpl(),
-    };
-
-    controller.shift.bind(controller.shiftControl);
-    controller.wheel.bind(controller.jogWheel.wheel);
-    controller.wheelTouch.bind(controller.jogWheel.wheelTouch);
 
     return {};
 })();
