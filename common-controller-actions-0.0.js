@@ -1187,10 +1187,10 @@ var controls = (function () {
     /**
      * Represents a control that can be manipulated.
      *
-     * @template {number} [T=any]
-     * @template [R=any]
-     * @template {T} [TOut=T]
-     * @template {R} [ROut=R]
+     * @template {number} [in T=any]
+     * @template [in R=any]
+     * @template [out TOut=T]
+     * @template [out ROut=R]
      */
     class Control extends Callable {
         /**
@@ -1256,7 +1256,7 @@ var controls = (function () {
             /**
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
-             * @type {Readonly<Record<string, TOut>> | undefined}
+             * @type {Readonly<Record<string, number>> | undefined}
              */
             this.possibleValues;
 
@@ -6938,10 +6938,10 @@ var controls = (function () {
 //////////////
 
 /**
- * @template {number} [T=any]
- * @template [R=any]
- * @template {T} [TOut=T]
- * @template {R} [ROut=R]
+ * @template {number} [in T=any]
+ * @template [in R=any]
+ * @template {number} [out TOut=T]
+ * @template [out ROut=R]
  * @typedef {InstanceType<typeof controls.Control<T, R, TOut, ROut>>} controls.Control
  */
 /**
