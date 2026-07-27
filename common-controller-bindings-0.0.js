@@ -656,7 +656,7 @@ var bindable = (function () {
             outValueScale(value) {
                 const colorMapper = this.options.colorMapper;
                 const colorInfo = this.guiControl?.color;
-                if (colorMapper !== undefined && colorInfo !== undefined) {
+                if (colorInfo !== undefined) {
                     // Allow <color> or { on: <color>, off: <color> }
                     /** @type {HexColor | RGBColor | { getParameter(): number }} */
                     let colorOrControl;
@@ -675,6 +675,14 @@ var bindable = (function () {
                         color = colorOrControl.getParameter();
                     } else {
                         color = colorOrControl;
+                    }
+
+                    // Return color value as-is if no color mapper is defined
+                    if (colorMapper === undefined) {
+                        if (typeof color !== 'number') {
+                            throw new Error(`Invalid color - only numbers are allowed when no color mapper is set: ${color}`);
+                        }
+                        return color;
                     }
 
                     // Allow 0xRRGGBB or { r: 0xRR, g: 0xGG, b: 0xBB }
