@@ -251,7 +251,7 @@ AkaiAPCMini.Deck = class Deck {
                 color: hotcue.color,
                 input: new overlays.Shift(
                     hotcue.activate,
-                    undefined,
+                    hotcue.clear,
                     AkaiAPCMini.shiftControl,
                 ),
                 output: hotcue.status,
