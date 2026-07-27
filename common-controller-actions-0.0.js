@@ -5,6 +5,7 @@
 /// <reference path='lib/engine-api.d.ts' />
 /// <reference path='lib/midi-controller-api.d.ts' />
 
+/** @readonly */
 var controls = (function () {
     "use strict";
 

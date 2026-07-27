@@ -8,7 +8,7 @@
 /// <reference path='common-controller-bindings-0.0.js' />
 /// <reference path='common-controller-overlays-0.0.js' />
 
-
+/** @readonly */
 var scratch = (function () {
     /////////////////////////////////////////////////////////////////
     // Utilities

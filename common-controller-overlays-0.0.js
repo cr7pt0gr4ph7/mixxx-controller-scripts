@@ -7,6 +7,7 @@
 /// <reference path='common-controller-actions-0.0.js' />
 /// <reference path='common-controller-bindings-0.0.js' />
 
+/** @readonly */
 var overlays = (function () {
     /////////////////////////////////////////////////////////////////
     // Connection Utilities

@@ -4,6 +4,7 @@
 /// <reference path='lib/console-api.d.ts' />
 /// <reference path='lib/midi-controller-api.d.ts' />
 
+/** @readonly */
 var bindable = (function () {
     /**
      * Various debugging flags that can be set via {@link bindable.debug}.
