@@ -1358,7 +1358,7 @@ var controls = (function () {
          * Returns a copy of this control that uses the specified callback mode.
          *
          * @param {'buffered' | 'unbuffered'} type Callback mode for the control (FIFO vs. unbuffered)
-         * @returns {Control<T, R, TOut, ROut>}
+         * @returns {this}
          */
         useMode(type) {
             if (this.virtual) {
@@ -1367,9 +1367,17 @@ var controls = (function () {
                 // JS engine thread anyway.
                 return this;
             } else {
-                var result = new Control(this.group, this.name);
-                result.unbuffered = type === 'unbuffered';
-                return result;
+                const newUnbuffered = type === 'unbuffered';
+                if (this.unbuffered === newUnbuffered) {
+                    // Same buffer mode
+                    return this;
+                } else {
+                    // Other buffer mode
+                    /** @type {Control<T, R, TOut, ROut>} */
+                    const result = Object.assign(Object.create(this.constructor.prototype), this);
+                    result.unbuffered = newUnbuffered;
+                    return /** @type {any} */(result);
+                }
             }
         }
 
