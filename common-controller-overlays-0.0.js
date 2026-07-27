@@ -454,7 +454,7 @@ var overlays = (function () {
      * @template [R=any]
      * @augments Wrap<T, R>
      */
-    class Delegate extends Wrap {
+    class Rebindable extends Wrap {
         /**
          * @param {Control<T, R>} underlyingControl
          * @returns {void}
@@ -966,7 +966,7 @@ var overlays = (function () {
     return {
         Constant: Constant,
         Wrap: Wrap,
-        Delegate: Delegate,
+        Rebindable: Rebindable,
         Scale: Scale,
         Shift: Shift,
         Selector: Selector,
@@ -979,7 +979,7 @@ var overlays = (function () {
 /**
  * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
- * @typedef {InstanceType<typeof overlays.Delegate>} overlays.Delegate
+ * @typedef {InstanceType<typeof overlays.Rebindable>} overlays.Rebindable
  * @typedef {InstanceType<typeof overlays.Scale>} overlays.Scale
  * @typedef {InstanceType<typeof overlays.Shift>} overlays.Shift
  * @typedef {InstanceType<typeof overlays.Selector>} overlays.Selector
