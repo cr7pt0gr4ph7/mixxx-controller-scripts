@@ -1058,13 +1058,12 @@ NumarkNS4FX.HotcueButton = class HotcueButton extends components.HotcueButton {
     constructor(options) {
         let optionsWithOverrides = Object.assign({
             outKey: "hotcue_" + options.number + "_type",
-            valueMap: {
+            valueMap: Object.assign({
                 off: options.off,
                 loop: options.on,
                 normal: options.on,
                 other: options.on,
-                ...(options.valueMap ?? {})
-            },
+            }, options.valueMap ?? {}),
         }, options);
 
         super(optionsWithOverrides);
@@ -1249,10 +1248,9 @@ NumarkNS4FX.loopSize = {
 NumarkNS4FX.LoopButton = class LoopButton extends components.Button {
     /** @param {Partial<NumarkNS4FX.LoopButton>} options */
     constructor(options) {
-        super({
+        super(Object.assign({
             key: `${options.roll ? "beatlooproll" : "beatloop"}_${options.reverse ? "r" : ""}${options.loopSize}`,
-            ...options,
-        });
+        }, options));
 
     }
 
@@ -1824,6 +1822,14 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         this.position = new components.Component({
             outKey: "playposition",
+            connect() {
+                if (undefined !== this.group &&
+                    undefined !== this.outKey &&
+                    undefined !== this.output &&
+                    typeof this.output === "function") {
+                    this.connections[0] = engine.makeUnbufferedConnection(this.group, this.outKey, this.output.bind(this));
+                }
+            },
             output: function (playposition, group, control) {
                 if (!NumarkNS4FX.config.enableWheelDisplay) {
                     return;
