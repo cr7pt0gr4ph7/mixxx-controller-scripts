@@ -2546,20 +2546,27 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
 /////////////////////////////////////////////////////////////////////
 
 // Track the state of the shift keys
+NumarkNS4FX.shiftControl = new controls.HoldAction(controls.VIRTUAL, 'shift');
+NumarkNS4FX.shiftLeftControl = new controls.HoldAction(controls.VIRTUAL, 'shiftLeft');
+NumarkNS4FX.shiftRightControl = new controls.HoldAction(controls.VIRTUAL, 'shiftRight');
+
 NumarkNS4FX.shift = false;
 NumarkNS4FX.shiftLeft = false;
 NumarkNS4FX.shiftRight = false;
 NumarkNS4FX.shiftLeftToggle = function (_channel, _control, value, _status, _group) {
     NumarkNS4FX.shiftLeft = value == 0x7F;
+    NumarkNS4FX.shiftLeftControl.set(NumarkNS4FX.shiftLeft);
     NumarkNS4FX.updateShiftState();
 };
 NumarkNS4FX.shiftRightToggle = function (_channel, _control, value, _status, _group) {
     NumarkNS4FX.shiftRight = value == 0x7F;
+    NumarkNS4FX.shiftLeftControl.set(NumarkNS4FX.shiftRight);
     NumarkNS4FX.updateShiftState();
 };
 NumarkNS4FX.updateShiftState = function () {
     let lastShift = NumarkNS4FX.shift;
     NumarkNS4FX.shift = NumarkNS4FX.shiftLeft || NumarkNS4FX.shiftRight;
+    NumarkNS4FX.shiftControl.set(NumarkNS4FX.shift);
     if (lastShift == NumarkNS4FX.shift) {
         return;
     }
