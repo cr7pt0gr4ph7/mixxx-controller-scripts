@@ -3915,6 +3915,11 @@ var controls = (function () {
              */
             this.goToSelectedItem = new ToggleAction(LIBRARY_GROUP, 'GoToItem');
 
+            /**
+             * Action. Load the track selected in the tracks table into the first stopped deck.
+             */
+            this.loadSelectedIntoFirstStopped = new ToggleAction(LIBRARY_GROUP, 'LoadSelectedIntoFirstStopped');
+
             this.addToAutoDJQueue = ActionGroup({
                 /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
