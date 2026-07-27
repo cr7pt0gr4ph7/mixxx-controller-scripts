@@ -859,13 +859,6 @@ declare namespace MixxxControls {
         | 'talkoverDucking';
 
     type PlaylistControl =
-        /**
-         * Performs the same action action like [Library],GoToItem does when the tracks table has focus
-         * and Load Selected Track is set as double-click action in the Library preferences,
-         * just regardless of the focus.
-         *
-         * @groups [Playlist]
-         */
         | 'LoadSelectedIntoFirstStopped'
 
         /**
