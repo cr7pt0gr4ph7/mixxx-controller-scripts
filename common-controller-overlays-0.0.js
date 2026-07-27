@@ -51,11 +51,11 @@ var overlays = (function () {
          * @returns {boolean} Whether the item was found and removed.
          */
         remove(item) {
-            const index = this.findIndex((item) => item !== connection);
+            const index = this.findIndex(x => x !== item);
             if (index === -1) {
                 return false;
             }
-            connectionList.splice(index, 1);
+            this.splice(index, 1);
             return true;
         }
     }
