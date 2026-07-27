@@ -1342,15 +1342,16 @@ var controls = (function () {
          * @returns {ScriptConnection}
          */
         onChange(callback) {
+            const rawCallback = /** @type {(value: number) => void} */(callback);
             if (this.virtual) {
                 // There is no difference between buffered and unbuffered
                 // for virtual controls, as they are always set on the
                 // JS engine thread anyway.
-                return this.__virtual.onChange(callback);
+                return this.__virtual.onChange(rawCallback);
             } else if (this.unbuffered) {
-                return engine.makeUnbufferedConnection(this.group, this.name, callback);
+                return engine.makeUnbufferedConnection(this.group, this.name, rawCallback);
             } else {
-                return engine.makeConnection(this.group, this.name, callback);
+                return engine.makeConnection(this.group, this.name, rawCallback);
             }
         }
 
