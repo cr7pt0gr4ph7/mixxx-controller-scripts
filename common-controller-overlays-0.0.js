@@ -656,16 +656,20 @@ var overlays = (function () {
      * Wrapper control that binds to one of two underlying controls ({@link control1} and {@link control2}),
      * depending on the state of a third control ({@link shift}).
      *
-     * @template {number} [T1=any]
-     * @template {number} [T2=any]
-     * @template [R1=any]
-     * @template [R2=any]
-     * @augments Wrap<T1 | T2, R1 | R2, T1 & T2, R1 & R2>
+     * @template {number} T1
+     * @template R1
+     * @template {T1} T1Out
+     * @template {R1} R1Out
+     * @template {number} T2
+     * @template R2
+     * @template {T2} T2Out
+     * @template {R2} R2Out
+     * @augments Wrap<T1 | T2, R1 | R2, T1Out & T2Out, R1Out & R2Out>
      */
     class Shift extends Wrap {
         /**
-         * @param {controls.Control<T1, R2> | undefined} control1
-         * @param {controls.Control<T2, R2> | undefined} control2
+         * @param {controls.Control<T1, R1, T1Out, R1Out> | undefined} control1
+         * @param {controls.Control<T2, R2, T2Out, R2Out> | undefined} control2
          * @param {controls.Control<any, any>} shift
          */
         constructor(control1, control2, shift) {
