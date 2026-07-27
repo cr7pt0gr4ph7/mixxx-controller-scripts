@@ -45,6 +45,16 @@ var overlays = (function () {
         }
 
         /**
+         * Add the specified item to this list.
+         *
+         * @param {ScriptConnectionWithCallback} item
+         * @returns {void}
+         */
+        add(item) {
+            this.push(item);
+        }
+
+        /**
          * Remove the specified item from this list.
          *
          * @param {ScriptConnection} item
