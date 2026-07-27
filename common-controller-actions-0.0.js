@@ -6872,12 +6872,12 @@ var controls = (function () {
 // JS files by TypeScript, we have to redeclare all types that
 // we want to be accessible by other files.
 
- * @typedef {keyof typeof controls.InteractionType.All} controls.InteractionType
+////////////////////
 // Metadata types //
 ////////////////////
 
 /**
- * @typedef {keyof typeof controls.InteractionType} controls.InteractionType
+ * @typedef {keyof typeof controls.InteractionType.All} controls.InteractionType
  * @typedef {keyof typeof controls.ValueType} controls.ValueType
  * @typedef {keyof typeof controls.Unit} controls.Unit
  * @typedef {keyof typeof controls.ShortUnit} controls.ShortUnit
