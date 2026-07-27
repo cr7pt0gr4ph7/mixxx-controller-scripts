@@ -346,7 +346,7 @@ var bindable = (function () {
         }
 
         /**
-         * @param {Partial<Omit<ControlOptions, "lsb" | "msb"> & { [key in Extract<ControlOptions, "lsb" | "msb">]?: Partial<ControlOptions[key]> }} options
+         * @param {Partial<Omit<ControlOptions, "lsb" | "msb"> & { lsb: Partial<ControlOptions["lsb"]>; msb: Partial<ControlOptions["msb"]> }>} options
          * @returns {ControlOptions}
          */
         static from(options) {
@@ -377,6 +377,32 @@ var bindable = (function () {
             } else {
                 return option1 ?? option2;
             }
+        }
+    }
+
+    class BindingTarget {
+        /**
+         * @param {bindable.Target} control
+         * @returns {bindable.InputGuiControl | undefined}
+         */
+        static getInputControl(control) {
+            const inputControl = control?.input ?? /** @type {bindable.InputGuiControl} */(control);
+            if (inputControl === "ignore") {
+                return undefined;
+            }
+            return inputControl;
+        }
+
+        /**
+         * @param {bindable.Target} control
+         * @returns {bindable.OutputGuiControl | undefined}
+         */
+        static getOutputControl(control) {
+            const outputControl = control?.output ?? /** @type {bindable.OutputGuiControl} */(control);
+            if (outputControl === "ignore") {
+                return undefined;
+            }
+            return outputControl;
         }
     }
 
@@ -462,9 +488,9 @@ var bindable = (function () {
                 console.debug(`Binding MIDI control ${this} to GUI control ${control}`);
             }
 
-            /** @type {bindable.OutputGuiControl} */
-            const outputControl = control?.output ?? control;
-            if (this.options.output && outputControl && outputControl !== "ignore") {
+            /** @type {bindable.OutputGuiControl | "ignore"} */
+            const outputControl = BindingTarget.getOutputControl(control);
+            if (this.options.output && outputControl) {
                 // Use indirection via lambda instead of Function.bind to allow
                 // easy redefinition of this.output and/or this.input without
                 // having to care about the execution order.
@@ -532,11 +558,8 @@ var bindable = (function () {
          * @returns {void}
          */
         input(channel, control, value, status) {
-            let inputControl = this.guiControl?.input ?? this.guiControl;
-            if (inputControl === "ignore") {
-                return;
-            }
-            inputControl?.setParameter(scaledValue);
+            const inputControl = BindingTarget.getInputControl(this.guiControl);
+            inputControl?.setParameter(this.inValueScale(value));
         }
 
         /**
@@ -568,7 +591,7 @@ var bindable = (function () {
         /**
          * Send a MIDI message to the controller with the specified raw MIDI value.
          *
-         * @type {number} value Raw MIDI value to send (0 .. 127)
+         * @param {number} value Raw MIDI value to send (0 .. 127)
          * @returns {void}
          */
         send(value) {
@@ -589,7 +612,7 @@ var bindable = (function () {
              */
             getBehavior() {
                 const releaseBehavior = this.options.releaseBehavior;
-                const inputControl = this.guiControl?.input ?? this.guiControl;
+                const inputControl = BindingTarget.getInputControl(this.guiControl);
                 const interactionType = inputControl?.interactionType;
 
                 if (releaseBehavior === 'reset' && interactionType === "toggle") {
@@ -612,8 +635,8 @@ var bindable = (function () {
                 const behavior = this.getBehavior();
                 const scaledValue = this.inValueScale(value);
 
-                let inputControl = this.guiControl?.input ?? this.guiControl;
-                if (inputControl === "ignore") {
+                let inputControl = BindingTarget.getInputControl(this.guiControl);
+                if (inputControl === undefined) {
                     return;
                 }
 
@@ -645,8 +668,8 @@ var bindable = (function () {
     }
 
     /**
-     * @template {ControlBase} T
-     * @param {new (...args: any) => T} baseType
+     * @template {new (...args: any) => ControlBase} Ctor
+     * @param {Ctor} baseType
      */
     function WithColorMapper(baseType) {
         return class WithColorMapper extends baseType {
@@ -710,16 +733,16 @@ var bindable = (function () {
     }
 
     /**
-     * @template {ControlBase} T
-     * @param {new (...args: any) => T} baseType
+     * @template {new (...args: any) => ControlBase} Ctor
+     * @param {Ctor} baseType
      */
     function With14Bit(baseType) {
         return class With14Bit extends baseType {
             /**
-             * @param {Partial<ControlOptions>} options
+             * @param {any[]} args
              */
-            constructor(options) {
-                super(options);
+            constructor(...args) {
+                super(...args);
 
                 /** @type {number | undefined} */
                 this._mostRecentLSB;
@@ -769,7 +792,7 @@ var bindable = (function () {
                 // the first LSB is received (via inputLSB) before the first MSB,
                 // and sent it (via inputMSB) once we get our first MSB.
                 if (this._mostRecentMSB === undefined && this._mostRecentLSB !== undefined) {
-                    this.input(channel, control, (value << 7) + this._mostRecentLSB, status, group);
+                    this.input(channel, control, (value << 7) + this._mostRecentLSB, status);
                 }
                 this._mostRecentMSB = value;
             }
@@ -809,7 +832,7 @@ var bindable = (function () {
             /**
              * Send a MIDI message to the controller with the specified raw MIDI value.
              *
-             * @type {number} value Raw MIDI value to send (0 .. 127)
+             * @param {number} value Raw MIDI value to send (0 .. 127)
              * @returns {void}
              */
             send(value) {
@@ -1016,16 +1039,17 @@ var bindable = (function () {
     /////////////////////////////////////////////////////////////////
 
     /**
-     * @template {Control | ControlGroup} [T=Control | ControlGroup]
+     * @template {Control | ControlGroup} [T=Control | ControlGroup<any>]
      */
     class ControlGroup {
+        /** @param {any} instance */
         static [Symbol.hasInstance](instance) {
             // ControlArray and ControlGrid inherit from Array but
             // should also be considered subtypes of ControlGroup.
-            const isInstanceOf = /** @type {(this: any, instance: any) => boolean} */(Object.prototype[Symbol.hasInstance]);
-            return isInstanceOf(ControlGroup, instance)
-                || isInstanceOf(ControlArray, instance)
-                || isInstanceOf(ControlGrid, instance);
+            const isInstanceOf = Function.prototype[Symbol.hasInstance];
+            return isInstanceOf.call(ControlGroup, instance)
+                || isInstanceOf.call(ControlArray, instance)
+                || isInstanceOf.call(ControlGrid, instance);
         }
 
         /**
@@ -1123,7 +1147,7 @@ var bindable = (function () {
      * A one-dimensional list of controls.
      *
      * @template {Control | ControlGroup} [T=Control | ControlGroup]
-     * @augments T[]
+     * @augments Array<T>
      * @satisfies {ControlGroup<T>}
      */
     class ControlArray extends Array {
@@ -1153,7 +1177,7 @@ var bindable = (function () {
      * Useful for representing e.g. the main grid of a RGB pad controller.
      *
      * @template {Control | ControlGroup} [T=Control | ControlGroup]
-     * @augments T[][]
+     * @augments Array<ControlArray<T>>
      * @satisfies {ControlGroup<T>}
      */
     class ControlGrid extends Array {
@@ -1196,7 +1220,7 @@ var bindable = (function () {
             });
 
             for (let row = 0; row < rowCount; row++) {
-                this[row] = new ControlArray(columnCount);
+                this[row] = new /** @type {typeof ControlArray<T>} */(ControlArray)(columnCount);
             }
 
             if (factory !== undefined && factory !== null) {
@@ -1235,7 +1259,7 @@ var bindable = (function () {
         debug: debugOptions,
 
         ControlType: ControlType,
-        UnderlyingType: ValueType,
+        ValueType: ValueType,
         ReleaseBehavior: ReleaseBehavior,
         ProtocolMode: ProtocolMode,
 
@@ -1300,12 +1324,14 @@ var bindable = (function () {
  * Interface for GUI controls that we can bind to.
  *
  * @typedef {{
- *      onChange(callback: (value: number) => void): void;
+ *      onChange(callback: (value: number) => void): ScriptConnection;
  *      parameterForValue(value: number): number;
  *      getParameter(): number;
  * }} bindable.OutputGuiControl
  *
  * @typedef {{
+ *      interactionType?: controls.InteractionType;
+ *      getParameter(): number;
  *      setParameter(newValue: number): void;
  * }} bindable.InputGuiControl
  *
@@ -1318,6 +1344,7 @@ var bindable = (function () {
  *          on?: bindable.ColorSpec | undefined;
  *          off?: bindable.ColorSpec | undefined;
  *      };
+ *      control?: bindable.GuiControl | undefined;
  *      input: bindable.InputGuiControl | "ignore" | undefined;
  *      output: bindable.OutputGuiControl | "ignore" | undefined;
  * }} bindable.TargetSpec
@@ -1328,10 +1355,10 @@ var bindable = (function () {
  * >} bindable.Target
  */
 /**
- * @typedef {InstanceType<typeof bindable.ControlType>} bindable.ControlType
- * @typedef {InstanceType<typeof bindable.ValueType>} bindable.ValueType
- * @typedef {InstanceType<typeof bindable.ReleaseBehavior>} bindable.ReleaseBehavior
- * @typedef {InstanceType<typeof bindable.ProtocolMode>} bindable.ProtocolMode
+ * @typedef {keyof typeof bindable.ControlType} bindable.ControlType
+ * @typedef {keyof typeof bindable.ValueType} bindable.ValueType
+ * @typedef {keyof typeof bindable.ReleaseBehavior} bindable.ReleaseBehavior
+ * @typedef {keyof typeof bindable.ProtocolMode} bindable.ProtocolMode
  * @typedef {InstanceType<typeof bindable.Control>} bindable.Control
  * @typedef {InstanceType<typeof bindable.ControlGroup>} bindable.ControlGroup
  * @typedef {InstanceType<typeof bindable.ControlArray>} bindable.ControlArray
