@@ -201,6 +201,36 @@ var bindable = (function () {
              */
             this.rawStatus = 0;
         }
+
+        /**
+         * @overload
+         * @param {Partial<MidiChannelOptions>} options
+         * @returns {MidiChannelOptions}
+         */
+        /**
+         * @overload
+         * @param {Partial<MidiChannelOptions> | undefined} options
+         * @returns {MidiChannelOptions | undefined}
+         */
+        /**
+         * @param {Partial<MidiChannelOptions> | undefined} options
+         * @returns {MidiChannelOptions | undefined}
+         */
+        static from(options) {
+            if (options === undefined) {
+                return undefined;
+            }
+
+            // Compute the status byte from the provided information,
+            // then extract the channel & opcode information from that.
+            const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
+            return {
+                rawStatus: rawStatus,
+                status: rawStatus & 0xF0,
+                channel: rawStatus & 0x0F,
+                control: options.control ?? 0,
+            };
+        }
     }
 
     class ControlOptions extends MidiChannelOptions {
@@ -307,28 +337,11 @@ var bindable = (function () {
          * @returns {ControlOptions}
          */
         static from(options) {
-            /** @param {Extract<ControlOptions, "rawStatus" | "status" | "channel" | "control">} options */
-            function extractControl(options) {
-                if (options === undefined) {
-                    return undefined;
-                }
-
-                // Compute the status byte from the provided information,
-                // then extract the channel & opcode information from that.
-                const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
-                return {
-                    rawStatus: rawStatus,
-                    status: rawStatus & 0xF0,
-                    channel: rawStatus & 0x0F,
-                    control: options.control ?? 0,
-                };
-            }
-
             const dir = options.dir ?? 'in+out';
 
-            return Object.assign(extractControl(options), {
-                lsb: extractControl(options.lsb),
-                msb: extractControl(options.msb),
+            return Object.assign(MidiChannelOptions.from(options), {
+                lsb: MidiChannelOptions.from(options.lsb),
+                msb: MidiChannelOptions.from(options.msb),
                 mode: options.mode ?? ProtocolMode.Single7Bit,
                 autoConnect: options.autoConnect ?? false,
                 alias: options.alias ?? undefined,
@@ -343,7 +356,7 @@ var bindable = (function () {
         /**
          * @param {Partial<ControlOptions> | undefined} option1
          * @param {Partial<ControlOptions> | undefined} option2
-         * @returns {Partial<ControlOptions>}
+         * @returns {Partial<ControlOptions> | undefined}
          */
         static merge(option1, option2) {
             if (option1 && option2) {
