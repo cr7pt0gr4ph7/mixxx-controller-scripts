@@ -156,6 +156,28 @@ var overlays = (function () {
         }
     }
 
+    const Delegate_ = class Delegate extends controls.Control {
+        /** @param {{ alias?: string; input(value: number): void }} options */
+        constructor(options) {
+            super(controls.VIRTUAL, options?.alias);
+            this.delegateOptions = options;
+        }
+
+        /** @param {number} newValue */
+        setValue(newValue) {
+            this.delegateOptions.input(newValue);
+            super.setValue(newValue);
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            this.delegateOptions.input(newValue);
+            super.setParameter(newValue);
+        }
+    };
+
+    const Delegate = /** @type {typeof Delegate_ & (new <T extends Parameters<typeof Delegate_>[0] & {[key: string]: any}>(options: T & ThisType<T>) => Delegate_)} */ (Delegate_);
+
     /**
      * Wraps an underlying control.
      *
@@ -965,6 +987,7 @@ var overlays = (function () {
 
     return {
         Constant: Constant,
+        Delegate: Delegate,
         Wrap: Wrap,
         Rebindable: Rebindable,
         Scale: Scale,
@@ -978,6 +1001,7 @@ var overlays = (function () {
 
 /**
  * @typedef {InstanceType<typeof overlays.Constant>} overlays.Constant
+ * @typedef {InstanceType<typeof overlays.Delegate<{ alias?: string; input(value: number): void }>>} overlays.Constant
  * @typedef {InstanceType<typeof overlays.Wrap>} overlays.Wrap
  * @typedef {InstanceType<typeof overlays.Rebindable>} overlays.Rebindable
  * @typedef {InstanceType<typeof overlays.Scale>} overlays.Scale
