@@ -610,8 +610,8 @@ var overlays = (function () {
      */
     class Shift extends Wrap {
         /**
-         * @param {controls.Control<T, R>} control1
-         * @param {controls.Control<T, R>} control2
+         * @param {controls.Control<T, R> | undefined} control1
+         * @param {controls.Control<T, R> | undefined} control2
          * @param {controls.Control<any, any>} shift
          */
         constructor(control1, control2, shift) {
