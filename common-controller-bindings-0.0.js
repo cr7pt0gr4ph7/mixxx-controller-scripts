@@ -1235,6 +1235,9 @@ var bindable = (function () {
         NOTE_ON: MidiOperation.NOTE_ON,
 
         /** @readonly */
+        NOTE_ON_OR_OFF: [MidiOperation.NOTE_ON, MidiOperation.NOTE_OFF],
+
+        /** @readonly */
         CC: MidiOperation.CC,
 
         /** @readonly */
