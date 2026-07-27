@@ -116,11 +116,15 @@ var overlays = (function () {
     }
 
     /////////////////////////////////////////////////////////////////
-    // Base Classes
+    // Overlay Control Classes //////////////////////////////////////
     /////////////////////////////////////////////////////////////////
 
+    //////////////
+    // Constant //
+    //////////////
+
     /**
-     * Always returns a constant value.
+     * Always returns a constant value, and ignores attempts to set the value.
      *
      * @template {number} [T=number]
      */
@@ -156,6 +160,10 @@ var overlays = (function () {
         }
     }
 
+    //////////////
+    // Delegate //
+    //////////////
+
     const Delegate_ = class Delegate extends controls.Control {
         /** @param {{ alias?: string; input(value: number): void }} options */
         constructor(options) {
@@ -177,6 +185,10 @@ var overlays = (function () {
     };
 
     const Delegate = /** @type {typeof Delegate_ & (new <T extends Parameters<typeof Delegate_>[0] & {[key: string]: any}>(options: T & ThisType<T>) => Delegate_)} */ (Delegate_);
+
+    ////////////////////////////////
+    // Control Wrapper Base Class //
+    ////////////////////////////////
 
     /**
      * Wraps an underlying control.
@@ -557,6 +569,10 @@ var overlays = (function () {
         }
     }
 
+    ///////////
+    // Shift //
+    ///////////
+
     /**
      * @template {number} [T=any]
      * @template [R=any]
@@ -628,6 +644,9 @@ var overlays = (function () {
     }
 
     /**
+     * Wrapper control that binds to one of two underlying controls ({@link control1} and {@link control2}),
+     * depending on the state of a third control ({@link shift}).
+     *
      * @template {number} [T=any]
      * @template [R=any]
      */
@@ -704,7 +723,13 @@ var overlays = (function () {
         }
     }
 
+    //////////////
+    // Selector //
+    //////////////
+
     /**
+     * Generalized version of {@link Shift} that allows choosing between more than two controls.
+     *
      * @template {number} [T=any]
      * @template [R=any]
      */
