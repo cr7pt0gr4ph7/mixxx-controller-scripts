@@ -89,7 +89,9 @@ var bindable = (function () {
         reset: 'reset',
 
         /**
-         * The control slowly `return`s to a zero value on release (e.g. pitch bend wheel) while emitting intermediate values.
+         * The control slowly `return`s to a zero value on release
+         * (e.g. a spring-loaded pitch bend wheel) while emitting
+         * intermediate values.
          *
          * "Slowly" in this context just means that intermediate values are emitted for a short time
          * (from some fractions of a second to a few seconds) once the user has stopped touching the control,
