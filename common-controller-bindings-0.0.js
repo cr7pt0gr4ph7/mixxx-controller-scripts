@@ -1344,7 +1344,6 @@ var bindable = (function () {
  *          on?: bindable.ColorSpec | undefined;
  *          off?: bindable.ColorSpec | undefined;
  *      };
- *      control?: bindable.GuiControl | undefined;
  *      input: bindable.InputGuiControl | "ignore" | undefined;
  *      output: bindable.OutputGuiControl | "ignore" | undefined;
  * }} bindable.TargetSpec

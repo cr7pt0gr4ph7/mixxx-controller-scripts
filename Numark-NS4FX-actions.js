@@ -2336,15 +2336,14 @@ NumarkNS4FX.TopLevelControls = class TopLevelControls extends components.Compone
 
         this.headSplit = new bindable.Button({
             alias: "tapButton",
-            midi: {
-                status: bindable.NOTE_OFF,
-                channel: 0x08,
-                control: 0x09,
-            },
+            status: bindable.NOTE_OFF,
+            channel: 0x08,
+            control: 0x09,
         });
 
         this.headSplit.bind({
-            control: controls.mixer.headphone.headSplit,
+            input: controls.mixer.headphone.headSplit,
+            output: controls.mixer.headphone.headSplit,
             color: {
                 on: NumarkNS4FX.config.ledOn,
                 off: NumarkNS4FX.config.ledOff,
