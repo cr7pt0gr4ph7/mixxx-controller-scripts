@@ -1750,6 +1750,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         const deck = this;
         const channel = number - 1;
 
+        this.deck = controls.deck(number);
         this.number = number;
         this.channel = channel;
         this.group = "[Channel" + number + "]";
