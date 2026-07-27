@@ -4,7 +4,6 @@
 /// <reference path='lib/console-api.d.ts' />
 /// <reference path='lib/engine-api.d.ts' />
 /// <reference path='lib/midi-controller-api.d.ts' />
-/// <reference path='lib/common-variance-utils.d.ts' />
 
 /** @readonly */
 var controls = (function () {
@@ -1255,7 +1254,7 @@ var controls = (function () {
             /**
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
-             * @type {Readonly<Record<string, variance.Out<T>>> | undefined}
+             * @type {Readonly<Record<string, T>> | undefined}
              */
             this.possibleValues;
 
@@ -1337,7 +1336,7 @@ var controls = (function () {
          * than the controller mapping/JS engine can process them,
          * only the last value set for the control is processed.
          *
-         * @param {(value: variance.Out<T>) => void} callback Function to be called when the control's value changes
+         * @param {(value: T) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
          */
         onChange(callback) {
@@ -1394,18 +1393,18 @@ var controls = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {variance.Out<R>} Value of the control (within it's range according Mixxx Controls manual page:
-         *                            https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {R} Value of the control (within it's range according Mixxx Controls manual page:
+         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
-            return this.toRepr(/** @type {variance.In<T>} */(this.getValue()));
+            return this.toRepr(/** @type {T} */(this.getValue()));
         }
 
         /**
          * Set the control's value.
          *
-         * @param {variance.In<T> | variance.In<R>} newValue Value to be set (within it's range according Mixxx Controls manual page:
-         *                                                   https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @param {T | R} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                         https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          * @returns {void}
          */
         set(newValue) {
@@ -1413,16 +1412,16 @@ var controls = (function () {
         }
 
         /**
-         * @param {variance.In<T>} value
-         * @returns {variance.Out<R>}
+         * @param {T} value
+         * @returns {R}
          */
         toRepr(value) {
             return /** @type {any} */(value)
         }
 
         /**
-         * @param {variance.In<T> | variance.In<R>} value
-         * @returns {variance.Out<T>}
+         * @param {T | R} value
+         * @returns {T}
          */
         fromRepr(value) {
             return /** @type {any} */(value)
@@ -1440,9 +1439,9 @@ var controls = (function () {
          */
         get value() {
             return {
-                /** @type {() => variance.Out<T>} */
+                /** @type {OmitThisParameter<Control["getValue"]>} */
                 get: this.getValue.bind(this),
-                /** @type {(newValue: variance.In<T>) => void} */
+                /** @type {OmitThisParameter<Control["setValue"]>} */
                 set: this.setValue.bind(this),
             };
         }
@@ -1450,22 +1449,22 @@ var controls = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {variance.Out<T>} Value of the control (within it's range according Mixxx Controls manual page:
-         *                            https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
+         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         getValue() {
             if (this.virtual) {
-                return /** @type {variance.Out<T>} */(this.__virtual.getValue());
+                return /** @type {T} */(this.__virtual.getValue());
             } else {
-                return /** @type {variance.Out<T>} */(engine.getValue(this.group, this.name));
+                return /** @type {T} */(engine.getValue(this.group, this.name));
             }
         }
 
         /**
          * Set the control's value.
          *
-         * @param {variance.In<T>} newValue Value to be set (within it's range according Mixxx Controls manual page:
-         *                                  https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @param {T} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                     https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          * @returns {void}
          */
         setValue(newValue) {
@@ -1780,28 +1779,28 @@ var controls = (function () {
 
         /**
          * @param {number} value
-         * @returns {variance.Out<(keyof ValueMap & string) | number>}
+         * @returns {(keyof ValueMap & string) | number}
          */
         toRepr(value) {
             if (this.possibleValues !== undefined) {
                 for (const key in this.possibleValues) {
                     if (value === this.possibleValues[key]) {
-                        return /** @type {any} */(key);
+                        return key;
                     }
                 }
             }
-            return /** @type {any} */(`${value}`);
+            return `${value}`
         }
 
         /**
          * @param {number | string} value
-         * @returns {number & variance.Out<ValueMap[string]>}
+         * @returns {number & ValueMap[string]}
          */
         fromRepr(value) {
             if (typeof value === "number") {
-                return /** @type {variance.Out<ValueMap[string]>} */(value);
+                return /** @type {ValueMap[string]} */(value);
             } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
-                return /** @type {number & variance.Out<ValueMap[string]>} */(this.possibleValues[value]);
+                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
             } else {
                 return /** @type {any} */(value);
             }
@@ -2231,7 +2230,7 @@ var controls = (function () {
          */
         constructor(group, name, values) {
             super(group, name);
-            this.possibleValues = /** @type {Record<String, variance.Out<T>>} */(/** @type {any} */(values));
+            this.possibleValues = /** @type {Record<String, T>} */(/** @type {any} */(values));
         }
     }
 
