@@ -1780,6 +1780,17 @@ var controls = (function () {
         }
 
         /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to the specified value when triggered.
+         *
+         * @param {(keyof ValueMap & string) | number} valueToSet
+         * @returns {TriggerAction}
+         */
+        setTo(valueToSet) {
+            return new TriggerAction(this, this.fromRepr(valueToSet));
+        }
+
+        /**
          * @param {number} value
          * @returns {(keyof ValueMap & string) | number}
          */
