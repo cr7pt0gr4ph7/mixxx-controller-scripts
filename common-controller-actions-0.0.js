@@ -1766,15 +1766,12 @@ var controls = (function () {
     /**
      * A read-write control with a discrete set of possible values.
      *
-     * @see {@link ToggleControl} for writable boolean values
-     * @see {@link ToggleIndicator} for readonly boolean values
-     * @see {@link DiscreteIndicator} for readonly enum values
-     * @see {@link CyclicControl} if the values should be cycled through on interaction
+     * Base class for {@link DiscreteControl} and {@link OrientationControl}.
      *
      * @template {Readonly<Record<string, number>>} const ValueMap
      * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
      */
-    class DiscreteControl extends Control {
+    class BaseDiscreteControl extends Control {
         /**
          * @param {string} group
          * @param {string} name
@@ -1786,17 +1783,6 @@ var controls = (function () {
             if (typeof values !== "undefined") {
                 this.possibleValues = /** @type {Readonly<Record<string, Values<ValueMap>>>} */(/** @type {any} */(values));
             }
-        }
-
-        /**
-         * Returns a new {@link TriggerAction} that sets this {@link Control}
-         * to the specified value when triggered.
-         *
-         * @param {(keyof ValueMap & string) | number} valueToSet
-         * @returns {TriggerAction}
-         */
-        setTo(valueToSet) {
-            return new TriggerAction(this, this.fromRepr(valueToSet));
         }
 
         /**
@@ -1826,6 +1812,34 @@ var controls = (function () {
             } else {
                 return /** @type {any} */(value);
             }
+        }
+    }
+
+    /** @type {typeof InteractionType.discrete | typeof InteractionType.cycle} */
+    BaseDiscreteControl.prototype.interactionType = InteractionType.discrete;
+    BaseDiscreteControl.prototype.valueType = ValueType.enum;
+
+    /**
+     * A read-write control with a discrete set of possible values.
+     *
+     * @see {@link ToggleControl} for writable boolean values
+     * @see {@link ToggleIndicator} for readonly boolean values
+     * @see {@link DiscreteIndicator} for readonly enum values
+     * @see {@link CyclicControl} if the values should be cycled through on interaction
+     *
+     * @template {Readonly<Record<string, number>>} const ValueMap
+     * @augments BaseDiscreteControl<ValueMap>
+     */
+    class DiscreteControl extends BaseDiscreteControl {
+        /**
+         * Returns a new {@link TriggerAction} that sets this {@link Control}
+         * to the specified value when triggered.
+         *
+         * @param {(keyof ValueMap & string) | number} valueToSet
+         * @returns {TriggerAction}
+         */
+        setTo(valueToSet) {
+            return new TriggerAction(this, this.fromRepr(valueToSet));
         }
     }
 
@@ -2114,8 +2128,8 @@ var controls = (function () {
         right: 2,
     });
 
-    /** @augments DiscreteControl<typeof orientationValues> */
-    class OrientationControl extends DiscreteControl {
+    /** @augments BaseDiscreteControl<typeof orientationValues> */
+    class OrientationControl extends BaseDiscreteControl {
         /**
          * @param {string} group
          * @param {string} name
