@@ -2426,68 +2426,58 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
     constructor() {
         super();
 
-        this.knob = new components.Encoder({
-            group: '[Library]',
-            input: function (_channel, _control, value, _status, _group) {
-                if (value === 1) {
-                    engine.setParameter(this.group, this.inKey + 'Down', 1);
-                } else if (value === 127) {
-                    engine.setParameter(this.group, this.inKey + 'Up', 1);
-                }
-            },
-            unshift: function () {
-                this.inKey = 'Move';
-            },
-            shift: function () {
-                this.inKey = 'Scroll';
-            },
-        });
+        this.knob = new bindable.Encoder({});
 
-        this.button = new components.Button({
-            isShifted: /** @type {boolean} */ (false),
-            inSetValue: function (value) {
-                if (this.isShifted) {
+        this.knob.bind(new overlays.Shift(
+            controls.library.move.vertical,
+            controls.library.scroll.vertical,
+            NumarkNS4FX.shiftControl,
+        ));
+
+        this.button = new overlays.Delegate({
+            /** @param {number} value */
+            input(value) {
+                if (NumarkNS4FX.shiftControl.get()) {
                     this.doAction(NumarkNS4FX.config.browseKnobShiftAction, value);
                 } else {
                     this.doAction(NumarkNS4FX.config.browseKnobAction, value);
                 }
             },
+            /**
+             * @param {string | number | boolean} action
+             * @param {number} value
+             * @returns {void}
+             */
             doAction(action, value) {
-                const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
+                this.getAction(action)?.setParameter(value);
+            },
+            /**
+             * @param {string | number | boolean} action
+             * @returns {controls.ToggleAction | undefined}
+             */
+            getAction(action) {
+                const isTrackTableFocused = controls.library.focus.focusedWidget.get() === 'table';
+                const focusActions = controls.library.focus;
+                const selectionActions = controls.library.selection;
 
-                let group, inKey;
                 if (action === 'focus') {
-                    group = '[Library]';
-                    inKey = 'MoveFocusForward';
+                    return focusActions.move.forward;
                 } else if (!isTrackTableFocused) {
-                    group = '[Library]';
-                    inKey = 'GoToItem';
+                    return selectionActions.goToSelectedItem;
                 } else if (action === 'load') {
-                    group = '[Playlist]'
-                    inKey = 'LoadSelectedIntoFirstStopped';
+                    return selectionActions.loadSelectedIntoFirstStopped;
                 } else if (action === 'preview') {
-                    group = '[PreviewDeck1]';
-                    inKey = 'LoadSelectedTrackAndPlay';
+                    return selectionActions.loadSelectedIntoPreviewDeckAndPlay
                 } else if (action === 'add_to_autodj_top') {
-                    group = '[Library]';
-                    inKey = 'AutoDjAddTop';
+                    return selectionActions.addToAutoDJQueue.top;
                 } else if (action === 'add_to_autodj_bottom') {
-                    group = '[Library]';
-                    inKey = 'AutoDjAddBottom';
+                    return selectionActions.addToAutoDJQueue.bottom;
                 } else if (action === 'add_to_autodj_replace') {
-                    group = '[Library]';
-                    inKey = 'AutoDjAddReplace';
+                    return selectionActions.addToAutoDJQueue.replace;
                 } else {
                     console.log("Invalid browse knob action: " + action);
+                    return undefined;
                 }
-
-                engine.setParameter(group, inKey, value);
-            },
-            unshift: function () {
-                this.isShifted = false;
-            },
-            shift: function () {
-                this.isShifted = true;
             },
         });
     }
