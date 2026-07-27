@@ -3920,6 +3920,15 @@ var controls = (function () {
              */
             this.loadSelectedIntoFirstStopped = new ToggleAction(LIBRARY_GROUP, 'LoadSelectedIntoFirstStopped');
 
+            /**
+             * Action. Load the track selected into the preview deck and start playing.
+             *
+             * If selected track is already loaded into the preview deck, toggle play/pause.
+             *
+             * Same as {@link TrackControls.loadAndPlayFrom|controls.previewDeck.track.loadAndPlayFrom.library}.
+             */
+            this.loadSelectedIntoPreviewDeckAndPlay = new ToggleAction(LIBRARY_GROUP, 'LoadSelectedIntoFirstStopped');
+
             this.addToAutoDJQueue = ActionGroup({
                 /** Action. Add the currently selected tracks to the top of the Auto DJ queue. */
                 top: new ToggleAction(LIBRARY_GROUP, 'AutoDjAddTop'),
