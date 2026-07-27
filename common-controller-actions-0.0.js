@@ -6941,10 +6941,7 @@ var controls = (function () {
  * @typedef {InstanceType<typeof controls.FloatControlGroup<Parameter>>} controls.FloatControlGroup
  */
 /**
- * @template {controls.UnitOrType | undefined} Parameter
- * @typedef {InstanceType<typeof controls.PercentControlGroup<Parameter>>} controls.PercentControlGroup
- */
-/**
+ * @typedef {InstanceType<typeof controls.PercentControlGroup>} controls.PercentControlGroup
  * @typedef {InstanceType<typeof controls.OrientationControl>} controls.OrientationControl
  * @typedef {InstanceType<typeof controls.OrientationControlGroup>} controls.OrientationControlGroup
  */
