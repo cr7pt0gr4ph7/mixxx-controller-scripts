@@ -1189,6 +1189,8 @@ var controls = (function () {
      *
      * @template {number} [T=any]
      * @template [R=any]
+     * @template {T} [TOut=T]
+     * @template {R} [ROut=R]
      */
     class Control extends Callable {
         /**
@@ -1254,7 +1256,7 @@ var controls = (function () {
             /**
              * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
              *
-             * @type {Readonly<Record<string, T>> | undefined}
+             * @type {Readonly<Record<string, TOut>> | undefined}
              */
             this.possibleValues;
 
@@ -1336,7 +1338,7 @@ var controls = (function () {
          * than the controller mapping/JS engine can process them,
          * only the last value set for the control is processed.
          *
-         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         * @param {(value: TOut) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
          */
         onChange(callback) {
@@ -1356,7 +1358,7 @@ var controls = (function () {
          * Returns a copy of this control that uses the specified callback mode.
          *
          * @param {'buffered' | 'unbuffered'} type Callback mode for the control (FIFO vs. unbuffered)
-         * @returns {Control<T, R>}
+         * @returns {Control<T, R, TOut, ROut>}
          */
         useMode(type) {
             if (this.virtual) {
@@ -1383,9 +1385,9 @@ var controls = (function () {
          */
         get typedValue() {
             return {
-                /** @type {OmitThisParameter<Control["get"]>} */
+                /** @type {() => ROut} */
                 get: this.get.bind(this),
-                /** @type {OmitThisParameter<Control["set"]>} */
+                /** @type {(newValue: R) => void} */
                 set: this.set.bind(this),
             };
         }
@@ -1393,8 +1395,8 @@ var controls = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {R} Value of the control (within it's range according Mixxx Controls manual page:
-         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {ROut} Value of the control (within it's range according Mixxx Controls manual page:
+         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
             return this.toRepr(/** @type {T} */(this.getValue()));
@@ -1413,7 +1415,7 @@ var controls = (function () {
 
         /**
          * @param {T} value
-         * @returns {R}
+         * @returns {ROut}
          */
         toRepr(value) {
             return /** @type {any} */(value)
@@ -1421,7 +1423,7 @@ var controls = (function () {
 
         /**
          * @param {T | R} value
-         * @returns {T}
+         * @returns {TOut}
          */
         fromRepr(value) {
             return /** @type {any} */(value)
@@ -1439,9 +1441,9 @@ var controls = (function () {
          */
         get value() {
             return {
-                /** @type {OmitThisParameter<Control["getValue"]>} */
+                /** @type {() => TOut} */
                 get: this.getValue.bind(this),
-                /** @type {OmitThisParameter<Control["setValue"]>} */
+                /** @type {(newValue: T) => void} */
                 set: this.setValue.bind(this),
             };
         }
@@ -1490,9 +1492,9 @@ var controls = (function () {
          */
         get parameter() {
             return {
-                /** @type {OmitThisParameter<Control["getParameter"]>} */
+                /** @type {() => number} */
                 get: this.getParameter.bind(this),
-                /** @type {OmitThisParameter<Control["setParameter"]>} */
+                /** @type {(newValue: number) => void} */
                 set: this.setParameter.bind(this),
             };
         }
@@ -6927,7 +6929,9 @@ var controls = (function () {
 /**
  * @template {number} [T=any]
  * @template [R=any]
- * @typedef {InstanceType<typeof controls.Control<T, R>>} controls.Control
+ * @template {T} [TOut=T]
+ * @template {R} [ROut=R]
+ * @typedef {InstanceType<typeof controls.Control<T, R, TOut, ROut>>} controls.Control
  */
 /**
  * @typedef {InstanceType<typeof controls.ToggleControl>} controls.ToggleControl

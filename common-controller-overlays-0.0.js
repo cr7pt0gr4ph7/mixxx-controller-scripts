@@ -196,10 +196,13 @@ var overlays = (function () {
      *
      * @template {number} [T=any]
      * @template [R=any]
+     * @template {T} [TOut=T]
+     * @template {R} [ROut=R]
+     * @augments controls.Control<T, R, TOut, ROut>
      */
     class Wrap extends controls.Control {
         /**
-         * @param {controls.Control<T, R> | undefined} [underlyingControl=undefined]
+         * @param {controls.Control<T, R, TOut, ROut> | undefined} [underlyingControl=undefined]
          */
         constructor(underlyingControl) {
             super(undefined, undefined);
@@ -208,7 +211,7 @@ var overlays = (function () {
                 /**
                  * The underlying control instance.
                  *
-                 * @type {controls.Control<T, R>}
+                 * @type {controls.Control<T, R, TOut, ROut>}
                  */
                 this.currentControl = underlyingControl;
             }
@@ -341,7 +344,7 @@ var overlays = (function () {
         /**
          * Register a callback to be invoked when the control's value changes.
          *
-         * @param {(value: T) => void} callback Function to be called when the control's value changes
+         * @param {(value: TOut) => void} callback Function to be called when the control's value changes
          * @returns {ScriptConnection}
          * @override
          */
@@ -380,8 +383,8 @@ var overlays = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {R} Value of the control (within it's range according Mixxx Controls manual page:
-         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {ROut} Value of the control (within it's range according Mixxx Controls manual page:
+         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
             return this.currentControl.get();
@@ -399,7 +402,7 @@ var overlays = (function () {
 
         /**
          * @param {T} value
-         * @returns {R}
+         * @returns {ROut}
          */
         toRepr(value) {
             return this.currentControl?.toRepr(value);
@@ -407,7 +410,7 @@ var overlays = (function () {
 
         /**
          * @param {T | R} value
-         * @returns {T}
+         * @returns {TOut}
          */
         fromRepr(value) {
             return this.currentControl?.fromRepr(value);
@@ -653,13 +656,16 @@ var overlays = (function () {
      * Wrapper control that binds to one of two underlying controls ({@link control1} and {@link control2}),
      * depending on the state of a third control ({@link shift}).
      *
-     * @template {number} [T=any]
-     * @template [R=any]
+     * @template {number} [T1=any]
+     * @template {number} [T2=any]
+     * @template [R1=any]
+     * @template [R2=any]
+     * @augments Wrap<T1 | T2, R1 | R2, T1 & T2, R1 & R2>
      */
     class Shift extends Wrap {
         /**
-         * @param {controls.Control<T, R> | undefined} control1
-         * @param {controls.Control<T, R> | undefined} control2
+         * @param {controls.Control<T1, R2> | undefined} control1
+         * @param {controls.Control<T2, R2> | undefined} control2
          * @param {controls.Control<any, any>} shift
          */
         constructor(control1, control2, shift) {
@@ -705,15 +711,15 @@ var overlays = (function () {
         /**
          * Gets the currently active control.
          *
-         * @type {controls.Control<T, R>}
+         * @type {controls.Control<T1 & T2, R1 & T2>}
          * @override
          */
         // @ts-ignore
         get currentControl() {
             if (isPressedState(this.shift?.getValue())) {
-                return this.control2;
+                return /** @type {any} */(this.control2);
             } else {
-                return this.control1;
+                return /** @type {any} */(this.control1);
             }
         }
 
