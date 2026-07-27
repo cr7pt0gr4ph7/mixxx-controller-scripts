@@ -662,17 +662,19 @@ var bindable = (function () {
                     /** @type {HexColor | RGBColor | { getParameter(): number }} */
                     let colorOrControl;
                     if (typeof colorInfo === 'object'
-                        && (colorInfo.on !== undefined
-                            || colorInfo.off !== undefined)) {
+                        && (("on" in colorInfo && colorInfo.on !== undefined)
+                            || ("off" in colorInfo && colorInfo.off !== undefined))) {
                         colorOrControl = (value > 0) ? (colorInfo?.on ?? 0) : (colorInfo?.off ?? 0);
                     } else {
-                        colorOrControl = (value > 0) ? colorInfo : 0;
+                        colorOrControl = (value > 0) ? /** @type {bindable.ColorSpec} */(colorInfo) : 0;
                     }
 
                     // Allow <color> or controls.Control
                     /** @type {HexColor | RGBColor | { getParameter(): number }} */
                     let color;
-                    if (colorOrControl?.getParameter !== undefined) {
+                    if (typeof colorOrControl === 'object'
+                        && "getParameter" in colorOrControl
+                        && colorOrControl?.getParameter !== undefined) {
                         color = colorOrControl.getParameter();
                     } else {
                         color = colorOrControl;
@@ -690,9 +692,9 @@ var bindable = (function () {
                     if (typeof color === 'number') {
                         return colorMapper.getValueForNearestColor(color)
                     } else if (typeof color === 'object'
-                        && (typeof color.r === 'number'
-                            || typeof color.g === 'number'
-                            || typeof color.b === 'number')) {
+                        && (("r" in color && typeof color.r === 'number')
+                            || ("g" in color && typeof color.g === 'number')
+                            || ("b" in color && typeof color.b === 'number'))) {
                         const r = (color.r ?? 0) & 0xFF;
                         const g = (color.g ?? 0) & 0xFF;
                         const b = (color.b ?? 0) & 0xFF;
