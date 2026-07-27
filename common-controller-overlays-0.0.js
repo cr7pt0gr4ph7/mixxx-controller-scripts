@@ -214,7 +214,7 @@ var overlays = (function () {
             }
 
             /**
-             * @type {ScriptConnectionList | undefined}
+             * @type {ManagedScriptConnectionList | undefined}
              * @protected
              */
             this.ourConnections;
@@ -236,6 +236,7 @@ var overlays = (function () {
          *
          * @type {string}
          */
+        // @ts-ignore
         get group() {
             return this.currentControl?.group;
         }
@@ -245,6 +246,7 @@ var overlays = (function () {
          *
          * @type {string}
          */
+        // @ts-ignore
         get name() {
             return this.currentControl?.name;
         }
@@ -252,8 +254,9 @@ var overlays = (function () {
         /**
          * A suitable interaction type for this control.
          *
-         * @type {InteractionType}
+         * @type {controls.InteractionType}
          */
+        // @ts-ignore
         get interactionType() {
             return this.currentControl?.interactionType;
         }
@@ -261,8 +264,9 @@ var overlays = (function () {
         /**
          * The underlying type of this control's values.
          *
-         * @type {ValueType}
+         * @type {controls.ValueType}
          */
+        // @ts-ignore
         get valueType() {
             return this.currentControl?.valueType;
         }
@@ -270,8 +274,9 @@ var overlays = (function () {
         /**
          * The measurement unit of this control's values.
          *
-         * @type {Unit | undefined}
+         * @type {controls.Unit | undefined}
          */
+        // @ts-ignore
         get valueUnit() {
             return this.currentControl?.valueUnit;
         }
@@ -281,6 +286,7 @@ var overlays = (function () {
          *
          * @type {Record<string, T> | undefined}
          */
+        // @ts-ignore
         get possibleValues() {
             return this.currentControl?.possibleValues;
         }
@@ -289,8 +295,8 @@ var overlays = (function () {
          * True if this control does not correspond to an actual Mixxx engine control.
          *
          * @type {boolean}
-         * @readonly
          */
+        // @ts-ignore
         get virtual() {
             return this.currentControl?.virtual;
         }
@@ -301,6 +307,7 @@ var overlays = (function () {
          *
          * @type {boolean}
          */
+        // @ts-ignore
         get unbuffered() {
             return this.currentControl?.unbuffered;
         };
@@ -393,7 +400,6 @@ var overlays = (function () {
         /**
          * @param {T} value
          * @returns {R}
-         * @protected
          */
         toRepr(value) {
             return this.currentControl?.toRepr(value);
@@ -402,7 +408,6 @@ var overlays = (function () {
         /**
          * @param {T | R} value
          * @returns {T}
-         * @protected
          */
         fromRepr(value) {
             return this.currentControl?.fromRepr(value);
@@ -491,7 +496,7 @@ var overlays = (function () {
      */
     class Rebindable extends Wrap {
         /**
-         * @param {Control<T, R>} underlyingControl
+         * @param {controls.Control<T, R>} control
          * @returns {void}
          */
         bind(control) {
@@ -505,7 +510,7 @@ var overlays = (function () {
         }
 
         /**
-         * @param {Control<T, R> | undefined} underlyingControl
+         * @param {controls.Control<T, R> | undefined} control
          * @returns {void}
          */
         rebind(control) {
@@ -525,7 +530,7 @@ var overlays = (function () {
     class Scale extends Wrap {
         /**
          * @param {number} scaleFactor
-         * @param {Control<any, any>} underlyingControl
+         * @param {controls.Control<any, any>} underlyingControl
          */
         constructor(scaleFactor, underlyingControl) {
             super(underlyingControl);
@@ -703,6 +708,7 @@ var overlays = (function () {
          * @type {controls.Control<T, R>}
          * @override
          */
+        // @ts-ignore
         get currentControl() {
             if (isPressedState(this.shift?.getValue())) {
                 return this.control2;
@@ -779,6 +785,7 @@ var overlays = (function () {
          * @type {controls.Control<T, R> | undefined}
          * @override
          */
+        // @ts-ignore
         get currentControl() {
             return this.controls[this.selector.getValue()]
         }
@@ -848,7 +855,7 @@ var overlays = (function () {
         }
 
         /**
-         * @param {T} target
+         * @param {any} target
          * @param {string | symbol} propertyKey
          * @param {any} _receiver
          * @returns {any}
@@ -896,7 +903,7 @@ var overlays = (function () {
         }
 
         /**
-         * @param {T} target
+         * @param {any} target
          * @param {string | symbol} propertyKey
          * @param {any} _receiver
          * @returns {any}
@@ -928,7 +935,7 @@ var overlays = (function () {
     /**
      * @type {new <T>(base: T) => Omit<LayerHandler, "get"> & T}
      */
-    const Layer = LayerCtor;
+    const Layer = /** @type {any} */(/** @type {<T>(base: T) => Omit<LayerHandler, "get"> & T} */(LayerCtor));
 
     class LayerSelector extends LayerBase {
         /**
@@ -942,6 +949,7 @@ var overlays = (function () {
         }
 
         /** @type {Binding[]} */
+        // @ts-ignore
         get bindings() {
             /** @type {Map<bindable.Control, {index: number, control: controls.Control}[]>} */
             const bindingMap = new Map();
@@ -962,11 +970,11 @@ var overlays = (function () {
             const result = [];
             for (let [midiControl, guiControlsByIndex] of bindingMap.entries()) {
                 let controls = [];
-                for (let { index, guiControl } of guiControlsByIndex) {
+                for (let { index, control: guiControl } of guiControlsByIndex) {
                     controls.length = Math.max(guiControlsByIndex.length, index);
                     controls[index] = guiControl;
                 }
-                result.push(new Binding(midiControl, new Selector(controls, selector)));
+                result.push(new Binding(midiControl, new Selector(controls, this.selector)));
             }
             return result;
         }
