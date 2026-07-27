@@ -6,9 +6,15 @@
         "allowJs": true
     },
     "include": [
+        "Akai-APC-mini-scripts.js",
+        "Numark-NS4FX-actions.js",
         "Numark-NS4FX-scripts.js",
         "common-controller-actions-0.0.js",
+        "common-controller-bindings-0.0.js",
+        "common-controller-overlays-0.0.js",
+        "common-controller-scratch-0.0.js",
         "controller-action-example.js",
+        "lib/midi-components-0.0.js",
     ],
     "exclude": [
         "**/node_modules/*"
