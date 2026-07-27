@@ -420,7 +420,6 @@ var controls = (function () {
             } else {
                 /** @type {number | undefined} */
                 this.max = max ?? undefined;
-
             }
         }
 
@@ -1187,10 +1186,10 @@ var controls = (function () {
     /**
      * Represents a control that can be manipulated.
      *
-     * @template {number} [in T=any]
-     * @template [in R=any]
-     * @template [out TOut=T]
-     * @template [out ROut=R]
+     * @template {number} [T=any]
+     * @template [R=any]
+     * @template {number} [TOut=T]
+     * @template [ROut=R]
      */
     class Control extends Callable {
         /**
@@ -1408,14 +1407,14 @@ var controls = (function () {
          *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         get() {
-            return this.toRepr(/** @type {T} */(this.getValue()));
+            return this.toRepr(/** @type {any} */(this.getValue()));
         }
 
         /**
          * Set the control's value.
          *
-         * @param {T | R} newValue Value to be set (within it's range according Mixxx Controls manual page:
-         *                         https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @param {NoInfer<T | R>} newValue Value to be set (within it's range according Mixxx Controls manual page:
+         *                                  https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          * @returns {void}
          */
         set(newValue) {
@@ -1423,15 +1422,15 @@ var controls = (function () {
         }
 
         /**
-         * @param {T} value
-         * @returns {ROut}
+         * @param {NoInfer<TOut>} value
+         * @returns {NoInfer<ROut>}
          */
         toRepr(value) {
             return /** @type {any} */(value)
         }
 
         /**
-         * @param {T | R} value
+         * @param {NoInfer<T | R>} value
          * @returns {TOut}
          */
         fromRepr(value) {
@@ -1460,14 +1459,14 @@ var controls = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
-         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {TOut} Value of the control (within it's range according Mixxx Controls manual page:
+         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         getValue() {
             if (this.virtual) {
-                return /** @type {T} */(this.__virtual.getValue());
+                return /** @type {TOut} */(this.__virtual.getValue());
             } else {
-                return /** @type {T} */(engine.getValue(this.group, this.name));
+                return /** @type {TOut} */(engine.getValue(this.group, this.name));
             }
         }
 
@@ -6961,10 +6960,10 @@ var controls = (function () {
 //////////////
 
 /**
- * @template {number} [in T=any]
- * @template [in R=any]
- * @template {number} [out TOut=T]
- * @template [out ROut=R]
+ * @template {number} [T=any]
+ * @template [R=any]
+ * @template {number} [TOut=T]
+ * @template [ROut=R]
  * @typedef {InstanceType<typeof controls.Control<T, R, TOut, ROut>>} controls.Control
  */
 /**
