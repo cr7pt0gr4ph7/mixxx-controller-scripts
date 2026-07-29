@@ -1179,10 +1179,7 @@ NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
         // Pitch play buttons
         for (let i = 0; i < numButtons; i++) {
             const pitchValue = pitchValues[i];
-            this[i + 1] = new NumarkNS4FX.VirtualButton({
-                midi: [0x94 + options.deck.channel, 0x14 + i],
-                group: options.group,
-            });
+            this[i + 1] = new controls.Button(controls.VIRTUAL, `pitch_play_${pitchValue}`);
         }
     }
 };
