@@ -1542,17 +1542,13 @@ var bindable = (function () {
  *
  * @typedef {HexColor | RGBColor | bindable.OutputGuiControl} bindable.ColorSpec
  *
+ * @typedef {Partial<Record<"on" | "off", bindable.ColorSpec | undefined>>} bindable.ColorMapSpec
+ *
  * @typedef {{
- *      color?: bindable.ColorSpec | undefined | {
- *          on?: bindable.ColorSpec | undefined;
- *          off?: bindable.ColorSpec | undefined;
- *      };
+ *      color?: bindable.ColorSpec | bindable.ColorMapSpec | undefined;
  *      control: bindable.GuiControl | "ignore" | undefined;
  *  } | {
- *      color?: bindable.ColorSpec | undefined | {
- *          on?: bindable.ColorSpec | undefined;
- *          off?: bindable.ColorSpec | undefined;
- *      };
+ *      color?: bindable.ColorSpec | bindable.ColorMapSpec | undefined;
  *      input: bindable.InputGuiControl | "ignore" | undefined;
  *      output: bindable.OutputGuiControl | "ignore" | undefined;
  *  }
