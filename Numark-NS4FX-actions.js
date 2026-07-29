@@ -976,15 +976,11 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
      * @param {boolean} value Whether the pad bank is now active
      */
     activeChanged(value) {
-        this.pads.forEach(function (component) {
-            component.enabled = value;
-        });
+        // TODO: Remove
     }
 
     trigger() {
-        this.forEachComponent(function (component) {
-            component.trigger();
-        }, true);
+        // TODO: Remove
     }
 };
 
