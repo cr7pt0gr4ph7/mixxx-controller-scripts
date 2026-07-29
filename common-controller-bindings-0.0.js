@@ -1152,6 +1152,20 @@ var bindable = (function () {
      */
     class ControlArray extends Array {
         /**
+         * @param {number | undefined} [arrayLength]
+         * @param {(index: number) => T | undefined} [factory]
+         */
+        constructor(arrayLength, factory) {
+            super(arrayLength ?? 0);
+
+            if (factory !== undefined && factory !== null) {
+                for (let i = 0; i < this.length; i++) {
+                    this[i] = factory(i);
+                }
+            }
+        }
+
+        /**
          * @param {number} index
          * @returns {T}
          */
