@@ -1416,7 +1416,6 @@ NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
 NumarkNS4FX.ScratchBank = class ScratchBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
