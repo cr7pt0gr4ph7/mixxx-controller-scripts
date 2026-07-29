@@ -196,8 +196,8 @@ var overlays = (function () {
      *
      * @template {number} [T=any]
      * @template [R=any]
-     * @template {T} [TOut=T]
-     * @template {R} [ROut=R]
+     * @template {number} [TOut=T]
+     * @template [ROut=R]
      * @augments controls.Control<T, R, TOut, ROut>
      */
     class Wrap extends controls.Control {
@@ -287,7 +287,7 @@ var overlays = (function () {
         /**
          * The set of possible values if {@link Control.valueType} is `enum` or `boolean`.
          *
-         * @type {Record<string, T> | undefined}
+         * @type {Record<string, number> | undefined}
          */
         // @ts-ignore
         get possibleValues() {
@@ -361,7 +361,7 @@ var overlays = (function () {
         }
 
         /**
-         * @param {T} value
+         * @param {TOut} value
          */
         __emit(value) {
             return this.ourConnections?.emit(value);
@@ -401,7 +401,7 @@ var overlays = (function () {
         }
 
         /**
-         * @param {T} value
+         * @param {NoInfer<TOut>} value
          * @returns {ROut}
          */
         toRepr(value) {
@@ -433,8 +433,8 @@ var overlays = (function () {
         /**
          * Get the control's value.
          *
-         * @returns {T} Value of the control (within it's range according Mixxx Controls manual page:
-         *              https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
+         * @returns {TOut} Value of the control (within it's range according Mixxx Controls manual page:
+         *                 https://manual.mixxx.org/latest/chapters/appendix/mixxx_controls.html)
          */
         getValue() {
             return this.currentControl?.getValue();
@@ -585,20 +585,22 @@ var overlays = (function () {
     /**
      * @template {number} [T=any]
      * @template [R=any]
+     * @template {number} [TOut=T]
+     * @template [ROut=R]
      */
     class ControlConnection {
         /**
-         * @param {controls.Control<T, R> | undefined} control
-         * @param {(value: T, prevValue: T | undefined) => void} callback
+         * @param {controls.Control<T, R, TOut, ROut> | undefined} control
+         * @param {(value: TOut, prevValue: TOut | undefined) => void} callback
          */
         constructor(control, callback) {
-            /** @type {controls.Control<T, R>} */
+            /** @type {controls.Control<T, R, TOut, ROut>} */
             this.control = control;
 
             /** @type {(value: number, prevValue: number) => void} */
             this.callback = callback;
 
-            /** @type {T | undefined} */
+            /** @type {TOut | undefined} */
             this.lastValue;
 
             /** @type {ScriptConnection | undefined} */
