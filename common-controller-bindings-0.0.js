@@ -1315,6 +1315,7 @@ var bindable = (function () {
         Button: Button,
         Pad: Pad,
         Toggle: Toggle,
+        Switch: Switch,
         Analog: Analog,
         Knob: Knob,
         Fader: Fader,
@@ -1379,6 +1380,7 @@ var bindable = (function () {
  * @typedef {InstanceType<typeof bindable.Button>} bindable.Button
  * @typedef {InstanceType<typeof bindable.Pad>} bindable.Pad
  * @typedef {InstanceType<typeof bindable.Toggle>} bindable.Toggle
+ * @typedef {InstanceType<typeof bindable.Switch>} bindable.Switch
  * @typedef {InstanceType<typeof bindable.Analog>} bindable.Analog
  * @typedef {InstanceType<typeof bindable.Knob>} bindable.Knob
  * @typedef {InstanceType<typeof bindable.Fader>} bindable.Fader
