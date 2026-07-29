@@ -1808,11 +1808,14 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             channel: channel,
             control: 0x00,
             sendShifted: { controlOffset: 4 },
+        }).bind({
+            input: myDeck.controls.playStatus,
+            output: myDeck.controls.playStatus,
             color: {
                 on: NumarkNS4FX.config.ledOn,
                 off: NumarkNS4FX.config.ledOff,
             },
-        }).bind(myDeck.controls.playStatus);
+        });
 
         this.cueButton = new bindable.Button({
             alias: 'play',
@@ -1821,10 +1824,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             channel: channel,
             control: 0x00,
             sendShifted: { controlOffset: 4 },
-            color: {
-                on: NumarkNS4FX.config.ledOn,
-                off: NumarkNS4FX.config.ledOff,
-            },
         }).bind(new overlays.Shift(
             myDeck.cues.mainCue.default,
             NumarkNS4FX.config.cueReverseRoll
