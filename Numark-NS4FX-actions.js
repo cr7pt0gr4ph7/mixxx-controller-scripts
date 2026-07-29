@@ -1683,50 +1683,16 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         // Controller Screen
         //////////////////////////////////////////////////////////////////
 
-        this.bpm = new components.Component({
-            outKey: "bpm",
-            output: function (value, group, control) {
-                if (!NumarkNS4FX.config.enableWheelDisplay) {
-                    return;
-                }
+        const myDeck = this.deck;
 
+        if (NumarkNS4FX.config.enableWheelDisplay) {
+            myDeck.playback.bpm.adjusted.onChange(value => {
                 // BPM is displayed as NNN.N for 0 <= BPM < 200, and as
                 // NNN for 200 <= BPM <= 250 (display value caps out at 250)
                 NumarkNS4FX.screen.sendScreenBpmMidi(number, value);
-            },
-        });
+            });
 
-        this.duration = new components.Component({
-            outKey: "duration",
-            output: function (duration, group, control) {
-                if (!NumarkNS4FX.config.enableWheelDisplay) {
-                    return;
-                }
-
-                // Update duration
-                let durationMs = NumarkNS4FX.screen.timeMs(1.0, duration);
-                NumarkNS4FX.screen.sendScreenDurationMidi(number, durationMs);
-
-                // When the duration changes, we need to update the play position
-                deck.position.trigger();
-            },
-        });
-
-        this.position = new components.Component({
-            outKey: "playposition",
-            connect() {
-                if (undefined !== this.group &&
-                    undefined !== this.outKey &&
-                    undefined !== this.output &&
-                    typeof this.output === "function") {
-                    this.connections[0] = engine.makeUnbufferedConnection(this.group, this.outKey, this.output.bind(this));
-                }
-            },
-            output: function (playposition, group, control) {
-                if (!NumarkNS4FX.config.enableWheelDisplay) {
-                    return;
-                }
-
+            const positionConnection = myDeck.playback.position.onChange(playposition => {
                 // The controller appears to expect a value in the range of 0-51
                 // representing the position of the track. Here we send a message to the
                 // controller to update the position display with our current position.
@@ -1737,7 +1703,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 midi.sendShortMsg(0xB0 + channel, 0x3F, pos);
 
                 // Get the current duration
-                let duration = deck.duration.outGetValue();
+                let duration = myDeck.track.duration.get();
 
                 // Update the time display
                 let timeMs = NumarkNS4FX.screen.timeMs(playposition, duration);
@@ -1758,8 +1724,18 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 }
 
                 midi.sendShortMsg(0xB0 + channel, 0x06, spinner);
-            },
-        });
+            });
+
+            myDeck.track.duration.onChange(duration => {
+                // Update duration
+                let durationMs = NumarkNS4FX.screen.timeMs(1.0, duration);
+                NumarkNS4FX.screen.sendScreenDurationMidi(number, durationMs);
+
+                // When the duration changes, we need to update the play position
+                positionConnection.trigger();
+            });
+        }
+
 
         //////////////////////////////////////////////////////////////////
         // Crossfader Assignment Switch
