@@ -6145,7 +6145,7 @@ var controls = (function () {
 
     /**
      * @template R
-     * @augments Control<number, R>
+     * @augments Action<number, R>
      */
     class ToggleActionWithVelocity extends Action {
         /**
