@@ -1744,8 +1744,8 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         // Mixxx maps the crossfader assignment switch ("orientation" COs)
         // as 0=LEFT, 1=CENTER, 2=RIGHT, while the controller uses
         // 1=LEFT, 0=CENTER, 2=RIGHT, so we have to map values accordingly.
-        this.orientationSwitch = new components.Component({
-            key: "orientation",
+        this.orientationSwitch = new bindable.Switch({
+            dir: 'in',
             inValueScale: function (value) {
                 if (value == 1) {
                     return 0;
@@ -1757,6 +1757,8 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 return 1;
             },
         });
+
+        this.orientationSwitch.bind(myDeck.crossfaderOrientation);
 
         //////////////////////////////////////////////////////////////////
         // Play Controls
