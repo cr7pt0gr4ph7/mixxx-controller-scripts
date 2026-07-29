@@ -923,6 +923,7 @@ NumarkNS4FX.shutdown = function () {
 // Pad Banks
 /////////////////////////////////////////////////////////////////////
 
+/** @typedef {InstanceType<typeof NumarkNS4FX.PadBank>} NumarkNS4FX.PadBank */
 NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
     /**
      * @param {object} options
@@ -938,7 +939,7 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
         this.group = controls.Deck.getGroup(options.deck.deck.number);
         this.active = false;
         this.number = options.number;
-        this.pads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
+        this.pads = /** @type {bindable.Target[]} */ ([]);
 
         this.switchButton = new NumarkNS4FX.Button({
             midi: options.switchButtonMidi,
@@ -954,20 +955,6 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
                 this.send(this.outValueScale(value));
             },
         });
-    }
-
-
-    /**
-     * @param {boolean} isShifted
-     * @param {number} padNumber
-     * @param {number} channel
-     * @param {number} control
-     * @param {number} value
-     * @param {number} status
-     * @param {string} group
-     */
-    padInput(isShifted, padNumber, channel, control, value, status, group) {
-        this.pads[padNumber].input(channel, control, value, status, group);
     }
 
     /**
@@ -989,7 +976,7 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
      * @param {boolean} value Whether the pad bank is now active
      */
     activeChanged(value) {
-        this.pads.forEachComponent(function (component) {
+        this.pads.forEach(function (component) {
             component.enabled = value;
         });
     }
@@ -1002,8 +989,24 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
 };
 
 NumarkNS4FX.PadBanks = class PadBanks extends components.ComponentContainer {
-    constructor(initialLayer) {
+    /**
+     * @param {controls.Deck} deck
+     * @param {object} [initialLayer]
+     */
+    constructor(deck, initialLayer) {
         super(initialLayer);
+
+        const numButtons = 8;
+
+        /** @type {NumarkNS4FX.PadBank[]} */
+        this.banks = [];
+
+        this.pads = new bindable.ControlArray(numButtons, i => new bindable.Pad({
+            status: bindable.NOTE_ON_OR_OFF,
+            channel: 4 + deck.index,
+            control: 0x14 + i,
+            sendShifted: { controlOffset: 8 },
+        }));
     }
 
 
@@ -1020,31 +1023,26 @@ NumarkNS4FX.PadBanks = class PadBanks extends components.ComponentContainer {
         }
         const isShifted = control >= 28;
         const padIndex = isShifted ? control - 28 : control - 20;
-        const padNumber = padIndex + 1;
-        this.currentActive().padInput(isShifted, padNumber, channel, control, value, status, group);
+        this.pads[padIndex].input(channel, control, value, status);
     }
 
     /** @param {number} bankNumber */
     setActive(bankNumber) {
         this.activeNumber = bankNumber;
-        this.forEachComponentContainer(function (container) {
-            if (container instanceof NumarkNS4FX.PadBank) {
-                container.setActive(container.number == bankNumber);
-                container.trigger();
-            }
+        this.banks.forEach(function (container) {
+            container.setActive(container.number == bankNumber);
+            container.trigger();
         });
     }
 
     /** @returns {NumarkNS4FX.PadBank} */
     currentActive() {
-        return this[this.activeNumber];
+        return this.banks[this.activeNumber];
     }
 
     trigger() {
-        this.forEachComponentContainer(function (container) {
-            if (container instanceof NumarkNS4FX.PadBank) {
-                container.trigger();
-            }
+        this.banks.forEach(function (container) {
+            container.trigger();
         });
     }
 };
@@ -1972,7 +1970,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         ];
 
         // Array indexing is based on 1 because it makes more sense in the XML
-        this.padBanks = new NumarkNS4FX.PadBanks();
+        this.padBanks = new NumarkNS4FX.PadBanks(this.deck);
         this.hotcueBanks = this.padBanks; // Legacy alias for compatibility
 
         // Number of hotcues accessible via the controller
@@ -1981,7 +1979,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
 
         if (NumarkNS4FX.config.padsMode === 'hotcues_only') {
             for (let i = 0; i < bankSwitchOffsets.length; i++) {
-                this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
+                this.padBanks.banks[i + 1] = new NumarkNS4FX.HotcueBank({
                     deck: deck,
                     number: i + 1,
                     bankSize: bankSize,
@@ -1991,7 +1989,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 hotcueBankCount++;
             }
         } else {
-            this.padBanks[1] = new NumarkNS4FX.HotcueBank({
+            this.padBanks.banks[1] = new NumarkNS4FX.HotcueBank({
                 deck: deck,
                 number: 1,
                 bankSize: bankSize,
@@ -1999,21 +1997,21 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[0]],
             });
 
-            this.padBanks[2] = new NumarkNS4FX.AutoLoopBank({
+            this.padBanks.banks[2] = new NumarkNS4FX.AutoLoopBank({
                 deck: deck,
                 number: 2,
                 bankSize: bankSize,
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[1]],
             });
 
-            this.padBanks[3] = new NumarkNS4FX.FaderCutsBank({
+            this.padBanks.banks[3] = new NumarkNS4FX.FaderCutsBank({
                 deck: deck,
                 number: 3,
                 bankSize: bankSize,
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[2]],
             });
 
-            this.padBanks[4] = new NumarkNS4FX.SamplerBank({
+            this.padBanks.banks[4] = new NumarkNS4FX.SamplerBank({
                 deck: deck,
                 number: 4,
                 bankSize: bankSize,
@@ -2021,7 +2019,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[3]],
             });
 
-            this.padBanks[5] = new NumarkNS4FX.PitchPlayBank({
+            this.padBanks.banks[5] = new NumarkNS4FX.PitchPlayBank({
                 deck: deck,
                 number: 5,
                 bankSize: bankSize,
@@ -2029,7 +2027,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[4]],
             });
 
-            this.padBanks[6] = new NumarkNS4FX.LoopRollBank({
+            this.padBanks.banks[6] = new NumarkNS4FX.LoopRollBank({
                 deck: deck,
                 number: 6,
                 bankSize: bankSize,
@@ -2037,14 +2035,14 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[5]],
             });
 
-            this.padBanks[7] = new NumarkNS4FX.SlicerBank({
+            this.padBanks.banks[7] = new NumarkNS4FX.SlicerBank({
                 deck: deck,
                 number: 7,
                 bankSize: bankSize,
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[6]],
             });
 
-            this.padBanks[8] = new NumarkNS4FX.ScratchBank({
+            this.padBanks.banks[8] = new NumarkNS4FX.ScratchBank({
                 deck: deck,
                 number: 8,
                 bankSize: bankSize,
