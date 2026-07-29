@@ -1277,9 +1277,9 @@ NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
 
         // Slicer buttons
         for (let i = 0; i < options.bankSize; i++) {
-            this.pads[i + 1] = new NumarkNS4FX.VirtualButton({
-                midi: [0x94 + options.deck.channel, 0x14 + i],
-                group: options.group,
+            this.pads[i] = new overlays.Delegate({
+                alias: `slicer_button_${i + 1}`,
+                input: value => { },
             });
         }
     }
@@ -1306,10 +1306,7 @@ NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
 
         // Fader Cut buttons
         for (let i = 0; i < options.bankSize; i++) {
-            this.pads[i + 1] = new components.VirtualButton({
-                midi: [0x94 + options.deck.channel, 0x14 + i],
-                group: options.group,
-            });
+            this.pads[i] = new controls.Button(controls.VIRTUAL, `fader_cut_${i + 1}`);
         }
     }
 };
