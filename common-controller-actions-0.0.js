@@ -2418,32 +2418,12 @@ var controls = (function () {
         inverted() {
             return new InvertedToggleIndicator(this);
         }
-
-        /**
-         * @param {number} value
-         * @returns {boolean}
-         */
-        toRepr(value) {
-            return value > 0;
-        }
-
-        /**
-         * @param {boolean | 0 | 1} value
-         * @returns {0 | 1}
-         */
-        fromRepr(value) {
-            if (typeof value === "number") {
-                return value;
-            } else if (typeof value === "boolean") {
-                return value ? 1 : 0
-            } else {
-                return value;
-            }
-        }
     }
 
     /** @type {typeof ValueType.boolean} */
     ToggleIndicator.prototype.valueType = ValueType.boolean;
+    ToggleIndicator.prototype.fromRepr = ToggleControl.prototype.fromRepr;
+    ToggleIndicator.prototype.toRepr = ToggleControl.prototype.toRepr;
 
     class InvertedToggleIndicator extends ToggleIndicator {
         /**
