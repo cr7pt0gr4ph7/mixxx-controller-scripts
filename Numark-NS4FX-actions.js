@@ -1397,15 +1397,6 @@ NumarkNS4FX.SamplerButton = class SamplerButton extends components.Button {
             }
         }
     }
-    connect() {
-        this.connections[0] = engine.makeConnection(this.group, "track_loaded", this.output.bind(this));
-        if (this.playing !== undefined) {
-            this.connections[1] = engine.makeConnection(this.group, "play", this.output.bind(this));
-        }
-        if (this.looping !== undefined) {
-            this.connections[2] = engine.makeConnection(this.group, "repeat", this.output.bind(this));
-        }
-    }
     outKey = null; // hack to get Component constructor to call connect()
 };
 
