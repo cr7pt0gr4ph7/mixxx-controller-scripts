@@ -302,6 +302,16 @@ var bindable = (function () {
              */
             this.colorMapper = undefined;
 
+            /**
+             * @type {(value: number) => number}
+             */
+            this.inValueScale;
+
+            /**
+             * @type {(value: number) => number}
+             */
+            this.outValueScale;
+
             //////////////////////
             // Behavior Options //
             //////////////////////
@@ -363,6 +373,8 @@ var bindable = (function () {
                 dir: dir,
                 output: options.output ?? (dir === 'out' || dir === 'in+out'),
                 input: options.input ?? (dir === 'in' || dir === 'in+out'),
+                inValueScale: options.inValueScale,
+                outValueScale: options.outValueScale,
             });
         }
 
@@ -597,6 +609,27 @@ var bindable = (function () {
         send(value) {
             midi.sendShortMsg(this.options.rawStatus, this.options.control, value);
         }
+    }
+
+    /**
+     * @template {new (...args: any) => ControlBase} Ctor
+     * @param {Ctor} baseType
+     */
+    function WithInOutScale(baseType) {
+        return class WithInOutScale extends baseType {
+            /**  */
+            constructor(...args) {
+                super(...args);
+
+                if (this.options.inValueScale !== undefined) {
+                    this.inValueScale = this.options.inValueScale;
+                }
+
+                if (this.options.outValueScale !== undefined) {
+                    this.outValueScale = this.options.outValueScale;
+                }
+            }
+        };
     }
 
     /**
@@ -855,7 +888,7 @@ var bindable = (function () {
     /**
      * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
      */
-    class Control extends With14Bit(WithAdaptiveBehavior(WithColorMapper(ControlBase))) {
+    class Control extends With14Bit(WithAdaptiveBehavior(WithColorMapper(WithInOutScale(ControlBase)))) {
     }
 
     ////////////////////////
