@@ -2260,13 +2260,11 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             shiftOffset: 1,
         });
 
-        this.loopHalveButton = new components.Button({
-            inKey: "loop_halve",
-        });
+        this.loopHalveButton = new bindable.Button({});
+        this.loopHalveButton.bind(this.deck.loop.size.halve);
 
-        this.loopDoubleButton = new components.Button({
-            inKey: "loop_double",
-        });
+        this.loopDoubleButton = new bindable.Button({});
+        this.loopDoubleButton.bind(this.deck.loop.size.double);
 
         // The "Loop x 1/2" button doubles as the "Loop In" button using
         // Shift, so we also use it to indicate the loop anchor mode.
