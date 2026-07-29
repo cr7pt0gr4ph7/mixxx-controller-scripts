@@ -176,6 +176,10 @@ var bindable = (function () {
         SYSEX: 0xF0,
     });
 
+    const MidiVirtualOperation = /** @type {const} */({
+        NOTE_ON_OR_OFF: 0xFF9080,
+    });
+
     /////////////////////////////////////////////////////////////////
     // Controls
     /////////////////////////////////////////////////////////////////
@@ -215,6 +219,11 @@ var bindable = (function () {
             this.rawStatus = 0;
 
             /**
+             * @type {'note_on_or_off' | undefined}
+             */
+            this.extended = undefined;/**
+
+            /**
              * @type {{ channelOffset?: number; controlOffset?: number } | undefined}
              */
             this.sendShifted = undefined;
@@ -239,6 +248,21 @@ var bindable = (function () {
                 return undefined;
             }
 
+            if (options.status === MidiVirtualOperation.NOTE_ON_OR_OFF) {
+                if (options.rawStatus !== undefined) {
+                    throw new Error(`rawStatus must not be set when NOTE_ON_OR_OFF is used.`);
+                }
+                const rawStatus = options.rawStatus ?? (MidiOperation.NOTE_ON + (options.channel ?? 0));
+                return {
+                    rawStatus: rawStatus,
+                    status: rawStatus & 0xF0,
+                    channel: rawStatus & 0x0F,
+                    control: options.control ?? 0,
+                    sendShifted: options.sendShifted,
+                    extended: 'note_on_or_off',
+                };
+            }
+
             // Compute the status byte from the provided information,
             // then extract the channel & opcode information from that.
             const rawStatus = options.rawStatus ?? ((options.status ?? 0) + (options.channel ?? 0));
@@ -248,7 +272,60 @@ var bindable = (function () {
                 channel: rawStatus & 0x0F,
                 control: options.control ?? 0,
                 sendShifted: options.sendShifted,
+                extended: undefined,
             };
+        }
+
+        /**
+         * @param {MidiChannelOptions} options
+         * @param {midi.InputCallback} callback
+         * @returns {MidiInputHandlerController}
+         */
+        static connect(options, callback) {
+            if (options.extended === "note_on_or_off" && options.sendShifted !== null) {
+                const channelShiftOffset = options.sendShifted.channelOffset ?? 0;
+                const controlShiftOffset = options.sendShifted.controlOffset ?? 0;
+
+                const conn1 = midi.makeInputHandler(MidiOperation.NOTE_ON + options.channel, options.control, callback);
+                const conn2 = midi.makeInputHandler(MidiOperation.NOTE_OFF + options.channel, options.control, callback);
+                const conn3 = midi.makeInputHandler(MidiOperation.NOTE_ON + options.channel + channelShiftOffset, options.control + controlShiftOffset, callback);
+                const conn4 = midi.makeInputHandler(MidiOperation.NOTE_OFF + options.channel + channelShiftOffset, options.control + controlShiftOffset, callback);
+
+                return {
+                    disconnect() {
+                        const r1 = conn1.disconnect();
+                        const r2 = conn2.disconnect();
+                        return r1 && r2;
+                    }
+                };
+            } else if (options.extended === "note_on_or_off") {
+                const conn1 = midi.makeInputHandler(MidiOperation.NOTE_ON + options.channel, options.control, callback);
+                const conn2 = midi.makeInputHandler(MidiOperation.NOTE_OFF + options.channel, options.control, callback);
+
+                return {
+                    disconnect() {
+                        const r1 = conn1.disconnect();
+                        const r2 = conn2.disconnect();
+                        return r1 && r2;
+                    }
+                };
+            } else if (options.sendShifted !== null) {
+                const channelShiftOffset = options.sendShifted.channelOffset ?? 0;
+                const controlShiftOffset = options.sendShifted.controlOffset ?? 0;
+
+                const conn1 = midi.makeInputHandler(options.rawStatus, options.control, callback);
+                const conn2 = midi.makeInputHandler(options.rawStatus + channelShiftOffset, options.control + controlShiftOffset, callback);
+
+                return {
+                    disconnect() {
+                        const r1 = conn1.disconnect();
+                        const r2 = conn2.disconnect();
+                        return r1 && r2;
+                    }
+                };
+            } else {
+                return midi.makeInputHandler(options.rawStatus, options.control, callback);
+            }
         }
     }
 
@@ -527,9 +604,8 @@ var bindable = (function () {
         }
 
         connectToMidi() {
-            this.midiConnection = midi.makeInputHandler(
-                this.options.rawStatus,
-                this.options.control,
+            this.midiConnection = MidiChannelOptions.connect(
+                this.options,
                 (channel, control, value, status) => this.input(channel, control, value, status)
             );
         }
@@ -826,14 +902,12 @@ var bindable = (function () {
 
             connectToMidi() {
                 if (this.options.mode === '2x7bit') {
-                    const lsbConnection = midi.makeInputHandler(
-                        this.options.lsb.rawStatus,
-                        this.options.lsb.control,
+                    const lsbConnection = MidiChannelOptions.connect(
+                        this.options.lsb,
                         (channel, control, value, status) => this.inputLSB(channel, control, value, status)
                     );
-                    const msbConnection = midi.makeInputHandler(
-                        this.options.msb.rawStatus,
-                        this.options.msb.control,
+                    const msbConnection = MidiChannelOptions.connect(
+                        this.options.msb,
                         (channel, control, value, status) => this.inputMSB(channel, control, value, status)
                     );
                     this.midiConnection = {
@@ -1357,7 +1431,7 @@ var bindable = (function () {
         NOTE_ON: MidiOperation.NOTE_ON,
 
         /** @readonly */
-        NOTE_ON_OR_OFF: [MidiOperation.NOTE_ON, MidiOperation.NOTE_OFF],
+        NOTE_ON_OR_OFF: MidiVirtualOperation.NOTE_ON_OR_OFF,
 
         /** @readonly */
         CC: MidiOperation.CC,
