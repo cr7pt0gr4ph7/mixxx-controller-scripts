@@ -867,7 +867,7 @@ var controls = (function () {
     // Beat Sizes //
     ////////////////
 
-    const BEAT_SIZES = /** @type {const} */({
+    const BEAT_SIZE_DECIMALS = /** @type {const} */({
         "1/32": "0.03125",
         "1/16": "0.0625",
         "1/8": "0.125",
@@ -885,6 +885,42 @@ var controls = (function () {
         "512": "512",
     });
 
+    const BEAT_SIZE_FLOATS = /** @type {const} */({
+        "1/32": 0.03125,
+        "1/16": 0.0625,
+        "1/8": 0.125,
+        "1/4": 0.25,
+        "1/2": 0.5,
+        "1": 1,
+        "2": 2,
+        "4": 4,
+        "8": 8,
+        "16": 16,
+        "32": 32,
+        "64": 64,
+        "128": 128,
+        "256": 256,
+        "512": 512,
+    });
+
+    const BEAT_SIZE_FRACTIONS = /** @type {const} */([
+        "1/32",
+        "1/16",
+        "1/8",
+        "1/4",
+        "1/2",
+        "1",
+        "2",
+        "4",
+        "8",
+        "16",
+        "32",
+        "64",
+        "128",
+        "256",
+        "512",
+    ]);
+
     class BeatSize {
         /**
          * @param {string} fraction
@@ -897,18 +933,56 @@ var controls = (function () {
         }
 
         /**
-         * @param {keyof BEAT_SIZES} value
+         * @param {keyof typeof BEAT_SIZE_DECIMALS} value
          * @returns {BeatSize}
          */
         static from(value) {
-            return new BeatSize(value, BEAT_SIZES[value]);
+            return new BeatSize(value, BEAT_SIZE_DECIMALS[value]);
         }
     }
 
     /**
-     * @augments ParameterType<keyof BEAT_SIZES, BeatSize>
+     * @augments ParameterType<keyof typeof BEAT_SIZE_DECIMALS, BeatSize>
      */
-    BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType { };
+    BeatSize.PowerOfTwo = class PowerOfTwo extends ParameterType {
+        /**
+         * @param {keyof typeof BEAT_SIZE_DECIMALS} loopSize
+         * @returns {number}
+         */
+        static getSizeInBeats(loopSize) {
+            return Math.pow(2, this.getExponent(loopSize));
+        }
+
+
+        /**
+         * @param {keyof typeof BEAT_SIZE_DECIMALS} loopSize
+         * @returns {number}
+         */
+        static getExponent(loopSize) {
+            const index = BEAT_SIZE_FRACTIONS.indexOf(loopSize);
+            if (index === -1) {
+                throw new Error(`Invalid loop size name: ${loopSize}`);
+            }
+            return index - BEAT_SIZE_DECIMALS.indexOf("1");
+        }
+
+        /**
+         * @param {keyof typeof BEAT_SIZE_DECIMALS} baseLoopSize
+         * @param {number} offset
+         * @returns {keyof typeof BEAT_SIZE_DECIMALS}
+         */
+        static relativeTo(baseLoopSize, offset) {
+            const index = BEAT_SIZE_DECIMALS.indexOf(baseLoopSize);
+            if (index === -1) {
+                throw new Error(`Invalid loop size name: ${baseLoopSize}`);
+            }
+            const newIndex = index + offset;
+            if (newIndex < 0 || newIndex >= BEAT_SIZE_DECIMALS.length) {
+                throw new Error(`Loop size index out of range: ${newIndex}`);
+            }
+            return BEAT_SIZE_DECIMALS[newIndex];
+        }
+    };
     BeatSize.PowerOfTwo.prototype.from = BeatSize.from;
     BeatSize.Any = Time.Beats;
 
