@@ -855,7 +855,7 @@ var bindable = (function () {
     /**
      * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
      */
-    class Control extends WithAdaptiveBehavior(With14Bit(WithColorMapper(ControlBase))) {
+    class Control extends With14Bit(WithAdaptiveBehavior(WithColorMapper(ControlBase))) {
     }
 
     ////////////////////////
