@@ -5822,11 +5822,45 @@ var controls = (function () {
         }
     }
 
+    class BeatLoopEnabledControl extends ToggleControl {
+        /** @param {0 | 1} newValue */
+        setValue(newValue) {
+            if (newValue !== 0) {
+                super.setValue(newValue);
+            } else if (this.getValue() !== 0) {
+                // Write 0 only if our beatloop is still active.
+                // This avoids accidentally disabling other beatloops
+                // that have been enabled in the meantime.
+                //
+                // It could make sense to fix this in the Mixxx core,
+                // as it is kind of a bug - writing 0 again should not
+                // cause a state change.
+                super.setValue(newValue);
+            }
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            if (newValue !== 0) {
+                super.setParameter(newValue);
+            } else if (this.getParameter() !== 0) {
+                // Write 0 only if our beatloop is still active.
+                // This avoids accidentally disabling other beatloops
+                // that have been enabled in the meantime.
+                //
+                // It could make sense to fix this in the Mixxx core,
+                // as it is kind of a bug - writing 0 again should not
+                // cause a state change.
+                super.setParameter(newValue);
+            }
+        }
+    }
+
     // TODO: The "backward"/"reverse" variants always use LoopAnchor::End
     // while the default variant uses LoopAnchor::None (instead of LoopAnchor::Start)
     const beatloopControls = SubGroupTemplate(BeatSize.PowerOfTwo, (group, size) => ({
         /** Control. 1 if beatloop of length X is enabled, 0 if not. */
-        enabled: new ToggleControl(group, `beatloop_${size.decimal}_enabled`),
+        enabled: new BeatLoopEnabledControl(group, `beatloop_${size.decimal}_enabled`),
 
         /**
          * Action. Activate a loop over the specified number of beats
@@ -5851,7 +5885,7 @@ var controls = (function () {
         toggle: new ToggleAction(group, `beatloop_${size.decimal}_toggle`),
 
         backward: Group({
-            enabled: new ToggleControl(group, `beatloop_r${size.decimal}`),
+            enabled: new BeatLoopEnabledControl(group, `beatloop_r${size.decimal}_enabled`),
             activate: new ToggleAction(group, `beatloop_r${size.decimal}_activate`),
             toggle: new ToggleAction(group, `beatloop_r${size.decimal}_toggle`),
         }),
