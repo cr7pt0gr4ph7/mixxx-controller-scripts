@@ -6,6 +6,12 @@
 
 /** @readonly */
 var bindable = (function () {
+    "use strict";
+
+    /////////////////////////////////////////////////////////////////
+    // Debug Options
+    /////////////////////////////////////////////////////////////////
+
     /**
      * Various debugging flags that can be set via {@link bindable.debug}.
      */
@@ -24,6 +30,39 @@ var bindable = (function () {
          */
         midi: false,
     };
+
+    /////////////////////////////////////////////////////////////////
+    // Utility Types
+    /////////////////////////////////////////////////////////////////
+
+    /**
+     * This type takes a union of types and returns an intersection of those types.
+     *
+     * For example, given the union type `A | B | C`, it will return the intersection type `A & B & C`.
+     *
+     * @template Union
+     * @typedef {(Union extends any ? (_: Union) => void : never) extends ((_: infer Component) => void) ? Component : never} UnionToIntersection
+     */
+
+    /**
+     * Utility type used by {@link Merge}.
+     *
+     * @template Union
+     * @template {keyof any} Properties
+     * @typedef {Union extends (infer Component) ? { [P in keyof Union]: Union[P] } & { [P in Exclude<Properties, keyof Union>]?: never } : never} AddOptionalProperties
+     */
+
+    /**
+     * This type takes a union of types and returns a new type that has all the properties of the union,
+     * but with optional properties for any properties that are not present in all members of the union.
+     *
+     * @template Union
+     * @typedef {AddOptionalProperties<Union, keyof UnionToIntersection<Union>>} Merge
+     */
+
+    /////////////////////////////////////////////////////////////////
+    // Metadata Types
+    /////////////////////////////////////////////////////////////////
 
     /**
      * Represents how a given control is usually interacted with.
@@ -481,7 +520,8 @@ var bindable = (function () {
          * @returns {bindable.InputGuiControl | undefined}
          */
         static getInputControl(control) {
-            const inputControl = control?.input ?? /** @type {bindable.InputGuiControl} */(control);
+            const spec = /** @type {(bindable.GuiControl & Partial<Merge<bindable.TargetSpec>>) | Merge<bindable.TargetSpec>} */(control);
+            const inputControl = spec?.input ?? spec.control ?? /** @type {bindable.InputGuiControl} */(spec);
             if (inputControl === "ignore") {
                 return undefined;
             }
@@ -493,7 +533,8 @@ var bindable = (function () {
          * @returns {bindable.OutputGuiControl | undefined}
          */
         static getOutputControl(control) {
-            const outputControl = control?.output ?? /** @type {bindable.OutputGuiControl} */(control);
+            const spec = /** @type {(bindable.GuiControl & Partial<Merge<bindable.TargetSpec>>) | Merge<bindable.TargetSpec>} */(control);
+            const outputControl = spec?.output ?? spec.control ?? /** @type {bindable.OutputGuiControl} */(spec);
             if (outputControl === "ignore") {
                 return undefined;
             }
@@ -1506,9 +1547,16 @@ var bindable = (function () {
  *          on?: bindable.ColorSpec | undefined;
  *          off?: bindable.ColorSpec | undefined;
  *      };
+ *      control: bindable.GuiControl | "ignore" | undefined;
+ *  } | {
+ *      color?: bindable.ColorSpec | undefined | {
+ *          on?: bindable.ColorSpec | undefined;
+ *          off?: bindable.ColorSpec | undefined;
+ *      };
  *      input: bindable.InputGuiControl | "ignore" | undefined;
  *      output: bindable.OutputGuiControl | "ignore" | undefined;
- * }} bindable.TargetSpec
+ *  }
+ * } bindable.TargetSpec
  *
  * @typedef {__Resolve<
  *      (bindable.GuiControl & Partial<bindable.TargetSpec>)
