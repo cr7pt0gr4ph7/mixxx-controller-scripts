@@ -260,7 +260,7 @@ AkaiAPCMini.Deck = class Deck {
 
         this.playButton = {
             color: { on: 0x00FF00, off: 0x008800 },
-            input: myDeck.controls.playStatus,
+            input: myDeck.controls.playButton,
             output: myDeck.indicators.play,
         };
         this.loopButton = myDeck.loop.activate;

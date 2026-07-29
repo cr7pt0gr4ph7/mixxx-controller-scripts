@@ -5106,7 +5106,16 @@ var controls = (function () {
              * See `controls.deck(...).play()` instead when you want to programmmatically
              * trigger playback of the track.
              */
-            this.playStatus = new ToggleControl(group, 'play');
+            this.playButton = new ToggleControl(group, 'play');
+
+            /**
+             * Indicator. Whether the tag is currently playing or previewing.
+             *
+             * The value is set to 1 when the track is playing or when previewing
+             * from cue points, and when the play command is adopted and track will
+             * be played after loading
+             */
+            this.playing = new ToggleIndicator(group, 'play');
 
             /**
              * Action. Start playing the track when pressed.
@@ -6354,10 +6363,10 @@ var controls = (function () {
              * If hotcue X is **set** and the deck is currently **stopped**:
              *
              * - Setting the control to 1 when the track is currently not playing (i.e.
-             *   {@link PlayControls.playStatus} is set to 0) will start **hotcue previewing**.
+             *   {@link PlayControls.playing} is set to 0) will start **hotcue previewing**.
              *
              *   After resetting the control to 0, playback will usually be stopped and the player
-             *   will seek to the hotcue position. If {@link PlayControls.playStatus} is set
+             *   will seek to the hotcue position. If {@link PlayControls.playing} is set
              *   to 1 while previewing is active, the playback will continue and no seek occurs.
              *
              * @see {@link Hotcue.activateCue} for explicitly setting a regular cue point
@@ -6393,7 +6402,7 @@ var controls = (function () {
              * forces the player into preview mode even when it is already playing.
              *
              * After resetting the control to 0, playback will be stopped and the player
-             * will seek to the hotcue position. If {@link PlayControls.playStatus} is set
+             * will seek to the hotcue position. If {@link PlayControls.playing} is set
              * to 1 while previewing is active, the playback will continue and no seek occurs.
              */
             this.activatePreview = new HoldAction(group, `hotcue_${hotcue}_activate_preview`);
