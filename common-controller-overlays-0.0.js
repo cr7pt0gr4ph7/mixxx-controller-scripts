@@ -130,15 +130,11 @@ var overlays = (function () {
      */
     class Constant extends controls.Control {
         /**
-         * @param {string} group
-         * @param {string} name
          * @param {T} value
          * @param {number | undefined} [parameterValue]
          */
-        constructor(group, name, value, parameterValue) {
+        constructor(value, parameterValue) {
             super(undefined, undefined);
-            this.group = group;
-            this.name = name;
             this.constantValue = value;
             this.constantParameterValue = parameterValue ?? value;
         }
