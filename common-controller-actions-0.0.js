@@ -1878,7 +1878,7 @@ var controls = (function () {
      * Base class for {@link DiscreteControl} and {@link OrientationControl}.
      *
      * @template {Readonly<Record<string, number>>} const ValueMap
-     * @augments Control<Values<ValueMap>, (keyof ValueMap & string) |number>
+     * @augments Control<Values<ValueMap>, (Keys<ValueMap> & string) |number>
      */
     class BaseDiscreteControl extends Control {
         /**
@@ -1896,7 +1896,7 @@ var controls = (function () {
 
         /**
          * @param {number} value
-         * @returns {(keyof ValueMap & string) | number}
+         * @returns {(Keys<ValueMap> & string) | number}
          */
         toRepr(value) {
             if (this.possibleValues !== undefined) {
@@ -1910,14 +1910,14 @@ var controls = (function () {
         }
 
         /**
-         * @param {number | string} value
-         * @returns {number & ValueMap[string]}
+         * @param {(Keys<ValueMap> & string) | number} value
+         * @returns {number & Values<ValueMap>}
          */
         fromRepr(value) {
             if (typeof value === "number") {
-                return /** @type {ValueMap[string]} */(value);
+                return /** @type {Values<ValueMap>} */(value);
             } else if (typeof value === "string" && this.possibleValues !== undefined && value in this.possibleValues) {
-                return /** @type {number & ValueMap[string]} */(this.possibleValues[value]);
+                return /** @type {number & Values<ValueMap>} */(this.possibleValues[value]);
             } else {
                 return /** @type {any} */(value);
             }
@@ -1944,7 +1944,7 @@ var controls = (function () {
          * Returns a new {@link TriggerAction} that sets this {@link Control}
          * to the specified value when triggered.
          *
-         * @param {(keyof ValueMap & string) | number} valueToSet
+         * @param {(Keys<ValueMap> & string) | number} valueToSet
          * @returns {TriggerAction}
          */
         setTo(valueToSet) {
@@ -2389,6 +2389,21 @@ var controls = (function () {
      * @augments BaseDiscreteIndicator<ValueMap, Values<ValueMap>, (Keys<ValueMap> & string) | number>
      */
     class DiscreteIndicator extends BaseDiscreteIndicator {
+        /**
+         * @param {number} value
+         * @returns {(Keys<ValueMap> & string) | number}
+         */
+        toRepr(value) {
+            throw new Error("Not implemented");
+        }
+
+        /**
+         * @param {(Keys<ValueMap> & string) | number} value
+         * @returns {number & Values<ValueMap>}
+         */
+        fromRepr(value) {
+            throw new Error("Not implemented");
+        }
     }
 
     /** @type {typeof ValueType.enum} */
@@ -2422,8 +2437,8 @@ var controls = (function () {
 
     /** @type {typeof ValueType.boolean} */
     ToggleIndicator.prototype.valueType = ValueType.boolean;
-    ToggleIndicator.prototype.fromRepr = ToggleControl.prototype.fromRepr;
     ToggleIndicator.prototype.toRepr = ToggleControl.prototype.toRepr;
+    ToggleIndicator.prototype.fromRepr = ToggleControl.prototype.fromRepr;
 
     class InvertedToggleIndicator extends ToggleIndicator {
         /**
