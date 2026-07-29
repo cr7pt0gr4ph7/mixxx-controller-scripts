@@ -1823,7 +1823,15 @@ var controls = (function () {
     ToggleControl.prototype.interactionType = InteractionType.toggle;
     ToggleControl.prototype.valueType = ValueType.boolean;
 
-    // TODO: Review and document PowerWindowToggleControl
+    /**
+     * A power window style control (i.e. press shortly to toggle on, hold to enable temporarily).
+     *
+     * This is basically a hybrid between {@link ToggleControl} (for short presses)
+     * and {@link HoldAction} for long presses. The underlying engine control
+     * behaves the same as for {@link ToggleControl}, with the UI handling
+     * the difference between short vs. long presses.
+     *
+     */
     class PowerWindowToggleControl extends ToggleControl {
         /**
          * @param {string} group
