@@ -1202,52 +1202,6 @@ NumarkNS4FX.PitchPlayBank.pitchLayouts = {
 // Loop Button Helpers
 /////////////////////////////////////////////////////////////////////
 
-NumarkNS4FX.loopSize = {
-    values: [
-        "1/64", "1/32", "1/16", "1/8", "1/4", "1/2",
-        "1", "2", "4", "8", "16", "32", "64", "128",
-        "256", "512", "1024"
-    ],
-
-    /**
-     * @param {string} loopSize
-     * @returns {number}
-     */
-    getSizeInBeats(loopSize) {
-        return Math.pow(2, this.getExponent(loopSize));
-    },
-
-
-    /**
-     * @param {string} loopSize
-     * @returns {number}
-     */
-    getExponent(loopSize) {
-        const index = this.values.indexOf(loopSize);
-        if (index === -1) {
-            throw new Error(`Invalid loop size name: ${loopSize}`);
-        }
-        return index - this.values.indexOf("1");
-    },
-
-    /**
-     * @param {string} baseLoopSize
-     * @param {number} offset
-     * @returns {string}
-     */
-    relativeTo(baseLoopSize, offset) {
-        const index = this.values.indexOf(baseLoopSize);
-        if (index === -1) {
-            throw new Error(`Invalid loop size name: ${baseLoopSize}`);
-        }
-        const newIndex = index + offset;
-        if (newIndex < 0 || newIndex >= this.values.length) {
-            throw new Error(`Loop size index out of range: ${newIndex}`);
-        }
-        return this.values[newIndex];
-    },
-};
-
 NumarkNS4FX.LoopButton = class LoopButton extends components.Button {
     /** @param {Partial<NumarkNS4FX.LoopButton>} options */
     constructor(options) {
@@ -1310,8 +1264,8 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
         // Auto loop buttons
         for (let i = 0; i < numButtons; i++) {
             let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
-            let loopSizeBeats = NumarkNS4FX.loopSize.getSizeInBeats(
-                NumarkNS4FX.loopSize.relativeTo(smallestLoopSize, loopSizeIndex));
+            let loopSizeBeats = controls.BeatSize.PowerOfTwo.getSizeInBeats(
+                controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex));
 
             this.pads[i + 1] = new NumarkNS4FX.LoopButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
@@ -1348,8 +1302,8 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
         // Auto loop rollbuttons
         for (let i = 0; i < numButtons; i++) {
             let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
-            let loopSizeBeats = NumarkNS4FX.loopSize.getSizeInBeats(
-                NumarkNS4FX.loopSize.relativeTo(smallestLoopSize, loopSizeIndex));
+            let loopSizeBeats = controls.BeatSize.PowerOfTwo.getSizeInBeats(
+                controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex));
 
             this.pads[i + 1] = new NumarkNS4FX.LoopButton({
                 midi: [0x94 + options.deck.channel, 0x14 + i],
