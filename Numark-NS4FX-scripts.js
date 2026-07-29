@@ -2078,7 +2078,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                 deck: deck,
                 number: 6,
                 bankSize: bankSize,
-                reverse: true,
+                reverseOrder: true,
                 switchButtonMidi: [0x94 + deck.channel, bankSwitchOffsets[5]],
             });
 
