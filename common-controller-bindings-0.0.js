@@ -481,7 +481,7 @@ var bindable = (function () {
          * Bind this MIDI control to the specified GUI control.
          *
          * @param {GuiControl} control
-         * @returns {void}
+         * @returns {this}
          */
         bind(control) {
             if (!control) {
@@ -516,6 +516,8 @@ var bindable = (function () {
             if (this.options.autoConnect && this.options.input) {
                 this.connectToMidi();
             }
+
+            return this;
         }
 
         connectToMidi() {
@@ -529,7 +531,7 @@ var bindable = (function () {
         /**
          * Unbind this MIDI control from any logical GUI controls that have previously been bound.
          *
-         * @returns {void}
+         * @returns {this}
          */
         unbind() {
             if (this.guiConnection) {
@@ -541,6 +543,7 @@ var bindable = (function () {
                 this.midiConnection.disconnect();
                 this.midiConnection = undefined;
             }
+            return this;
         }
 
         trigger() {
@@ -551,13 +554,14 @@ var bindable = (function () {
          * Rebind this MIDI control to the specified GUI control.
          *
          * @param {GuiControl | undefined} control
-         * @returns {void}
+         * @returns {this}
          */
         rebind(control) {
             this.unbind();
             if (control !== undefined) {
                 this.bind(control);
             }
+            return this;
         }
 
         /**
