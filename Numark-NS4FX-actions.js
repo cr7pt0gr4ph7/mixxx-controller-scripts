@@ -2348,25 +2348,53 @@ NumarkNS4FX.TopLevelControls = class TopLevelControls extends components.Compone
             },
         });
 
-        this.crossfader = new bindable.Fader({
-            shouldIgnoreInput: function (midiValue) {
+        class Crossfader extends bindable.Fader {
+            /**
+             * @param {number} midiValue
+             * @returns {boolean}
+             */
+            shouldIgnoreInput(midiValue) {
                 return NumarkNS4FX.faderCutsWorkaround.shouldIgnoreCrossfaderInput(midiValue);
-            },
-            input: function (channel, control, value, status) {
+            }
+
+            /**
+             * @param {number} channel
+             * @param {number} control
+             * @param {number} value
+             * @param {number} status
+             */
+            input(channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.input.call(this, channel, control, value, status);
+                    super.input(channel, control, value, status);
                 }
-            },
-            inputLSB: function (channel, control, value, status) {
+            }
+
+            /**
+             * @param {number} channel
+             * @param {number} control
+             * @param {number} value
+             * @param {number} status
+             */
+            inputLSB(channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.inputLSB.call(this, channel, control, value, status);
+                    super.inputLSB(channel, control, value, status);
                 }
-            },
-            inputMSB: function (channel, control, value, status) {
+            }
+
+            /**
+             * @param {number} channel
+             * @param {number} control
+             * @param {number} value
+             * @param {number} status
+             */
+            inputMSB(channel, control, value, status) {
                 if (!this.shouldIgnoreInput(value)) {
-                    components.Pot.prototype.inputMSB.call(this, channel, control, value, status);
+                    super.inputMSB(channel, control, value, status);
                 }
-            },
+            }
+        }
+
+        this.crossfader = new Crossfader({
         });
 
         this.crossfader.bind(controls.mixer.crossfader);
