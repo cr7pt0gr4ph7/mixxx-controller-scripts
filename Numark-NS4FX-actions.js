@@ -1883,12 +1883,12 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         });
 
         this.playButton = new bindable.Button({
+            alias: 'play',
+            dir: 'in+out',
             status: bindable.NOTE_ON_OR_OFF,
             channel: channel,
             control: 0x00,
-            sendShifted: true,
-            shiftControl: true,
-            shiftOffset: 4,
+            sendShifted: { controlOffset: 4 },
             color: {
                 on: NumarkNS4FX.config.ledOn,
                 off: NumarkNS4FX.config.ledOff,
@@ -1896,28 +1896,23 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         }).bind(myDeck.controls.playStatus);
 
         this.cueButton = new bindable.Button({
+            alias: 'play',
+            dir: 'in+out',
             status: bindable.NOTE_ON_OR_OFF,
             channel: channel,
-            control: 0x01,
-            sendShifted: true,
-            shiftControl: true,
-            shiftOffset: 4,
+            control: 0x00,
+            sendShifted: { controlOffset: 4 },
             color: {
                 on: NumarkNS4FX.config.ledOn,
                 off: NumarkNS4FX.config.ledOff,
             },
-        });
-
-        if (NumarkNS4FX.config.cueReverseRoll) {
-            this.cueButton.bind(new overlays.Shift(
-                myDeck.cues.mainCue.default,
-                NumarkNS4FX.config.cueReverseRoll
-                    ? myDeck.controls.reverseRoll
-                    : myDeck.controls.gotoStartAndStop,
-                NumarkNS4FX.shiftControl,
-            ));
-        } else {
-            this.cueButton.bind(myDeck.cues.mainCue.default);
+        }).bind(new overlays.Shift(
+            myDeck.cues.mainCue.default,
+            NumarkNS4FX.config.cueReverseRoll
+                ? myDeck.controls.reverseRoll
+                : myDeck.controls.gotoStartAndStop,
+            NumarkNS4FX.shiftControl,
+        ));
 
         this.syncButton = new components.SyncButton({
             midi: [0x90 + channel, 0x02],
