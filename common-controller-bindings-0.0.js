@@ -521,7 +521,7 @@ var bindable = (function () {
          */
         static getInputControl(control) {
             const spec = /** @type {(bindable.GuiControl & Partial<Merge<bindable.TargetSpec>>) | Merge<bindable.TargetSpec>} */(control);
-            const inputControl = spec?.input ?? spec.control ?? /** @type {bindable.InputGuiControl} */(spec);
+            const inputControl = spec?.input ?? spec?.control ?? /** @type {bindable.InputGuiControl} */(spec);
             if (inputControl === "ignore") {
                 return undefined;
             }
@@ -534,7 +534,7 @@ var bindable = (function () {
          */
         static getOutputControl(control) {
             const spec = /** @type {(bindable.GuiControl & Partial<Merge<bindable.TargetSpec>>) | Merge<bindable.TargetSpec>} */(control);
-            const outputControl = spec?.output ?? spec.control ?? /** @type {bindable.OutputGuiControl} */(spec);
+            const outputControl = spec?.output ?? spec?.control ?? /** @type {bindable.OutputGuiControl} */(spec);
             if (outputControl === "ignore") {
                 return undefined;
             }
