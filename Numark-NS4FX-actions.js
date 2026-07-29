@@ -1335,51 +1335,23 @@ NumarkNS4FX.SamplerButton = class SamplerButton extends components.Button {
         this.number = samNum;
         this.sampler = controls.sampler(samNum);
         this.group = controls.Sampler.getGroup(samNum);
-    }
-    unshift() {
-        /**
-         * @param {number} channel
-         * @param {number} control
-         * @param {number} value
-         * @param {number} status
-         * @param {string} _group
-         * @this {SamplerButton}
-         */
-        this.input = function (channel, control, value, status, _group) {
-            if (this.isPress(channel, control, value, status)) {
-                if (!this.sampler.track.loaded.get()) {
-                    this.sampler.track.loadFrom.library();
-                } else {
-                    if (this.volumeByVelocity) {
-                        this.sampler.volume.set(this.inValueScale(value));
-                    }
-                    this.sampler.cues.mainCue.gotoAndPlay();
-                }
-            }
-        };
-    }
-    shift() {
-        /**
-         * @param {number} channel
-         * @param {number} control
-         * @param {number} value
-         * @param {number} status
-         * @param {string} _group
-         * @this {NumarkNS4FX.SamplerButton}
-         */
-        this.input = function (channel, control, value, status, _group) {
-            if (this.isPress(channel, control, value, status)) {
-                if (this.sampler.controls.playing.get()) {
-                    this.sampler.controls.stop();
-                } else {
-                    this.sampler.controls.eject();
-                }
-            } else {
-                if (!this.sampler.controls.playing.get()) {
-                    this.sampler.controls.eject();
-                }
-            }
-        };
+
+        this.inputControl = new overlays.Shift(
+            /** this.sampler.controls.stopOrEjectIfStopped */
+            new overlays.Shift(
+                this.sampler.controls.eject,
+                this.sampler.controls.stop,
+                this.sampler.controls.playing,
+            ),
+            new /** @type {typeof overlays.Shift<any, any, any, any, any, any, any, any>} */(overlays.Shift)(
+                this.sampler.track.loadFrom.library,
+                this.volumeByVelocity
+                    ? this.sampler.cues.mainCue.gotoAndPlayWithVolume
+                    : this.sampler.cues.mainCue.gotoAndPlay,
+                this.sampler.track.loaded,
+            ),
+            NumarkNS4FX.shiftControl,
+        );
     }
     /**
      * @param {number} _value
@@ -1388,6 +1360,20 @@ NumarkNS4FX.SamplerButton = class SamplerButton extends components.Button {
      * @override
      */
     output(_value, _group, _control) {
+        new overlays.Shift(
+            new overlays.Constant(controls.VIRTUAL, "", this.empty ?? this.off),
+            new overlays.Shift(
+                new overlays.Constant(controls.VIRTUAL, "", this.loaded ?? this.on),
+                new overlays.Shift(
+                    new overlays.Constant(controls.VIRTUAL, "", this.looping ?? this.on),
+                    new overlays.Constant(controls.VIRTUAL, "", this.playing ?? this.on),
+                    this.sampler.controls.repeat,
+                ),
+                this.sampler.controls.playing,
+            ),
+            this.sampler.track.loaded,
+        );
+
         if (this.sampler.track.loaded.get()) {
             if (this.loaded === undefined) {
                 this.send(this.on);
