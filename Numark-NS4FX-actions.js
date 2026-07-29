@@ -1191,49 +1191,6 @@ NumarkNS4FX.PitchPlayBank.pitchLayouts = {
 };
 
 /////////////////////////////////////////////////////////////////////
-// Loop Button Helpers
-/////////////////////////////////////////////////////////////////////
-
-NumarkNS4FX.LoopButton = class LoopButton extends components.Button {
-    /** @param {Partial<NumarkNS4FX.LoopButton>} options */
-    constructor(options) {
-        super(Object.assign({
-            key: `${options.roll ? "beatlooproll" : "beatloop"}_${options.reverse ? "r" : ""}${options.loopSize}`,
-        }, options));
-
-    }
-
-    /**
-     * @param {number} channel
-     * @param {number} control
-     * @param {number} value
-     * @param {number} status
-     * @param {string} group
-     * @override
-     */
-    input(channel, control, value, status, group) {
-        if (this.isPress(channel, control, value, status)) {
-            this.inSetValue(1);
-        } else if (this.inGetValue() > 0) {
-            // Write 0 only if our beatloop is still active.
-            // This avoids accidentally disabling other beatloops
-            // that have been enabled in the meantime.
-            //
-            // It could make sense to fix this in the Mixxx core,
-            // as it is kind of a bug - writing 0 again should not
-            // cause a state change.
-            this.inSetValue(0);
-        }
-    }
-};
-
-NumarkNS4FX.LoopButton.prototype.on = NumarkNS4FX.config.ledOn;
-NumarkNS4FX.LoopButton.prototype.off = NumarkNS4FX.config.ledOff;
-NumarkNS4FX.LoopButton.prototype.loopSize = 1;
-NumarkNS4FX.LoopButton.prototype.reverse = false;
-NumarkNS4FX.LoopButton.prototype.roll = false;
-
-/////////////////////////////////////////////////////////////////////
 // Auto Loop Buttons
 /////////////////////////////////////////////////////////////////////
 
@@ -1251,21 +1208,17 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
 
         const smallestLoopSize = "1";
         const numButtons = options.bankSize;
+        const myDeck = options.deck.deck;
 
         // Auto loop buttons
         for (let i = 0; i < numButtons; i++) {
             let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
-            let loopSizeBeats = controls.BeatSize.PowerOfTwo.getSizeInBeats(
-                controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex));
+            let loopSize = controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex);
 
-            this.pads[i + 1] = new NumarkNS4FX.LoopButton({
-                midi: [0x94 + options.deck.channel, 0x14 + i],
-                /* Connected Control */
-                group: options.group,
-                loopSize: loopSizeBeats,
-                roll: false,
-                reverse: false,
-            });
+            this.pads[i + 1] = {
+                input: myDeck.beatlooproll(loopSize).activate,
+                output: myDeck.beatloop(loopSize).enabled,
+            };
         }
     }
 };
@@ -1288,20 +1241,17 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
 
         const smallestLoopSize = "1";
         const numButtons = options.bankSize;
+        const myDeck = options.deck.deck;
 
         // Auto loop rollbuttons
         for (let i = 0; i < numButtons; i++) {
             let loopSizeIndex = (options.reverseOrder !== false ? i : numButtons - i - 1);
-            let loopSizeBeats = controls.BeatSize.PowerOfTwo.getSizeInBeats(
-                controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex));
+            let loopSize = controls.BeatSize.PowerOfTwo.relativeTo(smallestLoopSize, loopSizeIndex);
 
-            this.pads[i + 1] = new NumarkNS4FX.LoopButton({
-                midi: [0x94 + options.deck.channel, 0x14 + i],
-                group: options.group,
-                loopSize: loopSizeBeats,
-                roll: true,
-                reverse: false,
-            });
+            this.pads[i] = {
+                input: myDeck.beatlooproll(loopSize).activate,
+                output: myDeck.beatloop(loopSize).enabled,
+            };
         }
     }
 };
