@@ -213,6 +213,11 @@ var bindable = (function () {
              * @type {number}
              */
             this.rawStatus = 0;
+
+            /**
+             * @type {{ channelOffset?: number; controlOffset?: number } | undefined}
+             */
+            this.sendShifted = undefined;
         }
 
         /**
@@ -242,6 +247,7 @@ var bindable = (function () {
                 status: rawStatus & 0xF0,
                 channel: rawStatus & 0x0F,
                 control: options.control ?? 0,
+                sendShifted: options.sendShifted,
             };
         }
     }
@@ -637,6 +643,36 @@ var bindable = (function () {
     }
 
     /**
+     * @template {new (...args: any) => ControlBase} Ctor
+     * @param {Ctor} baseType
+     */
+    function WithSendShifted(baseType) {
+        return class WithSendShifted extends baseType {
+            /**
+             * Send a MIDI message to the controller with the specified raw MIDI value.
+             *
+             * @param {number} value Raw MIDI value to send (0 .. 127)
+             * @returns {void}
+             */
+            send(value) {
+                midi.sendShortMsg(
+                    this.options.rawStatus,
+                    this.options.control,
+                    value,
+                );
+
+                if (this.options.sendShifted) {
+                    midi.sendShortMsg(
+                        this.options.rawStatus + (this.options.sendShifted?.channelOffset ?? 0),
+                        this.options.control + (this.options.sendShifted?.controlOffset ?? 0),
+                        value,
+                    );
+                }
+            }
+        };
+    }
+
+    /**
      * @template {ControlBase} T
      * @param {new (...args: any) => T} baseType
      */
@@ -892,7 +928,7 @@ var bindable = (function () {
     /**
      * A physical control on a MIDI controller (e.g., button, knob, fader, LED, ...).
      */
-    class Control extends With14Bit(WithAdaptiveBehavior(WithColorMapper(WithInOutScale(ControlBase)))) {
+    class Control extends With14Bit(WithAdaptiveBehavior(WithColorMapper(WithSendShifted(WithInOutScale(ControlBase))))) {
     }
 
     ////////////////////////
