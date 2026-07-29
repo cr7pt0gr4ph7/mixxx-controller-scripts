@@ -1130,25 +1130,20 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
             let hotcueNumber = i + 1 + hotcueOffset;
             let indexInBank = i;
             let numberInBank = 1 + indexInBank;
+            let hotcue = options.deck.deck.cues.hotcue(hotcueNumber);
 
             // Multiple virtual hotcue buttons share a single real
             // button - that's why we have to use banks.
-            this.pads[numberInBank] = new NumarkNS4FX.HotcueButton({
-                midi: [0x94 + options.deck.channel, 0x14 + indexInBank],
-                /* Connected Control */
-                group: this.group,
-                number: hotcueNumber,
-                /* MIDI Mapping */
-                sendShifted: true,
-                shiftControl: true,
-                shiftOffset: 8,
-                valueMap: {
+            this.pads[numberInBank] = {
+                input: hotcue.activate,
+                output: hotcue.type,
+                color: {
                     off: 0,
                     normal: 3,
                     loop: 127,
                     other: 10,
                 },
-            });
+            };
         }
     }
 };
@@ -1311,11 +1306,121 @@ NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
 // Sampler Buttons
 /////////////////////////////////////////////////////////////////////
 
-NumarkNS4FX.SamplerButton = class SamplerButton extends components.SamplerButton {
-    /** @param {Partial<NumarkNS4FX.SamplerButton>} options */
+// /** @typedef {InstanceType<typeof NumarkNS4FX.SamplerButton>} NumarkNS4FX.SamplerButton */
+NumarkNS4FX.SamplerButton = class SamplerButton extends components.Button {
+    /** @type {number | undefined} */
+    loaded = undefined;
+    /** @type {number | undefined} */
+    looping = undefined;
+    /** @type {number | undefined} */
+    playing = undefined;
+    /** @type {number | undefined} */
+    empty = undefined;
+
+    /** @param {Partial<SamplerButton>} options */
     constructor(options) {
+        if (options.number === undefined) {
+            console.warn("ERROR: No sampler number specified for new SamplerButton.");
+            return;
+        }
         super(options);
+        /** @type {boolean} */
+        this.volumeByVelocity = options.volumeByVelocity;
+        const samNum = options.number;
+        if (controls.app.num.numSamplers.get() < samNum) {
+            console.warn("Mapping tried to connect to non-existent sampler.");
+            controls.app.num.numSamplers.set(samNum);
+        }
+        /** @type {number} */
+        this.number = samNum;
+        this.sampler = controls.sampler(samNum);
+        this.group = controls.Sampler.getGroup(samNum);
     }
+    unshift() {
+        /**
+         * @param {number} channel
+         * @param {number} control
+         * @param {number} value
+         * @param {number} status
+         * @param {string} _group
+         * @this {SamplerButton}
+         */
+        this.input = function (channel, control, value, status, _group) {
+            if (this.isPress(channel, control, value, status)) {
+                if (!this.sampler.track.loaded.get()) {
+                    this.sampler.track.loadFrom.library();
+                } else {
+                    if (this.volumeByVelocity) {
+                        this.sampler.volume.set(this.inValueScale(value));
+                    }
+                    this.sampler.cues.mainCue.gotoAndPlay();
+                }
+            }
+        };
+    }
+    shift() {
+        /**
+         * @param {number} channel
+         * @param {number} control
+         * @param {number} value
+         * @param {number} status
+         * @param {string} _group
+         * @this {NumarkNS4FX.SamplerButton}
+         */
+        this.input = function (channel, control, value, status, _group) {
+            if (this.isPress(channel, control, value, status)) {
+                if (this.sampler.controls.playing.get()) {
+                    this.sampler.controls.stop();
+                } else {
+                    this.sampler.controls.eject();
+                }
+            } else {
+                if (!this.sampler.controls.playing.get()) {
+                    this.sampler.controls.eject();
+                }
+            }
+        };
+    }
+    /**
+     * @param {number} _value
+     * @param {string} _group
+     * @param {string} _control
+     * @override
+     */
+    output(_value, _group, _control) {
+        if (this.sampler.track.loaded.get()) {
+            if (this.loaded === undefined) {
+                this.send(this.on);
+            } else {
+                if (this.sampler.controls.playing.get()) {
+                    if (this.looping !== undefined &&
+                        this.sampler.controls.repeat.get()) {
+                        this.send(this.looping);
+                    } else {
+                        this.send(this.playing);
+                    }
+                } else {
+                    this.send(this.loaded);
+                }
+            }
+        } else {
+            if (this.empty === undefined) {
+                this.send(this.off);
+            } else {
+                this.send(this.empty);
+            }
+        }
+    }
+    connect() {
+        this.connections[0] = engine.makeConnection(this.group, "track_loaded", this.output.bind(this));
+        if (this.playing !== undefined) {
+            this.connections[1] = engine.makeConnection(this.group, "play", this.output.bind(this));
+        }
+        if (this.looping !== undefined) {
+            this.connections[2] = engine.makeConnection(this.group, "repeat", this.output.bind(this));
+        }
+    }
+    outKey = null; // hack to get Component constructor to call connect()
 };
 
 NumarkNS4FX.SamplerButton.prototype.on = NumarkNS4FX.config.ledOn;

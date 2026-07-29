@@ -1541,9 +1541,12 @@ var bindable = (function () {
  * @typedef {bindable.OutputGuiControl & bindable.InputGuiControl} bindable.GuiControl
  *
  * @typedef {HexColor | RGBColor | bindable.OutputGuiControl} bindable.ColorSpec
- *
- * @typedef {Partial<Record<"on" | "off", bindable.ColorSpec | undefined>>} bindable.ColorMapSpec
- *
+ */
+/**
+ * @template {string} [K=string]
+ * @typedef {Partial<Record<K | "on" | "off" | "other", bindable.ColorSpec | undefined>>} bindable.ColorMapSpec
+ */
+/**
  * @typedef {{
  *      color?: bindable.ColorSpec | bindable.ColorMapSpec | undefined;
  *      control: bindable.GuiControl | "ignore" | undefined;
