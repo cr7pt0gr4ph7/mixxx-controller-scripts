@@ -6142,6 +6142,174 @@ var controls = (function () {
     // Cue controls
     /////////////////////////////////////////////////////////////////
 
+
+    /**
+     * @template R
+     * @augments Control<number, R>
+     */
+    class ToggleActionWithVelocity extends Action {
+        /**
+         * @param {Control<0 | 1, R>} toggleControl
+         * @param {Control<number, any>} velocityControl
+         */
+        constructor(toggleControl, velocityControl) {
+            super(undefined, undefined);
+
+            this.toggleControl = toggleControl;
+            this.velocityControl = velocityControl;
+
+            this.group = toggleControl.group;
+            this.name = toggleControl.name;
+
+            this.valueType = velocityControl.valueType;
+            this.valueUnit = velocityControl.valueUnit;
+            this.possibleValues = velocityControl.possibleValues;
+        }
+
+        /**
+         * Trigger this action by setting the underlying control to 1,
+         * and then back to 0 again.
+         *
+         * @param {number} velocity
+         */
+        __call(velocity) {
+            this.now(velocity);
+        }
+
+        /**
+         * Trigger this action by setting the underlying control to 1,
+         * and then back to 0 again.
+         *
+         * @param {number} velocity
+         */
+        now(velocity) {
+            this.value.set(velocity);
+            this.value.set(0);
+        }
+
+        /**
+         * @param {(value: number) => void} callback Function to be called when the control's value changes
+         * @returns {ScriptConnection}
+         */
+        onChange(callback) {
+            const id = `<virtual-${Math.random()}>`;
+
+            /** @type {ScriptConnection & { callback: (value: number) => void }} */
+            let connection;
+            let lastToggle = this.toggleControl.getValue();
+            let lastVelocity = this.velocityControl.getValue();
+
+            /** @type {ScriptConnection | undefined} */
+            let toggleConnection = this.toggleControl.onChange(value => {
+                lastToggle = value;
+                if (lastToggle > 0) {
+                    connection.callback(value);
+                } else {
+                    connection.callback(0);
+                }
+            });
+
+            /** @type {ScriptConnection | undefined} */
+            let velocityConnection = this.toggleControl.onChange(value => {
+                lastVelocity = value;
+                if (lastToggle > 0) {
+                    connection.callback(value);
+                } else {
+                    connection.callback(0);
+                }
+            });
+
+
+            let connected = false;
+            connection = {
+                /** @type {string} */
+                id: id,
+
+                /** @type {(value: number) => void} */
+                callback: callback,
+
+                /** @type {boolean} */
+                get isConnected() { return connected; },
+
+                /** @returns {boolean} */
+                disconnect: () => {
+                    const wasConnected = connected;
+                    if (wasConnected) {
+                        connected = false;
+                        toggleConnection?.disconnect();
+                        velocityConnection?.disconnect();
+                        toggleConnection = undefined;
+                        velocityConnection = undefined;
+                    }
+                    return wasConnected;
+                },
+
+                /** @returns {void} */
+                trigger: () => {
+                    // Pass the control's value (not the parameter value or the representation)
+                    // to mirror the behavior of Mixxx's engine code.
+                    lastToggle = this.toggleControl.getValue();
+                    lastVelocity = this.velocityControl.getValue();
+                    if (lastToggle > 0) {
+                        connection.callback(lastVelocity);
+                    } else {
+                        connection.callback(0);
+                    }
+                },
+            }
+            return connection;
+        }
+
+        /** @returns {number} */
+        getValue() {
+            if (this.toggleControl.getParameter() > 0) {
+                return this.velocityControl.getValue();
+            } else {
+                return 0;
+            }
+        }
+
+        /** @param {number} newValue */
+        setValue(newValue) {
+            if (newValue > 0) {
+                this.velocityControl.setValue(newValue);
+                this.toggleControl.setParameter(1);
+            } else {
+                this.toggleControl.setParameter(0);
+            }
+        }
+
+        /** @returns {number} */
+        getParameter() {
+            if (this.toggleControl.getParameter() > 0) {
+                return this.velocityControl.getParameter();
+            } else {
+                return 0;
+            }
+        }
+
+        /** @param {number} newValue */
+        setParameter(newValue) {
+            if (newValue > 0) {
+                this.velocityControl.setParameter(newValue);
+                this.toggleControl.setParameter(1);
+            } else {
+                this.toggleControl.setParameter(0);
+            }
+        }
+
+        /**
+         * @param {number} value
+         * @returns {number}
+         */
+        parameterForValue(value) {
+            return this.velocityControl.parameterForValue(value);
+        }
+    }
+
+    ToggleActionWithVelocity.prototype.interactionType = InteractionType.press;
+    ToggleActionWithVelocity.prototype.setTo = ToggleControl.prototype.setTo;
+
     class MainCueControls extends ControlGroup {
         /**
          * @param {string} group
@@ -6186,6 +6354,16 @@ var controls = (function () {
              * @since New in version 1.11.0.
              */
             this.gotoAndPlay = new ToggleAction(group, 'cue_gotoandplay');
+
+
+            /**
+             * Action. If the cue point is set, seek to the cue point and start playback.
+             * The parameter value is used to set the volume of this channel.
+             */
+            this.gotoAndPlayWithVolume = new ToggleActionWithVelocity(
+                new ToggleAction(group, 'cue_gotoandplay'),
+                new FloatControlGroup(group, 'volume'),
+            );
 
             /**
              * Action. If the cue point is set, seek to the cue point and stop playback.
