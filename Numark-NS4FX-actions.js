@@ -926,7 +926,6 @@ NumarkNS4FX.shutdown = function () {
 NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -936,7 +935,7 @@ NumarkNS4FX.PadBank = class PadBank extends components.ComponentContainer {
 
         let bank = this;
         let deck = options.deck;
-        this.group = options.group;
+        this.group = controls.Deck.getGroup(options.deck.deck.number);
         this.active = false;
         this.number = options.number;
         this.pads = /** @type {components.ComponentContainer<components.Button & {enabled: boolean}>} */ (new components.ComponentContainer());
@@ -1120,7 +1119,6 @@ NumarkNS4FX.HotcueButton.prototype.enabled = false;
 NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1168,7 +1166,6 @@ NumarkNS4FX.HotcueBank = class HotcueBank extends NumarkNS4FX.PadBank {
 NumarkNS4FX.PitchPlayBank = class PitchPlayBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1248,7 +1245,6 @@ NumarkNS4FX.LoopButton.prototype.roll = false;
 NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1286,7 +1282,6 @@ NumarkNS4FX.AutoLoopBank = class AutoLoopBank extends NumarkNS4FX.PadBank {
 NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1327,7 +1322,6 @@ NumarkNS4FX.LoopRollBank = class LoopRollBank extends NumarkNS4FX.PadBank {
 NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1357,7 +1351,6 @@ NumarkNS4FX.SlicerBank = class SlicerBank extends NumarkNS4FX.PadBank {
 NumarkNS4FX.FaderCutsBank = class FaderCutBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1393,7 +1386,6 @@ NumarkNS4FX.SamplerButton.prototype.off = NumarkNS4FX.config.ledOff;
 NumarkNS4FX.SamplerBank = class SamplerBank extends NumarkNS4FX.PadBank {
     /**
      * @param {object} options
-     * @param {string} options.group
      * @param {NumarkNS4FX.Deck} options.deck
      * @param {number} options.number
      * @param {number[]} options.switchButtonMidi
@@ -1996,7 +1988,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         if (NumarkNS4FX.config.padsMode === 'hotcues_only') {
             for (let i = 0; i < bankSwitchOffsets.length; i++) {
                 this.padBanks[i + 1] = new NumarkNS4FX.HotcueBank({
-                    group: this.group,
                     deck: deck,
                     number: i + 1,
                     bankSize: bankSize,
@@ -2007,7 +1998,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             }
         } else {
             this.padBanks[1] = new NumarkNS4FX.HotcueBank({
-                group: this.group,
                 deck: deck,
                 number: 1,
                 bankSize: bankSize,
@@ -2016,7 +2006,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[2] = new NumarkNS4FX.AutoLoopBank({
-                group: this.group,
                 deck: deck,
                 number: 2,
                 bankSize: bankSize,
@@ -2024,7 +2013,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[3] = new NumarkNS4FX.FaderCutsBank({
-                group: this.group,
                 deck: deck,
                 number: 3,
                 bankSize: bankSize,
@@ -2032,7 +2020,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[4] = new NumarkNS4FX.SamplerBank({
-                group: this.group,
                 deck: deck,
                 number: 4,
                 bankSize: bankSize,
@@ -2041,7 +2028,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[5] = new NumarkNS4FX.PitchPlayBank({
-                group: this.group,
                 deck: deck,
                 number: 5,
                 bankSize: bankSize,
@@ -2050,7 +2036,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[6] = new NumarkNS4FX.LoopRollBank({
-                group: this.group,
                 deck: deck,
                 number: 6,
                 bankSize: bankSize,
@@ -2059,7 +2044,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[7] = new NumarkNS4FX.SlicerBank({
-                group: this.group,
                 deck: deck,
                 number: 7,
                 bankSize: bankSize,
@@ -2067,7 +2051,6 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             });
 
             this.padBanks[8] = new NumarkNS4FX.ScratchBank({
-                group: this.group,
                 deck: deck,
                 number: 8,
                 bankSize: bankSize,
@@ -2178,6 +2161,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
         //////////////////////////////////////////////////////////////////
         // Key Up/Down Buttons
         //////////////////////////////////////////////////////////////////
+
         /**
          * @param {number} channel
          * @param {number} control
@@ -2191,7 +2175,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             if (this.is_pressed) {
                 if (this.other.is_pressed) {
                     // Toggle keylock, both keys are pressed
-                    script.toggleControl(this.group, "keylock");
+                    deck.deck.playback.key.lock.toggle();
                     this.other.inSetValue(0.0)
                     this.inSetValue(0.0);
                 }
