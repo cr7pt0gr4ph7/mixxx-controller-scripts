@@ -1805,8 +1805,7 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             control: 0x00,
             sendShifted: { controlOffset: 4 },
         }).bind({
-            input: myDeck.controls.playStatus,
-            output: myDeck.controls.playStatus,
+            control: myDeck.controls.playButton,
             color: {
                 on: NumarkNS4FX.config.ledOn,
                 off: NumarkNS4FX.config.ledOff,
@@ -1818,23 +1817,35 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             dir: 'in+out',
             status: bindable.NOTE_ON_OR_OFF,
             channel: channel,
-            control: 0x00,
+            control: 0x01,
             sendShifted: { controlOffset: 4 },
-        }).bind(new overlays.Shift(
-            myDeck.cues.mainCue.default,
-            NumarkNS4FX.config.cueReverseRoll
-                ? myDeck.controls.reverseRoll
-                : myDeck.controls.gotoStartAndStop,
-            NumarkNS4FX.shiftControl,
-        ));
+        }).bind({
+            control: new overlays.Shift(
+                myDeck.cues.mainCue.default,
+                NumarkNS4FX.config.cueReverseRoll
+                    ? myDeck.controls.reverseRoll
+                    : myDeck.controls.gotoStartAndStop,
+                NumarkNS4FX.shiftControl,
+            ),
+            color: {
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            },
+        });
 
-        this.syncButton = new components.SyncButton({
-            midi: [0x90 + channel, 0x02],
-            on: NumarkNS4FX.config.ledOn,
-            off: NumarkNS4FX.config.ledOff,
-            sendShifted: true,
-            shiftControl: true,
-            shiftOffset: 1
+        this.syncButton = new bindable.Button({
+            alias: 'sync',
+            dir: 'in+out',
+            status: bindable.NOTE_ON_OR_OFF,
+            channel: channel,
+            control: 0x02,
+            sendShifted: { controlOffset: 4 },
+        }).bind({
+            control: myDeck.playback.syncEnabled,
+            color: {
+                on: NumarkNS4FX.config.ledOn,
+                off: NumarkNS4FX.config.ledOff,
+            },
         });
 
         //////////////////////////////////////////////////////////////////
