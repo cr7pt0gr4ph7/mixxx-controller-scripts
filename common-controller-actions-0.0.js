@@ -210,6 +210,14 @@ var controls = (function () {
              */
             toggleOrHold: 'toggleOrHold',
 
+            /**
+             * Long-press latching style (i.e. press shortly to enable temporarily, press longer to enable permanently).
+             *
+             * The underlying engine control has the same behavior as for `toggle` (and thus also `hold`),
+             * but might benefit from a different representation in the UI.
+             */
+            pressOrLatch: 'pressOrLatch',
+
             /** Select from a set of discrete values with no semantic ordering between them. */
             discrete: 'discrete',
 
@@ -1819,7 +1827,7 @@ var controls = (function () {
         }
     }
 
-    /** @type {typeof InteractionType.toggle | typeof InteractionType.toggleOrHold} */
+    /** @type {typeof InteractionType.toggle | typeof InteractionType.toggleOrHold | typeof InteractionType.pressOrLatch} */
     ToggleControl.prototype.interactionType = InteractionType.toggle;
     ToggleControl.prototype.valueType = ValueType.boolean;
 
@@ -1843,6 +1851,26 @@ var controls = (function () {
     }
 
     PowerWindowToggleControl.prototype.interactionType = InteractionType.toggleOrHold;
+
+    /**
+     * A long-press latching control (i.e. press shortly to enable temporarily, press longer to enable permanently).
+     *
+     * This is basically a hybrid between {@link ToggleControl} (for long presses)
+     * and {@link HoldAction} for short presses. The underlying engine control
+     * behaves the same as for {@link ToggleControl}, with the UI handling
+     * the difference between short vs. long presses.
+     */
+    class LongPressLatchingToggleControl extends ToggleControl {
+        /**
+         * @param {string} group
+         * @param {string} name
+         */
+        constructor(group, name) {
+            super(group, name);
+        }
+    }
+
+    LongPressLatchingToggleControl.prototype.interactionType = InteractionType.pressOrLatch;
 
     /**
      * A read-write control with a discrete set of possible values.
@@ -5456,7 +5484,7 @@ var controls = (function () {
              * (if BPM is detected on both). Click and hold for at least one second to activate
              * sync lock on this deck.
              */
-            this.syncEnabled = new PowerWindowToggleControl(group, 'sync_enabled');
+            this.syncEnabled = new LongPressLatchingToggleControl(group, 'sync_enabled');
 
             /**
              * Control. Sets this deck as the sync leader.
@@ -7093,6 +7121,8 @@ var controls = (function () {
  */
 /**
  * @typedef {InstanceType<typeof controls.ToggleControl>} controls.ToggleControl
+ * @typedef {InstanceType<typeof controls.PowerWindowToggleControl>} controls.PowerWindowToggleControl
+ * @typedef {InstanceType<typeof controls.LongPressLatchingToggleControl>} controls.LongPressLatchingToggleControl
 */
 /**
  * @template {Record<string, number>} ValueMap
