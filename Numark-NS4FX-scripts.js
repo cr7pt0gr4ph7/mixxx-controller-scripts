@@ -2127,9 +2127,9 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
             output(value, _group, _control) {
                 // Update deck screen
                 let rateRange = engine.getValue(this.group, "rateRange");
-                NumarkNS4FX.screen.sendScreenSpeedMidi(number, value * rateRange);
-                midi.sendShortMsg(0x90 + channel, 9, value > 0 ? 127 : 0); // Up indicator
-                midi.sendShortMsg(0x90 + channel, 10, value < 0 ? 127 : 0); // Down indicator
+                NumarkNS4FX.screen.sendScreenSpeedMidi(number, -1 * value * rateRange);
+                midi.sendShortMsg(0x90 + channel, 9, value < 0 ? 127 : 0); // Down indicator
+                midi.sendShortMsg(0x90 + channel, 10, value > 0 ? 127 : 0); // Up indicator
             }
         };
 
