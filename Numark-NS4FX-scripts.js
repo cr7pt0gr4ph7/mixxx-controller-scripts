@@ -62,17 +62,26 @@ NumarkNS4FX.config = {
     /** Action to perform when browse knob + shift is pressed. */
     browseKnobShiftAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobShiftAction")),
 
+    /** Action to perform when browse knob + double-shift is pressed. */
+    browseKnobDoubleShiftAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobDoubleShiftAction")),
+
     /** Action to perform when browse knob is turned. */
     browseKnobTurnAction: /** @type {NumarkNS4FX.BrowseKnobTurnAction} */ (engine.getSetting("browseKnobTurnAction")),
 
     /** Action to perform when browse knob while shift is pressed. */
     browseKnobTurnShiftAction: /** @type {NumarkNS4FX.BrowseKnobTurnAction} */ (engine.getSetting("browseKnobTurnShiftAction")),
 
+    /** Action to perform when browse knob while shift is double-pressed. */
+    browseKnobTurnDoubleShiftAction: /** @type {NumarkNS4FX.BrowseKnobTurnAction} */ (engine.getSetting("browseKnobTurnDoubleShiftAction")),
+
     /** Increment when browse knob is turned. */
     browseKnobTurnIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnIncrement")),
 
     /** Increment when browse knob while shift is pressed. */
-    browseKnobTurnShiftIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnShiftAction")),
+    browseKnobTurnShiftIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnShiftIncrement")),
+
+    /** Increment when browse knob while shift is double-pressed. */
+    browseKnobTurnDoubleShiftIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnDoubleShiftIncrement")),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
@@ -2464,15 +2473,20 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                     return;
                 }
 
-                if (this.isShifted) {
+                if (!this.isShifted) {
+                    this.doAction(
+                        NumarkNS4FX.config.browseKnobTurnAction,
+                        NumarkNS4FX.config.browseKnobTurnIncrement,
+                        direction);
+                } else if (NumarkNS4FX.shiftCounter == 1) {
                     this.doAction(
                         NumarkNS4FX.config.browseKnobTurnShiftAction,
                         NumarkNS4FX.config.browseKnobTurnShiftIncrement,
                         direction);
                 } else {
                     this.doAction(
-                        NumarkNS4FX.config.browseKnobTurnAction,
-                        NumarkNS4FX.config.browseKnobTurnIncrement,
+                        NumarkNS4FX.config.browseKnobTurnDoubleShiftAction,
+                        NumarkNS4FX.config.browseKnobTurnDoubleShiftIncrement,
                         direction);
                 }
             },
@@ -2574,10 +2588,12 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
         this.button = new components.Button({
             isShifted: /** @type {boolean} */ (false),
             inSetValue: function (value) {
-                if (this.isShifted) {
+                if (!this.isShifted) {
+                    this.doAction(NumarkNS4FX.config.browseKnobAction, value);
+                } else if (NumarkNS4FX.shiftCounter == 1) {
                     this.doAction(NumarkNS4FX.config.browseKnobShiftAction, value);
                 } else {
-                    this.doAction(NumarkNS4FX.config.browseKnobAction, value);
+                    this.doAction(NumarkNS4FX.config.browseKnobDoubleShiftAction, value);
                 }
             },
             /**
