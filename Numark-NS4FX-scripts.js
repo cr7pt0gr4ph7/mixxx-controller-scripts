@@ -19,6 +19,7 @@ var NumarkNS4FX = {};
 /**
  * @typedef {"noop" | "eject" | "load" | "load+play" | "load_to_both"} NumarkNS4FX.DeckLoadAction
  * @typedef {"noop" | "load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
+ * @typedef {"move" | "move_vertical" | "move_horizontal" | "scroll" | "focus" | "move_track" | "jump_seconds" | "jump_percent" | "jump_beats" | "jump_hotcues"} NumarkNS4FX.BrowseKnobTurnAction
  */
 
 NumarkNS4FX.config = {
@@ -52,11 +53,23 @@ NumarkNS4FX.config = {
     shiftLoadAction: /** @type {NumarkNS4FX.DeckLoadAction} */ (
         engine.getSetting('shiftLoadAction')),
 
-    /** Action to perform when browse knob is pressed: "load", "preview" or "focus". */
+    /** Action to perform when browse knob is pressed. */
     browseKnobAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobAction")),
 
-    /** Action to perform when browse knob + shift is pressed: "load", "preview" or "focus". */
+    /** Action to perform when browse knob + shift is pressed. */
     browseKnobShiftAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobShiftAction")),
+
+    /** Action to perform when browse knob is turned. */
+    browseKnobTurnAction: /** @type {NumarkNS4FX.BrowseKnobTurnAction} */ (engine.getSetting("browseKnobTurnAction")),
+
+    /** Action to perform when browse knob while shift is pressed. */
+    browseKnobTurnShiftAction: /** @type {NumarkNS4FX.BrowseKnobTurnAction} */ (engine.getSetting("browseKnobTurnShiftAction")),
+
+    /** Increment when browse knob is turned. */
+    browseKnobTurnIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnIncrement")),
+
+    /** Increment when browse knob while shift is pressed. */
+    browseKnobTurnShiftIncrement: /** @type {number} */ (engine.getSetting("browseKnobTurnShiftAction")),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
@@ -2436,17 +2449,116 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
         this.knob = new components.Encoder({
             group: '[Library]',
             input: function (_channel, _control, value, _status, _group) {
-                if (value === 1) {
-                    engine.setParameter(this.group, this.inKey + 'Down', 1);
-                } else if (value === 127) {
-                    engine.setParameter(this.group, this.inKey + 'Up', 1);
+                /** @type {number} */
+                let direction;
+                if (value === 127) {
+                    // Turn Left / Move Up
+                    direction = -1;
+                } else if (value === 1) {
+                    // Turn Right / Move Down
+                    direction = 1;
+                } else {
+                    return;
+                }
+
+                if (this.isShifted) {
+                    this.doAction(
+                        NumarkNS4FX.config.browseKnobTurnShiftAction,
+                        NumarkNS4FX.config.browseKnobTurnShiftIncrement,
+                        direction);
+                } else {
+                    this.doAction(
+                        NumarkNS4FX.config.browseKnobTurnAction,
+                        NumarkNS4FX.config.browseKnobTurnIncrement,
+                        direction);
                 }
             },
-            unshift: function () {
-                this.inKey = 'Move';
-            },
-            shift: function () {
-                this.inKey = 'Scroll';
+            /**
+             * @param {NumarkNS4FX.BrowseKnobTurnAction} action
+             * @param {number} increment
+             * @param {number} direction
+             * @returns {void}
+             */
+            doAction(action, increment, direction) {
+                // Make sure increment has a sensible value
+                if (increment == 0) {
+                    increment = 1;
+                } else if (increment < 0) {
+                    increment = -increment;
+                }
+                const value = increment * direction;
+                const isSearchInputFocused = engine.getValue('[Library]', 'focused_widget') == 1;
+
+                let group, inKey;
+                if (action === 'move' || action === 'move_vertical') {
+                    group = '[Library]';
+                    inKey = isSearchInputFocused ? 'MoveVertical' : 'search_history_selector';
+                } else if (action === 'move_horizontal') {
+                    group = '[Library]';
+                    inKey = 'MoveHorizontal';
+                } else if (action === 'move_track') {
+                    group = '[Library]';
+                    inKey = 'MoveTrack';
+                } else if (action === 'scroll') {
+                    group = '[Library]';
+                    inKey = 'ScrollVertical';
+                } else if (action === 'focus') {
+                    group = '[Library]';
+                    inKey = 'MoveFocus';
+                } else if (action === 'jump_beats') {
+                    group = '[PreviewDeck1]';
+                    inKey = 'beatjump';
+                } else if (action === 'jump_seconds' || action === 'jump_percent') {
+                    group = '[PreviewDeck1]';
+                    let position = engine.getValue(group, 'playposition');
+                    if (action === 'jump_seconds') {
+                        let duration = engine.getValue(group, 'duration');
+                        position += value / duration;
+                    } else if (action === 'jump_seconds') {
+                        position += value / 100;
+                    }
+                    if (position <= 0) position = 0;
+                    if (position >= 1) position = 1;
+                    engine.setValue(group, 'playposition', position);
+                    return;
+                } else if (action === 'jump_hotcues') {
+                    group = '[PreviewDeck1]';
+                    /** @type {number[]} */
+                    let hotcuePositions = [];
+                    const maxHotcues = 36;
+                    for (let i = 1; i <= maxHotcues; i++) {
+                        if (engine.getValue(group, `hotcue_${i}_type`) != 0) {
+                            hotcuePositions.push(engine.getValue(group, `hotcue_${i}_position`));
+                        }
+                    }
+                    hotcuePositions.sort();
+                    let position = engine.getValue(group, 'playposition');
+                    let index = -1;
+                    for (let pos of hotcuePositions) {
+                        if (pos > position) {
+                            break;
+                        }
+                        index++;
+                    }
+                    index += value;
+                    if (index < 0) {
+                        index = 0;
+                    } else if (index >= hotcuePositions.length) {
+                        index = hotcuePositions.length - 1;
+                    }
+                    if (index >= 0 && index < hotcuePositions.length) {
+                        engine.setValue(group, 'playposition', hotcuePositions[index]);
+                    }
+                    return;
+                } else if (action == "noop") {
+                    console.debug(`Browse knob was turned but the selected browse knob action is "noop"`);
+                    return;
+                } else {
+                    console.log(`Invalid browse knob turn action: ${action}`);
+                    return;
+                }
+
+                engine.setParameter(group, inKey, value);
             },
         });
 

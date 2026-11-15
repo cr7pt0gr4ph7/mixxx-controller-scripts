@@ -111,6 +111,71 @@
           [Add to Auto DJ Queue (Replace)]: Replace the Auto DJ queue with the selected track.
         </description>
       </option>
+      <option
+        variable="browseKnobTurnAction"
+        type="enum"
+        default="move"
+        label="Browse: Action when turning the Browse knob">
+        <value label="(Nothing)">noop</value>
+        <value label="Move Cursor">move</value>
+        <value label="Scroll Cursor">scroll</value>
+        <value label="Focus Prev/Next Library Panel">focus</value>
+        <value label="Seek Preview">seek</value>
+        <value label="Move Track">move_track</value>
+        <description>
+          Behavior when turning the Browse knob:
+          [(Nothing)]: Do nothing.
+          [Move]: Move the cursor one entry up or down.
+          [Scroll]: Scroll the view one or more pages up or down.
+          [Move Focus]: Move the focus between the different sections of the library.
+          [Seek Preview]: Seek the preview player forward or backward. The increment below specifies the number of seconds to seek forwards or backwards.
+        </description>
+      </option>
+      <option
+        variable="browseKnobTurnIncrement"
+        type="integer"
+        min="1"
+        max="500"
+        step="1"
+        default="1"
+        label="Browse: Increment when turning the Browse knob"/>
+      <option
+        variable="browseKnobTurnShiftAction"
+        type="enum"
+        default="scroll"
+        label="Browse: Action when turning the Browse knob while pressing Shift">
+        <value label="(Nothing)">noop</value>
+        <value label="Move">move</value>
+        <value label="Move Horizontal">move_horizontal</value>
+        <value label="Move Vertical">move_vertical</value>
+        <value label="Move Track">move_track</value>
+        <value label="Scroll">scroll</value>
+        <value label="Move Focus">focus</value>
+        <value label="Seek Preview (seconds)">jump_seconds</value>
+        <value label="Seek Preview (percent)">jump_percent</value>
+        <value label="Seek Preview (beats)">jump_beats</value>
+        <value label="Seek Preview (hotcues)">jump_hotcues</value>
+        <description>
+          Behavior when turning the Browse knob:
+          [(Nothing)]: Do nothing.
+          [Move]: Move the cursor one entry up or down. The increment specifies the number of entries to move.
+          [Move Horizontal/Vertical]: Move the cursor in the specified direction.
+          [Move Track]: Move the selected track up or down.
+          [Scroll]: Scroll the view one or more pages up or down. The increment specifies the number of pages to scroll.
+          [Move Focus]: Move the focus between the different sections of the library.
+          [Seek Preview (seconds)]: Seek the preview player N seconds forward or backward. The increment N below specifies the number of seconds to seek forwards or backwards.
+          [Seek Preview (beats)]: Seek the preview player N beats forward or backward. The increment N below specifies the number of beats to seek forwards or backwards.
+          [Seek Preview (hotcues)]: Jump to the first/prev/next hotcue in the preview player.
+        </description>
+      </option>
+      <option
+        variable="browseKnobTurnShiftIncrement"
+        type="integer"
+        min="1"
+        max="500"
+        step="1"
+        default="1"
+        label="Browse: Increment when turning the Browse knob while pressing Shift"/>
     </group>
     <group label="Hotcues &amp;&amp; Playback">
       <option
