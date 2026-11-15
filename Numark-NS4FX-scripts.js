@@ -17,8 +17,8 @@ var NumarkNS4FX = {};
 /////////////////////////////////////////////////////////////////////
 
 /**
- * @typedef {"eject" | "load" | "load+play" | "load_to_both"} NumarkNS4FX.DeckLoadAction
- * @typedef {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
+ * @typedef {"noop" | "eject" | "load" | "load+play" | "load_to_both"} NumarkNS4FX.DeckLoadAction
+ * @typedef {"noop" | "load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
  */
 
 NumarkNS4FX.config = {
@@ -1931,6 +1931,9 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                     engine.setParameter(leftDeck, inKey, value);
                     engine.setParameter(rightDeck, inKey, value);
                     return;
+                } else if (action == "noop") {
+                    console.debug(`Load button was pressed but the selected load button action is "noop"`);
+                    return;
                 } else {
                     console.log(`Invalid load button action: ${action}`);
                     return;
@@ -2486,6 +2489,9 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                 } else if (action === 'add_to_autodj_replace') {
                     group = '[Library]';
                     inKey = 'AutoDjAddReplace';
+                } else if (action == "noop") {
+                    console.debug(`Browse knob was pressed but the selected browse knob action is "noop"`);
+                    return;
                 } else {
                     console.log(`Invalid browse knob action: ${action}`);
                     return;

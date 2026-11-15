@@ -32,12 +32,14 @@
         type="enum"
         default="load"
         label="Load: Action when pressing the Load button">
+        <value label="(Nothing)">noop</value>
         <value label="Eject">eject</value>
         <value label="Load">load</value>
         <value label="Load and Play">load+play</value>
         <value label="Load to Both Decks">load_to_both</value>
         <description>
           Behavior when pressing the Load button:
+          [(Nothing)]: Do nothing.
           [Eject]: Eject the currently loaded track from the deck.
           [Load]: Load the selected track.
           [Load and Play]: Load and play the selected track.
@@ -49,12 +51,14 @@
         type="enum"
         default="eject"
         label="Load: Action on Shift + Load">
+        <value label="(Nothing)">noop</value>
         <value label="Eject">eject</value>
         <value label="Load">load</value>
         <value label="Load and Play">load+play</value>
         <value label="Load to Both Decks">load_to_both</value>
         <description>
           Behavior when pressing Shift + Load:
+          (Nothing): Do nothing.
           Eject: Eject the currently loaded track from the deck.
           Load: Load the selected track.
           Load and Play: Load and play the selected track.
@@ -66,6 +70,7 @@
         type="enum"
         default="load"
         label="Browse: Action when pressing the Browse knob">
+        <value label="(Nothing)">noop</value>
         <value label="Load Track">load</value>
         <value label="Preview Track">preview</value>
         <value label="Focus Next Library Panel">focus</value>
@@ -74,6 +79,7 @@
         <value label="Add to Auto DJ Queue (Replace)">add_to_autodj_replace</value>
         <description>
           Behavior when pressing down the Browse knob while Shift is held:
+          [(Nothing)]: Do nothing.
           [Load]: Load the selected track into the next free deck.
           [Preview]: Pressing Shift + Load will load and play the selected track.
           [Move Focus]: Move the focus between the different sections of the library.
@@ -87,6 +93,7 @@
         type="enum"
         default="load"
         label="Browse: Action when pressing the Browse knob while pressing Shift">
+        <value label="(Nothing)">noop</value>
         <value label="Load Track">load</value>
         <value label="Preview Track">preview</value>
         <value label="Focus Next Library Panel">focus</value>
@@ -95,6 +102,7 @@
         <value label="Add to Auto DJ Queue (Replace)">add_to_autodj_replace</value>
         <description>
           Behavior when pressing down the Browse knob while Shift is held:
+          [(Nothing)]: Do nothing.
           [Load]: Load the selected track into the next free deck.
           [Preview]: Pressing Shift + Load will load and play the selected track.
           [Move Focus]: Move the focus between the different sections of the library.
