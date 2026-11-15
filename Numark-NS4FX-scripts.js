@@ -1923,6 +1923,9 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                     engine.setParameter(leftDeck, inKey, value);
                     engine.setParameter(rightDeck, inKey, value);
                     return;
+                } else {
+                    console.log(`Invalid load button action: ${action}`);
+                    return;
                 }
 
                 engine.setParameter(group, inKey, value);
@@ -2471,7 +2474,8 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                     group = '[Library]';
                     inKey = 'AutoDjAddReplace';
                 } else {
-                    console.log("Invalid browse knob action: " + action);
+                    console.log(`Invalid browse knob action: ${action}`);
+                    return;
                 }
 
                 engine.setParameter(group, inKey, value);
