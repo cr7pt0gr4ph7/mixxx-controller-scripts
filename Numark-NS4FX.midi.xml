@@ -86,7 +86,7 @@
         variable="browseKnobShiftAction"
         type="enum"
         default="load"
-        label="Browse: Action when pressing the Browse knob + Shift">
+        label="Browse: Action when pressing the Browse knob while pressing Shift">
         <value label="Load Track">load</value>
         <value label="Preview Track">preview</value>
         <value label="Focus Next Library Panel">focus</value>
@@ -183,8 +183,18 @@
       </control>
       <control>
         <group>[Library]</group>
+        <key>NumarkNS4FX.browse.knob.input</key>
+        <description>Browse knob used for track selection (Shifted).</description>
+        <status>0xBF</status>
+        <midino>0x01</midino>
+        <options>
+          <script-binding/>
+        </options>
+      </control>
+      <control>
+        <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
-        <description>Browse button used for track loading / preview.</description>
+        <description>Browse button used for track loading / preview (Shifted).</description>
         <status>0x9F</status>
         <midino>0x06</midino>
         <options>
@@ -194,7 +204,7 @@
       <control>
         <group>[Library]</group>
         <key>NumarkNS4FX.browse.button.input</key>
-        <description>Browse button used for track loading / preview.</description>
+        <description>Browse button used for track loading / preview (Shifted).</description>
         <status>0x8F</status>
         <midino>0x06</midino>
         <options>
@@ -454,7 +464,7 @@
       <!-- Player 1-4 Load Selected Track -->
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].load.input</key>
+        <key>NumarkNS4FX.Decks[1].loadButton.input</key>
         <status>0x8F</status>
         <midino>0x02</midino>
         <options>
@@ -463,7 +473,7 @@
       </control>
       <control>
         <group>[Channel1]</group>
-        <key>NumarkNS4FX.Decks[1].load.input</key>
+        <key>NumarkNS4FX.Decks[1].loadButton.input</key>
         <status>0x9F</status>
         <midino>0x02</midino>
         <options>
@@ -472,7 +482,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].load.input</key>
+        <key>NumarkNS4FX.Decks[2].loadButton.input</key>
         <status>0x8F</status>
         <midino>0x03</midino>
         <options>
@@ -481,7 +491,7 @@
       </control>
       <control>
         <group>[Channel2]</group>
-        <key>NumarkNS4FX.Decks[2].load.input</key>
+        <key>NumarkNS4FX.Decks[2].loadButton.input</key>
         <status>0x9F</status>
         <midino>0x03</midino>
         <options>
@@ -490,7 +500,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].load.input</key>
+        <key>NumarkNS4FX.Decks[3].loadButton.input</key>
         <status>0x8F</status>
         <midino>0x04</midino>
         <options>
@@ -499,7 +509,7 @@
       </control>
       <control>
         <group>[Channel3]</group>
-        <key>NumarkNS4FX.Decks[3].load.input</key>
+        <key>NumarkNS4FX.Decks[3].loadButton.input</key>
         <status>0x9F</status>
         <midino>0x04</midino>
         <options>
@@ -508,7 +518,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].load.input</key>
+        <key>NumarkNS4FX.Decks[4].loadButton.input</key>
         <status>0x8F</status>
         <midino>0x05</midino>
         <options>
@@ -517,7 +527,7 @@
       </control>
       <control>
         <group>[Channel4]</group>
-        <key>NumarkNS4FX.Decks[4].load.input</key>
+        <key>NumarkNS4FX.Decks[4].loadButton.input</key>
         <status>0x9F</status>
         <midino>0x05</midino>
         <options>

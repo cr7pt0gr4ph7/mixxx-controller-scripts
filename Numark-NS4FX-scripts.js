@@ -41,16 +41,19 @@ NumarkNS4FX.config = {
     cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
     /** Action to perform when the load button is pressed. */
-    loadAction: engine.getSetting('loadAction'),
+    loadAction: /** @type {"eject" | "load" | "load+play" | "load_to_both"} */ (engine.getSetting('loadAction')),
 
     /** Should `Shift + Load` eject the track or load and play? */
-    shiftLoadAction: engine.getSetting('shiftLoadAction'),
+    shiftLoadAction: /** @type {"eject" | "load" | "load+play" | "load_to_both"} */ (
+        engine.getSetting('shiftLoadAction')),
 
     /** Action to perform when browse knob is pressed: "load", "preview" or "focus". */
-    browseKnobAction: engine.getSetting("browseKnobAction"),
+    browseKnobAction: /** @type {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} */ (
+        engine.getSetting("browseKnobAction")),
 
     /** Action to perform when browse knob + shift is pressed: "load", "preview" or "focus". */
-    browseKnobShiftAction: engine.getSetting("browseKnobShiftAction"),
+    browseKnobShiftAction: /** @type {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} */ (
+        engine.getSetting("browseKnobShiftAction")),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
