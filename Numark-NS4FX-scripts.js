@@ -16,6 +16,11 @@ var NumarkNS4FX = {};
 // Config Options
 /////////////////////////////////////////////////////////////////////
 
+/**
+ * @typedef {"eject" | "load" | "load+play" | "load_to_both"} NumarkNS4FX.DeckLoadAction
+ * @typedef {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
+ */
+
 NumarkNS4FX.config = {
     /////////////////////////////////////////////////////////////////
     // Default Behavior on Startup
@@ -41,19 +46,17 @@ NumarkNS4FX.config = {
     cueReverseRoll: !!engine.getSetting("cueReverseRoll"),
 
     /** Action to perform when the load button is pressed. */
-    loadAction: /** @type {"eject" | "load" | "load+play" | "load_to_both"} */ (engine.getSetting('loadAction')),
+    loadAction: /** @type {NumarkNS4FX.DeckLoadAction} */ (engine.getSetting('loadAction')),
 
     /** Should `Shift + Load` eject the track or load and play? */
-    shiftLoadAction: /** @type {"eject" | "load" | "load+play" | "load_to_both"} */ (
+    shiftLoadAction: /** @type {NumarkNS4FX.DeckLoadAction} */ (
         engine.getSetting('shiftLoadAction')),
 
     /** Action to perform when browse knob is pressed: "load", "preview" or "focus". */
-    browseKnobAction: /** @type {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} */ (
-        engine.getSetting("browseKnobAction")),
+    browseKnobAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobAction")),
 
     /** Action to perform when browse knob + shift is pressed: "load", "preview" or "focus". */
-    browseKnobShiftAction: /** @type {"load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} */ (
-        engine.getSetting("browseKnobShiftAction")),
+    browseKnobShiftAction: /** @type {NumarkNS4FX.BrowseKnobAction} */ (engine.getSetting("browseKnobShiftAction")),
 
     /////////////////////////////////////////////////////////////////
     // Layout Options
@@ -1907,6 +1910,11 @@ NumarkNS4FX.Deck = class Deck extends components.Deck {
                     this.doAction(NumarkNS4FX.config.shiftLoadAction, value);
                 }
             },
+            /**
+             * @param {NumarkNS4FX.DeckLoadAction} action
+             * @param {number} value
+             * @returns {void}
+             */
             doAction(action, value) {
                 let group = deck.group;
                 let inKey;
@@ -2448,6 +2456,11 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                     this.doAction(NumarkNS4FX.config.browseKnobAction, value);
                 }
             },
+            /**
+             * @param {NumarkNS4FX.BrowseKnobAction} action
+             * @param {number} value
+             * @returns {void}
+             */
             doAction(action, value) {
                 const isTrackTableFocused = engine.getValue('[Library]', 'focused_widget') == 3;
 
