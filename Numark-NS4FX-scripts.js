@@ -37,6 +37,9 @@ NumarkNS4FX.config = {
     /** Keep LEDs dimmed instead of off when inactive. */
     inactiveLightsAlwaysBacklit: !!engine.getSetting("inactiveLightsAlwaysBacklit"),
 
+    /** Maximum time between two consecutive shift button presses for it to be detected as a double press (in milliseconds). */
+    shiftDoublePressTimeout: /** @type {number} */ (engine.getSetting("shiftDoublePressTimeout")),
+
     /** LED on value. */
     get ledOn() { return 0x7F; },
 
@@ -2560,6 +2563,12 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
 
                 engine.setParameter(group, inKey, value);
             },
+            unshift: function () {
+                this.isShifted = false;
+            },
+            shift: function () {
+                this.isShifted = true;
+            },
         });
 
         this.button = new components.Button({
@@ -2677,17 +2686,65 @@ NumarkNS4FX.vuCallback = function (value, group, control) {
 NumarkNS4FX.shift = false;
 NumarkNS4FX.shiftLeft = false;
 NumarkNS4FX.shiftRight = false;
+NumarkNS4FX.shiftCounter = 0;
+NumarkNS4FX.shiftLeftCounter = 0;
+NumarkNS4FX.shiftLeftTimer = /** @type {engine.TimerID | null} */ (null);
+NumarkNS4FX.shiftRightCounter = 0;
+NumarkNS4FX.shiftRightTimer = /** @type {engine.TimerID | null} */ (null);
 NumarkNS4FX.shiftLeftToggle = function (_channel, _control, value, _status, _group) {
     NumarkNS4FX.shiftLeft = value == 0x7F;
+
+    if (NumarkNS4FX.config.shiftDoublePressTimeout > 0) {
+        if (NumarkNS4FX.shiftLeftTimer) {
+            engine.stopTimer(NumarkNS4FX.shiftLeftTimer);
+            NumarkNS4FX.shiftLeftTimer = null;
+        } else {
+            NumarkNS4FX.shiftLeftCounter = 0;
+        }
+
+        if (NumarkNS4FX.shiftLeft) {
+            NumarkNS4FX.shiftLeftCounter++;
+            NumarkNS4FX.shiftLeftTimer = engine.beginTimer(NumarkNS4FX.config.shiftDoublePressTimeout, () => {
+                NumarkNS4FX.shiftLeftTimer = 0;
+            }, true);
+        } else {
+            NumarkNS4FX.shiftLeftCounter = 0;
+        }
+    } else {
+        NumarkNS4FX.shiftLeftCounter = NumarkNS4FX.shiftLeft ? 1 : 0;
+    }
+
     NumarkNS4FX.updateShiftState();
 };
 NumarkNS4FX.shiftRightToggle = function (_channel, _control, value, _status, _group) {
     NumarkNS4FX.shiftRight = value == 0x7F;
+
+    if (NumarkNS4FX.config.shiftDoublePressTimeout > 0) {
+        if (NumarkNS4FX.shiftRightTimer) {
+            engine.stopTimer(NumarkNS4FX.shiftRightTimer);
+            NumarkNS4FX.shiftRightTimer = null;
+        } else {
+            NumarkNS4FX.shiftRightCounter = 0;
+        }
+
+        if (NumarkNS4FX.shiftRight) {
+            NumarkNS4FX.shiftRightCounter++;
+            NumarkNS4FX.shiftRightTimer = engine.beginTimer(NumarkNS4FX.config.shiftDoublePressTimeout, () => {
+                NumarkNS4FX.shiftRightTimer = 0;
+            }, true);
+        } else {
+            NumarkNS4FX.shiftRightCounter = 0;
+        }
+    } else {
+        NumarkNS4FX.shiftRightCounter = NumarkNS4FX.shiftRight ? 1 : 0;
+    }
+
     NumarkNS4FX.updateShiftState();
 };
 NumarkNS4FX.updateShiftState = function () {
     let lastShift = NumarkNS4FX.shift;
     NumarkNS4FX.shift = NumarkNS4FX.shiftLeft || NumarkNS4FX.shiftRight;
+    NumarkNS4FX.shiftCounter = Math.max(NumarkNS4FX.shiftLeftCounter, NumarkNS4FX.shiftRightCounter);
     if (lastShift == NumarkNS4FX.shift) {
         return;
     }

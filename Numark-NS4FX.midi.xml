@@ -28,6 +28,14 @@
         </description>
       </option>
       <option
+        variable="shiftDoublePressTimeout"
+        type="integer"
+        min="0"
+        max="1000"
+        step="1"
+        default="500"
+        label="Shift: Double Press Timeout in ms (0 to turn off)"/>
+      <option
         variable="loadAction"
         type="enum"
         default="load"
