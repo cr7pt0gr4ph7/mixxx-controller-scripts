@@ -18,8 +18,8 @@ var NumarkNS4FX = {};
 
 /**
  * @typedef {"noop" | "eject" | "load" | "load+play" | "load_to_both"} NumarkNS4FX.DeckLoadAction
- * @typedef {"noop" | "load" | "preview" | "focus" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
- * @typedef {"move" | "move_vertical" | "move_horizontal" | "scroll" | "focus" | "move_track" | "jump_seconds" | "jump_percent" | "jump_beats" | "jump_hotcues"} NumarkNS4FX.BrowseKnobTurnAction
+ * @typedef {"noop" | "load" | "preview" | "focus" | "toggle" | "add_to_autodj_top" | "add_to_autodj_bottom" | "add_to_autodj_replace"} NumarkNS4FX.BrowseKnobAction
+ * @typedef {"noop" | "move" | "move_vertical" | "move_horizontal" | "move_track"  | "move_sidebar_cursor" | "move_track_cursor" | "scroll" | "focus" | "jump_seconds" | "jump_percent" | "jump_beats" | "jump_hotcues"} NumarkNS4FX.BrowseKnobTurnAction
  */
 
 NumarkNS4FX.config = {
@@ -2516,6 +2516,12 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                 } else if (action === 'move_track') {
                     group = '[Library]';
                     inKey = 'MoveTrack';
+                } else if (action === 'move_sidebar_cursor') {
+                    group = '[Playlist]';
+                    inKey = 'SelectPlaylist';
+                } else if (action === 'move_track_cursor') {
+                    group = '[Playlist]';
+                    inKey = 'SelectTrackKnob';
                 } else if (action === 'scroll') {
                     group = '[Library]';
                     inKey = 'ScrollVertical';
@@ -2617,6 +2623,9 @@ NumarkNS4FX.BrowseKnob = class BrowseKnob extends components.ComponentContainer 
                 } else if (action === 'preview') {
                     group = '[PreviewDeck1]';
                     inKey = 'LoadSelectedTrackAndPlay';
+                } else if (action === 'toggle') {
+                    group = '[Track]';
+                    inKey = 'ToggleSelectedSidebarItem';
                 } else if (action === 'add_to_autodj_top') {
                     group = '[Library]';
                     inKey = 'AutoDjAddTop';
